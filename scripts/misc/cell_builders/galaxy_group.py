@@ -17,6 +17,10 @@ instrument (decision D2 on the campaign page).
   source.
 - ``group`` at ``euclid`` (0.1"/px, 250 x 250, 7.5" mask): one main lens (SersicSph +
   IsothermalSph), two extra galaxies (SersicSph + dPIEMassSph), a SersicCore source.
+- ``multi_galaxy_hard`` at ``hst`` (the ``multi_galaxy`` grid, PSF, exposure, sky and mask;
+  autolens_profiling#540): three lenses at z = 0.5 (Sersic light + PowerLaw mass, Einstein radii
+  1.0 / 0.7 / 0.5, centres within 1.8" of the origin), an external shear and two SersicCore
+  sources, both at z = 1.0. No extra galaxy and no noise scaling. MGE variant only.
 
 The cell model is the workspace modeling model (``{multi_galaxy,group}/modeling.py``, the MGE
 form): each main lens an MGE of 20 linear Gaussians + Isothermal, an external shear, each group
@@ -26,6 +30,11 @@ MGE of 20 Gaussians (variant ``mge``) or the standard-size production pixelizati
 cells, ``_production_config.standard_size_preset``). Mass priors are narrow Gaussians on the
 truth so the seeded iid draws (central 20 % of every prior, the imaging cells' sequence) stay
 physical.
+
+``multi_galaxy_hard`` is the N = 40 cell (autolens_profiling#540): each of the three lenses an MGE
+of 20 Gaussians (centre + ellipticity free, 4) + PowerLaw (centre on sigma 0.005 Gaussians,
+ellipticity, Einstein radius and slope free, 6), the external shear (2) and two MGE sources of 20
+Gaussians each (4 each): 30 + 2 + 8 = 40 free parameters.
 """
 
 from __future__ import annotations
@@ -37,9 +46,15 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 #: The dataset types and likelihood variants this module builds.
-DATASET_TYPES = ("multi_galaxy", "group")
+DATASET_TYPES = ("multi_galaxy", "group", "multi_galaxy_hard")
 VARIANTS = ("mge", "rectangular", "delaunay")
 PIXELIZED = ("rectangular", "delaunay")
+#: The variants each dataset type is built for: ``multi_galaxy_hard`` (#540) is MGE only.
+VARIANTS_BY_TYPE = {
+    "multi_galaxy": VARIANTS,
+    "group": VARIANTS,
+    "multi_galaxy_hard": ("mge",),
+}
 
 
 @dataclass(frozen=True)
@@ -119,6 +134,25 @@ SPECS = {
             'instruments/imaging.py euclid (21x21, sigma 0.1")'
         ),
     ),
+    "multi_galaxy_hard": DatasetSpec(
+        dataset_type="multi_galaxy_hard",
+        instrument="hst",
+        pixel_scale=0.05,
+        shape_native=(200, 200),
+        mask_radius=3.0,
+        psf_shape=(21, 21),
+        psf_sigma=0.05,
+        exposure_time=900.0,
+        background_sky_level=0.1,
+        noise_seed=1,
+        main_lens_centres=((0.6, 0.4), (-0.7, -0.3), (0.2, -1.1)),
+        provenance=(
+            'autolens_profiling#540: the multi_galaxy hst setup (grid 200x200 at 0.05", exposure '
+            '900 s, sky 0.1, 3.0" mask, radial-bin over-sampling on every lens) with three '
+            "PowerLaw lenses and two SersicCore sources at one redshift; no extra galaxy, no noise "
+            'scaling; PSF from instruments/imaging.py hst (21x21, sigma 0.05")'
+        ),
+    ),
 }
 
 #: The instrument each dataset type is measured on (decision D2).
@@ -128,6 +162,18 @@ INSTRUMENTS = {dt: spec.instrument for dt, spec in SPECS.items()}
 #: central 20 % of every prior, seed 235), used by the MGE variant, which has no mesh preset.
 IID_SEED = 235
 IID_UNIT_LOW, IID_UNIT_HIGH = 0.4, 0.6
+
+
+def check_variant(dataset_type: str, variant: str) -> None:
+    """Refuse a variant the dataset type is not built for (``multi_galaxy_hard``: MGE only)."""
+    if variant not in VARIANTS:
+        raise KeyError(f"no {dataset_type} cell for variant {variant!r}")
+    allowed = VARIANTS_BY_TYPE.get(dataset_type, VARIANTS)
+    if variant not in allowed:
+        raise ValueError(
+            f"{dataset_type} is built for the variant(s) {list(allowed)} only, not {variant!r} "
+            "(autolens_profiling#540: the N = 40 cell has two MGE sources; no pixelized source)"
+        )
 
 
 def spec_for(dataset_type: str, instrument: str | None = None) -> DatasetSpec:
@@ -238,11 +284,61 @@ def truth_galaxies(dataset_type: str):
         )
         return [lens_0, *extras, source], []
 
+    if dataset_type == "multi_galaxy_hard":
+        truth = TRUTH["multi_galaxy_hard"]
+        lenses = []
+        for (centre, einstein_radius, axis_ratio, angle), slope, light in zip(
+            truth["lenses"], truth["lens_slopes"], truth["lens_light"]
+        ):
+            light_q, light_angle, intensity, effective_radius, sersic_index = light
+            lenses.append(
+                al.Galaxy(
+                    redshift=0.5,
+                    bulge=al.lp.Sersic(
+                        centre=tuple(centre),
+                        ell_comps=al.convert.ell_comps_from(axis_ratio=light_q, angle=light_angle),
+                        intensity=intensity,
+                        effective_radius=effective_radius,
+                        sersic_index=sersic_index,
+                    ),
+                    mass=al.mp.PowerLaw(
+                        centre=tuple(centre),
+                        ell_comps=al.convert.ell_comps_from(axis_ratio=axis_ratio, angle=angle),
+                        einstein_radius=einstein_radius,
+                        slope=slope,
+                    ),
+                )
+            )
+        sources = [
+            al.Galaxy(
+                redshift=1.0,
+                bulge=al.lp.SersicCore(
+                    centre=tuple(centre),
+                    ell_comps=al.convert.ell_comps_from(axis_ratio=q, angle=angle),
+                    intensity=intensity,
+                    effective_radius=effective_radius,
+                    sersic_index=sersic_index,
+                ),
+            )
+            for (centre, q, angle), (intensity, effective_radius, sersic_index) in zip(
+                truth["sources"], truth["source_light"]
+            )
+        ]
+        gamma_1, gamma_2 = truth["shear"]
+        field = al.MassField(
+            redshift=0.5, shear=al.mp.ExternalShear(gamma_1=gamma_1, gamma_2=gamma_2)
+        )
+        return [*lenses, *sources], [field]
+
     raise KeyError(dataset_type)
 
 
 #: The truth the cell model's narrow mass priors sit on: (centre, einstein_radius, axis_ratio,
-#: angle) per main lens, shear (gamma_1, gamma_2), extra-galaxy dPIE sigma.
+#: angle) per main lens, shear (gamma_1, gamma_2), extra-galaxy dPIE sigma, and the source
+#: ``(centre, axis_ratio, angle)``. ``multi_galaxy_hard`` adds the PowerLaw ``lens_slopes``, the
+#: simulator's Sersic ``lens_light`` (axis_ratio, angle, intensity, effective_radius,
+#: sersic_index) and a list of ``sources`` with their SersicCore ``source_light`` (intensity,
+#: effective_radius, sersic_index); the other two types keep the single ``source``.
 TRUTH = {
     "multi_galaxy": {
         "lenses": [((0.35, 0.25), 1.0, 0.85, 45.0), ((-0.35, -0.25), 0.8, 0.8, 120.0)],
@@ -257,6 +353,24 @@ TRUTH = {
         "shear": (0.0, 0.0),
         "extra_sigma": (212.0, 239.0),
         "source": ((0.0, 0.1), 0.8, 60.0),
+    },
+    "multi_galaxy_hard": {
+        "lenses": [
+            ((0.6, 0.4), 1.0, 0.85, 45.0),
+            ((-0.7, -0.3), 0.7, 0.8, 120.0),
+            ((0.2, -1.1), 0.5, 0.9, 10.0),
+        ],
+        "lens_slopes": (2.1, 1.95, 2.0),
+        "lens_light_ell": [(0.8, 45.0), (0.7, 120.0), (0.85, 10.0)],
+        "lens_light": [
+            (0.8, 45.0, 1.2, 0.6, 4.0),
+            (0.7, 120.0, 1.0, 0.5, 3.0),
+            (0.85, 10.0, 0.8, 0.35, 2.5),
+        ],
+        "shear": (0.04, -0.03),
+        "extra_sigma": (),
+        "sources": [((0.05, 0.0), 0.8, 60.0), ((-0.2, -0.45), 0.65, 150.0)],
+        "source_light": [(3.0, 0.15, 1.0), (2.0, 0.1, 1.5)],
     },
 }
 
@@ -540,11 +654,16 @@ def build_model(dataset_type: str, variant: str, *, source_pixelization=None):
 
     ``source_pixelization``: the ``al.Pixelization`` (or its ``af.Model``) of a mesh variant;
     None for ``mge`` (an MGE source of 20 Gaussians). Prior creation order is fixed (main lenses,
-    shear, extra galaxies, source) so the seeded iid draws land on the same parameters.
+    shear, extra galaxies, sources) so the seeded iid draws land on the same parameters.
+    ``multi_galaxy_hard`` (MGE only) gives each lens a PowerLaw with a free slope and has two MGE
+    sources (``source_0``, ``source_1``); the other types keep one ``source``.
     """
     import autofit as af
     import autolens as al
 
+    check_variant(dataset_type, variant)
+    if variant == "mge" and source_pixelization is not None:
+        raise ValueError("the mge variant takes no source_pixelization")
     spec = SPECS[dataset_type]
     truth = TRUTH[dataset_type]
     sigma_min = spec.pixel_scale / 10.0
@@ -560,7 +679,8 @@ def build_model(dataset_type: str, variant: str, *, source_pixelization=None):
         )
         light_q, light_angle = truth["lens_light_ell"][i]
         _light_priors_on_truth(bulge, centre=centre, axis_ratio=light_q, angle=light_angle)
-        mass = af.Model(al.mp.Isothermal)
+        power_law = dataset_type == "multi_galaxy_hard"
+        mass = af.Model(al.mp.PowerLaw if power_law else al.mp.Isothermal)
         if dataset_type == "multi_galaxy":
             mass.centre = tuple(centre)  # fixed to the light centre (multi_galaxy/modeling.py)
         else:
@@ -570,6 +690,8 @@ def build_model(dataset_type: str, variant: str, *, source_pixelization=None):
         mass.ell_comps.ell_comps_0 = af.GaussianPrior(mean=ell[0], sigma=0.01)
         mass.ell_comps.ell_comps_1 = af.GaussianPrior(mean=ell[1], sigma=0.01)
         mass.einstein_radius = af.GaussianPrior(mean=einstein_radius, sigma=0.05)
+        if power_law:
+            mass.slope = af.GaussianPrior(mean=truth["lens_slopes"][i], sigma=0.1)
         lenses[f"lens_{i}"] = af.Model(al.Galaxy, redshift=0.5, bulge=bulge, mass=mass)
 
     shear = af.Model(al.mp.ExternalShear)
@@ -593,21 +715,25 @@ def build_model(dataset_type: str, variant: str, *, source_pixelization=None):
         extras.append(af.Model(al.Galaxy, redshift=0.5, bulge=bulge, mass=mass))
 
     if source_pixelization is None:
-        source_bulge = al.model_util.mge_model_from(
-            mask_radius=spec.mask_radius,
-            total_gaussians=20,
-            gaussian_per_basis=1,
-            centre_prior_is_uniform=False,
-        )
-        source_centre, source_q, source_angle = truth["source"]
-        _light_priors_on_truth(
-            source_bulge, centre=source_centre, axis_ratio=source_q, angle=source_angle
-        )
-        source = af.Model(al.Galaxy, redshift=1.0, bulge=source_bulge)
+        sources = {}
+        source_truths = truth.get("sources", [truth.get("source")])
+        for j, (source_centre, source_q, source_angle) in enumerate(source_truths):
+            source_bulge = al.model_util.mge_model_from(
+                mask_radius=spec.mask_radius,
+                total_gaussians=20,
+                gaussian_per_basis=1,
+                centre_prior_is_uniform=False,
+            )
+            _light_priors_on_truth(
+                source_bulge, centre=source_centre, axis_ratio=source_q, angle=source_angle
+            )
+            # One source keeps the name "source" (multi_galaxy, group); several are numbered.
+            name = "source" if "sources" not in truth else f"source_{j}"
+            sources[name] = af.Model(al.Galaxy, redshift=1.0, bulge=source_bulge)
     else:
-        source = af.Model(al.Galaxy, redshift=1.0, pixelization=source_pixelization)
+        sources = {"source": af.Model(al.Galaxy, redshift=1.0, pixelization=source_pixelization)}
 
-    kwargs = {"galaxies": af.Collection(**lenses, source=source), "fields": field}
+    kwargs = {"galaxies": af.Collection(**lenses, **sources), "fields": field}
     if extras:
         kwargs["extra_galaxies"] = af.Collection(extras)
     return af.Collection(**kwargs)
@@ -647,8 +773,7 @@ def standard_cell(
 
     import _production_config as pc
 
-    if variant not in VARIANTS:
-        raise KeyError(f"no {dataset_type} cell for variant {variant!r}")
+    check_variant(dataset_type, variant)
     spec = SPECS[dataset_type]
     dataset, path = load_masked(dataset_type, root)
     record: dict = {
@@ -678,8 +803,10 @@ def standard_cell(
             memo,
             use_mixed_precision=use_mixed_precision,
         )
+        n_sources = len(TRUTH[dataset_type].get("sources", [None]))
         record.update(
-            source="MGE, 20 linear Gaussians (one basis)",
+            source="MGE, 20 linear Gaussians (one basis)"
+            + (f" per source, {n_sources} sources at z = 1.0" if n_sources > 1 else ""),
             sequence={
                 "kind": "iid",
                 "unit_low": IID_UNIT_LOW,

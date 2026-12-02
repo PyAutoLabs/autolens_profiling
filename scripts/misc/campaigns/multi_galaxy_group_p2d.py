@@ -54,9 +54,11 @@ PRIVATE_BASE = f"/mnt/ral/jnightin/profiling/PyAuto_{PIN}"
 HPC_BASE = "/mnt/ral/jnightin/PyAuto"
 ISSUE = "autolens_profiling#473"
 
-DATASET_TYPES = gg.DATASET_TYPES
+#: The campaign's two dataset types, pinned: ``galaxy_group`` also builds ``multi_galaxy_hard``
+#: (autolens_profiling#540), which is not a 2d cell.
+DATASET_TYPES = ("multi_galaxy", "group")
 #: One instrument per dataset type (decision D2): the workspace simulator's pixel scale.
-INSTRUMENTS = dict(gg.INSTRUMENTS)
+INSTRUMENTS = {dt: gg.INSTRUMENTS[dt] for dt in DATASET_TYPES}
 #: The planned variants (decision D1): MGE, rectangular, Delaunay; no delaunay_nn, no sersic.
 VARIANTS = gg.VARIANTS
 PIXELIZED = gg.PIXELIZED

@@ -10,6 +10,7 @@
     "cluster": "Cluster",
     "multi_dataset": "Multiple datasets",
     "multi_galaxy": "Multi-galaxy lenses",
+    "multi_galaxy_hard": "Multi-galaxy lenses (hard, N=40)",
     "group": "Group-scale lenses",
     "lens": "Library components",
     "experiments": "Other experiments",
@@ -274,6 +275,12 @@
       "id": "multi_galaxy/delaunay/hst",
       "dataset": "multi_galaxy",
       "model": "delaunay",
+      "instrument": "hst"
+    },
+    {
+      "id": "multi_galaxy_hard/mge/hst",
+      "dataset": "multi_galaxy_hard",
+      "model": "mge",
       "instrument": "hst"
     },
     {

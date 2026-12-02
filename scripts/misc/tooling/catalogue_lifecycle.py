@@ -50,6 +50,7 @@ DATASET_TYPES = (
     "point_source_image",
     "point_source_source",
     "multi_galaxy",
+    "multi_galaxy_hard",
     "group",
     "cluster",
     "multi_dataset",
