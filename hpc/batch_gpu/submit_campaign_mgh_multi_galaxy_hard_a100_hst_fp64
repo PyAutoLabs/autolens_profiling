@@ -18,30 +18,29 @@
 # writes its row (runtime: also parity.json and fit.png) into the mirrored cell named by
 # --output-path under the gitignored output/mgh_p2/ scratch tree, never over results/.
 #
-# MEMORY. --mem=32gb: the first 16/32/64/128 GB step at or above
-# 3.0x the laptop gradient leg's 8.4 GB peak RSS (no RAL measurement yet).
+# MEMORY. --mem=16gb: the next 16/32/64/128 GB step at or above
+# 1.5x the measured sacct MaxRSS (3.9 GiB, job 419756), at least 16 GB.
 # One A100 job runs the hpc_a100 legs in turn (JAX_PLATFORMS=cuda,cpu).
 #
-# WALL-BASIS: nothing measured on RAL yet; every leg declares a guess (3x floor) from the
-# laptop --fast legs (module docstring). --time is 3.0x the submit's bound (3900 s,
-# the legs in turn) plus 15 min, rounded up to 30 min.
+# WALL-BASIS: measured by job 419756 (walls.tsv); --time is 1.25x the submit's
+# bound (518 s, the legs in turn, or the job's sacct Elapsed if larger) plus 15 min, rounded up to 30 min.
 #   1 leg(s): mge jax_gpu_dense_fp64 breakdown
 #   cell: multi_galaxy_hard/likelihood_breakdown/hst  device: a100  precision: fp64
-#   source: unmeasured  probe-first: yes  wall: 1200  headroom: 3.0
+#   source: measured-wall  wall: 119  ref: 419756_0  measured-on: hst  headroom: 1.25  median: included
 #   1 leg(s): mge jax_gpu_dense_fp64 gradient
 #   cell: multi_galaxy_hard/gradient_breakdown/hst  device: a100  precision: fp64
-#   source: unmeasured  probe-first: yes  wall: 1800  headroom: 3.0
+#   source: measured-wall  wall: 319  ref: 419756_1  measured-on: hst  headroom: 1.25  median: included
 #   1 leg(s): mge jax_gpu_dense_fp64 runtime
 #   cell: multi_galaxy_hard/likelihood_runtime/hst  device: a100  precision: fp64
-#   source: unmeasured  probe-first: yes  wall: 900  headroom: 3.0
+#   source: measured-wall  wall: 72  ref: 419756_2  measured-on: hst  headroom: 1.25  median: included
 
 #SBATCH -J mgh_multi_galaxy_hard_a100_hst_fp64
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=32gb
-#SBATCH --time=3:30:00
+#SBATCH --mem=16gb
+#SBATCH --time=0:30:00
 #SBATCH -o output/output.%A.out
 #SBATCH -e error/error.%A.err
 

@@ -61,8 +61,19 @@ min: the RAL array's slowest leg (the gradient) gives 2:00:00, the A100 job's th
 (N = 20) took 121-198 s for their gradient legs on these hosts (``gradient_p6.P6_WALLS``).
 ``--mem``: 32 GB on both, the first ``MEM_STEPS_GB`` step at or above 3x the laptop gradient
 leg's 8.4 GB peak RSS (the multi_galaxy gradient legs peaked at 4.9 GB on RAL CPU and 2.9 GB on
-the A100 host). After the first run, :data:`WALL_GUESS_S` gives way to the measured walls
-(``walls.tsv``, ``sacct`` MaxRSS) as in phase 2d.
+the A100 host).
+
+MEASURED (phase 2c): the A100 job RAL 419756 (euclid-ral-gpu-2, 2026-12-02, exit 0, sacct Elapsed
+518 s, .batch MaxRSS 4084032 KiB = 3.9 GiB) measured its three legs (``walls.tsv`` WALL: breakdown
+119 s, gradient 319 s, runtime 72 s; :data:`MEASURED_WALLS`). The A100 submit now cites them as
+phase 2d's batch 1 cites batch 0 (``source: measured-wall``, ``median: included``): ``--time`` is
+:data:`p2d.WALL_HEADROOM` 1.25x the larger of the legs' sum and the job's Elapsed, plus 15 min,
+rounded up to 30 min (0:30:00); ``--mem`` the next 16/32/64 GB step at or above
+:data:`p2d.MEM_HEADROOM` 1.5x the measured MaxRSS, at least 16 GB (16 GB). The rows' own in-process
+peaks were 1.7 GB (runtime), 1.4 GB (breakdown) and 4.2 GB (gradient). A sequential job has one
+sacct record, so each leg's measured wall is its WALL line (the job's 8 s of dataset preflight is
+in its Elapsed, which bounds ``--time``). The RAL CPU legs keep their guesses until array 419755
+lands.
 
 Stdlib only; nothing here imports the modelling stack except :func:`prepare_dataset`, which the
 submits call to simulate a missing dataset under a lock.
@@ -109,6 +120,15 @@ LOCAL_PEAK_RSS_GB = 8.4
 MEM_HEADROOM = 3.0
 MEM_STEPS_GB = p2d.MEM_STEPS_GB
 
+#: Measured legs (module docstring, MEASURED): cell -> (walls.tsv WALL seconds, job_leg ref).
+MEASURED_WALLS = {
+    "multi_galaxy_hard/mge/hst jax_gpu_dense_fp64@hpc_a100 [breakdown]": (119, "419756_0"),
+    "multi_galaxy_hard/mge/hst jax_gpu_dense_fp64@hpc_a100 [gradient]": (319, "419756_1"),
+    "multi_galaxy_hard/mge/hst jax_gpu_dense_fp64@hpc_a100 [runtime]": (72, "419756_2"),
+}
+#: Per measured host class: (sacct Elapsed seconds, sacct .batch MaxRSS KiB, job).
+MEASURED_JOBS = {"hpc_a100": (518, 4084032, "419756")}
+
 
 @dataclass(frozen=True, order=True)
 class Task(p2d.Task):
@@ -141,20 +161,53 @@ def tasks_on(host_class: str) -> list[Task]:
     return [t for t in planned_tasks() if t.host_class == host_class]
 
 
+def is_measured(tasks: list[Task]) -> bool:
+    """True when every leg of a submit has a measured wall (then it cites them)."""
+    return all(t.cell in MEASURED_WALLS for t in tasks)
+
+
+def measured_wall(task: Task) -> tuple[int, str]:
+    return MEASURED_WALLS[task.cell]
+
+
+WALL_BASIS = _common.WallBasis(
+    measured_wall=measured_wall,
+    basis_leg=lambda task: task,
+    limitations={},
+    walls={cell: (wall, wall, ref) for cell, (wall, ref) in MEASURED_WALLS.items()},
+    headroom=p2d.WALL_HEADROOM,
+)
+
+
 def wall_bound_s(tasks: list[Task], *, sequential: bool) -> int:
-    """The guessed wall a submit must hold: its slowest leg (array) or their sum (one job)."""
+    """The wall a submit must hold: its slowest leg (array) or their sum (one job), measured
+    (bounded below by the job's sacct Elapsed) or guessed."""
+    if is_measured(tasks):
+        walls = [measured_wall(t)[0] for t in tasks]
+        bound = sum(walls) if sequential else max(walls)
+        hosts = {t.host_class for t in tasks}
+        return max([bound, *(MEASURED_JOBS[h][0] for h in hosts if h in MEASURED_JOBS)])
     walls = [WALL_GUESS_S[t.measurement] for t in tasks]
     return sum(walls) if sequential else max(walls)
 
 
-def slurm_time(seconds: float) -> str:
+def slurm_time(seconds: float, *, measured: bool = False) -> str:
+    if measured:
+        return p2d.slurm_time(seconds)
     return _common.slurm_time(
         seconds, headroom=WALL_HEADROOM, slack_s=WALL_SLACK_S, round_s=WALL_ROUND_S
     )
 
 
-def mem_gb() -> int:
-    return next(step for step in MEM_STEPS_GB if step >= MEM_HEADROOM * LOCAL_PEAK_RSS_GB)
+def mem_gb(host_class: str | None = None) -> int:
+    """--mem: from the measured sacct MaxRSS (phase 2d's rule) when there is one, else from the
+    laptop gradient leg's peak."""
+    if host_class in MEASURED_JOBS:
+        peak_gib = MEASURED_JOBS[host_class][1] / 2**20
+        need = max(p2d.BATCH1_MEM_FLOOR_GB, p2d.MEM_HEADROOM * peak_gib)
+    else:
+        need = MEM_HEADROOM * LOCAL_PEAK_RSS_GB
+    return next(step for step in MEM_STEPS_GB if step >= need)
 
 
 # --------------------------------------------------------------------------- dataset preflight
@@ -184,17 +237,18 @@ def _campaign() -> _common.Campaign:
     )
 
 
-def _guesses(tasks: list[Task]) -> list[str]:
-    """The guessed WALL-BASIS rows, one per (gate cell, instrument): each leg its own guess."""
+def _basis_rows(tasks: list[Task], measured: bool) -> list[str]:
+    """The WALL-BASIS rows, one per (gate cell, instrument): each leg its own measured wall or
+    guess."""
     rows = []
     for t in tasks:
         rows += _common.wall_rows(
             [t],
             "ral_cpu" if t.host_class == "hpc_ral_cpu" else "a100",
-            WALL_GUESS_S[t.measurement],
-            measured=False,
+            None if measured else WALL_GUESS_S[t.measurement],
+            measured=measured,
             sequential=False,
-            basis=None,
+            basis=WALL_BASIS if measured else None,
         )
     return rows
 
@@ -202,9 +256,11 @@ def _guesses(tasks: list[Task]) -> list[str]:
 def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
     """One submit script. ``kind``: ``ral_cpu`` (array) or ``a100_job`` (legs in turn)."""
     sequential = kind == "a100_job"
+    measured = is_measured(tasks)
+    [host_class] = {t.host_class for t in tasks}
     bound = wall_bound_s(tasks, sequential=sequential)
-    time = slurm_time(bound)
-    mem = mem_gb()
+    time = slurm_time(bound, measured=measured)
+    mem = mem_gb(host_class if measured else None)
     header = [
         "#!/bin/bash -l",
         "#",
@@ -226,9 +282,19 @@ def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
         "# writes its row (runtime: also parity.json and fit.png) into the mirrored cell named by",
         "# --output-path under the gitignored output/mgh_p2/ scratch tree, never over results/.",
         "#",
-        f"# MEMORY. --mem={mem}gb: the first {'/'.join(map(str, MEM_STEPS_GB))} GB step at or above",
-        f"# {MEM_HEADROOM}x the laptop gradient leg's {LOCAL_PEAK_RSS_GB} GB peak RSS (no RAL measurement yet).",
     ]
+    if measured:
+        _, kib, job = MEASURED_JOBS[host_class]
+        header += [
+            f"# MEMORY. --mem={mem}gb: the next {'/'.join(map(str, MEM_STEPS_GB))} GB step at or above",
+            f"# {p2d.MEM_HEADROOM}x the measured sacct MaxRSS ({kib / 2**20:.1f} GiB, job {job}), "
+            f"at least {p2d.BATCH1_MEM_FLOOR_GB} GB.",
+        ]
+    else:
+        header += [
+            f"# MEMORY. --mem={mem}gb: the first {'/'.join(map(str, MEM_STEPS_GB))} GB step at or above",
+            f"# {MEM_HEADROOM}x the laptop gradient leg's {LOCAL_PEAK_RSS_GB} GB peak RSS (no RAL measurement yet).",
+        ]
     if kind == "ral_cpu":
         header += [
             "# One leg per array task on `ral` (CPU work never goes on `gpu`); JAX CPU legs get",
@@ -238,15 +304,28 @@ def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
         header += [
             "# One A100 job runs the hpc_a100 legs in turn (JAX_PLATFORMS=cuda,cpu).",
         ]
-    header += [
-        "#",
-        "# WALL-BASIS: nothing measured on RAL yet; every leg declares a guess (3x floor) from the",
-        f"# laptop --fast legs (module docstring). --time is {WALL_HEADROOM}x the submit's bound "
-        f"({bound} s,",
-        f"# {'the legs in turn' if sequential else 'the slowest leg'}) plus {WALL_SLACK_S // 60} min, "
-        f"rounded up to {WALL_ROUND_S // 60} min.",
-        *_guesses(tasks),
-    ]
+    span = (
+        "the legs in turn, or the job's sacct Elapsed if larger"
+        if sequential
+        else "the slowest leg"
+    )
+    if measured:
+        header += [
+            "#",
+            f"# WALL-BASIS: measured by job {MEASURED_JOBS[host_class][2]} (walls.tsv); --time is "
+            f"{p2d.WALL_HEADROOM}x the submit's",
+            f"# bound ({bound} s, {span}) plus {p2d.WALL_MIN_SLACK_S // 60} min, rounded up to "
+            f"{p2d.WALL_ROUND_S // 60} min.",
+        ]
+    else:
+        header += [
+            "#",
+            "# WALL-BASIS: nothing measured on RAL yet; every leg declares a guess (3x floor) from the",
+            f"# laptop --fast legs (module docstring). --time is {WALL_HEADROOM}x the submit's bound "
+            f"({bound} s,",
+            f"# {span}) plus {WALL_SLACK_S // 60} min, rounded up to {WALL_ROUND_S // 60} min.",
+        ]
+    header += _basis_rows(tasks, measured)
     job = f"mgh_{name.split('mgh_', 1)[1]}"
     sbatch = _common.sbatch_block(
         job,

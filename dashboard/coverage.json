@@ -1,5 +1,5 @@
 {
- "catalogue_generated_at": "2026-11-28T10:36:48Z",
+ "catalogue_generated_at": "2026-12-02T20:03:22Z",
  "catalogue_release_pin": "2026.10.25.1",
  "cells": [
   {
@@ -4537,7 +4537,7 @@
    "setup_cells": 116
   }
  },
- "release_pin_source": "newest record",
+ "release_pin_source": "envelope",
  "rules": {
   "current": "a current record on a reference host, at the standard size, whose release_pin is not behind the catalogue pin",
   "missing": "no record, or the current record is a size_fallback row (human ruling 2026-10-23: standard-size cells covered only by size_fallback rows are missing)",
@@ -4553,11 +4553,11 @@
  },
  "totals": {
   "current": 232,
-  "current_records_unplanned": 302,
+  "current_records_unplanned": 306,
   "missing": 0,
   "missing_size_fallback": 0,
   "planned_cells": 232,
-  "records_superseded": 945,
+  "records_superseded": 946,
   "stale": 0,
   "superseded": 0
  },
@@ -4599,6 +4599,7 @@
   "lifecycle/1ff4f937c6f29e68b213",
   "lifecycle/22c24ae6e2c83dc51d89",
   "lifecycle/24cb5455a840f767432d",
+  "lifecycle/278c435efa9a4a753753",
   "lifecycle/2790c5800540e06ba221",
   "lifecycle/284efdc05b70e06e060a",
   "lifecycle/2a53807c1b85c80c4198",
@@ -4679,6 +4680,7 @@
   "lifecycle/66443bc95778ae99c344",
   "lifecycle/6aec4c792b0b8a7fb243",
   "lifecycle/6c8e7b3e76f2c9faaac9",
+  "lifecycle/6d2b456d11073edd3c90",
   "lifecycle/6e7f6f4d600d1d9e8afa",
   "lifecycle/6e8bc9caec91f6c4bde8",
   "lifecycle/6f529b75ee24d00fe8c3",
@@ -4694,6 +4696,7 @@
   "lifecycle/7b265a01e433b6761dbb",
   "lifecycle/7cbb59805fb04b7ca122",
   "lifecycle/7d41dc73443543f2c89f",
+  "lifecycle/7d5a0a2b290861849341",
   "lifecycle/7dcf6e2d36385b569bb1",
   "lifecycle/7f75c2da526d2ba003fa",
   "lifecycle/7f8e9edbe2f8e40e0cb4",
@@ -4833,6 +4836,7 @@
   "lifecycle/e3fbaa69910cdaf37674",
   "lifecycle/e4bbdcea07590b40e1bc",
   "lifecycle/e4c513a140feff44983e",
+  "lifecycle/e4fb7386edc6a978bf4c",
   "lifecycle/e5e7ba9a7cd6308a8230",
   "lifecycle/e967e85df5db14e9fe9b",
   "lifecycle/ea33e28df6fac7b8db50",

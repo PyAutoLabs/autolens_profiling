@@ -106,6 +106,36 @@ def test_stale_is_a_pin_behind_the_catalogue_pin():
     assert cov["release_pin_source"] == "envelope" and only(cov)["state"] == "stale"
 
 
+def test_a_newer_release_record_leaves_the_declared_day_zero_pin_and_cells_current():
+    """autolens_profiling#540 (human decision 2026-12-02, option b): build_catalogue declares the
+    envelope release_pin as the day-zero tag, so a record measured on a newer release (an
+    unplanned experimental cell) keeps its own pin and the planned cells stay current."""
+    tag = lc.DAY_ZERO["tag"]
+    newer = record("new", pin="2026.12.1.1")
+    newer["likelihood"] = {"dataset_type": "multi_galaxy_hard", "variant": "mge"}
+    newer["class"] = "experimental"
+    doc = catalogue([record("a", pin=tag), newer])
+    assert cm.build(doc, DESIGNATIONS, HOLDS)["catalogue_release_pin"] == "2026.12.1.1"
+    doc["release_pin"] = tag
+    cov = cm.build(doc, DESIGNATIONS, HOLDS)
+    assert (cov["catalogue_release_pin"], cov["release_pin_source"]) == (tag, "envelope")
+    assert only(cov)["state"] == "current"
+
+
+def test_the_built_catalogue_declares_the_day_zero_pin():
+    doc = json.loads((REPO / "dashboard" / "catalogue.json").read_text())
+    assert doc["release_pin"] == lc.DAY_ZERO["tag"]
+    hard = [
+        r
+        for r in doc["records"]
+        if r["likelihood"]["dataset_type"] == "multi_galaxy_hard" and r["status"] == "current"
+    ]
+    assert hard and {r["release_pin"] for r in hard} == {"2026.12.1.1"}
+    assert {r["class"] for r in hard} == {"experimental"}
+    cov = cm.build(doc, DESIGNATIONS, HOLDS)
+    assert cov["totals"]["current"] == cov["totals"]["planned_cells"]
+
+
 def test_local_current_never_covers_a_cell():
     doc = catalogue([record("a", host="local_gpu")], planned=[cell(host="local_gpu")])
     assert only(cm.build(doc, DESIGNATIONS, HOLDS))["state"] == "superseded"

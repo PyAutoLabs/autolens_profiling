@@ -3,11 +3,11 @@
  "version": 1,
  "project": "autolens_profiling",
  "scope": "release-runtime",
- "generated_at": "2026-11-28T10:36:48Z",
- "evidence_updated_at": "2026-10-25T00:00:00Z",
+ "generated_at": "2026-12-02T20:03:22Z",
+ "evidence_updated_at": "2026-12-01T00:00:00Z",
  "evidence_updated_at_reason": null,
  "valid_until": null,
- "producer_revision": "6a027974162c3eb4bc6310bf192fcea07e38c411",
+ "producer_revision": "f27ac3a069be3abe605bb6e3b1fad6eece43cfb6",
  "comparison_policy": {
   "id": "runtime-drift-2x-1ms",
   "ratio": 2.0,
@@ -27,10 +27,10 @@
    "reason": "no declared cell matrix; the results/ scan is the inventory"
   },
   "observed": {
-   "series": 296,
-   "points": 406,
-   "releases": 7,
-   "cells": 68
+   "series": 298,
+   "points": 408,
+   "releases": 8,
+   "cells": 69
   },
   "excluded": [
    {
@@ -7524,6 +7524,42 @@
    },
    "evidence": {
     "path": "results/multi_galaxy/rectangular/hst/jax_gpu_sparse_fp64/hpc_a100/runtime.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "runtime:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.012513448018580675,
+    "vmap_per_call_s": 0.0011261422449024394,
+    "single_jit_block_mean_s": 0.01306563727557659
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "multi_galaxy_hard/mge/hst",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.12.1.1",
+    "release_date": "2026-12-01",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-2",
+    "job": "419756",
+    "loadavg": 4.65,
+    "has_provenance": true,
+    "qualified": true,
+    "reason": null
+   },
+   "evidence": {
+    "path": "results/multi_galaxy_hard/mge/hst/jax_gpu_dense_fp64/hpc_a100/runtime.json",
     "fragment": null
    }
   },
@@ -15293,6 +15329,41 @@
    }
   },
   {
+   "id": "breakdown:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.013855179399251938,
+    "vmap_per_call_s": null
+   },
+   "identity": {
+    "section": "breakdown",
+    "cell": "multi_galaxy_hard/mge/hst",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.12.1.1",
+    "release_date": "2026-12-01",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-2",
+    "job": "419756",
+    "loadavg": 2.17,
+    "has_provenance": true,
+    "qualified": true,
+    "reason": null
+   },
+   "evidence": {
+    "path": "results/multi_galaxy_hard/mge/hst/jax_gpu_dense_fp64/hpc_a100/breakdown.json",
+    "fragment": null
+   }
+  },
+  {
    "id": "breakdown:point_source_image/image_plane:simple:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
@@ -17657,6 +17728,20 @@
    ]
   },
   {
+   "comparison_key": "runtime:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
    "comparison_key": "runtime:point_source_image/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
@@ -19942,6 +20027,20 @@
   },
   {
    "comparison_key": "breakdown:multi_galaxy/rectangular:hst:jax_gpu_sparse_fp64:hpc_a100:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
+   "comparison_key": "breakdown:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",

@@ -87,9 +87,12 @@ def test_cpu_on_ral_and_gpu_with_gres():
     gpu = (ROOT / mgh.A100_SUBMIT).read_text()
     assert sbatch(gpu, "partition") == "gpu" and "#SBATCH --gres=gpu:1" in gpu
     assert sbatch(gpu, "array") is None and sbatch(gpu, "cpus-per-task") == "8"
-    for text in (cpu, gpu):
-        assert sbatch(text, "mem") == f"{mgh.mem_gb()}gb"
-        assert mgh.mem_gb() >= 3 * mgh.LOCAL_PEAK_RSS_GB
+    # CPU: unmeasured, 3x the laptop gradient peak. A100: phase 2d's rule on job 419756's MaxRSS.
+    assert sbatch(cpu, "mem") == f"{mgh.mem_gb()}gb"
+    assert mgh.mem_gb() >= 3 * mgh.LOCAL_PEAK_RSS_GB
+    _, kib, _ = mgh.MEASURED_JOBS["hpc_a100"]
+    assert sbatch(gpu, "mem") == f"{mgh.mem_gb('hpc_a100')}gb" == "16gb"
+    assert mgh.mem_gb("hpc_a100") >= max(16, 1.5 * kib / 2**20)
 
 
 def test_every_submit_passes_the_wall_gate_with_its_own_rows():
@@ -99,7 +102,15 @@ def test_every_submit_passes_the_wall_gate_with_its_own_rows():
         rows = check_submits.parse_basis_rows(text)
         cells, _ = check_submits.cells_run(text)
         assert {tuple(r["cell"].split("/")[:2]) for r in rows} == cells
-        assert all(r["source"] == "unmeasured" and float(r["headroom"]) >= 3.0 for r in rows)
+        if rel == mgh.A100_SUBMIT:  # measured by job 419756 (legs 0, 1, 2)
+            assert {r["source"] for r in rows} == {"measured-wall"}
+            assert {r["ref"] for r in rows} == {"419756_0", "419756_1", "419756_2"}
+            assert all(r["median"] == "included" for r in rows)
+            walls = [w for w, _ in mgh.MEASURED_WALLS.values()]
+            need = 1.25 * max(sum(walls), mgh.MEASURED_JOBS["hpc_a100"][0]) + 900
+            assert check_submits.parse_slurm_time(sbatch(text, "time")) >= need
+        else:  # the RAL CPU array (419755) has not landed: guesses at the 3x floor
+            assert all(r["source"] == "unmeasured" and float(r["headroom"]) >= 3.0 for r in rows)
 
 
 def test_pin_guard_scratch_tree_and_published_release():

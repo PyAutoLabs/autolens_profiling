@@ -15,6 +15,7 @@ Choose dataset → model → instrument → exact configuration. Imported eviden
 - [interferometer](interferometer/index.md)
 - [multi_dataset](multi_dataset/index.md)
 - [multi_galaxy](multi_galaxy/index.md)
+- [multi_galaxy_hard](multi_galaxy_hard/index.md)
 - [point_source_image](point_source_image/index.md)
 - [point_source_source](point_source_source/index.md)
 - [weak](weak/index.md)
