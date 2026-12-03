@@ -1,0 +1,4317 @@
+{
+ "case": "galaxy",
+ "oracle_parameters": {
+  "oracle_version": 1,
+  "accept_residual_arcsec": 1e-10,
+  "stability_tol_arcsec": 1e-06,
+  "calibration_tol_arcsec": 1e-06,
+  "fd_step_arcsec": 1e-05,
+  "newton_max_iter": 60,
+  "line_search_steps": 24,
+  "certify_newton_correction_arcsec": 5e-08,
+  "newton_floor_step_arcsec": 1e-13,
+  "dedup_tol_arcsec": 5e-07,
+  "refine_sigma_min": 0.3,
+  "refine_neighbour_spacing_h": 8.0,
+  "refine_factor": 16,
+  "refine_half_width_h": 6.0,
+  "refine_depth": 3,
+  "refine_max_boxes": 400,
+  "ray_tracing": "Tracer.traced_grid_2d_list_from (NumPy fp64), no triangle solver"
+ },
+ "problems": {
+  "galaxy/src000": {
+   "label": "galaxy/src000",
+   "beta": [
+    -0.08294951389620013,
+    0.2578460874399291
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.9405836787529959,
+      1.7489289532958283
+     ],
+     "magnification": 3.500552320353634,
+     "parity": 1,
+     "residual": 4.163336342344337e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.31474833378776435,
+      -1.3101286114797275
+     ],
+     "magnification": -4.019126317567126,
+     "parity": -1,
+     "residual": 4.163336342344337e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.2887833992611187e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9539202730011311,
+   "oracle_wall_s": 0.9539044830016792,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src001": {
+   "label": "galaxy/src001",
+   "beta": [
+    -0.21746997561174664,
+    0.6504698962814179
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.12159542965701162,
+      -0.9464177604703075
+     ],
+     "magnification": -1.6846292439457604,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.9864490501223133,
+      2.215490481658321
+     ],
+     "magnification": 2.447951559569502,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 3.3306690738754696e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.45221986199976527,
+   "oracle_wall_s": 0.4521915559998888,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src002": {
+   "label": "galaxy/src002",
+   "beta": [
+    0.09795808584193404,
+    -0.18735679693084603
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.05796844237719,
+      -1.6078510103472357
+     ],
+     "magnification": 3.711639762276227,
+     "parity": 1,
+     "residual": 5.003707553108401e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.35957689085637967,
+      1.3739370721709896
+     ],
+     "magnification": -5.231307817996719,
+     "parity": -1,
+     "residual": 7.473417450352271e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 9.820925191391734e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 2.032798552998429,
+   "oracle_wall_s": 2.0327820899983635,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 12,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src003": {
+   "label": "galaxy/src003",
+   "beta": [
+    0.8875645279585599,
+    -1.3831444503364902
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.8199602900010168,
+      -2.90993772849517
+     ],
+     "magnification": 1.7005562387527735,
+     "parity": 1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 6.280369834735101e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.19334010200327612,
+   "oracle_wall_s": 0.19332517799921334,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src004": {
+   "label": "galaxy/src004",
+   "beta": [
+    0.048359221537517545,
+    0.27647949766202096
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.5985793580282736,
+      -1.1109844247934264
+     ],
+     "magnification": -2.4500761050924242,
+     "parity": -1,
+     "residual": 1.2118257228641695e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.5107202248031573,
+      1.8904331641396204
+     ],
+     "magnification": 4.05234043810126,
+     "parity": 1,
+     "residual": 1.2118257228641695e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.1102230246251565e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5669356359976518,
+   "oracle_wall_s": 0.5669182090023241,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src005": {
+   "label": "galaxy/src005",
+   "beta": [
+    -0.3722134409687479,
+    -1.5232302283081833
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.3114702906362209,
+      -3.22660770988179
+     ],
+     "magnification": 2.0063146067810185,
+     "parity": 1,
+     "residual": 2.7755575615628914e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 8.326672684688674e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.16213644100207603,
+   "oracle_wall_s": 0.1621200730005512,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src006": {
+   "label": "galaxy/src006",
+   "beta": [
+    -0.2110967068921817,
+    0.05198447070518184
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.2547338732719742,
+      0.39375552760107907
+     ],
+     "magnification": -3.478638823927208,
+     "parity": -1,
+     "residual": 9.020562075079397e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.4948738123866816,
+      1.1237431905865143
+     ],
+     "magnification": 4.049816247055723,
+     "parity": 1,
+     "residual": 3.1835838817813215e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 3.1401849173675503e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5304600370000117,
+   "oracle_wall_s": 0.5304480979975779,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src007": {
+   "label": "galaxy/src007",
+   "beta": [
+    0.2865037369906575,
+    -0.9525042987396368
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.10330731422719508,
+      0.6186358293677686
+     ],
+     "magnification": -0.7145881997890765,
+     "parity": -1,
+     "residual": 1.2412670766236366e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.9993024256828948,
+      -2.5627979956979434
+     ],
+     "magnification": 2.1093883381822685,
+     "parity": 1,
+     "residual": 2.2887833992611187e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.551115123125783e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.18772599099975196,
+   "oracle_wall_s": 0.18771539999943343,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src008": {
+   "label": "galaxy/src008",
+   "beta": [
+    0.07926615893291265,
+    -0.11371279689791164
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.0735767456403793,
+      1.1163875953638633
+     ],
+     "magnification": 10.17819571911245,
+     "parity": 1,
+     "residual": 5.721958498152797e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5953931192768671,
+      1.3462827690203556
+     ],
+     "magnification": -5.216084843252191,
+     "parity": -1,
+     "residual": 5.721958498152797e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.103618933594147,
+      -1.479780132877461
+     ],
+     "magnification": 4.14622815198376,
+     "parity": 1,
+     "residual": 5.721958498152797e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.4187763484691513,
+      -0.30282245149454323
+     ],
+     "magnification": -6.992372145482389,
+     "parity": -1,
+     "residual": 2.0816681711721685e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 1.6011864169946884e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7590568490013538,
+   "oracle_wall_s": 0.7590440429994487,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src009": {
+   "label": "galaxy/src009",
+   "beta": [
+    0.8123575121947879,
+    -0.0629753631580882
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.7553453560426664,
+      -0.05982497075221357
+     ],
+     "magnification": -0.8939044399684157,
+     "parity": -1,
+     "residual": 8.326672684688674e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.2670129355331454,
+      -0.7017551530586226
+     ],
+     "magnification": 2.658737512663964,
+     "parity": 1,
+     "residual": 2.2591401799415137e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.551115123125783e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.3013978140006657,
+   "oracle_wall_s": 0.30138366099708946,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src010": {
+   "label": "galaxy/src010",
+   "beta": [
+    0.3219928694906826,
+    -0.06228091504732232
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.1906473310953813,
+      -0.24814742819463131
+     ],
+     "magnification": -2.768348866215573,
+     "parity": -1,
+     "residual": 1.3877787807814457e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.6702703800085414,
+      -1.0218841495360371
+     ],
+     "magnification": 3.6537725115430444,
+     "parity": 1,
+     "residual": 4.163336342344337e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.551115123125783e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.6647408130011172,
+   "oracle_wall_s": 0.6647225199994864,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src011": {
+   "label": "galaxy/src011",
+   "beta": [
+    -0.1519177945429456,
+    1.249054723976876
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.6781769072899287,
+      2.9341894392657153
+     ],
+     "magnification": 1.9802696061890381,
+     "parity": 1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.008284121937871305,
+      -0.32611819654384544
+     ],
+     "magnification": -0.2641430563889249,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.639709341020816e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.285174520999135,
+   "oracle_wall_s": 0.2851563259973773,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src012": {
+   "label": "galaxy/src012",
+   "beta": [
+    -0.36662722526175845,
+    -0.05856418021922559
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.0449173652008374,
+      0.45985459935335743
+     ],
+     "magnification": -1.9355484053646634,
+     "parity": -1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.8451767875649945,
+      0.5327986261257317
+     ],
+     "magnification": 4.4046292228144965,
+     "parity": 1,
+     "residual": 1.1188630228279524e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 3.3306690738754696e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5318008510002983,
+   "oracle_wall_s": 0.5317834269990271,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src013": {
+   "label": "galaxy/src013",
+   "beta": [
+    1.3100099348228853,
+    -0.2234730970425237
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      2.737056714143167,
+      -0.9203112592648531
+     ],
+     "magnification": 2.04493834259166,
+     "parity": 1,
+     "residual": 2.237726045655905e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.2823125467221242,
+      0.026184652649427455
+     ],
+     "magnification": -0.22560996811355016,
+     "parity": -1,
+     "residual": 2.3714374201337736e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.280369834735101e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.21741423999992548,
+   "oracle_wall_s": 0.21740095499990275,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src014": {
+   "label": "galaxy/src014",
+   "beta": [
+    -0.02850498111560918,
+    0.1490488155239487
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.6740069779101499,
+      -1.2392174978610726
+     ],
+     "magnification": -3.8338192625313727,
+     "parity": -1,
+     "residual": 2.8609792490763984e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.449820459645109,
+      -0.4878780792143186
+     ],
+     "magnification": 25.996413804760348,
+     "parity": 1,
+     "residual": 1.0772060116306953e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.508636555125695,
+      -0.028274303379527275
+     ],
+     "magnification": -24.27484980714535,
+     "parity": -1,
+     "residual": 1.303699802838727e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.9033459688191268,
+      1.6221991304568273
+     ],
+     "magnification": 4.209715686751721,
+     "parity": 1,
+     "residual": 1.944128986425528e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 4.111294638065033e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.8512455490017601,
+   "oracle_wall_s": 0.8512306270022236,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src015": {
+   "label": "galaxy/src015",
+   "beta": [
+    0.8634524722629473,
+    0.9687221725635533
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.1465538988772736,
+      -0.1712718188331621
+     ],
+     "magnification": -0.14256199419908686,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.6118683248448402,
+      2.267492790008381
+     ],
+     "magnification": 2.8544886884949006,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.1777020879999327,
+   "oracle_wall_s": 0.17768755099677946,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src016": {
+   "label": "galaxy/src016",
+   "beta": [
+    -0.2947596642624772,
+    0.04988619903719552
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.6414187093592698,
+      1.0126983676891388
+     ],
+     "magnification": 3.8023278799382307,
+     "parity": 1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.1999444562321202,
+      0.3062502166619221
+     ],
+     "magnification": -2.852369137581443,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.7755575615628914e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5120330060017295,
+   "oracle_wall_s": 0.5120214540002053,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src017": {
+   "label": "galaxy/src017",
+   "beta": [
+    -0.7022941012570465,
+    1.2276243306987382
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.09166572364600688,
+      -0.19029782077429647
+     ],
+     "magnification": -0.17464570603151075,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.5962643370272334,
+      2.767846459971
+     ],
+     "magnification": 1.7978531309425474,
+     "parity": 1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.16081182800189708,
+   "oracle_wall_s": 0.1608008540024457,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src018": {
+   "label": "galaxy/src018",
+   "beta": [
+    -0.013459813994953803,
+    -0.07412240994975197
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.2869705668517306,
+      1.0080134158260954
+     ],
+     "magnification": 7.128134238507789,
+     "parity": 1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.9332665218654012,
+      1.0849813668091477
+     ],
+     "magnification": -3.7697428899682213,
+     "parity": -1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.3138811447972853,
+      -0.7725153715823716
+     ],
+     "magnification": -6.245147876607265,
+     "parity": -1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.8683248035932868,
+      -1.537661098077788
+     ],
+     "magnification": 5.02475227495949,
+     "parity": 1,
+     "residual": 8.612688053928903e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 1.336885555457667e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7156329839999671,
+   "oracle_wall_s": 0.7156211420006002,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src019": {
+   "label": "galaxy/src019",
+   "beta": [
+    0.467440574020593,
+    1.131524993309151
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.1280425835115307,
+      -0.27828675163729133
+     ],
+     "magnification": -0.21142707360721502,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.606536304490169,
+      2.771688952203626
+     ],
+     "magnification": 2.449000444268518,
+     "parity": 1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.1467250290006632,
+   "oracle_wall_s": 0.14671318700129632,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src020": {
+   "label": "galaxy/src020",
+   "beta": [
+    -0.24231056026732684,
+    0.18224836909600906
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.3961850730870407,
+      1.430211842575127
+     ],
+     "magnification": 3.3290886723192976,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.2891334494841975,
+      -0.2308571901177335
+     ],
+     "magnification": -6.384056268841515,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.47458501200162573,
+   "oracle_wall_s": 0.47457432599912863,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src021": {
+   "label": "galaxy/src021",
+   "beta": [
+    1.3881772906052576,
+    -0.08819006588306072
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.21287106673735523,
+      -0.003415716171957699
+     ],
+     "magnification": -0.1557746463089636,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.842852638634794,
+      -0.6218384803481877
+     ],
+     "magnification": 2.0754291590487153,
+     "parity": 1,
+     "residual": 2.2887833992611187e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.20337441900119302,
+   "oracle_wall_s": 0.20336421400133986,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src022": {
+   "label": "galaxy/src022",
+   "beta": [
+    -0.02068960906953062,
+    -0.3463549199263354
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.45645959969196015,
+      1.1291399580667856
+     ],
+     "magnification": -2.3229519441055,
+     "parity": -1,
+     "residual": 1.734723475976807e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5594037291699634,
+      -1.9592703558951305
+     ],
+     "magnification": 3.5946254695872994,
+     "parity": 1,
+     "residual": 7.28583859910259e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.1322097734007351e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4128234320014599,
+   "oracle_wall_s": 0.41278839000005974,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src023": {
+   "label": "galaxy/src023",
+   "beta": [
+    -1.29091704136586,
+    0.024581200054345023
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.3014979149485737,
+      0.0215639283029836
+     ],
+     "magnification": -0.23276166972609874,
+     "parity": -1,
+     "residual": 3.469446951953614e-18,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.756705995339286,
+      0.4963269080518059
+     ],
+     "magnification": 2.1857729410899824,
+     "parity": 1,
+     "residual": 2.359479019930958e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.551115123125783e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.16594654499931494,
+   "oracle_wall_s": 0.1659368220025499,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src024": {
+   "label": "galaxy/src024",
+   "beta": [
+    -0.13190027020284192,
+    0.06169011238937733
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.44939773116480103,
+      -1.4844679399407827
+     ],
+     "magnification": -9.864508390310743,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.4987437784764306,
+      -1.5080428510884474
+     ],
+     "magnification": 12.075267967394485,
+     "parity": 1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.3157125637402485,
+      1.2681655529084659
+     ],
+     "magnification": 4.262594501358139,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.304152605082641,
+      0.47895665715471963
+     ],
+     "magnification": -4.322836178873904,
+     "parity": -1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 7.771561172376096e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.51641046900113,
+   "oracle_wall_s": 0.5164012259992887,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src025": {
+   "label": "galaxy/src025",
+   "beta": [
+    -1.4528121710294986,
+    0.34490040277531975
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.13029583014859875,
+      -0.023361028310836935
+     ],
+     "magnification": -0.09603836760383966,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.8553028624813703,
+      1.1232810297246905
+     ],
+     "magnification": 1.9111602096948743,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.734723475976807e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.14835197999855154,
+   "oracle_wall_s": 0.14834235200032708,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src026": {
+   "label": "galaxy/src026",
+   "beta": [
+    -0.15684079992969147,
+    0.05354909635024868
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.383754703451353,
+      1.20621407409694
+     ],
+     "magnification": 4.228014554789213,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.2818888701583375,
+      0.4675752730598394
+     ],
+     "magnification": -3.9511708720497998,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 9.155133597044475e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.07956960500087,
+   "oracle_wall_s": 1.0795582450009533,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 10,
+    "fine": 12
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src027": {
+   "label": "galaxy/src027",
+   "beta": [
+    0.38738432718755744,
+    0.688649811627168
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.39053576360322606,
+      -0.6186337566983824
+     ],
+     "magnification": -0.6904011935452103,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.6329543203249962,
+      2.2803739128643534
+     ],
+     "magnification": 3.556951026520477,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 0.0,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.2163315949983371,
+   "oracle_wall_s": 0.21632129399949918,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src028": {
+   "label": "galaxy/src028",
+   "beta": [
+    -0.26796948049760555,
+    0.22534814556296548
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.1964406325638213,
+      -0.47481610807116204
+     ],
+     "magnification": -7.625016254823107,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.4016396247043883,
+      1.4978465405685424
+     ],
+     "magnification": 3.140672384670621,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 0.0,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.34430701800010866,
+   "oracle_wall_s": 0.344297681000171,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src029": {
+   "label": "galaxy/src029",
+   "beta": [
+    0.29694621503588636,
+    -1.6649423927658378
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.8630481436299979,
+      -3.3685578274905357
+     ],
+     "magnification": 1.7448122289972157,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 1.1102230246251565e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.11122648799937451,
+   "oracle_wall_s": 0.11121753500265186,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src030": {
+   "label": "galaxy/src030",
+   "beta": [
+    0.00882864013953349,
+    0.19800134838856043
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.7203002807672908,
+      1.7484599594119978
+     ],
+     "magnification": 4.1845422118341515,
+     "parity": 1,
+     "residual": 1.2188824373837152e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.660356294706146,
+      -1.1758439222263548
+     ],
+     "magnification": -3.1124867337391735,
+     "parity": -1,
+     "residual": 1.2188824373837152e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 9.930136612989092e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.335300542999903,
+   "oracle_wall_s": 0.3352912050031591,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src031": {
+   "label": "galaxy/src031",
+   "beta": [
+    -1.4256979080945729,
+    -0.27280778699707986
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.12258492475483887,
+      0.034016112773403426
+     ],
+     "magnification": -0.08210607561945749,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.8841727474903758,
+      -0.1952045021214896
+     ],
+     "magnification": 2.253932523354463,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.5018537765542006e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.14222597800107906,
+   "oracle_wall_s": 0.1422163509996608,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src032": {
+   "label": "galaxy/src032",
+   "beta": [
+    0.33916160596599726,
+    -0.06885538296830468
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.1819289665322352,
+      -0.2172938996815045
+     ],
+     "magnification": -2.7024294069038537,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.6895954600770444,
+      -1.0241340396372351
+     ],
+     "magnification": 3.5739296311097393,
+     "parity": 1,
+     "residual": 7.850462293418876e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.978733960281817e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.3545686539982853,
+   "oracle_wall_s": 0.3545576790020277,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src033": {
+   "label": "galaxy/src033",
+   "beta": [
+    -0.6434540993266482,
+    -0.5368806294357502
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.6790037598006577,
+      -1.562469050590215
+     ],
+     "magnification": 4.751746918756579,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.49881955247371756,
+      0.45294045666822885
+     ],
+     "magnification": -0.5960094336334274,
+     "parity": -1,
+     "residual": 3.1401849173675503e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.280369834735101e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.2058690049998404,
+   "oracle_wall_s": 0.2058586089988239,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src034": {
+   "label": "galaxy/src034",
+   "beta": [
+    -0.07686973892324948,
+    0.33089080922021086
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.8581913468651201,
+      1.867242162785525
+     ],
+     "magnification": 3.291384408090249,
+     "parity": 1,
+     "residual": 1.1857187100668868e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.2531259283760103,
+      -1.2492716876955665
+     ],
+     "magnification": -3.2531365820493043,
+     "parity": -1,
+     "residual": 1.3092278833360675e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.3570580420018814,
+   "oracle_wall_s": 0.3570480310008861,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src035": {
+   "label": "galaxy/src035",
+   "beta": [
+    0.07816474413504422,
+    -0.6964659075632056
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.07245539071221055,
+      0.9001220305988329
+     ],
+     "magnification": -1.2761300254380556,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.6621877408938996,
+      -2.331684577823362
+     ],
+     "magnification": 2.547688048343427,
+     "parity": 1,
+     "residual": 2.2591401799415137e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 7.108895957933346e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.23428488699937589,
+   "oracle_wall_s": 0.23427468199952273,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src036": {
+   "label": "galaxy/src036",
+   "beta": [
+    0.16714345676657952,
+    -0.3167220964869036
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.09734548707791,
+      -1.7672205809264425
+     ],
+     "magnification": 3.1025620050669906,
+     "parity": 1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.09365651744003906,
+      1.3063660083894018
+     ],
+     "magnification": -5.571484767119447,
+     "parity": -1,
+     "residual": 1.4946834900704541e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.2490009027033011e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.38213323000309174,
+   "oracle_wall_s": 0.3821228329979931,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src037": {
+   "label": "galaxy/src037",
+   "beta": [
+    0.21257973876770941,
+    1.3705480457337147
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.0217044568468655,
+      3.083163976303978
+     ],
+     "magnification": 2.057812766217233,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.034164301294019324,
+      -0.1558747532780525
+     ],
+     "magnification": -0.10566471930066326,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.5612511283791264e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.13630294000176946,
+   "oracle_wall_s": 0.13628821300153504,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src038": {
+   "label": "galaxy/src038",
+   "beta": [
+    -0.15123766408641726,
+    0.27140716638059004
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.1020556328716145,
+      1.7045061065403149
+     ],
+     "magnification": 3.261349298483933,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.009566398363665669,
+      -1.3557774578984576
+     ],
+     "magnification": -6.2481684235434996,
+     "parity": -1,
+     "residual": 1.5700924586837752e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.002333972561917e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4410558380004659,
+   "oracle_wall_s": 0.44104476799839176,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src039": {
+   "label": "galaxy/src039",
+   "beta": [
+    -1.082209643018046,
+    1.2356452028455072
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -2.1300027130326398,
+      2.6611937761539295
+     ],
+     "magnification": 1.7005509182587288,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 0.0,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.14544906300216098,
+   "oracle_wall_s": 0.1454375120010809,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src040": {
+   "label": "galaxy/src040",
+   "beta": [
+    0.3075424487549602,
+    0.008596797548301935
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.7253740257164136,
+      -0.7926829933065631
+     ],
+     "magnification": 4.188518474207995,
+     "parity": 1,
+     "residual": 1.1857187100668868e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.130027548764272,
+      -0.43435442787594175
+     ],
+     "magnification": -2.3983666226118725,
+     "parity": -1,
+     "residual": 1.4752290795525882e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.47545209131181e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.40499916200133157,
+   "oracle_wall_s": 0.4049891510003363,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src041": {
+   "label": "galaxy/src041",
+   "beta": [
+    1.5378899643423722,
+    0.3776592619945113
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      2.9737986838387425,
+      0.41803865354850733
+     ],
+     "magnification": 2.1972272794008796,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 5.551115123125783e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.14216762099749758,
+   "oracle_wall_s": 0.14215684000009787,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src042": {
+   "label": "galaxy/src042",
+   "beta": [
+    0.13253502005752824,
+    0.31873274775617133
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.641050924167714,
+      -0.9871366865646533
+     ],
+     "magnification": -1.9040005104771407,
+     "parity": -1,
+     "residual": 8.326672684688674e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.15995606897771816,
+      1.9761616016129346
+     ],
+     "magnification": 4.512193370746047,
+     "parity": 1,
+     "residual": 1.2412670766236366e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.38378239159465e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.39453990499896463,
+   "oracle_wall_s": 0.3945299900005921,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src043": {
+   "label": "galaxy/src043",
+   "beta": [
+    1.410081428023168,
+    0.8398230310811652
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      2.624765722380348,
+      1.5324396525025885
+     ],
+     "magnification": 2.3991859796308876,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 6.661338147750939e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.1720684190004249,
+   "oracle_wall_s": 0.1720569630015234,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src044": {
+   "label": "galaxy/src044",
+   "beta": [
+    0.21180187313307752,
+    -0.09441430542758353
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.303433831638341,
+      -0.2358727883653144
+     ],
+     "magnification": -4.124382413032649,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.4399846267748984,
+      -1.247566018417985
+     ],
+     "magnification": 3.7856427655403406,
+     "parity": 1,
+     "residual": 2.3714374201337736e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.661338147750939e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4871735290034849,
+   "oracle_wall_s": 0.4871633250004379,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src045": {
+   "label": "galaxy/src045",
+   "beta": [
+    1.3532222001967407,
+    0.6516727559041675
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.045497718047362,
+      -0.025847659730125882
+     ],
+     "magnification": -0.030658116191286527,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.6710386853069377,
+      1.1369332283673494
+     ],
+     "magnification": 2.4820504602639692,
+     "parity": 1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.15394578999985242,
+   "oracle_wall_s": 0.1539343340009509,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src046": {
+   "label": "galaxy/src046",
+   "beta": [
+    0.00872012059787982,
+    0.23816773780510267
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.5897844265793101,
+      -1.1772416158528383
+     ],
+     "magnification": -2.911953098449592,
+     "parity": -1,
+     "residual": 9.020562075079397e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.6810111673957058,
+      1.8073988718695826
+     ],
+     "magnification": 3.9855549105575165,
+     "parity": 1,
+     "residual": 1.1295700899707568e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 0.0,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5134684760014352,
+   "oracle_wall_s": 0.5134557689998474,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src047": {
+   "label": "galaxy/src047",
+   "beta": [
+    0.4397903381784675,
+    -0.8143252256589104
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.27310442561780507,
+      0.6714385166912161
+     ],
+     "magnification": -1.0189644119516759,
+     "parity": -1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.3278455255490063,
+      -2.3280261036393717
+     ],
+     "magnification": 2.12170400796491,
+     "parity": 1,
+     "residual": 3.554447978966673e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.661338147750939e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.20770211199851474,
+   "oracle_wall_s": 0.20769056000062847,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src048": {
+   "label": "galaxy/src048",
+   "beta": [
+    -0.09147961322720893,
+    -0.08254924831891733
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.4933362413786007,
+      0.765505333525857
+     ],
+     "magnification": 6.912298436414454,
+     "parity": 1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.0049528304765,
+      0.922629886394528
+     ],
+     "magnification": -3.0804571359982615,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.2266713751925094,
+      -1.0258288510952975
+     ],
+     "magnification": -7.855404423124587,
+     "parity": -1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5058326625029641,
+      -1.6727298977221778
+     ],
+     "magnification": 6.184271558268199,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 3.1401849173675503e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5669407220011635,
+   "oracle_wall_s": 0.5669295560001046,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src049": {
+   "label": "galaxy/src049",
+   "beta": [
+    -1.1007638045846735,
+    -0.1722605031707272
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.433125420457435,
+      0.11616792106900928
+     ],
+     "magnification": -0.36575492045604996,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.5841324782924455,
+      0.02128289186738496
+     ],
+     "magnification": 2.569792882599954,
+     "parity": 1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.200468367758596e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.1709337569991476,
+   "oracle_wall_s": 0.17092085699914605,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src050": {
+   "label": "galaxy/src050",
+   "beta": [
+    0.12821209446561657,
+    -0.27800670183389165
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.0392053072146659,
+      -1.7382593241563922
+     ],
+     "magnification": 3.301220543689659,
+     "parity": 1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.10908895130157066,
+      1.3393127244879388
+     ],
+     "magnification": -4.998082367517668,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.967448757360216e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4479031810005836,
+   "oracle_wall_s": 0.4478911469996092,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src051": {
+   "label": "galaxy/src051",
+   "beta": [
+    -1.241682934770253,
+    -1.1350591381000195
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -2.164787092745679,
+      -2.249105735726594
+     ],
+     "magnification": 2.392245054676448,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 0.0,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.13660886700017727,
+   "oracle_wall_s": 0.13659500499852584,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src052": {
+   "label": "galaxy/src052",
+   "beta": [
+    0.28567098875270297,
+    -0.185843869182718
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.4758414699407854,
+      -1.392159255961722
+     ],
+     "magnification": 3.225479626003981,
+     "parity": 1,
+     "residual": 1.6653345369377348e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.2494884522345042,
+      0.21192702186419604
+     ],
+     "magnification": -5.062404499369916,
+     "parity": -1,
+     "residual": 1.7554167342883506e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.280369834735101e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4955515620022197,
+   "oracle_wall_s": 0.4955410700022185,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src053": {
+   "label": "galaxy/src053",
+   "beta": [
+    1.2568216084942,
+    0.44094847267734666
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.2047001824437564,
+      -0.09122817781148371
+     ],
+     "magnification": -0.14883329464992165,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.6705913742449616,
+      0.658206432238764
+     ],
+     "magnification": 2.5564396794821196,
+     "parity": 1,
+     "residual": 2.2887833992611187e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.15633168899876182,
+   "oracle_wall_s": 0.1563200409982528,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src054": {
+   "label": "galaxy/src054",
+   "beta": [
+    0.37753006986222143,
+    0.016103294113020233
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.8238660550000203,
+      -0.6969609113702334
+     ],
+     "magnification": 3.9769778895536674,
+     "parity": 1,
+     "residual": 5.815852873680767e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.082251096462933,
+      -0.37596066141502743
+     ],
+     "magnification": -2.053661456896611,
+     "parity": -1,
+     "residual": 1.0888758524337804e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.996003610813204e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4824544830007653,
+   "oracle_wall_s": 0.4824423550016945,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src055": {
+   "label": "galaxy/src055",
+   "beta": [
+    0.4063345936270562,
+    0.8204091438072395
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.2986383705549473,
+      -0.5330346762258918
+     ],
+     "magnification": -0.5230593401699561,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.600547235655758,
+      2.43344223990944
+     ],
+     "magnification": 3.067307242619443,
+     "parity": 1,
+     "residual": 3.7238012298709097e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.661338147750939e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.2213678210027865,
+   "oracle_wall_s": 0.221352995999041,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src056": {
+   "label": "galaxy/src056",
+   "beta": [
+    -0.19158021522021443,
+    0.01583920282619913
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.210545272095194,
+      0.5305847393682077
+     ],
+     "magnification": -3.2249003997973755,
+     "parity": -1,
+     "residual": 9.106885210113025e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.5094746766202722,
+      1.0308909220759788
+     ],
+     "magnification": 4.41624641232463,
+     "parity": 1,
+     "residual": 1.958010289948917e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 3.3306690738754696e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5179405080016295,
+   "oracle_wall_s": 0.5179284749974613,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src057": {
+   "label": "galaxy/src057",
+   "beta": [
+    1.0914123476822246,
+    1.042161833622155
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.015387572360746997,
+      -0.01575455278751511
+     ],
+     "magnification": -0.012344666362674894,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.9841716852856681,
+      2.1971939703134358
+     ],
+     "magnification": 2.587840073774108,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.13997145900066243,
+   "oracle_wall_s": 0.13995769300163374,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src058": {
+   "label": "galaxy/src058",
+   "beta": [
+    0.11069741279507245,
+    -0.20414856152851377
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.2717641532575293,
+      1.384239486771533
+     ],
+     "magnification": -5.563428676209891,
+     "parity": -1,
+     "residual": 8.777083671441753e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.0719503013273717,
+      -1.6249778757518223
+     ],
+     "magnification": 3.6009802419184855,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.2959208739370123e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.42343104500105255,
+   "oracle_wall_s": 0.42342074399857665,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  },
+  "galaxy/src059": {
+   "label": "galaxy/src059",
+   "beta": [
+    0.40270619164645705,
+    -1.416941841416799
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.023426510238828867,
+      0.11813245718424993
+     ],
+     "magnification": -0.08780708416656674,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.0771378789247064,
+      -3.073534481144043
+     ],
+     "magnification": 1.8100799077836582,
+     "parity": 1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.13665462999779265,
+   "oracle_wall_s": 0.13664596699891263,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699
+   }
+  }
+ }
+}

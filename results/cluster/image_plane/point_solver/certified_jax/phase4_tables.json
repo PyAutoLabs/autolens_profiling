@@ -1,0 +1,816 @@
+{
+ "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+ "rm": "K128_s0.01_ck_kn32_cc32_sr4_cr256_mf0.1_p4rm",
+ "ref": "K128_s0.01_ck_kn32_cc32_sr4_cr256_mf0.1",
+ "grid": {
+  "galaxy": {
+   "acc": 60,
+   "roots": 118,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 4,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 18,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "galaxy_subhalo": {
+   "acc": 60,
+   "roots": 172,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 14,
+   "fa": 4,
+   "fl": 14,
+   "fl3": 14,
+   "flrm": 14,
+   "peak": 26,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "simple": {
+   "acc": 82,
+   "roots": 240,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 38,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "viz_cluster": {
+   "acc": 22,
+   "roots": 77,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 25,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "pandora": {
+   "acc": 21,
+   "roots": 90,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 3,
+   "fa": 0,
+   "fl": 3,
+   "fl3": 3,
+   "flrm": 3,
+   "peak": 64,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "field_edge": {
+   "acc": 40,
+   "roots": 152,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 16,
+   "lost_outside": 8,
+   "refused": 0
+  },
+  "galaxy_fresh": {
+   "acc": 150,
+   "roots": 310,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 6,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 17,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "galaxy_subhalo_fresh": {
+   "acc": 150,
+   "roots": 454,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 24,
+   "fa": 9,
+   "fl": 24,
+   "fl3": 24,
+   "flrm": 24,
+   "peak": 27,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "high_mag_pandora": {
+   "acc": 8,
+   "roots": 54,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 1,
+   "fa": 0,
+   "fl": 1,
+   "fl3": 1,
+   "flrm": 1,
+   "peak": 80,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "high_mag_viz": {
+   "acc": 30,
+   "roots": 81,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 47,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "member_size": {
+   "acc": 120,
+   "roots": 651,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 23,
+   "fa": 1,
+   "fl": 23,
+   "fl3": 23,
+   "flrm": 23,
+   "peak": 38,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "member_sweep": {
+   "acc": 147,
+   "roots": 833,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 16,
+   "fa": 0,
+   "fl": 16,
+   "fl3": 16,
+   "flrm": 16,
+   "peak": 30,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "open_fold_cluster": {
+   "acc": 216,
+   "roots": 672,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 8,
+   "fa": 0,
+   "fl": 8,
+   "fl3": 8,
+   "flrm": 8,
+   "peak": 79,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "open_fold_galaxy": {
+   "acc": 216,
+   "roots": 520,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 18,
+   "fa": 0,
+   "fl": 18,
+   "fl3": 18,
+   "flrm": 18,
+   "peak": 41,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "simple_fresh": {
+   "acc": 40,
+   "roots": 122,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 44,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "smooth_control": {
+   "acc": 60,
+   "roots": 130,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 16,
+   "lost_outside": 0,
+   "refused": 0
+  },
+  "two_plane": {
+   "acc": 0,
+   "roots": 0,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 0,
+   "lost_outside": 0,
+   "refused": 30
+  },
+  "viz_cluster_fresh": {
+   "acc": 20,
+   "roots": 70,
+   "lost": 0,
+   "sil": 0,
+   "sp": 0,
+   "du": 0,
+   "so": 0,
+   "no": 0,
+   "co": 0,
+   "un": 0,
+   "fa": 0,
+   "fl": 0,
+   "fl3": 0,
+   "flrm": 0,
+   "peak": 27,
+   "lost_outside": 0,
+   "refused": 0
+  }
+ },
+ "wild": {
+  "wild_galaxy": {
+   "problems": 1200,
+   "search_overflow": 0,
+   "newton_overflow": 0,
+   "cut_overflow": 1,
+   "unresolved": 28,
+   "faint": 47,
+   "flagged": 29,
+   "compare": {
+    "set": "wild_galaxy",
+    "problems": 240,
+    "missing": 0,
+    "numpy_roots": 484,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 29,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "flagged_in_sample": 29,
+    "pyautogalaxy": "bf4d9552"
+   },
+   "flagged_p3": 45,
+   "flagged_rm": 45
+  },
+  "wild_cluster": {
+   "problems": 400,
+   "search_overflow": 0,
+   "newton_overflow": 0,
+   "cut_overflow": 0,
+   "unresolved": 0,
+   "faint": 0,
+   "flagged": 0,
+   "compare": {
+    "set": "wild_cluster",
+    "problems": 150,
+    "missing": 0,
+    "numpy_roots": 472,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 0,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "flagged_in_sample": 0,
+    "pyautogalaxy": "bf4d9552"
+   },
+   "flagged_p3": 0,
+   "flagged_rm": 0
+  },
+  "wild_pandora": {
+   "problems": 700,
+   "search_overflow": 0,
+   "newton_overflow": 0,
+   "cut_overflow": 0,
+   "unresolved": 35,
+   "faint": 24,
+   "flagged": 35,
+   "compare": {
+    "set": "wild_pandora",
+    "problems": 205,
+    "missing": 0,
+    "numpy_roots": 588,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 35,
+    "numpy_unresolved_problems": 2,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "flagged_in_sample": 35,
+    "pyautogalaxy": "bf4d9552"
+   },
+   "flagged_p3": 35,
+   "flagged_rm": 35
+  },
+  "wild_galaxy_p4": {
+   "problems": 600,
+   "search_overflow": 0,
+   "newton_overflow": 0,
+   "cut_overflow": 0,
+   "unresolved": 16,
+   "faint": 20,
+   "flagged": 16,
+   "compare": {
+    "set": "wild_galaxy_p4",
+    "problems": 166,
+    "missing": 0,
+    "numpy_roots": 356,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 16,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "flagged_in_sample": 16,
+    "pyautogalaxy": "bf4d9552"
+   },
+   "flagged_p3": null,
+   "flagged_rm": null
+  },
+  "wild_cluster_p4": {
+   "problems": 200,
+   "search_overflow": 0,
+   "newton_overflow": 0,
+   "cut_overflow": 0,
+   "unresolved": 0,
+   "faint": 0,
+   "flagged": 0,
+   "compare": {
+    "set": "wild_cluster_p4",
+    "problems": 150,
+    "missing": 0,
+    "numpy_roots": 462,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 0,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "flagged_in_sample": 0,
+    "pyautogalaxy": "bf4d9552"
+   },
+   "flagged_p3": null,
+   "flagged_rm": null
+  },
+  "wild_pandora_p4": {
+   "problems": 350,
+   "search_overflow": 0,
+   "newton_overflow": 0,
+   "cut_overflow": 0,
+   "unresolved": 15,
+   "faint": 12,
+   "flagged": 15,
+   "compare": {
+    "set": "wild_pandora_p4",
+    "problems": 165,
+    "missing": 0,
+    "numpy_roots": 386,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 15,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "flagged_in_sample": 15,
+    "pyautogalaxy": "bf4d9552"
+   },
+   "flagged_p3": null,
+   "flagged_rm": null
+  }
+ },
+ "fallback_grid": {
+  "galaxy": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "galaxy_subhalo": {
+   "flagged": 14,
+   "cleared": 6,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "simple": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "viz_cluster": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "pandora": {
+   "flagged": 3,
+   "cleared": 1,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "field_edge": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "galaxy_fresh": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "galaxy_subhalo_fresh": {
+   "flagged": 24,
+   "cleared": 16,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "high_mag_pandora": {
+   "flagged": 1,
+   "cleared": 1,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "high_mag_viz": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "member_size": {
+   "flagged": 23,
+   "cleared": 14,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "member_sweep": {
+   "flagged": 16,
+   "cleared": 14,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "open_fold_cluster": {
+   "flagged": 8,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "open_fold_galaxy": {
+   "flagged": 18,
+   "cleared": 10,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "simple_fresh": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "smooth_control": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  },
+  "viz_cluster_fresh": {
+   "flagged": 0,
+   "cleared": 0,
+   "lost_in_field_after": 0,
+   "silent_after": 0
+  }
+ },
+ "fallback_wild": {
+  "wild_galaxy": {
+   "flagged": 29,
+   "cleared": 24,
+   "compare": {
+    "set": "wild_galaxy",
+    "problems": 29,
+    "missing": 0,
+    "numpy_roots": 75,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 5,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "cleared": 24,
+    "flagged": 29,
+    "pyautogalaxy": "bf4d9552"
+   }
+  },
+  "wild_cluster": {
+   "flagged": 0,
+   "cleared": 0,
+   "compare": {}
+  },
+  "wild_pandora": {
+   "flagged": 35,
+   "cleared": 21,
+   "compare": {
+    "set": "wild_pandora",
+    "problems": 35,
+    "missing": 0,
+    "numpy_roots": 148,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 14,
+    "numpy_unresolved_problems": 2,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "cleared": 21,
+    "flagged": 35,
+    "pyautogalaxy": "bf4d9552"
+   }
+  },
+  "wild_galaxy_p4": {
+   "flagged": 16,
+   "cleared": 14,
+   "compare": {
+    "set": "wild_galaxy_p4",
+    "problems": 16,
+    "missing": 0,
+    "numpy_roots": 33,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 2,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "cleared": 14,
+    "flagged": 16,
+    "pyautogalaxy": "bf4d9552"
+   }
+  },
+  "wild_cluster_p4": {
+   "flagged": 0,
+   "cleared": 0,
+   "compare": {}
+  },
+  "wild_pandora_p4": {
+   "flagged": 15,
+   "cleared": 8,
+   "compare": {
+    "set": "wild_pandora_p4",
+    "problems": 15,
+    "missing": 0,
+    "numpy_roots": 54,
+    "lost": 0,
+    "silent": 0,
+    "lost_in_flagged": 0,
+    "extra_jax": 0,
+    "jax_flagged": 7,
+    "numpy_unresolved_problems": 0,
+    "cfg": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+    "cleared": 8,
+    "flagged": 15,
+    "pyautogalaxy": "bf4d9552"
+   }
+  }
+ },
+ "grid_total": {
+  "acc": 1442,
+  "roots": 4746,
+  "lost": 0,
+  "sil": 0,
+  "sp": 0,
+  "du": 0,
+  "so": 0,
+  "no": 0,
+  "co": 0,
+  "un": 107,
+  "fa": 24,
+  "fl": 107,
+  "fl3": 107,
+  "flrm": 107
+ },
+ "gridcmp": {
+  "ref": "K128_s0.01_ck_kn32_cc32_sr4_cr256_mf0.1",
+  "new": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p4",
+  "tol": 0.01,
+  "sets": {
+   "galaxy": {
+    "image_mismatch": [],
+    "max_image_shift": 3.768228289558214e-15,
+    "changes": []
+   },
+   "galaxy_subhalo": {
+    "image_mismatch": [],
+    "max_image_shift": 1.620043756327051e-14,
+    "changes": []
+   },
+   "simple": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "viz_cluster": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "pandora": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "field_edge": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "galaxy_fresh": {
+    "image_mismatch": [],
+    "max_image_shift": 3.0639440139991366e-15,
+    "changes": []
+   },
+   "galaxy_subhalo_fresh": {
+    "image_mismatch": [],
+    "max_image_shift": 4.109793864937274e-15,
+    "changes": []
+   },
+   "high_mag_pandora": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "high_mag_viz": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "member_size": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "member_sweep": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "open_fold_cluster": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "open_fold_galaxy": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "simple_fresh": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "smooth_control": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "two_plane": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   },
+   "viz_cluster_fresh": {
+    "image_mismatch": [],
+    "max_image_shift": 0.0,
+    "changes": []
+   }
+  }
+ }
+}

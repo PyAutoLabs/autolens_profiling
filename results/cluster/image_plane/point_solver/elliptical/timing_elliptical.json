@@ -1,0 +1,130 @@
+{
+ "run": "2026-11-30 15:28",
+ "pyautogalaxy": "bf4d9552",
+ "model": "m00",
+ "labels": [
+  "ell_cluster_unseen/m00/s0",
+  "ell_cluster_unseen/m00/s2"
+ ],
+ "static_cost": {
+  "K": 128,
+  "K_newton": 32,
+  "S": 2,
+  "n_levels": 9,
+  "newton_share": 0.29411764705882354,
+  "lattice_vertices": 5040,
+  "lattice_triangles": 6283,
+  "per_model_points_traced": 5040,
+  "per_model_bound_evals": 113094,
+  "per_source_points_traced_search": 3072,
+  "per_source_newton_points": 448,
+  "per_source_newton_eval_equiv": 1280,
+  "per_source_bound_evals": 73728,
+  "per_source_total_eval_equiv": 4352,
+  "per_model_total_eval_equiv": 13744,
+  "largest_array_per_level_floats": 18432,
+  "largest_array_per_level_MB": 0.147456,
+  "level0_bound_array_floats": 339282,
+  "level0_traced_array_floats": 75396,
+  "carry_floats": 3072,
+  "per_source_ball_bound_evals": 576,
+  "per_source_cut_cells": 2304,
+  "per_source_cut_curve_point_tri_dists": 82944,
+  "per_source_faint_cells": 32
+ },
+ "waited_s": 20.0005202293396,
+ "rows": [
+  {
+   "solver": "certified JAX B (phase 5)",
+   "config": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p5",
+   "S": 1,
+   "load_before": 1.8232421875,
+   "n_profiles": 18,
+   "structure": {
+    "sis": 0,
+    "sie": 1,
+    "dpie": 13,
+    "nfw": 0,
+    "shear": 1,
+    "pie": 3
+   },
+   "compile_s": 9.01459333299863,
+   "median_ms": 19.95868949961732,
+   "p10_ms": 19.316536900078063,
+   "p90_ms": 21.042172401212156,
+   "n_calls": 20,
+   "per_source_ms": 19.95868949961732,
+   "load_after": 1.69580078125
+  },
+  {
+   "solver": "certified JAX B (phase 5)",
+   "config": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p5",
+   "S": 2,
+   "load_before": 1.69580078125,
+   "n_profiles": 18,
+   "structure": {
+    "sis": 0,
+    "sie": 1,
+    "dpie": 13,
+    "nfw": 0,
+    "shear": 1,
+    "pie": 3
+   },
+   "compile_s": 8.857793445000425,
+   "median_ms": 34.87242600022,
+   "p10_ms": 34.120035900195944,
+   "p90_ms": 35.39163600144093,
+   "n_calls": 20,
+   "per_source_ms": 17.43621300011,
+   "load_after": 2.6298828125
+  },
+  {
+   "solver": "library PointSolver JAX (production 1.0\")",
+   "scale": 1.0,
+   "S": 1,
+   "load_before": 1.8828125,
+   "compile_s": 11.786036138000782,
+   "median_ms": 9.240282499376917,
+   "p10_ms": 8.09706040090532,
+   "p90_ms": 10.449687400978291,
+   "per_source_ms": 9.240282499376917,
+   "load_after": 1.6865234375
+  },
+  {
+   "solver": "library PointSolver JAX (production 1.0\")",
+   "scale": 1.0,
+   "S": 2,
+   "load_before": 1.6865234375,
+   "compile_s": 13.846447851999983,
+   "median_ms": 10.464124501595506,
+   "p10_ms": 9.741286800272064,
+   "p90_ms": 11.083333299757214,
+   "per_source_ms": 5.232062250797753,
+   "load_after": 1.53369140625
+  },
+  {
+   "solver": "library PointSolver JAX (fine 0.25\")",
+   "scale": 0.25,
+   "S": 1,
+   "load_before": 1.53369140625,
+   "compile_s": 14.15449679700032,
+   "median_ms": 41.513251499054604,
+   "p10_ms": 40.16597109948634,
+   "p90_ms": 45.65472720059916,
+   "per_source_ms": 41.513251499054604,
+   "load_after": 1.4150390625
+  },
+  {
+   "solver": "library PointSolver JAX (fine 0.25\")",
+   "scale": 0.25,
+   "S": 2,
+   "load_before": 1.4150390625,
+   "compile_s": 15.22504831599872,
+   "median_ms": 53.490381500523654,
+   "p10_ms": 50.24722229863983,
+   "p90_ms": 57.92954450225807,
+   "per_source_ms": 26.745190750261827,
+   "load_after": 1.29638671875
+  }
+ ]
+}

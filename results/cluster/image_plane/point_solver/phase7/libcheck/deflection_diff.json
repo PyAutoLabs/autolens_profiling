@@ -1,0 +1,126 @@
+{
+ "a": "/tmp/claude-1000/-home-jammy-Science/92737f1c-41b6-49d7-a10d-19a764e6c977/scratchpad/snap/PyAutoGalaxy/autogalaxy/__init__.py",
+ "b": "/home/jammy/Code/PyAutoLabs/galaxy/PyAutoGalaxy/autogalaxy/__init__.py",
+ "sets_a": {
+  "galaxy": 60,
+  "galaxy_subhalo": 60,
+  "pandora": 21,
+  "simple": 82,
+  "viz_cluster": 22,
+  "ell_cluster_tune": 40,
+  "ell_wild_smacs": 120,
+  "real_a2744_ell": 128
+ },
+ "sets_b": {
+  "galaxy": 60,
+  "galaxy_subhalo": 60,
+  "pandora": 21,
+  "simple": "not built: AttributeError: module '_datasets' has no attribute 'simple_model'",
+  "viz_cluster": "not built: ModuleNotFoundError: No module named 'simple_cluster'",
+  "ell_cluster_tune": 40,
+  "ell_wild_smacs": 120,
+  "real_a2744_ell": 128
+ },
+ "families": {
+  "ExternalShear": {
+   "instances": 3,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "nan_mismatch": 0,
+   "missing": 0,
+   "points": 30000,
+   "max_abs_at": null,
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  },
+  "IsothermalSph": {
+   "instances": 3,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "nan_mismatch": 0,
+   "missing": 0,
+   "points": 30000,
+   "max_abs_at": null,
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  },
+  "Isothermal": {
+   "instances": 3,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "nan_mismatch": 0,
+   "missing": 0,
+   "points": 30000,
+   "max_abs_at": null,
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  },
+  "NFWMCRLudlowSph": {
+   "instances": 1,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "nan_mismatch": 0,
+   "missing": 2,
+   "points": 10000,
+   "max_abs_at": null,
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  },
+  "dPIEMassB0Sph": {
+   "instances": 3,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "nan_mismatch": 0,
+   "missing": 0,
+   "points": 30000,
+   "max_abs_at": null,
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  },
+  "dPIEMassB0": {
+   "instances": 3,
+   "max_abs_diff": 6.262973551476991e-13,
+   "max_rel_diff": 4.8764828089060485e-11,
+   "nan_mismatch": 0,
+   "missing": 0,
+   "points": 30000,
+   "max_abs_at": {
+    "instance": "dPIEMassB0|2",
+    "point": [
+     4.4135461561813925,
+     0.008518654565177919
+    ]
+   },
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  },
+  "dPIEMassSph": {
+   "instances": 3,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "nan_mismatch": 0,
+   "missing": 0,
+   "points": 30000,
+   "max_abs_at": null,
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  },
+  "dPIEMass": {
+   "instances": 3,
+   "max_abs_diff": 1.3493228797450951e-12,
+   "max_rel_diff": 2.1043847420836003e-10,
+   "nan_mismatch": 0,
+   "missing": 0,
+   "points": 30000,
+   "max_abs_at": {
+    "instance": "dPIEMass|0",
+    "point": [
+     0.0547600382011737,
+     -14.025770298146554
+    ]
+   },
+   "nonfinite_a": 0,
+   "nonfinite_b": 0
+  }
+ }
+}

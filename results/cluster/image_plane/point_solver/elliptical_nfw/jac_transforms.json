@@ -1,0 +1,38 @@
+{
+ "jacfwd_finite": true,
+ "jacrev_finite": true,
+ "jacfwd_eq_jacrev_max_diff": 1.1102230246251565e-16,
+ "param_grad_of_det_finite": true,
+ "hessian_finite": true,
+ "centre_mu": 9.44690324182561e-05,
+ "points": [
+  [
+   0.0,
+   0.8660254037844386
+  ],
+  [
+   0.0,
+   -0.8660254037844386
+  ],
+  [
+   0.0,
+   0.0
+  ],
+  [
+   1e-09,
+   0.8660254037845386
+  ],
+  [
+   0.3,
+   0.4
+  ],
+  [
+   1e-200,
+   3e-201
+  ],
+  [
+   200.0,
+   -100.0
+  ]
+ ]
+}

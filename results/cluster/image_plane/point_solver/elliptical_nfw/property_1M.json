@@ -1,0 +1,35 @@
+{
+ "profiles": 1000,
+ "triangles": 1000000,
+ "violations": 0,
+ "violations_bound_alone": 0,
+ "by_kind": {
+  "centre": {
+   "n": 300040,
+   "violations": 0,
+   "ratio_median": 21.034251621587806,
+   "ratio_min": 1.2761356518693012
+  },
+  "focus": {
+   "n": 189972,
+   "violations": 0,
+   "ratio_median": 2.516064105342356,
+   "ratio_min": 1.3715384277413125
+  },
+  "random": {
+   "n": 409835,
+   "violations": 0,
+   "ratio_median": 3.3176607062214116,
+   "ratio_min": 1.2957378170976077
+  },
+  "vertex_on_point": {
+   "n": 100153,
+   "violations": 0,
+   "ratio_median": 4.508466448277066,
+   "ratio_min": 1.5375511227484002
+  }
+ },
+ "ratio_median": 4.165987828106176,
+ "ratio_min": 1.2761356518693012,
+ "seconds": 97.25300002098083
+}

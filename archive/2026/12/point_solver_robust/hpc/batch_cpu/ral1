@@ -1,0 +1,49 @@
+#!/bin/bash
+#SBATCH -J psr_ral1
+#SBATCH -n 1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem-per-cpu=4G
+#SBATCH -t 06:00:00
+#SBATCH --partition=ral
+#SBATCH -o output/%x_%A_%a.out
+#SBATCH -e error/%x_%A_%a.err
+#SBATCH --exclude=euclid-ral-compute-10-1
+#
+# point_solver_robust, RAL run "ral1" (2026-12-02): one SLURM array task = one manifest line.
+#   sbatch --array=0-<N-1>%<K> hpc/batch_cpu/ral1                                   (MANIFEST=hpc/ral1_manifest.txt)
+#   MANIFEST=hpc/ral1_manifest_timing.txt sbatch --array=0 --cpus-per-task=8 --mem-per-cpu=2G hpc/batch_cpu/ral1
+# Submit from $PROJECT_PATH (output/ and error/ are relative to the submit directory; create them first).
+# Manifest line: <name> <cpus> <hours> <command relative to scripts/>; '#' lines and blank lines are skipped; the array
+# index counts the remaining lines from 0. Status: results/ral1/status/<index>_<name>.{started,done,failed}.
+PROJECT_PATH="${PROJECT_PATH:-/mnt/ral/jnightin/development/point_solver_robust}"
+MANIFEST="${MANIFEST:-hpc/ral1_manifest.txt}"
+cd "$PROJECT_PATH" || exit 2
+case "$MANIFEST" in /*) ;; *) MANIFEST="$PROJECT_PATH/$MANIFEST" ;; esac
+IDX="${SLURM_ARRAY_TASK_ID:?no SLURM_ARRAY_TASK_ID}"
+LINE="$(grep -v '^[[:space:]]*#' "$MANIFEST" | grep -v '^[[:space:]]*$' | sed -n "$((IDX + 1))p")"
+if [ -z "$LINE" ]; then
+    echo "ral1: no manifest line $IDX in $MANIFEST" >&2
+    exit 2
+fi
+read -r NAME TCPUS THOURS CMD <<< "$LINE"
+source "$PROJECT_PATH/activate.sh"
+NCPU="${SLURM_CPUS_PER_TASK:-$TCPUS}"
+export OMP_NUM_THREADS=$NCPU OPENBLAS_NUM_THREADS=$NCPU MKL_NUM_THREADS=$NCPU NUMEXPR_NUM_THREADS=$NCPU
+export XLA_FLAGS="--xla_cpu_multi_thread_eigen=true intra_op_parallelism_threads=$NCPU ${XLA_FLAGS:-}"
+ST="$PROJECT_PATH/results/ral1/status"
+mkdir -p "$ST"
+rm -f "$ST/${IDX}_${NAME}.done" "$ST/${IDX}_${NAME}.failed"
+T0=$(date +%s)
+{ echo "start $(date '+%F %T') host $(hostname) job ${SLURM_ARRAY_JOB_ID:-?}_${IDX} cpus $NCPU est_hours $THOURS";
+  echo "cmd $CMD"; } > "$ST/${IDX}_${NAME}.started"
+cd "$PROJECT_PATH/scripts"
+echo "ral1 task $IDX $NAME: $CMD"
+bash -c "$CMD"
+RC=$?
+WALL=$(( $(date +%s) - T0 ))
+if [ $RC -eq 0 ]; then
+    echo "exit $RC wall_s $WALL end $(date '+%F %T') host $(hostname)" > "$ST/${IDX}_${NAME}.done"
+else
+    echo "exit $RC wall_s $WALL end $(date '+%F %T') host $(hostname)" > "$ST/${IDX}_${NAME}.failed"
+fi
+exit $RC

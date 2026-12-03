@@ -1,0 +1,7 @@
+# ral1 fix (2026-12-03 20:35): the val tasks for wild_*_subN failed (subN was a laptop-load subsample, not a set name);
+# the RAL plan is every set in full, so the full wild sets run here. The 9 nfwe_*_tune failures need no rerun: tune is
+# a half of nfwe_cluster / nfwe_galaxy / nfwe_pure, whose full-set libtruth and val tasks cover it.
+val_wild_cluster 4 8 python ral1_run.py val wild_cluster
+val_wild_galaxy_p4 4 8 python ral1_run.py val wild_galaxy_p4
+val_wild_galaxy 4 8 python ral1_run.py val wild_galaxy
+val_wild_pandora 4 8 python ral1_run.py val wild_pandora

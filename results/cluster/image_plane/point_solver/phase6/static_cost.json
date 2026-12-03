@@ -1,0 +1,42 @@
+{
+ "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p5": {
+  "per_source_points_traced_search": 3072,
+  "per_source_newton_eval_equiv": 1280,
+  "per_source_total_eval_equiv": 4352,
+  "per_source_bound_evals": 385024,
+  "per_source_cut_cells": 2304,
+  "per_source_cut_curve_point_tri_dists": 82944,
+  "per_source_core_cut_cells": 0,
+  "per_source_core_cut_bound_evals": 0
+ },
+ "K256_s0.01_ck_kn32_cc64_sr4_cr512_mf0.1_p5": {
+  "per_source_points_traced_search": 6144,
+  "per_source_newton_eval_equiv": 1280,
+  "per_source_total_eval_equiv": 7424,
+  "per_source_bound_evals": 770048,
+  "per_source_cut_cells": 4608,
+  "per_source_cut_curve_point_tri_dists": 82944,
+  "per_source_core_cut_cells": 0,
+  "per_source_core_cut_bound_evals": 0
+ },
+ "K512_s0.01_ck_kn32_cc256_sr4_cr512_mf0.1_p5": {
+  "per_source_points_traced_search": 12288,
+  "per_source_newton_eval_equiv": 1280,
+  "per_source_total_eval_equiv": 13568,
+  "per_source_bound_evals": 1540096,
+  "per_source_cut_cells": 4608,
+  "per_source_cut_curve_point_tri_dists": 331776,
+  "per_source_core_cut_cells": 0,
+  "per_source_core_cut_bound_evals": 0
+ },
+ "K512_s0.01_ck_kn32_cc256_sr4_cr512_mf0.1_p5_pc_kc_fs512": {
+  "per_source_points_traced_search": 12288,
+  "per_source_newton_eval_equiv": 1280,
+  "per_source_total_eval_equiv": 13568,
+  "per_source_bound_evals": 1540096,
+  "per_source_cut_cells": 4608,
+  "per_source_cut_curve_point_tri_dists": 331776,
+  "per_source_core_cut_cells": 4608,
+  "per_source_core_cut_bound_evals": 433152
+ }
+}

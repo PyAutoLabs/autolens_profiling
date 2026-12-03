@@ -1,0 +1,64 @@
+{
+ "cut": {
+  "planted": {
+   "cells": 48000,
+   "excl_full": 0,
+   "excl_shipped": 0,
+   "violations": 0,
+   "examples": []
+  },
+  "dense": {
+   "cells": 48000,
+   "excl_full": 6834,
+   "excl_shipped": 6820,
+   "roots_in_excluded": 0,
+   "roots_in_excluded_mu_gt_0.1": 0,
+   "examples": []
+  },
+  "cells_by_code": {
+   "sis": 12816,
+   "sie": 67321,
+   "dpie0": 15863
+  },
+  "excluded_by_code": {
+   "sis": 1157,
+   "sie": 4131,
+   "dpie0": 1546
+  },
+  "shipped_not_full": 0,
+  "full_not_shipped": 14
+ },
+ "faint": {
+  "0.1": {
+   "cells": 48000,
+   "faint": 22774,
+   "points": 5679111,
+   "violations": 0,
+   "min_ratio": 1.015066567764365,
+   "faint_sie_pieces": 18885
+  },
+  "0.3": {
+   "cells": 48000,
+   "faint": 30648,
+   "points": 7588195,
+   "violations": 0,
+   "min_ratio": 1.012908648686424,
+   "faint_sie_pieces": 24171
+  },
+  "1": {
+   "cells": 48000,
+   "faint": 37006,
+   "points": 9114202,
+   "violations": 0,
+   "min_ratio": 1.0171605224928582,
+   "faint_sie_pieces": 28087
+  }
+ },
+ "faint_mu0": {
+  "cells": 48000,
+  "faint": 0
+ },
+ "models": 120,
+ "cells_per_model": 400,
+ "wall_s": 485.4333782196045
+}

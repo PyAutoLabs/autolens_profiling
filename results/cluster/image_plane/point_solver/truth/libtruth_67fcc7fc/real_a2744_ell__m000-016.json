@@ -1,0 +1,3359 @@
+{
+ "case": "real_a2744_ell__m000-016",
+ "oracle_parameters": {
+  "oracle_version": 1,
+  "accept_residual_arcsec": 1e-10,
+  "stability_tol_arcsec": 1e-06,
+  "calibration_tol_arcsec": 1e-06,
+  "fd_step_arcsec": 1e-05,
+  "newton_max_iter": 60,
+  "line_search_steps": 24,
+  "certify_newton_correction_arcsec": 5e-08,
+  "newton_floor_step_arcsec": 1e-13,
+  "dedup_tol_arcsec": 5e-07,
+  "refine_sigma_min": 0.3,
+  "refine_neighbour_spacing_h": 8.0,
+  "refine_factor": 16,
+  "refine_half_width_h": 6.0,
+  "refine_depth": 3,
+  "refine_max_boxes": 400,
+  "ray_tracing": "Tracer.traced_grid_2d_list_from (NumPy fp64), no triangle solver"
+ },
+ "problems": {
+  "real_a2744_ell/m00/s0": {
+   "label": "real_a2744_ell/m00/s0",
+   "beta": [
+    6.391916246805208,
+    -9.39323585893332
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      5.61916775161623,
+      -27.97091025775195
+     ],
+     "magnification": 32.7773163872273,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      7.840213310628624,
+      -27.305150689889654
+     ],
+     "magnification": -33.087966794875776,
+     "parity": -1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      26.51248538617889,
+      -7.417082588352778
+     ],
+     "magnification": 3.504123089937483,
+     "parity": 1,
+     "residual": 7.993605777301127e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 1.2080532582046505e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 474.0161990900524,
+   "oracle_wall_s": 474.01616619993,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 215.08947087712616,
+    "r_cut_star_kpc": 52.78688204353311,
+    "sigma_H1": 917.4053183496582,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m00",
+    "half": "tune",
+    "theta_planted": [
+     5.6191677516162475,
+     -27.970910257751925
+    ]
+   }
+  },
+  "real_a2744_ell/m00/s1": {
+   "label": "real_a2744_ell/m00/s1",
+   "beta": [
+    -2.048308368687673,
+    -6.500804250934737
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -27.090170592694566,
+      -11.243006946040708
+     ],
+     "magnification": 4.438649168889467,
+     "parity": 1,
+     "residual": 1.9860273225978185e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.619109158849873,
+      0.33923189694502914
+     ],
+     "magnification": 1.0893218552712922,
+     "parity": 1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      6.192462338601508,
+      -5.383769398652296
+     ],
+     "magnification": -5.820814089932468,
+     "parity": -1,
+     "residual": 2.808666774861361e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      6.208316905674762,
+      6.711981178456743
+     ],
+     "magnification": -6.860704639404448,
+     "parity": -1,
+     "residual": 3.2023728339893768e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      11.659609229845646,
+      0.434432449067703
+     ],
+     "magnification": 11.482996482823028,
+     "parity": 1,
+     "residual": 7.944109290391274e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 2.8402241333850048e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 28.220612436998636,
+   "oracle_wall_s": 28.220559895969927,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 215.08947087712616,
+    "r_cut_star_kpc": 52.78688204353311,
+    "sigma_H1": 917.4053183496582,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m00",
+    "half": "tune",
+    "theta_planted": [
+     6.1924623386015405,
+     -5.383769398652228
+    ]
+   }
+  },
+  "real_a2744_ell/m01/s0": {
+   "label": "real_a2744_ell/m01/s0",
+   "beta": [
+    -1.9844060227550138,
+    -0.5113564692766039
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -25.441359272333383,
+      2.682476270296135
+     ],
+     "magnification": 7.534650735295014,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 6.217248937900877e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 459.94236972392537,
+   "oracle_wall_s": 459.9422756228596,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 292.2350510535639,
+    "r_cut_star_kpc": 58.58628797723913,
+    "sigma_H1": 1100.2772560578337,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m01",
+    "half": "val",
+    "theta_planted": [
+     -25.4413592723334,
+     2.682476270296112
+    ]
+   }
+  },
+  "real_a2744_ell/m01/s1": {
+   "label": "real_a2744_ell/m01/s1",
+   "beta": [
+    7.7157126905730635,
+    -4.163784405159198
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      5.454272709616872,
+      -32.898042379075406
+     ],
+     "magnification": 11.31244859324856,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.19307160490170383,
+      0.9135971175738673
+     ],
+     "magnification": 0.17087746968138,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      22.93632560075444,
+      2.956506964624225
+     ],
+     "magnification": 0.07772323427326963,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      26.425428536200556,
+      8.900740776670508
+     ],
+     "magnification": 11.860881716056332,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -8.326660804305737,
+      8.703076283295212
+     ],
+     "magnification": -10.302529021978076,
+     "parity": -1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      16.54581261330578,
+      -11.27508956086992
+     ],
+     "magnification": -2.6251740453784143,
+     "parity": -1,
+     "residual": 3.2023728339893768e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      22.465472771940213,
+      2.897863704153608
+     ],
+     "magnification": -1.1966398315977078,
+     "parity": -1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      19.30725437887156,
+      -12.891121439069352
+     ],
+     "magnification": -3.1251248800936464,
+     "parity": -1,
+     "residual": 5.329070518200751e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      17.6248938832537,
+      -12.684918822876329
+     ],
+     "magnification": 0.011608070771348586,
+     "parity": 1,
+     "residual": 1.9214237003936263e-14,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 9,
+   "stable": true,
+   "stability": {
+    "n_coarse": 9,
+    "n_fine": 9,
+    "max_shift": 3.66205343881779e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 36.31570825888775,
+   "oracle_wall_s": 36.315661017084494,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 5,
+    "fine": 3
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 292.2350510535639,
+    "r_cut_star_kpc": 58.58628797723913,
+    "sigma_H1": 1100.2772560578337,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m01",
+    "half": "val",
+    "theta_planted": [
+     -8.326660804305725,
+     8.70307628329524
+    ]
+   }
+  },
+  "real_a2744_ell/m02/s0": {
+   "label": "real_a2744_ell/m02/s0",
+   "beta": [
+    13.513294568377008,
+    -8.855069829770954
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -14.835583461954894,
+      -20.039611020835274
+     ],
+     "magnification": -35.72627891459044,
+     "parity": -1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.553636826413534,
+      -2.9300420504614832
+     ],
+     "magnification": 0.2845724334909554,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      46.18577482897647,
+      -5.316091249861184
+     ],
+     "magnification": 3.375035746909086,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      9.256575225837672,
+      -23.348614006563764
+     ],
+     "magnification": -2.1820263401338154,
+     "parity": -1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      10.548463494690509,
+      -23.904762800353666
+     ],
+     "magnification": -1.8276242675474763,
+     "parity": -1,
+     "residual": 3.552713678800501e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      13.315343400063961,
+      -24.580820774684074
+     ],
+     "magnification": 0.4824575905649483,
+     "parity": 1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      10.322044170547235,
+      -23.812178778365414
+     ],
+     "magnification": 0.24196798873903255,
+     "parity": 1,
+     "residual": 5.0242958677880805e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 7,
+   "stable": true,
+   "stability": {
+    "n_coarse": 7,
+    "n_fine": 7,
+    "max_shift": 1.5491013116262982e-13,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 439.34173749084584,
+   "oracle_wall_s": 439.3416509090457,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 4
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 215.91025551470904,
+    "r_cut_star_kpc": 38.44554242677689,
+    "sigma_H1": 795.4710011988664,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m02",
+    "half": "tune",
+    "theta_planted": [
+     -14.835583461954903,
+     -20.039611020835263
+    ]
+   }
+  },
+  "real_a2744_ell/m02/s1": {
+   "label": "real_a2744_ell/m02/s1",
+   "beta": [
+    3.163059977410218,
+    -21.40042160289008
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      3.2535229933863636,
+      6.428958500623519
+     ],
+     "magnification": -4.9840450877396405,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -21.365070922769107,
+      -47.12041665571901
+     ],
+     "magnification": 5.431207352737755,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.895195973324389,
+      5.089226172269719
+     ],
+     "magnification": 3.7090728237302533,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 1.4287875881507247e-13,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 39.26781020197086,
+   "oracle_wall_s": 39.26772866095416,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 215.91025551470904,
+    "r_cut_star_kpc": 38.44554242677689,
+    "sigma_H1": 795.4710011988664,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m02",
+    "half": "tune",
+    "theta_planted": [
+     3.253522993386383,
+     6.4289585006235725
+    ]
+   }
+  },
+  "real_a2744_ell/m03/s0": {
+   "label": "real_a2744_ell/m03/s0",
+   "beta": [
+    -0.6834133893545831,
+    2.8827499315708636
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -6.082300192611829,
+      -20.44432186314777
+     ],
+     "magnification": 31.87473862517112,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.4024055800818198,
+      -1.7745180416900617
+     ],
+     "magnification": 1.7455906328824904,
+     "parity": 1,
+     "residual": 4.440892098500626e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      10.55841327803162,
+      -8.43855561630317
+     ],
+     "magnification": -5.465395832415805,
+     "parity": -1,
+     "residual": 1.9860273225978185e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -9.765990976204787,
+      -19.031923285413015
+     ],
+     "magnification": -7.358836140269811,
+     "parity": -1,
+     "residual": 3.66205343881779e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -16.412680132335932,
+      29.820238657718377
+     ],
+     "magnification": 4.004821674442508,
+     "parity": 1,
+     "residual": 4.440892098500626e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.9814342883866861e-13,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 376.2290844649542,
+   "oracle_wall_s": 376.2290332338307,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 135.47860752593232,
+    "r_cut_star_kpc": 97.5921351505775,
+    "sigma_H1": 1062.7102118463654,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m03",
+    "half": "val",
+    "theta_planted": [
+     -6.082300192611813,
+     -20.44432186314776
+    ]
+   }
+  },
+  "real_a2744_ell/m03/s1": {
+   "label": "real_a2744_ell/m03/s1",
+   "beta": [
+    -2.2862745173905257,
+    2.8786319454166236
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.5641670033137194,
+      -1.097731290956289
+     ],
+     "magnification": 1.3399258623561197,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      24.259297784986686,
+      -18.774637644115867
+     ],
+     "magnification": -2.618548884575769,
+     "parity": -1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -23.224822895084515,
+      31.896634454685962
+     ],
+     "magnification": 3.7167607133202663,
+     "parity": 1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      13.09498821838321,
+      -7.262490884737164
+     ],
+     "magnification": -4.56426168268943,
+     "parity": -1,
+     "residual": 7.588599744428075e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      20.545889519683385,
+      -17.815175486075482
+     ],
+     "magnification": 0.10013341892562876,
+     "parity": 1,
+     "residual": 9.057678187205881e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 3.499017183300205e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 16.208612916991115,
+   "oracle_wall_s": 16.208571886876598,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 135.47860752593232,
+    "r_cut_star_kpc": 97.5921351505775,
+    "sigma_H1": 1062.7102118463654,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m03",
+    "half": "val",
+    "theta_planted": [
+     13.094988218383168,
+     -7.262490884737112
+    ]
+   }
+  },
+  "real_a2744_ell/m04/s0": {
+   "label": "real_a2744_ell/m04/s0",
+   "beta": [
+    1.7494443567821598,
+    -13.998430094924595
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -19.995642626577396,
+      -10.883340860840853
+     ],
+     "magnification": 9.173706849125617,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 6.4047456679787536e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 250.37058200500906,
+   "oracle_wall_s": 250.3705346349161,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 240.7519614966363,
+    "r_cut_star_kpc": 94.4075910892749,
+    "sigma_H1": 669.2034775778936,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m04",
+    "half": "tune",
+    "theta_planted": [
+     -19.99564262657738,
+     -10.883340860840903
+    ]
+   }
+  },
+  "real_a2744_ell/m04/s1": {
+   "label": "real_a2744_ell/m04/s1",
+   "beta": [
+    8.754594381974549,
+    -13.952199782813938
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -11.588046376378466,
+      -5.732090175069323
+     ],
+     "magnification": 12.498796882995363,
+     "parity": 1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      27.73279387082258,
+      -24.366031147022973
+     ],
+     "magnification": -4.841111186440159,
+     "parity": -1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      13.697829375652901,
+      -26.57855349259435
+     ],
+     "magnification": 0.003894477739940992,
+     "parity": 1,
+     "residual": 2.869792300935272e-14,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 5.4722170975016705e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 24.74541574297473,
+   "oracle_wall_s": 24.745376324048266,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 240.7519614966363,
+    "r_cut_star_kpc": 94.4075910892749,
+    "sigma_H1": 669.2034775778936,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m04",
+    "half": "tune",
+    "theta_planted": [
+     -11.588046376378475,
+     -5.732090175069299
+    ]
+   }
+  },
+  "real_a2744_ell/m05/s0": {
+   "label": "real_a2744_ell/m05/s0",
+   "beta": [
+    18.646485769823087,
+    -7.634105646724882
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      21.2959044444133,
+      -4.408754094837223
+     ],
+     "magnification": 1.941043605917128,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 3.66205343881779e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 249.93783600698225,
+   "oracle_wall_s": 249.93780798604712,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 196.2548756561671,
+    "r_cut_star_kpc": 41.06982803188629,
+    "sigma_H1": 380.03564831187464,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m05",
+    "half": "val",
+    "theta_planted": [
+     21.2959044444133,
+     -4.408754094837226
+    ]
+   }
+  },
+  "real_a2744_ell/m05/s1": {
+   "label": "real_a2744_ell/m05/s1",
+   "beta": [
+    9.940888707102609,
+    -8.877009771516782
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      5.9378457149680655,
+      -10.224861260406854
+     ],
+     "magnification": 2.4789080817257196,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 8.881784197001252e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 18.717825341038406,
+   "oracle_wall_s": 18.717794051161036,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 196.2548756561671,
+    "r_cut_star_kpc": 41.06982803188629,
+    "sigma_H1": 380.03564831187464,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m05",
+    "half": "val",
+    "theta_planted": [
+     5.937845714968061,
+     -10.224861260406852
+    ]
+   }
+  },
+  "real_a2744_ell/m06/s0": {
+   "label": "real_a2744_ell/m06/s0",
+   "beta": [
+    -0.6511426678161119,
+    13.531972515792278
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -3.4556072511401528,
+      25.941199165721198
+     ],
+     "magnification": 2.0458573908851805,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 8.881784197001252e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 246.12694406392984,
+   "oracle_wall_s": 246.1269147428684,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 117.03854154901019,
+    "r_cut_star_kpc": 45.64275330978383,
+    "sigma_H1": 721.2090791064575,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m06",
+    "half": "tune",
+    "theta_planted": [
+     -3.455607251140156,
+     25.941199165721194
+    ]
+   }
+  },
+  "real_a2744_ell/m06/s1": {
+   "label": "real_a2744_ell/m06/s1",
+   "beta": [
+    -0.3709135033245232,
+    -2.4022959694959747
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -11.549888950241144,
+      -8.033476154808579
+     ],
+     "magnification": 3.29899691371483,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 7.944109290391274e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 17.191499901004136,
+   "oracle_wall_s": 17.191471280064434,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 117.03854154901019,
+    "r_cut_star_kpc": 45.64275330978383,
+    "sigma_H1": 721.2090791064575,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m06",
+    "half": "tune",
+    "theta_planted": [
+     -11.549888950241137,
+     -8.033476154808591
+    ]
+   }
+  },
+  "real_a2744_ell/m07/s0": {
+   "label": "real_a2744_ell/m07/s0",
+   "beta": [
+    7.966859562226132,
+    -15.051497363079843
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -10.668972226304513,
+      -18.78663869204244
+     ],
+     "magnification": 2.9272850965374966,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      21.607750539452443,
+      -7.078275821689375
+     ],
+     "magnification": -5.091728276758346,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      16.194018123021923,
+      -35.277652149618675
+     ],
+     "magnification": -2.7328923887978323,
+     "parity": -1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      13.331468820529984,
+      -22.063779436793546
+     ],
+     "magnification": 0.026087723124762433,
+     "parity": 1,
+     "residual": 7.53644380168212e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      29.398187491016824,
+      -24.87242948744795
+     ],
+     "magnification": 5.105058437192626,
+     "parity": 1,
+     "residual": 9.057678187205881e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.5888218580782548e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 247.93104967917316,
+   "oracle_wall_s": 247.93102764897048,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 121.74776774640634,
+    "r_cut_star_kpc": 48.65237510836811,
+    "sigma_H1": 605.3802922553477,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m07",
+    "half": "val",
+    "theta_planted": [
+     21.607750539452447,
+     -7.078275821689375
+    ]
+   }
+  },
+  "real_a2744_ell/m07/s1": {
+   "label": "real_a2744_ell/m07/s1",
+   "beta": [
+    10.019474626120932,
+    -11.316140871752525
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      3.9669191108022477,
+      1.8813153363233384
+     ],
+     "magnification": -5.5227207161641845,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      10.991471140421343,
+      2.921612638432343
+     ],
+     "magnification": 166.80381128614422,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      12.001821538382691,
+      2.9764995253875752
+     ],
+     "magnification": -158.2979626865727,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      4.058087653554625,
+      1.529732252974968
+     ],
+     "magnification": 0.24242590275689194,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      12.333262991033163,
+      -34.218975039761716
+     ],
+     "magnification": -1.0692439906372846,
+     "parity": -1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      4.950783318020965,
+      0.44073526670962504
+     ],
+     "magnification": -8.395108793255359,
+     "parity": -1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -11.203245356522855,
+      -9.502835011425407
+     ],
+     "magnification": 4.208293320917657,
+     "parity": 1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      32.53044194789122,
+      -6.536569075922946
+     ],
+     "magnification": 5.020773409177736,
+     "parity": 1,
+     "residual": 3.552713678800501e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      13.038481502089319,
+      -22.61318854535555
+     ],
+     "magnification": 0.01474535338184782,
+     "parity": 1,
+     "residual": 9.057678187205881e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 9,
+   "stable": true,
+   "stability": {
+    "n_coarse": 9,
+    "n_fine": 9,
+    "max_shift": 1.2841782284264615e-13,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 59.03604911500588,
+   "oracle_wall_s": 59.03602452506311,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 8,
+    "fine": 8
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 121.74776774640634,
+    "r_cut_star_kpc": 48.65237510836811,
+    "sigma_H1": 605.3802922553477,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m07",
+    "half": "val",
+    "theta_planted": [
+     12.001821538382591,
+     2.9764995253875557
+    ]
+   }
+  },
+  "real_a2744_ell/m08/s0": {
+   "label": "real_a2744_ell/m08/s0",
+   "beta": [
+    6.0459627825904425,
+    -3.4411618095879195
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.5772061793479561,
+      -1.3891485170049898
+     ],
+     "magnification": 9.355877913494288,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      5.3536907203759885,
+      -5.693897504273915
+     ],
+     "magnification": -13.893845433449119,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -9.96550415682538,
+      -7.074475715461316
+     ],
+     "magnification": -13.135739809767657,
+     "parity": -1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.1138718697563195,
+      10.830370461195066
+     ],
+     "magnification": -4.168146724650761,
+     "parity": -1,
+     "residual": 1.9860273225978185e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -4.966156715706074,
+      10.761343777018348
+     ],
+     "magnification": 18.352511718736885,
+     "parity": 1,
+     "residual": 2.6645352591003757e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -7.390927334545368,
+      -11.232242199002888
+     ],
+     "magnification": 16.56101804877023,
+     "parity": 1,
+     "residual": 3.2023728339893768e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.3720917277413727,
+      12.82707542751953
+     ],
+     "magnification": -3.762449685524765,
+     "parity": -1,
+     "residual": 3.66205343881779e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      5.779725116055211,
+      12.03062054769028
+     ],
+     "magnification": 8.227697047374468,
+     "parity": 1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.7293315280218764,
+      12.012200357412024
+     ],
+     "magnification": 0.013435746815172787,
+     "parity": 1,
+     "residual": 5.4025784115714076e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 9,
+   "stable": true,
+   "stability": {
+    "n_coarse": 9,
+    "n_fine": 9,
+    "max_shift": 3.241547046942845e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 257.5917723479215,
+   "oracle_wall_s": 257.591747965198,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 6,
+    "fine": 6
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 264.9944591430999,
+    "r_cut_star_kpc": 86.81642139531687,
+    "sigma_H1": 768.8890394799348,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m08",
+    "half": "tune",
+    "theta_planted": [
+     5.779725116055319,
+     12.030620547690253
+    ]
+   }
+  },
+  "real_a2744_ell/m08/s1": {
+   "label": "real_a2744_ell/m08/s1",
+   "beta": [
+    8.753506396036656,
+    -4.793614860826339
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -7.04760227008114,
+      -0.7404618068014904
+     ],
+     "magnification": 10.908384840185827,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -4.248906430275672,
+      -0.22377566648509153
+     ],
+     "magnification": 22.149838301310336,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -6.724093563827334,
+      -0.6090898984077243
+     ],
+     "magnification": -30.735399028715225,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      15.024138628838143,
+      10.306595711874069
+     ],
+     "magnification": 7.587921305617744,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      10.380838278053313,
+      -9.927872444838666
+     ],
+     "magnification": -5.1103270152363995,
+     "parity": -1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.277757067916429,
+      -19.58119828188424
+     ],
+     "magnification": 9.758235203255133,
+     "parity": 1,
+     "residual": 2.6645352591003757e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -10.440438218918006,
+      1.4694878747642572
+     ],
+     "magnification": -10.581133043536076,
+     "parity": -1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 7,
+   "stable": true,
+   "stability": {
+    "n_coarse": 7,
+    "n_fine": 7,
+    "max_shift": 4.3220769885727393e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 49.28835182916373,
+   "oracle_wall_s": 49.28832116909325,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 7,
+    "fine": 7
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 264.9944591430999,
+    "r_cut_star_kpc": 86.81642139531687,
+    "sigma_H1": 768.8890394799348,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m08",
+    "half": "tune",
+    "theta_planted": [
+     -4.248906430275569,
+     -0.22377566648508496
+    ]
+   }
+  },
+  "real_a2744_ell/m09/s0": {
+   "label": "real_a2744_ell/m09/s0",
+   "beta": [
+    6.124728488571145,
+    -5.166111461421791
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -2.9667730031879316,
+      -11.199889125780805
+     ],
+     "magnification": 3.2324591603715453,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 1.3322676295501878e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 237.37795121478848,
+   "oracle_wall_s": 237.37787340395153,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 198.80894660106136,
+    "r_cut_star_kpc": 44.03521042910077,
+    "sigma_H1": 533.0653483448592,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m09",
+    "half": "val",
+    "theta_planted": [
+     -2.9667730031879325,
+     -11.19988912578081
+    ]
+   }
+  },
+  "real_a2744_ell/m09/s1": {
+   "label": "real_a2744_ell/m09/s1",
+   "beta": [
+    7.4962980147100895,
+    -3.435160783279183
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.48806059820540243,
+      7.152135859509461
+     ],
+     "magnification": -4.939382206562663,
+     "parity": -1,
+     "residual": 4.440892098500626e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      10.255825444643444,
+      -2.5320109995330786
+     ],
+     "magnification": -6.016349368530001,
+     "parity": -1,
+     "residual": 4.440892098500626e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      10.225418402200136,
+      6.231981359333866
+     ],
+     "magnification": 11.136120378668231,
+     "parity": 1,
+     "residual": 9.930136612989092e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      3.9957624969942622,
+      1.3736887665576083
+     ],
+     "magnification": 0.0752073103700237,
+     "parity": 1,
+     "residual": 2.220446049250313e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -3.1573558534441477,
+      -9.399989370246399
+     ],
+     "magnification": 5.250295871132818,
+     "parity": 1,
+     "residual": 2.3914935841127266e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 5.329070518200751e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 32.15130970207974,
+   "oracle_wall_s": 32.15124827204272,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 4
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 198.80894660106136,
+    "r_cut_star_kpc": 44.03521042910077,
+    "sigma_H1": 533.0653483448592,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m09",
+    "half": "val",
+    "theta_planted": [
+     10.255825444643442,
+     -2.532010999533076
+    ]
+   }
+  },
+  "real_a2744_ell/m10/s0": {
+   "label": "real_a2744_ell/m10/s0",
+   "beta": [
+    1.8749674991208525,
+    5.23674723195856
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -3.943084896791183,
+      28.648375759314
+     ],
+     "magnification": 4.040733257561034,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 1.1546319456101628e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 218.2498245788738,
+   "oracle_wall_s": 218.24977993778884,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 122.77482198863991,
+    "r_cut_star_kpc": 22.444118395104276,
+    "sigma_H1": 883.020718800487,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m10",
+    "half": "tune",
+    "theta_planted": [
+     -3.943084896791166,
+     28.648375759314025
+    ]
+   }
+  },
+  "real_a2744_ell/m10/s1": {
+   "label": "real_a2744_ell/m10/s1",
+   "beta": [
+    9.367500648199526,
+    -4.188814301309568
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      19.281646332538646,
+      17.839242211147525
+     ],
+     "magnification": 6.826513437414637,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      11.098773035958803,
+      -1.6239598308267684
+     ],
+     "magnification": -4.349653105655746,
+     "parity": -1,
+     "residual": 3.2023728339893768e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -6.405472437839862,
+      -25.888169440051847
+     ],
+     "magnification": 4.39561345250217,
+     "parity": 1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 1.1234667099445444e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 16.6747152491007,
+   "oracle_wall_s": 16.67468206002377,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 122.77482198863991,
+    "r_cut_star_kpc": 22.444118395104276,
+    "sigma_H1": 883.020718800487,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m10",
+    "half": "tune",
+    "theta_planted": [
+     11.098773035958786,
+     -1.623959830826753
+    ]
+   }
+  },
+  "real_a2744_ell/m11/s0": {
+   "label": "real_a2744_ell/m11/s0",
+   "beta": [
+    7.597624499412435,
+    -9.75342095436746
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -3.901024408364307,
+      6.366884228407268
+     ],
+     "magnification": -30.578045857412963,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      3.2886611513783843,
+      0.9033019061649337
+     ],
+     "magnification": 4.235253295942752,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      8.749815820082114,
+      -40.70967593044628
+     ],
+     "magnification": -3.012719501292782,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      31.937471279142027,
+      -2.4371350115599686
+     ],
+     "magnification": 10.758633022928967,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      8.705501438063322,
+      -43.78321725318168
+     ],
+     "magnification": -5.62923319185142,
+     "parity": -1,
+     "residual": 3.66205343881779e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      31.523931646328183,
+      -11.96137785322461
+     ],
+     "magnification": -3.8050265980580535,
+     "parity": -1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      5.3344227401006705,
+      -41.76632850402757
+     ],
+     "magnification": 7.825500633271817,
+     "parity": 1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      8.521790694813646,
+      -41.99054115496684
+     ],
+     "magnification": 0.0037495496049039585,
+     "parity": 1,
+     "residual": 5.0242958677880805e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      11.368208412073155,
+      -42.78848356632104
+     ],
+     "magnification": 8.550169379385848,
+     "parity": 1,
+     "residual": 5.0242958677880805e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 9,
+   "stable": true,
+   "stability": {
+    "n_coarse": 9,
+    "n_fine": 9,
+    "max_shift": 4.0194366942304644e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 252.86354679893702,
+   "oracle_wall_s": 252.86350184795447,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 6,
+    "fine": 6
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 248.9300235528687,
+    "r_cut_star_kpc": 85.36824234389434,
+    "sigma_H1": 1135.4544726854078,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m11",
+    "half": "val",
+    "theta_planted": [
+     -3.901024408364234,
+     6.366884228407208
+    ]
+   }
+  },
+  "real_a2744_ell/m11/s1": {
+   "label": "real_a2744_ell/m11/s1",
+   "beta": [
+    6.096324577734304,
+    -12.586771227782116
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      2.7452435466624014,
+      12.01144387143615
+     ],
+     "magnification": -31.598059865570413,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      5.847925420356728,
+      -52.744935037504234
+     ],
+     "magnification": 4.034111992844279,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      4.125953919756121,
+      1.5132561392835777
+     ],
+     "magnification": 0.014472390211850839,
+     "parity": 1,
+     "residual": 2.6645352591003757e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 2.9524418711792076e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 20.041479334933683,
+   "oracle_wall_s": 20.041441474109888,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 248.9300235528687,
+    "r_cut_star_kpc": 85.36824234389434,
+    "sigma_H1": 1135.4544726854078,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m11",
+    "half": "val",
+    "theta_planted": [
+     2.745243546662365,
+     12.011443871436217
+    ]
+   }
+  },
+  "real_a2744_ell/m12/s0": {
+   "label": "real_a2744_ell/m12/s0",
+   "beta": [
+    9.953301926692019,
+    -11.145125345634401
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      3.832528659599744,
+      -14.174560245206454
+     ],
+     "magnification": 9585.759543941347,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      3.813730650803691,
+      -14.178334214200751
+     ],
+     "magnification": -9301.666167162784,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      4.763864757198257,
+      -13.92224783411052
+     ],
+     "magnification": -273.8612804873522,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      31.086018040518596,
+      -15.20336248469204
+     ],
+     "magnification": 7.362701607388706,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.30672484933390165,
+      -14.78281497958902
+     ],
+     "magnification": 47.47429294029619,
+     "parity": 1,
+     "residual": 3.552713678800501e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.0218283043088242e-11,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 306.34435850195587,
+   "oracle_wall_s": 306.3443322619423,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 7,
+    "fine": 10
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 173.65667390752338,
+    "r_cut_star_kpc": 8.157736034155066,
+    "sigma_H1": 723.9454595200089,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m12",
+    "half": "tune",
+    "theta_planted": [
+     3.83252865959327,
+     -14.174560245207756
+    ]
+   }
+  },
+  "real_a2744_ell/m12/s1": {
+   "label": "real_a2744_ell/m12/s1",
+   "beta": [
+    7.879687967610348,
+    -8.535883108567393
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -12.970793934599996,
+      5.027332439630285
+     ],
+     "magnification": 4.543075888534886,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 4.440892098500626e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 21.777248542988673,
+   "oracle_wall_s": 21.77722133300267,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 173.65667390752338,
+    "r_cut_star_kpc": 8.157736034155066,
+    "sigma_H1": 723.9454595200089,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m12",
+    "half": "tune",
+    "theta_planted": [
+     -12.970793934599978,
+     5.027332439630305
+    ]
+   }
+  },
+  "real_a2744_ell/m13/s0": {
+   "label": "real_a2744_ell/m13/s0",
+   "beta": [
+    -0.9247476949122309,
+    -7.641711871673639
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      20.100472002985743,
+      -13.965432105675795
+     ],
+     "magnification": 1.7703381541366823,
+     "parity": 1,
+     "residual": 8.881784197001252e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      9.681988515042756,
+      -1.0083979188389138
+     ],
+     "magnification": -11.475196520147856,
+     "parity": -1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      31.657645469047456,
+      -11.133611368092978
+     ],
+     "magnification": -3.95731546066538,
+     "parity": -1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      30.762171060291436,
+      -2.9902799859725135
+     ],
+     "magnification": 16.111597125948848,
+     "parity": 1,
+     "residual": 3.552713678800501e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      20.529156785443735,
+      7.679512131639927
+     ],
+     "magnification": -35.16336140159348,
+     "parity": -1,
+     "residual": 3.66205343881779e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      21.571752282862942,
+      1.3801402300272942
+     ],
+     "magnification": -6.3464012462962005,
+     "parity": -1,
+     "residual": 3.972054645195637e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      19.47591534895539,
+      7.519328295857153
+     ],
+     "magnification": 0.08611775513534553,
+     "parity": 1,
+     "residual": 4.440892098500626e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      4.105847737693319,
+      1.4257491073744855
+     ],
+     "magnification": 0.007880152272361194,
+     "parity": 1,
+     "residual": 4.782987168225453e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -35.2026107980136,
+      -9.254329046444942
+     ],
+     "magnification": 5.744256040062108,
+     "parity": 1,
+     "residual": 6.4047456679787536e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      23.77746107703287,
+      6.237298289639757
+     ],
+     "magnification": -14.7067351506148,
+     "parity": -1,
+     "residual": 7.105427357601002e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      23.056883417285842,
+      2.976532826845431
+     ],
+     "magnification": 0.003745407466321467,
+     "parity": 1,
+     "residual": 7.160723346098895e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 11,
+   "stable": true,
+   "stability": {
+    "n_coarse": 11,
+    "n_fine": 11,
+    "max_shift": 9.074237947344943e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 244.19829959701747,
+   "oracle_wall_s": 244.1982759279199,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 7,
+    "fine": 7
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 277.9064027947118,
+    "r_cut_star_kpc": 39.25709222448589,
+    "sigma_H1": 1151.432661031075,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m13",
+    "half": "val",
+    "theta_planted": [
+     20.529156785443845,
+     7.679512131639907
+    ]
+   }
+  },
+  "real_a2744_ell/m13/s1": {
+   "label": "real_a2744_ell/m13/s1",
+   "beta": [
+    4.225592166682689,
+    -12.10757599904838
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      31.88969695315472,
+      -46.823811903605225
+     ],
+     "magnification": 4.86141524136222,
+     "parity": 1,
+     "residual": 1.9860273225978185e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.8708464820362259,
+      2.1985851535012375
+     ],
+     "magnification": 0.3878006145728457,
+     "parity": 1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.9006399169088826,
+      12.617218039419438
+     ],
+     "magnification": -7.666918135956283,
+     "parity": -1,
+     "residual": 2.5121479338940403e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.126207760999498e-14,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 23.171144642168656,
+   "oracle_wall_s": 23.171113830059767,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 277.9064027947118,
+    "r_cut_star_kpc": 39.25709222448589,
+    "sigma_H1": 1151.432661031075,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m13",
+    "half": "val",
+    "theta_planted": [
+     0.900639916908881,
+     12.617218039419514
+    ]
+   }
+  },
+  "real_a2744_ell/m14/s0": {
+   "label": "real_a2744_ell/m14/s0",
+   "beta": [
+    0.11559167303055062,
+    -5.343278966560311
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -11.448425514448859,
+      -1.9613345343034558
+     ],
+     "magnification": 2.3324201114159604,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 1.897149936107019e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 198.77957676094957,
+   "oracle_wall_s": 198.7795457399916,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 176.7326450486905,
+    "r_cut_star_kpc": 75.10088101892852,
+    "sigma_H1": 438.2656035246239,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m14",
+    "half": "tune",
+    "theta_planted": [
+     -11.448425514448862,
+     -1.9613345343034645
+    ]
+   }
+  },
+  "real_a2744_ell/m14/s1": {
+   "label": "real_a2744_ell/m14/s1",
+   "beta": [
+    5.178755499787946,
+    -6.11070011792183
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -4.313607178320623,
+      -0.24115203994346657
+     ],
+     "magnification": 7.541687822373655,
+     "parity": 1,
+     "residual": 1.2560739669470201e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 3.60448656605019e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 20.51823469507508,
+   "oracle_wall_s": 20.518209795001894,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 176.7326450486905,
+    "r_cut_star_kpc": 75.10088101892852,
+    "sigma_H1": 438.2656035246239,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m14",
+    "half": "tune",
+    "theta_planted": [
+     -4.313607178320614,
+     -0.24115203994346895
+    ]
+   }
+  },
+  "real_a2744_ell/m15/s0": {
+   "label": "real_a2744_ell/m15/s0",
+   "beta": [
+    2.318338940560743,
+    -8.455353657665995
+   ],
+   "redshift": 1.5,
+   "plane_index": 1,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -8.694048821093423,
+      -6.427758730835865
+     ],
+     "magnification": 2.104994537407178,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 8.881784197001252e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 190.44040288217366,
+   "oracle_wall_s": 190.44038384011947,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 239.61806444121132,
+    "r_cut_star_kpc": 12.264224974198893,
+    "sigma_H1": 384.85088847094954,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s0",
+    "redshift": 1.5,
+    "draw": "m15",
+    "half": "val",
+    "theta_planted": [
+     -8.694048821093427,
+     -6.427758730835862
+    ]
+   }
+  },
+  "real_a2744_ell/m15/s1": {
+   "label": "real_a2744_ell/m15/s1",
+   "beta": [
+    2.8134713563818927,
+    -9.805851902936915
+   ],
+   "redshift": 3.0,
+   "plane_index": 2,
+   "box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+   ],
+   "h": 0.1,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 100.0
+   },
+   "roots": [
+    {
+     "position": [
+      -9.590444422083102,
+      -8.387276354305222
+     ],
+     "magnification": 2.2424727360600323,
+     "parity": 1,
+     "residual": 1.7763568394002505e-15,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 5.617333549722722e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 18.933577279094607,
+   "oracle_wall_s": 18.933556809090078,
+   "lattice_points": {
+    "coarse": 1442401,
+    "fine": 5764801
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "n_members": 188,
+    "member_core_kpc": 0.15,
+    "member_core_arcsec": 0.03203485578081743,
+    "sigma_star": 239.61806444121132,
+    "r_cut_star_kpc": 12.264224974198893,
+    "sigma_H1": 384.85088847094954,
+    "n_profiles": 192,
+    "scale": "cluster",
+    "source": "s1",
+    "redshift": 3.0,
+    "draw": "m15",
+    "half": "val",
+    "theta_planted": [
+     -9.590444422083097,
+     -8.387276354305218
+    ]
+   }
+  }
+ },
+ "ral1": {
+  "set": "real_a2744_ell",
+  "models": "0:16",
+  "n_models_in_set": 64,
+  "problems": 32,
+  "tracer": "libtruth",
+  "galaxy_commit": "67fcc7fc (snap/PyAutoGalaxy, ral1)",
+  "finished": "2026-12-03 20:22:26"
+ }
+}

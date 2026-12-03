@@ -1,0 +1,146 @@
+[
+ {
+  "case": "galaxy",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 406,
+  "max_dbeta": 1.22092586442742e-07,
+  "median_dbeta": 5.767614687590479e-11,
+  "max_dbeta_beyond_0.01_of_centre": 1.3483547030645603e-09,
+  "worst_point": [
+   -0.0007835215226086954,
+   0.0010401860493923143
+  ],
+  "worst_point_dist_to_centre": 0.0013022645636511186,
+  "kinds": {
+   "sie_ell": 1,
+   "shear": 1
+  }
+ },
+ {
+  "case": "viz_cluster",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 478,
+  "max_dbeta": 1.6821119207837133e-08,
+  "median_dbeta": 1.9633823404828423e-09,
+  "max_dbeta_beyond_0.01_of_centre": 1.4696801519889618e-08,
+  "worst_point": [
+   -0.0007835215226086954,
+   0.0010401860493923143
+  ],
+  "worst_point_dist_to_centre": 0.0013022645636511186,
+  "kinds": {
+   "dpie": 12,
+   "nfw": 1
+  }
+ },
+ {
+  "case": "pandora",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 1404,
+  "max_dbeta": 1.0046197288909088e-07,
+  "median_dbeta": 1.543534399017761e-08,
+  "max_dbeta_beyond_0.01_of_centre": 1.0046197288909088e-07,
+  "worst_point": [
+   14.043558783843702,
+   -30.856824110284403
+  ],
+  "worst_point_dist_to_centre": 0.11791915858277902,
+  "kinds": {
+   "dpie": 190,
+   "nfw": 1
+  }
+ },
+ {
+  "case": "ell_cluster_unseen",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 490,
+  "max_dbeta": 5.977642541849795e-09,
+  "median_dbeta": 7.818118195892637e-10,
+  "max_dbeta_beyond_0.01_of_centre": 5.977642541849795e-09,
+  "worst_point": [
+   -22.264572411142876,
+   11.60405450567409
+  ],
+  "worst_point_dist_to_centre": 1.189647080215634,
+  "kinds": {
+   "dpie_ell": 2,
+   "shear": 1,
+   "dpie": 13
+  }
+ },
+ {
+  "case": "smacs",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 682,
+  "max_dbeta": 4.4938668397781776e-14,
+  "median_dbeta": 1.1234667099445444e-14,
+  "max_dbeta_beyond_0.01_of_centre": 4.4938668397781776e-14,
+  "worst_point": [
+   47.830113731421704,
+   -19.14408323638638
+  ],
+  "worst_point_dist_to_centre": 17.55868321679041,
+  "kinds": {
+   "dpie_ell": 47
+  }
+ },
+ {
+  "case": "a2744",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 1019,
+  "max_dbeta": 9.325450455155737e-14,
+  "median_dbeta": 1.7763568394002505e-14,
+  "max_dbeta_beyond_0.01_of_centre": 9.325450455155737e-14,
+  "worst_point": [
+   -47.88066182595302,
+   29.991591480339522
+  ],
+  "worst_point_dist_to_centre": 5.495637809188266,
+  "kinds": {
+   "dpie_ell": 192
+  }
+ },
+ {
+  "case": "nfwe_cluster",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 742,
+  "max_dbeta": 4.171874793891522e-05,
+  "median_dbeta": 1.539804671294161e-05,
+  "max_dbeta_beyond_0.01_of_centre": 4.171874793891522e-05,
+  "worst_point": [
+   -47.54138925348137,
+   48.63273880403983
+  ],
+  "worst_point_dist_to_centre": 28.359397912954964,
+  "kinds": {
+   "nfw_ell": 1,
+   "dpie_ell": 56,
+   "shear": 1
+  }
+ },
+ {
+  "case": "nfwe_real_a2744",
+  "code": "lenstronomy",
+  "variant": null,
+  "n_points": 1019,
+  "max_dbeta": 7.263047055916883e-05,
+  "median_dbeta": 4.0492894985822775e-05,
+  "max_dbeta_beyond_0.01_of_centre": 7.263047055916883e-05,
+  "worst_point": [
+   -47.129952773702996,
+   0.09103282416965897
+  ],
+  "worst_point_dist_to_centre": 3.832950111680604,
+  "kinds": {
+   "nfw_ell": 2,
+   "dpie_ell": 190
+  }
+ }
+]

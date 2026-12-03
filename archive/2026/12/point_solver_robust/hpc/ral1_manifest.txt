@@ -1,0 +1,132 @@
+# ral1 manifest (2026-12-03): <name> <cpus> <hours> <command relative to scripts/>; array index = line order below
+# libtruth: lattice oracle on the LIBRARY tracer at PyAutoGalaxy 67fcc7fc, every elliptical set, sliced by model
+libtruth_ell_cluster_tune_0-5 4 2 python ral1_run.py libtruth ell_cluster_tune --models 0:5
+libtruth_ell_cluster_tune_5-10 4 2 python ral1_run.py libtruth ell_cluster_tune --models 5:10
+libtruth_ell_cluster_unseen_0-8 4 2 python ral1_run.py libtruth ell_cluster_unseen --models 0:8
+libtruth_ell_cluster_unseen_8-16 4 2 python ral1_run.py libtruth ell_cluster_unseen --models 8:16
+libtruth_ell_members_p6_0-16 4 2 python ral1_run.py libtruth ell_members_p6 --models 0:16
+libtruth_ell_members_p6_16-32 4 2 python ral1_run.py libtruth ell_members_p6 --models 16:32
+libtruth_ell_members_p6_32-48 4 2 python ral1_run.py libtruth ell_members_p6 --models 32:48
+libtruth_ell_members_p6_48-64 4 2 python ral1_run.py libtruth ell_members_p6 --models 48:64
+libtruth_ell_members_p6b_0-16 4 2 python ral1_run.py libtruth ell_members_p6b --models 0:16
+libtruth_ell_members_p6b_16-32 4 2 python ral1_run.py libtruth ell_members_p6b --models 16:32
+libtruth_ell_members_p6b_32-48 4 2 python ral1_run.py libtruth ell_members_p6b --models 32:48
+libtruth_ell_members_p6b_48-64 4 2 python ral1_run.py libtruth ell_members_p6b --models 48:64
+libtruth_ell_open_fold_0-1 4 2 python ral1_run.py libtruth ell_open_fold --models 0:1
+libtruth_ell_wild_smacs_0-15 4 2 python ral1_run.py libtruth ell_wild_smacs --models 0:15
+libtruth_ell_wild_smacs_15-30 4 2 python ral1_run.py libtruth ell_wild_smacs --models 15:30
+libtruth_ell_wild_smacs_30-45 4 2 python ral1_run.py libtruth ell_wild_smacs --models 30:45
+libtruth_ell_wild_smacs_45-60 4 2 python ral1_run.py libtruth ell_wild_smacs --models 45:60
+libtruth_ell_wild_smacs_p6_0-16 4 2 python ral1_run.py libtruth ell_wild_smacs_p6 --models 0:16
+libtruth_ell_wild_smacs_p6_16-32 4 2 python ral1_run.py libtruth ell_wild_smacs_p6 --models 16:32
+libtruth_ell_wild_smacs_p6_32-48 4 2 python ral1_run.py libtruth ell_wild_smacs_p6 --models 32:48
+libtruth_ell_wild_smacs_p6_48-64 4 2 python ral1_run.py libtruth ell_wild_smacs_p6 --models 48:64
+libtruth_real_a2744_ell_0-16 4 2 python ral1_run.py libtruth real_a2744_ell --models 0:16
+libtruth_real_a2744_ell_16-32 4 2 python ral1_run.py libtruth real_a2744_ell --models 16:32
+libtruth_real_a2744_ell_32-48 4 2 python ral1_run.py libtruth real_a2744_ell --models 32:48
+libtruth_real_a2744_ell_48-64 4 2 python ral1_run.py libtruth real_a2744_ell --models 48:64
+libtruth_real_a2744_ell_zc_0-16 4 2 python ral1_run.py libtruth real_a2744_ell_zc --models 0:16
+libtruth_real_a2744_ell_zc_16-32 4 2 python ral1_run.py libtruth real_a2744_ell_zc --models 16:32
+libtruth_real_a2744_ell_zc_32-48 4 2 python ral1_run.py libtruth real_a2744_ell_zc --models 32:48
+libtruth_real_a2744_ell_zc_48-64 4 2 python ral1_run.py libtruth real_a2744_ell_zc --models 48:64
+libtruth_real_members_sweep_0-16 4 2 python ral1_run.py libtruth real_members_sweep --models 0:16
+libtruth_real_members_sweep_16-32 4 2 python ral1_run.py libtruth real_members_sweep --models 16:32
+libtruth_real_members_sweep_32-48 4 2 python ral1_run.py libtruth real_members_sweep --models 32:48
+libtruth_real_members_sweep_48-64 4 2 python ral1_run.py libtruth real_members_sweep --models 48:64
+libtruth_nfwe_cluster_0-8 4 2 python ral1_run.py libtruth nfwe_cluster --models 0:8
+libtruth_nfwe_cluster_8-16 4 2 python ral1_run.py libtruth nfwe_cluster --models 8:16
+libtruth_nfwe_cluster_16-24 4 2 python ral1_run.py libtruth nfwe_cluster --models 16:24
+libtruth_nfwe_cluster_24-32 4 2 python ral1_run.py libtruth nfwe_cluster --models 24:32
+libtruth_nfwe_cluster_tune_0-8 4 2 python ral1_run.py libtruth nfwe_cluster_tune --models 0:8
+libtruth_nfwe_cluster_tune_8-16 4 2 python ral1_run.py libtruth nfwe_cluster_tune --models 8:16
+libtruth_nfwe_galaxy_0-8 4 2 python ral1_run.py libtruth nfwe_galaxy --models 0:8
+libtruth_nfwe_galaxy_8-16 4 2 python ral1_run.py libtruth nfwe_galaxy --models 8:16
+libtruth_nfwe_galaxy_16-24 4 2 python ral1_run.py libtruth nfwe_galaxy --models 16:24
+libtruth_nfwe_galaxy_24-32 4 2 python ral1_run.py libtruth nfwe_galaxy --models 24:32
+libtruth_nfwe_galaxy_tune_0-8 4 2 python ral1_run.py libtruth nfwe_galaxy_tune --models 0:8
+libtruth_nfwe_galaxy_tune_8-16 4 2 python ral1_run.py libtruth nfwe_galaxy_tune --models 8:16
+libtruth_nfwe_merger_0-8 4 2 python ral1_run.py libtruth nfwe_merger --models 0:8
+libtruth_nfwe_merger_8-16 4 2 python ral1_run.py libtruth nfwe_merger --models 8:16
+libtruth_nfwe_merger_16-24 4 2 python ral1_run.py libtruth nfwe_merger --models 16:24
+libtruth_nfwe_merger_24-32 4 2 python ral1_run.py libtruth nfwe_merger --models 24:32
+libtruth_nfwe_open_fold_0-8 4 2 python ral1_run.py libtruth nfwe_open_fold --models 0:8
+libtruth_nfwe_open_fold_8-16 4 2 python ral1_run.py libtruth nfwe_open_fold --models 8:16
+libtruth_nfwe_open_fold_16-24 4 2 python ral1_run.py libtruth nfwe_open_fold --models 16:24
+libtruth_nfwe_open_fold_24-32 4 2 python ral1_run.py libtruth nfwe_open_fold --models 24:32
+libtruth_nfwe_pure_0-8 4 2 python ral1_run.py libtruth nfwe_pure --models 0:8
+libtruth_nfwe_pure_8-16 4 2 python ral1_run.py libtruth nfwe_pure --models 8:16
+libtruth_nfwe_pure_16-24 4 2 python ral1_run.py libtruth nfwe_pure --models 16:24
+libtruth_nfwe_pure_24-32 4 2 python ral1_run.py libtruth nfwe_pure --models 24:32
+libtruth_nfwe_pure_tune_0-8 4 2 python ral1_run.py libtruth nfwe_pure_tune --models 0:8
+libtruth_nfwe_pure_tune_8-16 4 2 python ral1_run.py libtruth nfwe_pure_tune --models 8:16
+libtruth_nfwe_real_a2744_0-8 4 2 python ral1_run.py libtruth nfwe_real_a2744 --models 0:8
+libtruth_nfwe_real_a2744_8-16 4 2 python ral1_run.py libtruth nfwe_real_a2744 --models 8:16
+libtruth_nfwe_real_a2744_16-24 4 2 python ral1_run.py libtruth nfwe_real_a2744 --models 16:24
+libtruth_nfwe_real_a2744_24-32 4 2 python ral1_run.py libtruth nfwe_real_a2744 --models 24:32
+# stabletruth: the oracle on the project's stable kernels for the NFW sets that had no oracle
+stabletruth_nfwe_merger_0-8 4 2 python ral1_run.py stabletruth nfwe_merger --models 0:8
+stabletruth_nfwe_merger_8-16 4 2 python ral1_run.py stabletruth nfwe_merger --models 8:16
+stabletruth_nfwe_merger_16-24 4 2 python ral1_run.py stabletruth nfwe_merger --models 16:24
+stabletruth_nfwe_merger_24-32 4 2 python ral1_run.py stabletruth nfwe_merger --models 24:32
+stabletruth_nfwe_real_a2744_0-8 4 2 python ral1_run.py stabletruth nfwe_real_a2744 --models 0:8
+stabletruth_nfwe_real_a2744_8-16 4 2 python ral1_run.py stabletruth nfwe_real_a2744 --models 8:16
+stabletruth_nfwe_real_a2744_16-24 4 2 python ral1_run.py stabletruth nfwe_real_a2744 --models 16:24
+stabletruth_nfwe_real_a2744_24-32 4 2 python ral1_run.py stabletruth nfwe_real_a2744 --models 24:32
+# val: the frozen setting with fallback on every set, in full
+val_ell_cluster_tune 4 3 python ral1_run.py val ell_cluster_tune
+val_ell_cluster_unseen 4 3 python ral1_run.py val ell_cluster_unseen
+val_ell_members_p6 4 3 python ral1_run.py val ell_members_p6
+val_ell_members_p6b 4 3 python ral1_run.py val ell_members_p6b
+val_ell_open_fold 4 3 python ral1_run.py val ell_open_fold
+val_ell_wild_smacs 4 3 python ral1_run.py val ell_wild_smacs
+val_ell_wild_smacs_p6 4 3 python ral1_run.py val ell_wild_smacs_p6
+val_field_edge 4 3 python ral1_run.py val field_edge
+val_galaxy 4 3 python ral1_run.py val galaxy
+val_galaxy_fresh 4 3 python ral1_run.py val galaxy_fresh
+val_galaxy_subhalo 4 3 python ral1_run.py val galaxy_subhalo
+val_galaxy_subhalo_fresh 4 3 python ral1_run.py val galaxy_subhalo_fresh
+val_high_mag_pandora 4 3 python ral1_run.py val high_mag_pandora
+val_high_mag_viz 4 3 python ral1_run.py val high_mag_viz
+val_member_size 4 3 python ral1_run.py val member_size
+val_member_sweep 4 3 python ral1_run.py val member_sweep
+val_open_fold_cluster 4 3 python ral1_run.py val open_fold_cluster
+val_open_fold_galaxy 4 3 python ral1_run.py val open_fold_galaxy
+val_pandora 4 3 python ral1_run.py val pandora
+val_real_a2744_ell 4 3 python ral1_run.py val real_a2744_ell
+val_real_a2744_ell_zc 4 3 python ral1_run.py val real_a2744_ell_zc
+val_real_members_sweep 4 3 python ral1_run.py val real_members_sweep
+val_simple 4 3 python ral1_run.py val simple
+val_simple_fresh 4 3 python ral1_run.py val simple_fresh
+val_smooth_control 4 3 python ral1_run.py val smooth_control
+val_two_plane 4 3 python ral1_run.py val two_plane
+val_viz_cluster 4 3 python ral1_run.py val viz_cluster
+val_viz_cluster_fresh 4 3 python ral1_run.py val viz_cluster_fresh
+val_wild_cluster_p4 4 3 python ral1_run.py val wild_cluster_p4
+val_wild_cluster_sub200 4 3 python ral1_run.py val wild_cluster_sub200
+val_wild_galaxy_p4_sub300 4 3 python ral1_run.py val wild_galaxy_p4_sub300
+val_wild_galaxy_sub300 4 3 python ral1_run.py val wild_galaxy_sub300
+val_wild_pandora_p4 4 3 python ral1_run.py val wild_pandora_p4
+val_wild_pandora_sub350 4 3 python ral1_run.py val wild_pandora_sub350
+val_nfwe_cluster 4 3 python ral1_run.py val nfwe_cluster
+val_nfwe_cluster_tune 4 3 python ral1_run.py val nfwe_cluster_tune
+val_nfwe_galaxy 4 3 python ral1_run.py val nfwe_galaxy
+val_nfwe_galaxy_tune 4 3 python ral1_run.py val nfwe_galaxy_tune
+val_nfwe_merger 4 3 python ral1_run.py val nfwe_merger
+val_nfwe_open_fold 4 3 python ral1_run.py val nfwe_open_fold
+val_nfwe_pure 4 3 python ral1_run.py val nfwe_pure
+val_nfwe_pure_tune 4 3 python ral1_run.py val nfwe_pure_tune
+val_nfwe_real_a2744 4 3 python ral1_run.py val nfwe_real_a2744
+# planted images (phase 7 sets and every nfwe set)
+planted_real_a2744_ell 4 4 python ral1_run.py planted real_a2744_ell
+planted_real_a2744_ell_zc 4 4 python ral1_run.py planted real_a2744_ell_zc
+planted_wild_galaxy 4 4 python ral1_run.py planted wild_galaxy
+planted_wild_pandora 4 4 python ral1_run.py planted wild_pandora
+planted_wild_pandora_p4 4 4 python ral1_run.py planted wild_pandora_p4
+planted_nfwe_cluster 4 4 python ral1_run.py planted nfwe_cluster
+planted_nfwe_merger 4 4 python ral1_run.py planted nfwe_merger
+planted_nfwe_real_a2744 4 4 python ral1_run.py planted nfwe_real_a2744
+planted_nfwe_galaxy 4 4 python ral1_run.py planted nfwe_galaxy
+planted_nfwe_pure 4 4 python ral1_run.py planted nfwe_pure
+planted_nfwe_open_fold 4 4 python ral1_run.py planted nfwe_open_fold
+# JAX persistent compile-cache test (nfwe_cluster val twice, fresh processes)
+cache 4 2 python ral1_run.py cache
