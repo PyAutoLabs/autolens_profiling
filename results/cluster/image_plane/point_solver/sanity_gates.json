@@ -1,0 +1,61 @@
+{
+ "exact_reproduction": true,
+ "setup": {
+  "problem": "viz_cluster/truth/point_0",
+  "beta": [
+   0.3,
+   0.5
+  ],
+  "field": {
+   "origin": [
+    0.0,
+    0.0
+   ],
+   "size": 100.0
+  },
+  "redshift": 1.0
+ },
+ "oracle_root_present": {
+  "pass": true,
+  "position": [
+   10.359891630886302,
+   8.149195788299888
+  ],
+  "mu": -0.8879923486101079,
+  "distance": 9.36912386039725e-06
+ },
+ "strict_1.0_step0_searched_23283": {
+  "pass": true,
+  "value": 23283
+ },
+ "strict_1.0_step0_kept_5": {
+  "pass": true,
+  "value": 5
+ },
+ "strict_1.0_loses_root_at_step0": {
+  "pass": true,
+  "lost": [
+   {
+    "position": [
+     10.359891630886302,
+     8.149195788299888
+    ],
+    "lost_step": 0,
+    "lost_stage": "search",
+    "first_absent_step": 1,
+    "abs_mu": 0.8879923486101079,
+    "parity": -1,
+    "dist_nearest_centre": 0.3895912848466039
+   }
+  ]
+ },
+ "strict_0.25_finds_root": {
+  "pass": true,
+  "lost": []
+ },
+ "fraction_0.1_at_1.0_finds_root": {
+  "pass": true,
+  "lost": []
+ },
+ "all_pass": true
+}

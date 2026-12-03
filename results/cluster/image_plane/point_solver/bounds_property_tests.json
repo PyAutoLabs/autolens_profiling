@@ -1,0 +1,5008 @@
+{
+ "date": "2026-11-28 17:19",
+ "n_tri": 600,
+ "n_pts": 400,
+ "wall_s": 61.61193823814392,
+ "kernel_check": {
+  "nfw": {
+   "max_rel_err_a1_a2": 4.562319447481582e-16
+  },
+  "dpie": {
+   "max_rel_err_a_a1_a2": 2.52835396865017e-12
+  },
+  "noise": [
+   {
+    "x": 1.2589254117941661e-06,
+    "measured": 4.924208135920292e-08,
+    "model": 4.593798097078855e-06
+   },
+   {
+    "x": 3.916130384410112e-06,
+    "measured": 3.202911347081894e-08,
+    "model": 1.373823268441131e-06
+   },
+   {
+    "x": 1.2181879120101147e-05,
+    "measured": 1.5247057863661262e-08,
+    "model": 4.085488682470417e-07
+   },
+   {
+    "x": 3.7894085316342085e-05,
+    "measured": 2.716633355770437e-09,
+    "model": 1.2069732710911524e-07
+   },
+   {
+    "x": 0.00011787686347935866,
+    "measured": 4.5044796365134587e-10,
+    "model": 3.5380451864035484e-08
+   },
+   {
+    "x": 0.0003666787264486119,
+    "measured": 1.1252748732815121e-10,
+    "model": 1.0274276378099553e-08
+   },
+   {
+    "x": 0.0011406249238513203,
+    "measured": 6.847356015526884e-11,
+    "model": 2.949418683076917e-09
+   },
+   {
+    "x": 0.0035481338923357532,
+    "measured": 2.545963440070409e-12,
+    "model": 8.345238465983304e-10
+   },
+   {
+    "x": 0.011037155032027568,
+    "measured": 5.719869022868806e-13,
+    "model": 2.3174669740012944e-10
+   },
+   {
+    "x": 0.034333200182819934,
+    "measured": 2.085442929455894e-12,
+    "model": 6.275692621660844e-11
+   },
+   {
+    "x": 0.10680004325145755,
+    "measured": 3.268496584496461e-13,
+    "model": 1.6399506410471834e-11
+   },
+   {
+    "x": 0.33222214002121486,
+    "measured": 8.171241461241152e-14,
+    "model": 4.058398627925635e-12
+   },
+   {
+    "x": 1.033441063880556,
+    "measured": 1.0658141036401503e-14,
+    "model": 9.451117605162862e-13
+   },
+   {
+    "x": 3.2147178163573797,
+    "measured": 7.105427357601002e-15,
+    "model": 8.791518277162447e-13
+   },
+   {
+    "x": 10.0,
+    "measured": 3.552713678800501e-15,
+    "model": 1.2823299444285753e-12
+   }
+  ],
+  "noise_violations": 0
+ },
+ "summary": {
+  "IsothermalSph": {
+   "profiles": 6,
+   "triangles": 3600,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.009308352112879,
+   "status": "analytic",
+   "tightness_median_of_medians": 1.7716407503248703
+  },
+  "dPIEMassB0Sph zero-core": {
+   "profiles": 6,
+   "triangles": 3600,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.0198356801441197,
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "tightness_median_of_medians": 1.7726594989633118
+  },
+  "dPIEMassB0Sph cored": {
+   "profiles": 6,
+   "triangles": 3600,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 180,
+   "point_violations": 0,
+   "tightness_min": 1.0183056685651866,
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "tightness_median_of_medians": 5.879061793863808
+  },
+  "dPIEMassSph (Lenstool)": {
+   "profiles": 6,
+   "triangles": 3600,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 43,
+   "point_violations": 0,
+   "tightness_min": 1.0154325005256242,
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "tightness_median_of_medians": 1.7887510901020516
+  },
+  "NFWSph": {
+   "profiles": 6,
+   "triangles": 3600,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.0150621943181783,
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "tightness_median_of_medians": 9.449285683362756
+  },
+  "Isothermal (SIE)": {
+   "profiles": 7,
+   "triangles": 4200,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.06600758194839,
+   "status": "enveloped (radial analytic, angular table)",
+   "tightness_median_of_medians": 1.9293566960725679
+  },
+  "ExternalShear": {
+   "profiles": 2,
+   "triangles": 1200,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": null,
+   "status": "analytic",
+   "tightness_median_of_medians": null
+  },
+  "case:galaxy": {
+   "profiles": 2,
+   "triangles": 400,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.0921886068839735,
+   "status": "enveloped (radial analytic, angular table)",
+   "tightness_median_of_medians": 1.9347351817963592
+  },
+  "case:galaxy_subhalo": {
+   "profiles": 4,
+   "triangles": 800,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.031281244288812,
+   "status": "enveloped (radial analytic, angular table)",
+   "tightness_median_of_medians": 1.7330561510653237
+  },
+  "case:simple": {
+   "profiles": 13,
+   "triangles": 2600,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 105,
+   "point_violations": 0,
+   "tightness_min": 1.022197134847015,
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "tightness_median_of_medians": 5.560513863483898
+  },
+  "case:viz_cluster": {
+   "profiles": 13,
+   "triangles": 2600,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.017108189376065,
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "tightness_median_of_medians": 1.7649478653779276
+  },
+  "case:pandora": {
+   "profiles": 5,
+   "triangles": 1000,
+   "violations_full": 0,
+   "violations_c2": 0,
+   "violations_c2c0": 0,
+   "violations_pointwise_ablation": 0,
+   "point_violations": 0,
+   "tightness_min": 1.0144192127217528,
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "tightness_median_of_medians": 1.842375531889081
+  }
+ },
+ "rows": [
+  {
+   "family": "IsothermalSph",
+   "class": "IsothermalSph",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     -0.8086601339726283,
+     2.6609139976331377
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "einstein_radius": 0.7090363005818702,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9548317850692157
+    },
+    "tightness": {
+     "min": 1.0473048924816741,
+     "p05": 1.2176650084432898,
+     "median": 1.7899060049451545,
+     "p95": 4.682538483290901
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9506069548341437
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9548317850692157
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9548317850692157
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 193,
+     "C1": 1,
+     "C0": 406
+    },
+    "n": 600,
+    "n_containing_centre": 354
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0000005641441518,
+    "L_violations": 0,
+    "L_tightness_median": 1.000000000000023,
+    "A_violations": 0,
+    "A_tightness_median": 1.0
+   }
+  },
+  {
+   "family": "IsothermalSph",
+   "class": "IsothermalSph",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     -4.40708834728723,
+     -2.1290626884833594
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "einstein_radius": 0.13043802650094075,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9799475524800109
+    },
+    "tightness": {
+     "min": 1.0204627762672005,
+     "p05": 1.186164747929663,
+     "median": 1.7245304121134113,
+     "p95": 4.10797091765519
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9799475524800109
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9799475524800109
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9799475524800109
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 210,
+     "C1": 0,
+     "C0": 390
+    },
+    "n": 600,
+    "n_containing_centre": 357
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0000009818075175,
+    "L_violations": 0,
+    "L_tightness_median": 1.0000000000000706,
+    "A_violations": 0,
+    "A_tightness_median": 1.0
+   }
+  },
+  {
+   "family": "IsothermalSph",
+   "class": "IsothermalSph",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     -3.939718573037858,
+     1.808024713829596
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "einstein_radius": 0.3121268432790565,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.982908759268995
+    },
+    "tightness": {
+     "min": 1.0173884305840515,
+     "p05": 1.2209420226400403,
+     "median": 1.7294969449221689,
+     "p95": 5.916542695506467
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.982908759268995
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.982908759268995
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.982908759268995
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 232,
+     "C1": 5,
+     "C0": 363
+    },
+    "n": 600,
+    "n_containing_centre": 328
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0000008892167442,
+    "L_violations": 0,
+    "L_tightness_median": 0.9999999999999907,
+    "A_violations": 0,
+    "A_tightness_median": 1.0
+   }
+  },
+  {
+   "family": "IsothermalSph",
+   "class": "IsothermalSph",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     4.128148750914496,
+     -4.086005969870649
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "einstein_radius": 0.03138086032178917,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907002399588366
+    },
+    "tightness": {
+     "min": 1.009387057422687,
+     "p05": 1.1932962646529222,
+     "median": 1.7874196337143176,
+     "p95": 6.993822727460484
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907002399588366
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907002399588366
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907002399588366
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 211,
+     "C1": 10,
+     "C0": 379
+    },
+    "n": 600,
+    "n_containing_centre": 343
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0000007407133311,
+    "L_violations": 0,
+    "L_tightness_median": 0.9999999999998019,
+    "A_violations": 0,
+    "A_tightness_median": 1.0
+   }
+  },
+  {
+   "family": "IsothermalSph",
+   "class": "IsothermalSph",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     -0.9306722381849468,
+     -3.779796598907732
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "einstein_radius": 0.02499432990562409,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9725313550468826
+    },
+    "tightness": {
+     "min": 1.0282444826180368,
+     "p05": 1.2277865639708212,
+     "median": 1.7842299900601606,
+     "p95": 4.707891773115241
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9725313550468826
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9725313550468826
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9725313550468826
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 218,
+     "C1": 3,
+     "C0": 379
+    },
+    "n": 600,
+    "n_containing_centre": 340
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0000006627588585,
+    "L_violations": 0,
+    "L_tightness_median": 1.0000000000000497,
+    "A_violations": 0,
+    "A_tightness_median": 1.0
+   }
+  },
+  {
+   "family": "IsothermalSph",
+   "class": "IsothermalSph",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     4.958373492553722,
+     -3.344559378668505
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "einstein_radius": 0.08071845972905893,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907774942183001
+    },
+    "tightness": {
+     "min": 1.009308352112879,
+     "p05": 1.2230346139573718,
+     "median": 1.7590515105895803,
+     "p95": 5.022204815553139
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907774942183001
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907774942183001
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9907774942183001
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 210,
+     "C1": 6,
+     "C0": 384
+    },
+    "n": 600,
+    "n_containing_centre": 346
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0000009307724473,
+    "L_violations": 0,
+    "L_tightness_median": 0.999999999999988,
+    "A_violations": 0,
+    "A_tightness_median": 1.0
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph zero-core",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -3.024774610327227,
+     1.0232260081864473
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 11.011068779298649,
+    "b0": 0.7268481547815834
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9750332216231592
+    },
+    "tightness": {
+     "min": 1.025606079693652,
+     "p05": 1.216590452717785,
+     "median": 1.75214290480202,
+     "p95": 3.8848666857366068
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9750332216231592
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9750332216231592
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9867920205167352
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 205,
+     "C1": 4,
+     "C0": 391
+    },
+    "n": 600,
+    "n_containing_centre": 346
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0141397356160768,
+    "L_violations": 0,
+    "L_tightness_median": 1.01316540054688,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120675395420275
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph zero-core",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -4.561682081206532,
+     -4.867046500966676
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 14.966937219034953,
+    "b0": 4.73228042568053
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9476988159095183
+    },
+    "tightness": {
+     "min": 1.055187558760731,
+     "p05": 1.2106341565865508,
+     "median": 1.7578624884598508,
+     "p95": 4.332588910942746
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9476988159095183
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9476988159095183
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9618900522805711
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 189,
+     "C1": 5,
+     "C0": 406
+    },
+    "n": 600,
+    "n_containing_centre": 362
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.014073642198663,
+    "L_violations": 0,
+    "L_tightness_median": 1.013136606673851,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120687105705428
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph zero-core",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -1.2469713386765346,
+     3.1238024302578733
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 13.74715583051824,
+    "b0": 0.21951106612336377
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9566157743179659
+    },
+    "tightness": {
+     "min": 1.0453517774290997,
+     "p05": 1.1962662685211647,
+     "median": 1.7874565094667727,
+     "p95": 4.612317797325681
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9566157743179659
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9566157743179659
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9720715597944922
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 206,
+     "C1": 3,
+     "C0": 391
+    },
+    "n": 600,
+    "n_containing_centre": 352
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0140692776160671,
+    "L_violations": 0,
+    "L_tightness_median": 1.0131032042930648,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120658329003893
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph zero-core",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     2.5989653459197246,
+     3.1156292544871196
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.09284182729429995,
+    "b0": 4.864060428538235
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9797550221067078
+    },
+    "tightness": {
+     "min": 1.0206633060678378,
+     "p05": 1.155603301259535,
+     "median": 1.8562225616639607,
+     "p95": 4.763740687788794
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9797550221067078
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9797550221067078
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9963921280326191
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 224,
+     "C1": 2,
+     "C0": 374
+    },
+    "n": 600,
+    "n_containing_centre": 336
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0144747635734168,
+    "L_violations": 0,
+    "L_tightness_median": 1.0134603028699911,
+    "A_violations": 0,
+    "A_tightness_median": 1.0124270895373155
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph zero-core",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -3.949050922817735,
+     3.85080085176212
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 20.744887223194002,
+    "b0": 0.1975224286342194
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9805501214261139
+    },
+    "tightness": {
+     "min": 1.0198356801441197,
+     "p05": 1.2124563503295487,
+     "median": 1.7348748728763748,
+     "p95": 4.295905053812236
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9805501214261139
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9805501214261139
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.997241638189452
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 226,
+     "C1": 3,
+     "C0": 371
+    },
+    "n": 600,
+    "n_containing_centre": 345
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0142040703333237,
+    "L_violations": 0,
+    "L_tightness_median": 1.0131713595335323,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120634153175532
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph zero-core",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     0.04959579852888307,
+     -2.6067334165684364
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.11593780836613753,
+    "b0": 1.1607358254946456
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9774294290857412
+    },
+    "tightness": {
+     "min": 1.0230917652391238,
+     "p05": 1.166746558573512,
+     "median": 1.8804999345210913,
+     "p95": 6.239715486619966
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9774294290857412
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9774294290857412
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9903467686791675
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 213,
+     "C1": 8,
+     "C0": 379
+    },
+    "n": 600,
+    "n_containing_centre": 343
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0145254414223008,
+    "L_violations": 0,
+    "L_tightness_median": 1.0134890453029781,
+    "A_violations": 0,
+    "A_tightness_median": 1.0124309527055433
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph cored",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     0.19799878484981548,
+     1.6013102499592016
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0988585883473578,
+    "rs": 1.8517073249403277,
+    "b0": 1.9500597670327982
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9779130772452322
+    },
+    "tightness": {
+     "min": 1.022585772977887,
+     "p05": 1.3097918375215032,
+     "median": 4.484996637378219,
+     "p95": 1131.4967484429915
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9779130772452322
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9779130772452322
+    },
+    "pointwise": {
+     "violations": 18,
+     "worst_true_over_bound": 31.015501358051573
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 235,
+     "C1": 6,
+     "C0": 359
+    },
+    "n": 600,
+    "n_containing_centre": 349
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.015693985870496,
+    "L_violations": 0,
+    "L_tightness_median": 1.0122910536894785,
+    "A_violations": 0,
+    "A_tightness_median": 1.0126149374828521
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph cored",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -3.6783956208504742,
+     0.8108562263363464
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1944753261674052,
+    "rs": 3.3907272831813393,
+    "b0": 0.18596470763023806
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9744498994559447
+    },
+    "tightness": {
+     "min": 1.026220024814329,
+     "p05": 1.2520542134908055,
+     "median": 7.273126950349396,
+     "p95": 3432.3413034326704
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9744498994559447
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9744498994559447
+    },
+    "pointwise": {
+     "violations": 29,
+     "worst_true_over_bound": 14.0486344745494
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 248,
+     "C1": 6,
+     "C0": 346
+    },
+    "n": 600,
+    "n_containing_centre": 341
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0158033424153643,
+    "L_violations": 0,
+    "L_tightness_median": 1.012304372318661,
+    "A_violations": 0,
+    "A_tightness_median": 1.0126426775008426
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph cored",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     2.874171056931228,
+     2.9069579413295727
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.3756224826410551,
+    "rs": 5.066301732238744,
+    "b0": 1.8545855859418752
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9810632254825417
+    },
+    "tightness": {
+     "min": 1.019302297778152,
+     "p05": 1.2859442154057752,
+     "median": 9.716885666154905,
+     "p95": 13694.758204850115
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9810632254825417
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9810632254825417
+    },
+    "pointwise": {
+     "violations": 41,
+     "worst_true_over_bound": 59.696400123601826
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 260,
+     "C1": 3,
+     "C0": 337
+    },
+    "n": 600,
+    "n_containing_centre": 335
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.016903863945693,
+    "L_violations": 0,
+    "L_tightness_median": 1.0121385576173467,
+    "A_violations": 0,
+    "A_tightness_median": 1.012684665457733
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph cored",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -3.0292449515157402,
+     -2.7604372512142863
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.06708395435708421,
+    "rs": 0.35404726256341607,
+    "b0": 0.05224718538566672
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.979499730591545
+    },
+    "tightness": {
+     "min": 1.0209293262348058,
+     "p05": 1.223839050357512,
+     "median": 2.929048693054969,
+     "p95": 409.45628402878714
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.979499730591545
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.979499730591545
+    },
+    "pointwise": {
+     "violations": 28,
+     "worst_true_over_bound": 14.127676032604363
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 251,
+     "C1": 10,
+     "C0": 339
+    },
+    "n": 600,
+    "n_containing_centre": 325
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.015704147261022,
+    "L_violations": 0,
+    "L_tightness_median": 1.0126996751264243,
+    "A_violations": 0,
+    "A_tightness_median": 1.0127691839779747
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph cored",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -2.9524460756146684,
+     -4.1916684719442765
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.08889900427078584,
+    "rs": 0.1643046417535661,
+    "b0": 1.9775951193616514
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9820234050243679
+    },
+    "tightness": {
+     "min": 1.0183056685651866,
+     "p05": 1.1829821439192565,
+     "median": 2.43971714184274,
+     "p95": 447.8024945487207
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9820234050243679
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9820234050243679
+    },
+    "pointwise": {
+     "violations": 29,
+     "worst_true_over_bound": 30.478400177858042
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 252,
+     "C1": 4,
+     "C0": 344
+    },
+    "n": 600,
+    "n_containing_centre": 330
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0158373088585582,
+    "L_violations": 0,
+    "L_tightness_median": 1.0126213642924573,
+    "A_violations": 0,
+    "A_tightness_median": 1.0128058487577447
+   }
+  },
+  {
+   "family": "dPIEMassB0Sph cored",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     2.0598887715931413,
+     -2.538106898888397
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.33158405818535325,
+    "rs": 0.6200406546153078,
+    "b0": 2.66886950099488
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9725549091735141
+    },
+    "tightness": {
+     "min": 1.028219579755974,
+     "p05": 1.2866032164847838,
+     "median": 8.34392711528903,
+     "p95": 6470.368145571432
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9725549091735141
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9725549091735141
+    },
+    "pointwise": {
+     "violations": 35,
+     "worst_true_over_bound": 56.765771470363674
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 232,
+     "C1": 7,
+     "C0": 361
+    },
+    "n": 600,
+    "n_containing_centre": 357
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.017174971231233,
+    "L_violations": 0,
+    "L_tightness_median": 1.0122276604933944,
+    "A_violations": 0,
+    "A_tightness_median": 1.0128906061280214
+   }
+  },
+  {
+   "family": "dPIEMassSph (Lenstool)",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     4.493309486103774,
+     4.46008611598346
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 1.2208268928569335,
+    "b0": 0.5517438382309083,
+    "sigma": 128.87052745196354,
+    "r_core": 0.0,
+    "r_cut": 1.2208268928569335,
+    "redshift_object": 0.3,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9848020419696673
+    },
+    "tightness": {
+     "min": 1.0154325005256242,
+     "p05": 1.1412501625476494,
+     "median": 1.7473970791760616,
+     "p95": 4.4728965251566475
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9848020419696673
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9848020419696673
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9966786518171009
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 218,
+     "C1": 4,
+     "C0": 378
+    },
+    "n": 600,
+    "n_containing_centre": 336
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.014373477216754,
+    "L_violations": 0,
+    "L_tightness_median": 1.0133228613184446,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121179752283682
+   }
+  },
+  {
+   "family": "dPIEMassSph (Lenstool)",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -1.1919849454152565,
+     -3.4280812444313513
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.5,
+    "rs": 0.9576217330079434,
+    "b0": 5.955689121823885,
+    "sigma": 423.4000161385289,
+    "r_core": 0.5,
+    "r_cut": 0.9576217330079434,
+    "redshift_object": 0.3,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9836010571243116
+    },
+    "tightness": {
+     "min": 1.0166723518208012,
+     "p05": 1.2889863876985024,
+     "median": 11.019953184886852,
+     "p95": 15518.874904242824
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9836010571243116
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9836010571243116
+    },
+    "pointwise": {
+     "violations": 34,
+     "worst_true_over_bound": 44.38904767014429
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 262,
+     "C1": 2,
+     "C0": 336
+    },
+    "n": 600,
+    "n_containing_centre": 334
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.447622985621447,
+    "L_violations": 0,
+    "L_tightness_median": 1.0121013399889613,
+    "A_violations": 0,
+    "A_tightness_median": 1.012938911590404
+   }
+  },
+  {
+   "family": "dPIEMassSph (Lenstool)",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     0.2420248761118602,
+     1.3300137198994637
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.6603429294354207,
+    "b0": 12.220233863241056,
+    "sigma": 606.4913606238274,
+    "r_core": 0.0,
+    "r_cut": 0.6603429294354207,
+    "redshift_object": 0.3,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9819556033180008
+    },
+    "tightness": {
+     "min": 1.0183759801573795,
+     "p05": 1.1852632864669284,
+     "median": 1.7718485029304043,
+     "p95": 6.218838088510807
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9819556033180008
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9819556033180008
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9937978854123635
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 224,
+     "C1": 8,
+     "C0": 368
+    },
+    "n": 600,
+    "n_containing_centre": 322
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0144883309589419,
+    "L_violations": 0,
+    "L_tightness_median": 1.0134049435550336,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121815489517019
+   }
+  },
+  {
+   "family": "dPIEMassSph (Lenstool)",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -1.6089056051274464,
+     -2.8469996913425835
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.05,
+    "rs": 27.609614196885946,
+    "b0": 1.578620728470978,
+    "sigma": 217.98356990705045,
+    "r_core": 0.05,
+    "r_cut": 27.609614196885946,
+    "redshift_object": 0.3,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9784545959631951
+    },
+    "tightness": {
+     "min": 1.0220198301747416,
+     "p05": 1.363565318951295,
+     "median": 4.141527896023991,
+     "p95": 421.9822986922606
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9784545959631951
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9784545959631951
+    },
+    "pointwise": {
+     "violations": 9,
+     "worst_true_over_bound": 14.085096793323215
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 209,
+     "C1": 8,
+     "C0": 383
+    },
+    "n": 600,
+    "n_containing_centre": 375
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.014551205474026,
+    "L_violations": 0,
+    "L_tightness_median": 1.0125839971288921,
+    "A_violations": 0,
+    "A_tightness_median": 1.0122934340572314
+   }
+  },
+  {
+   "family": "dPIEMassSph (Lenstool)",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -4.689510725879825,
+     -0.8557213218551816
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 2.107742588018401,
+    "b0": 0.4134414053672072,
+    "sigma": 111.55572018455035,
+    "r_core": 0.0,
+    "r_cut": 2.107742588018401,
+    "redshift_object": 0.3,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9817593057534195
+    },
+    "tightness": {
+     "min": 1.0185795990317426,
+     "p05": 1.1926769271555706,
+     "median": 1.8021078500460979,
+     "p95": 4.303275730284678
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9817593057534195
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9817593057534195
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9935992205196397
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 202,
+     "C1": 2,
+     "C0": 396
+    },
+    "n": 600,
+    "n_containing_centre": 354
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0144142251099502,
+    "L_violations": 0,
+    "L_tightness_median": 1.0133320903732033,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121075757864633
+   }
+  },
+  {
+   "family": "dPIEMassSph (Lenstool)",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     1.977908529981308,
+     -1.9768091437532274
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.32651603275836977,
+    "b0": 0.5609088667412049,
+    "sigma": 129.93645467033193,
+    "r_core": 0.0,
+    "r_cut": 0.32651603275836977,
+    "redshift_object": 0.3,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9800659712568355
+    },
+    "tightness": {
+     "min": 1.020339476451367,
+     "p05": 1.15427497242695,
+     "median": 1.775394330158005,
+     "p95": 3.991817430863697
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9800659712568355
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9800659712568355
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9973273541243367
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 223,
+     "C1": 2,
+     "C0": 375
+    },
+    "n": 600,
+    "n_containing_centre": 337
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0142316125871265,
+    "L_violations": 0,
+    "L_tightness_median": 1.0133358564663544,
+    "A_violations": 0,
+    "A_tightness_median": 1.0122512746874823
+   }
+  },
+  {
+   "family": "NFWSph",
+   "class": "NFWSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     1.2182617825015427,
+     1.3087542199562785
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.36591457945623773,
+    "scale_radius": 0.45413845847362067,
+    "inner_slope": 1.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9792839930916629
+    },
+    "tightness": {
+     "min": 1.0211542382541507,
+     "p05": 1.3518696176449623,
+     "median": 4.344789557483283,
+     "p95": 18.521866413086
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9792839930916629
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9792839930916629
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.995677443479049
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 232,
+     "C1": 5,
+     "C0": 363
+    },
+    "n": 600,
+    "n_containing_centre": 338
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0128350562969237,
+    "L_violations": 0,
+    "L_tightness_median": 1.012049956029001,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120044996174185
+   }
+  },
+  {
+   "family": "NFWSph",
+   "class": "NFWSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     1.329421853956097,
+     2.3918157971967133
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.4110864009810251,
+    "scale_radius": 2.014945367879401,
+    "inner_slope": 1.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9809419676090634
+    },
+    "tightness": {
+     "min": 1.0194282975142641,
+     "p05": 1.36062304022398,
+     "median": 8.112428758840853,
+     "p95": 25.565164210896295
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9809419676090634
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9809419676090634
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9922856084807974
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 233,
+     "C1": 0,
+     "C0": 367
+    },
+    "n": 600,
+    "n_containing_centre": 356
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.012730804017046,
+    "L_violations": 0,
+    "L_tightness_median": 1.0118696427291483,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121061933776718
+   }
+  },
+  {
+   "family": "NFWSph",
+   "class": "NFWSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     3.0295537146871556,
+     3.081394353467827
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.10641633647732654,
+    "scale_radius": 10.280404201743188,
+    "inner_slope": 1.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9339245016195413
+    },
+    "tightness": {
+     "min": 1.0707503639382792,
+     "p05": 1.3570101730147492,
+     "median": 14.476749745924948,
+     "p95": 33.6480200520684
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9339245016195413
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9339245016195413
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9466037512979595
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 234,
+     "C1": 7,
+     "C0": 359
+    },
+    "n": 600,
+    "n_containing_centre": 346
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0124693467319776,
+    "L_violations": 0,
+    "L_tightness_median": 1.0117848976606931,
+    "A_violations": 0,
+    "A_tightness_median": 1.012113249064822
+   }
+  },
+  {
+   "family": "NFWSph",
+   "class": "NFWSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -2.3279668445873245,
+     -0.8834836823022112
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.17989453831914082,
+    "scale_radius": 6.429577524076517,
+    "inner_slope": 1.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9663577072972575
+    },
+    "tightness": {
+     "min": 1.0348134986130906,
+     "p05": 1.2325356714648683,
+     "median": 12.328334802028497,
+     "p95": 31.208177865129354
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9663577072972575
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9663577072972575
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9799522292695583
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 240,
+     "C1": 7,
+     "C0": 353
+    },
+    "n": 600,
+    "n_containing_centre": 340
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0128121408529873,
+    "L_violations": 0,
+    "L_tightness_median": 1.0118385880028864,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120371981680918
+   }
+  },
+  {
+   "family": "NFWSph",
+   "class": "NFWSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     0.5281634247027682,
+     4.476622713168036
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.37654747163125774,
+    "scale_radius": 4.401989975061624,
+    "inner_slope": 1.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.963906200328268
+    },
+    "tightness": {
+     "min": 1.0374453444323108,
+     "p05": 1.354365545038618,
+     "median": 10.786142607884662,
+     "p95": 29.35000070160386
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.963906200328268
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.963906200328268
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9750528391016224
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 229,
+     "C1": 1,
+     "C0": 370
+    },
+    "n": 600,
+    "n_containing_centre": 344
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0127695876467648,
+    "L_violations": 0,
+    "L_tightness_median": 1.0118609875413456,
+    "A_violations": 0,
+    "A_tightness_median": 1.012005997967944
+   }
+  },
+  {
+   "family": "NFWSph",
+   "class": "NFWSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -4.8639929956853125,
+     4.374387574717339
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.08255692040227275,
+    "scale_radius": 1.7113956632875866,
+    "inner_slope": 1.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9851613089301433
+    },
+    "tightness": {
+     "min": 1.0150621943181783,
+     "p05": 1.297833700368793,
+     "median": 6.935946175919018,
+     "p95": 25.765225106932512
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9851613089301433
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9851613089301433
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9965537423851719
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 238,
+     "C1": 4,
+     "C0": 358
+    },
+    "n": 600,
+    "n_containing_centre": 345
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0128277128088476,
+    "L_violations": 0,
+    "L_tightness_median": 1.011917147872723,
+    "A_violations": 0,
+    "A_tightness_median": 1.0119979990990964
+   }
+  },
+  {
+   "family": "Isothermal (SIE)",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     3.434507788439367,
+     -4.993688492444176
+    ],
+    "ell_comps": [
+     0.4753372489896168,
+     0.46743870632140383
+    ],
+    "einstein_radius": 2.1552657595175764,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8614736554681939
+    },
+    "tightness": {
+     "min": 1.1608016027565229,
+     "p05": 1.4224856391784486,
+     "median": 2.0188257615116627,
+     "p95": 19.69019918722342
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.70896366227207
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8614736554681939
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8614736554681939
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 180,
+     "C1": 4,
+     "C0": 416
+    },
+    "n": 600,
+    "n_containing_centre": 369
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 4.845212778838512,
+    "L_violations": 0,
+    "L_tightness_median": 3.658294358636363,
+    "A_violations": 0,
+    "A_tightness_median": 1.1150050140389034
+   }
+  },
+  {
+   "family": "Isothermal (SIE)",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     2.378414118259914,
+     -2.7711522893049634
+    ],
+    "ell_comps": [
+     0.3934252307906428,
+     -0.3676376152948666
+    ],
+    "einstein_radius": 0.48904553888292496,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8454455948102485
+    },
+    "tightness": {
+     "min": 1.1828082210593807,
+     "p05": 1.456782136517899,
+     "median": 2.0360739709500524,
+     "p95": 10.500815468127234
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.7742272230301225
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8454455948102485
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8454455948102485
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 181,
+     "C1": 1,
+     "C0": 418
+    },
+    "n": 600,
+    "n_containing_centre": 375
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 2.891026837601495,
+    "L_violations": 0,
+    "L_tightness_median": 2.632124345414203,
+    "A_violations": 0,
+    "A_tightness_median": 1.0973041803516586
+   }
+  },
+  {
+   "family": "Isothermal (SIE)",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     -2.1972204231986048,
+     4.485115078235545
+    ],
+    "ell_comps": [
+     -0.04195103520115851,
+     0.33068296260415697
+    ],
+    "einstein_radius": 0.12788253399210503,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9378227671362959
+    },
+    "tightness": {
+     "min": 1.0662995557823431,
+     "p05": 1.392554397188136,
+     "median": 2.064363200226955,
+     "p95": 8.582986579695998
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8081949683321904
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9378227671362959
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9378227671362959
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 215,
+     "C1": 4,
+     "C0": 381
+    },
+    "n": 600,
+    "n_containing_centre": 336
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.448996482185346,
+    "L_violations": 0,
+    "L_tightness_median": 1.5849016976983146,
+    "A_violations": 0,
+    "A_tightness_median": 1.1034055166125998
+   }
+  },
+  {
+   "family": "Isothermal (SIE)",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     -0.6918248303832977,
+     4.571777436565796
+    ],
+    "ell_comps": [
+     0.17524680490691194,
+     -0.02074670773953034
+    ],
+    "einstein_radius": 0.17288431421717873,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9380796318279978
+    },
+    "tightness": {
+     "min": 1.06600758194839,
+     "p05": 1.3615303714567852,
+     "median": 1.9293566960725679,
+     "p95": 6.159748160695418
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9213288469976693
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9380796318279978
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9380796318279978
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 225,
+     "C1": 2,
+     "C0": 373
+    },
+    "n": 600,
+    "n_containing_centre": 345
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.1729430796839013,
+    "L_violations": 0,
+    "L_tightness_median": 1.2639741463446315,
+    "A_violations": 0,
+    "A_tightness_median": 1.0679658363671063
+   }
+  },
+  {
+   "family": "Isothermal (SIE)",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     0.6093360996682211,
+     1.0744044798035457
+    ],
+    "ell_comps": [
+     0.10218824449303457,
+     0.04362615843479072
+    ],
+    "einstein_radius": 0.375078875766431,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8773678876868188
+    },
+    "tightness": {
+     "min": 1.1397727384763314,
+     "p05": 1.3304637028470163,
+     "median": 1.895471482020422,
+     "p95": 4.55845981854024
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8773678876868188
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8773678876868188
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8773678876868188
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 220,
+     "C1": 1,
+     "C0": 379
+    },
+    "n": 600,
+    "n_containing_centre": 337
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.1023984407372007,
+    "L_violations": 0,
+    "L_tightness_median": 1.1625811956019605,
+    "A_violations": 0,
+    "A_tightness_median": 1.0512803416271437
+   }
+  },
+  {
+   "family": "Isothermal (SIE)",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     3.128677117170909,
+     0.5692960376673026
+    ],
+    "ell_comps": [
+     -0.014266500034617852,
+     0.021305613642558726
+    ],
+    "einstein_radius": 1.332212621045637,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9378315804763104
+    },
+    "tightness": {
+     "min": 1.0662895351552515,
+     "p05": 1.243888752770427,
+     "median": 1.8000443421245285,
+     "p95": 5.156631237370003
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9378315804763104
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9378315804763104
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9378315804763104
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 224,
+     "C1": 6,
+     "C0": 370
+    },
+    "n": 600,
+    "n_containing_centre": 331
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0296125250843167,
+    "L_violations": 0,
+    "L_tightness_median": 1.0438991628723522,
+    "A_violations": 0,
+    "A_tightness_median": 1.0295799783552113
+   }
+  },
+  {
+   "family": "Isothermal (SIE)",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     1.6576684783384579,
+     -0.9733641943126603
+    ],
+    "ell_comps": [
+     -0.00037419147383984617,
+     -0.0003320104343701298
+    ],
+    "einstein_radius": 0.2998235294941738,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9349432903587159
+    },
+    "tightness": {
+     "min": 1.069583588985727,
+     "p05": 1.1906840145905269,
+     "median": 1.7568754778894884,
+     "p95": 4.833151816435005
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9349432903587159
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9349432903587159
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9349432903587159
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 217,
+     "C1": 7,
+     "C0": 376
+    },
+    "n": 600,
+    "n_containing_centre": 340
+   },
+   "points": {
+    "n": 400,
+    "M_violations": 0,
+    "M_tightness_median": 1.0201944669509588,
+    "L_violations": 0,
+    "L_tightness_median": 1.0204820567993156,
+    "A_violations": 0,
+    "A_tightness_median": 1.0201795269458716
+   }
+  },
+  {
+   "family": "ExternalShear",
+   "class": "ExternalShear",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "gamma_1": -0.06544159477992151,
+    "gamma_2": -0.03729845211423191
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4895204919483638e+285
+    },
+    "tightness": {},
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4895204919483638e+285
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4895204919483638e+285
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4895204919483638e+285
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 600,
+     "C1": 0,
+     "C0": 0
+    },
+    "n": 600,
+    "n_containing_centre": 333
+   }
+  },
+  {
+   "family": "ExternalShear",
+   "class": "ExternalShear",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "gamma_1": -0.09122450769990607,
+    "gamma_2": -0.04704496633744944
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 2.746540079113342e+285
+    },
+    "tightness": {},
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 2.746540079113342e+285
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 2.746540079113342e+285
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 2.746540079113342e+285
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 600,
+     "C1": 0,
+     "C0": 0
+    },
+    "n": 600,
+    "n_containing_centre": 338
+   }
+  },
+  {
+   "family": "case:galaxy",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.1,
+     0.05
+    ],
+    "einstein_radius": 1.6,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9155927773802837
+    },
+    "tightness": {
+     "min": 1.0921886068839735,
+     "p05": 1.3761047041403451,
+     "median": 1.9347351817963592,
+     "p95": 4.548400968672899
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9155927773802837
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9155927773802837
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9155927773802837
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 56,
+     "C1": 1,
+     "C0": 143
+    },
+    "n": 200,
+    "n_containing_centre": 132
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.122630614427028,
+    "L_violations": 0,
+    "L_tightness_median": 1.1793012310554414,
+    "A_violations": 0,
+    "A_tightness_median": 1.0468059303599155
+   }
+  },
+  {
+   "family": "case:galaxy",
+   "class": "ExternalShear",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "gamma_1": 0.05,
+    "gamma_2": -0.03
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 1.1322097734007351e+285
+    },
+    "tightness": {},
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 1.1322097734007351e+285
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 1.1322097734007351e+285
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 1.1322097734007351e+285
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 200,
+     "C1": 0,
+     "C0": 0
+    },
+    "n": 200,
+    "n_containing_centre": 111
+   }
+  },
+  {
+   "family": "case:galaxy_subhalo",
+   "class": "Isothermal",
+   "status": "enveloped (radial analytic, angular table)",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.1,
+     0.05
+    ],
+    "einstein_radius": 1.6,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8972176335412769
+    },
+    "tightness": {
+     "min": 1.1145567837906236,
+     "p05": 1.332699990137268,
+     "median": 1.9125507244389173,
+     "p95": 12.047386243274692
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.7098926132573189
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8972176335412769
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8972176335412769
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 67,
+     "C1": 5,
+     "C0": 128
+    },
+    "n": 200,
+    "n_containing_centre": 117
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.130716376057483,
+    "L_violations": 0,
+    "L_tightness_median": 1.1854077241396466,
+    "A_violations": 0,
+    "A_tightness_median": 1.0450238922511654
+   }
+  },
+  {
+   "family": "case:galaxy_subhalo",
+   "class": "ExternalShear",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "gamma_1": 0.05,
+    "gamma_2": -0.03
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4043333874306805e+285
+    },
+    "tightness": {},
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4043333874306805e+285
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4043333874306805e+285
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 1.4043333874306805e+285
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 200,
+     "C1": 0,
+     "C0": 0
+    },
+    "n": 200,
+    "n_containing_centre": 123
+   }
+  },
+  {
+   "family": "case:galaxy_subhalo",
+   "class": "IsothermalSph",
+   "status": "analytic",
+   "params": {
+    "centre": [
+     -0.9932540914523899,
+     1.760887346783854
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "einstein_radius": 0.06730225481835295,
+    "slope": 2.0,
+    "core_radius": 0.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9575543918593569
+    },
+    "tightness": {
+     "min": 1.0443270988065996,
+     "p05": 1.2108687336880093,
+     "median": 1.7330561510653237,
+     "p95": 7.769814786479996
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9272862122950353
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9575543918593569
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9575543918593569
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 72,
+     "C1": 3,
+     "C0": 125
+    },
+    "n": 200,
+    "n_containing_centre": 117
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0000008911484681,
+    "L_violations": 0,
+    "L_tightness_median": 0.999999999999915,
+    "A_violations": 0,
+    "A_tightness_median": 1.0
+   }
+  },
+  {
+   "family": "case:galaxy_subhalo",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     0.10127158254664648,
+     -0.9072663001384893
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.5,
+    "b0": 0.08954652357428557
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9696675912007069
+    },
+    "tightness": {
+     "min": 1.031281244288812,
+     "p05": 1.1976051560556549,
+     "median": 1.7228127424529178,
+     "p95": 3.8741544608872003
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9696675912007069
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9696675912007069
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9871490708040694
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 76,
+     "C1": 4,
+     "C0": 120
+    },
+    "n": 200,
+    "n_containing_centre": 108
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.014584653158807,
+    "L_violations": 0,
+    "L_tightness_median": 1.0135849405788668,
+    "A_violations": 0,
+    "A_tightness_median": 1.012264282850329
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 8.0,
+    "rs": 20.0,
+    "b0": 3.0,
+    "id": 10.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8089529164227386
+    },
+    "tightness": {
+     "min": 1.2361658876539916,
+     "p05": 1.3767156681009274,
+     "median": 1842.6551062089252,
+     "p95": 3502494.819759109
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8089529164227386
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.8089529164227386
+    },
+    "pointwise": {
+     "violations": 16,
+     "worst_true_over_bound": 11.22346067718171
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 77,
+     "C1": 0,
+     "C0": 123
+    },
+    "n": 200,
+    "n_containing_centre": 123
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.4300727153691541,
+    "L_violations": 0,
+    "L_tightness_median": 1.0120607655914735,
+    "A_violations": 0,
+    "A_tightness_median": 1.0128084740996883
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     10.0,
+     8.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 5.0,
+    "rs": 12.0,
+    "b0": 1.2,
+    "id": 15.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.950179465024104
+    },
+    "tightness": {
+     "min": 1.0524327632934396,
+     "p05": 1.3250506211767803,
+     "median": 341.32293754057974,
+     "p95": 1735591.243962386
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.950179465024104
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.950179465024104
+    },
+    "pointwise": {
+     "violations": 22,
+     "worst_true_over_bound": 9.032417110867959
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 100,
+     "C1": 0,
+     "C0": 100
+    },
+    "n": 200,
+    "n_containing_centre": 100
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.7574241485583684,
+    "L_violations": 0,
+    "L_tightness_median": 1.0120601530298259,
+    "A_violations": 0,
+    "A_tightness_median": 1.0128397060897063
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     5.5,
+     -6.5
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 10.0,
+    "b0": 0.12,
+    "id": 20.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9562735244600242
+    },
+    "tightness": {
+     "min": 1.0457259083531216,
+     "p05": 1.324946045840684,
+     "median": 5.24188748240381,
+     "p95": 2066.339866078701
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9562735244600242
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9562735244600242
+    },
+    "pointwise": {
+     "violations": 8,
+     "worst_true_over_bound": 56.69919971132089
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 80,
+     "C1": 1,
+     "C0": 119
+    },
+    "n": 200,
+    "n_containing_centre": 116
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0152067358093184,
+    "L_violations": 0,
+    "L_tightness_median": 1.0122379919213733,
+    "A_violations": 0,
+    "A_tightness_median": 1.012722290155661
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -7.5,
+     3.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 8.94427190999916,
+    "b0": 0.1073312629199899,
+    "id": 28.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9545959639425707
+    },
+    "tightness": {
+     "min": 1.0475636162025097,
+     "p05": 1.2596846703429707,
+     "median": 6.253293750926575,
+     "p95": 1493.022137614322
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9545959639425707
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9545959639425707
+    },
+    "pointwise": {
+     "violations": 5,
+     "worst_true_over_bound": 4.8891567993626515
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 71,
+     "C1": 3,
+     "C0": 126
+    },
+    "n": 200,
+    "n_containing_centre": 124
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0156749901464301,
+    "L_violations": 0,
+    "L_tightness_median": 1.012482242937963,
+    "A_violations": 0,
+    "A_tightness_median": 1.0125637563858634
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     12.0,
+     -5.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 7.905694150420949,
+    "b0": 0.09486832980505139,
+    "id": 36.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9095665315603695
+    },
+    "tightness": {
+     "min": 1.0994247977489795,
+     "p05": 1.3659335047214558,
+     "median": 5.136542805755495,
+     "p95": 1130.3255344693173
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9095665315603695
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9095665315603695
+    },
+    "pointwise": {
+     "violations": 5,
+     "worst_true_over_bound": 3.8364878054339666
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 75,
+     "C1": 2,
+     "C0": 123
+    },
+    "n": 200,
+    "n_containing_centre": 120
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.016332589713092,
+    "L_violations": 0,
+    "L_tightness_median": 1.012244934649393,
+    "A_violations": 0,
+    "A_tightness_median": 1.012837739976506
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -4.0,
+     -9.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 7.0710678118654755,
+    "b0": 0.08485281374238571,
+    "id": 44.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.954453779444183
+    },
+    "tightness": {
+     "min": 1.047719671226343,
+     "p05": 1.3321939544983565,
+     "median": 4.1192131952890545,
+     "p95": 911.3478562100419
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.954453779444183
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.954453779444183
+    },
+    "pointwise": {
+     "violations": 6,
+     "worst_true_over_bound": 45.49198155302579
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 83,
+     "C1": 4,
+     "C0": 113
+    },
+    "n": 200,
+    "n_containing_centre": 108
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0155478302590635,
+    "L_violations": 0,
+    "L_tightness_median": 1.0123897093711056,
+    "A_violations": 0,
+    "A_tightness_median": 1.0126027910585633
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     3.0,
+     13.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 6.324555320336759,
+    "b0": 0.0758946638440411,
+    "id": 52.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9032562597666621
+    },
+    "tightness": {
+     "min": 1.1071055297843488,
+     "p05": 1.3613104936853424,
+     "median": 8.333087796591448,
+     "p95": 1714.474639761672
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9032562597666621
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9032562597666621
+    },
+    "pointwise": {
+     "violations": 8,
+     "worst_true_over_bound": 9.964212014326082
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 73,
+     "C1": 3,
+     "C0": 124
+    },
+    "n": 200,
+    "n_containing_centre": 120
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0144381062781163,
+    "L_violations": 0,
+    "L_tightness_median": 1.0122755847221407,
+    "A_violations": 0,
+    "A_tightness_median": 1.012342692804282
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -14.0,
+     4.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 5.7008771254956905,
+    "b0": 0.06841052550594828,
+    "id": 60.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9466626924682533
+    },
+    "tightness": {
+     "min": 1.0563424627970488,
+     "p05": 1.3383224487694785,
+     "median": 4.590795770490617,
+     "p95": 862.3189756510933
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9466626924682533
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9466626924682533
+    },
+    "pointwise": {
+     "violations": 13,
+     "worst_true_over_bound": 8.48615090806339
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 88,
+     "C1": 1,
+     "C0": 111
+    },
+    "n": 200,
+    "n_containing_centre": 109
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0156332995542576,
+    "L_violations": 0,
+    "L_tightness_median": 1.0124172678424037,
+    "A_violations": 0,
+    "A_tightness_median": 1.0126285195923914
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     15.0,
+     9.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 5.0,
+    "b0": 0.06,
+    "id": 68.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9580251339050444
+    },
+    "tightness": {
+     "min": 1.0438139508134407,
+     "p05": 1.2457666103622547,
+     "median": 3.9702159906071444,
+     "p95": 743.6023867618742
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9580251339050444
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9580251339050444
+    },
+    "pointwise": {
+     "violations": 6,
+     "worst_true_over_bound": 1.8937478019659535
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 78,
+     "C1": 1,
+     "C0": 121
+    },
+    "n": 200,
+    "n_containing_centre": 116
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0149285122721703,
+    "L_violations": 0,
+    "L_tightness_median": 1.0126226980496817,
+    "A_violations": 0,
+    "A_tightness_median": 1.0125897776087487
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -9.0,
+     -12.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 4.47213595499958,
+    "b0": 0.05366563145999495,
+    "id": 76.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9706345594761578
+    },
+    "tightness": {
+     "min": 1.030253858403404,
+     "p05": 1.1945670265167498,
+     "median": 5.892499853967006,
+     "p95": 1101.5794941122615
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9706345594761578
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9706345594761578
+    },
+    "pointwise": {
+     "violations": 5,
+     "worst_true_over_bound": 4.431283569820893
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 83,
+     "C1": 2,
+     "C0": 115
+    },
+    "n": 200,
+    "n_containing_centre": 112
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.015550911688237,
+    "L_violations": 0,
+    "L_tightness_median": 1.0123681788025234,
+    "A_violations": 0,
+    "A_tightness_median": 1.0126894442555874
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     8.5,
+     5.5
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 3.872983346207417,
+    "b0": 0.046475800154489,
+    "id": 84.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9782848786302487
+    },
+    "tightness": {
+     "min": 1.022197134847015,
+     "p05": 1.357162939478793,
+     "median": 5.560513863483898,
+     "p95": 1325.057658446999
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9782848786302487
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9782848786302487
+    },
+    "pointwise": {
+     "violations": 7,
+     "worst_true_over_bound": 303.446060947087
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 80,
+     "C1": 4,
+     "C0": 116
+    },
+    "n": 200,
+    "n_containing_centre": 113
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.016019150793097,
+    "L_violations": 0,
+    "L_tightness_median": 1.0124803237042888,
+    "A_violations": 0,
+    "A_tightness_median": 1.0126868136531706
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "dPIEMassB0Sph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -6.5,
+     11.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.1,
+    "rs": 3.5355339059327378,
+    "b0": 0.042426406871192854,
+    "id": 92.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9773178747331545
+    },
+    "tightness": {
+     "min": 1.0232085443776813,
+     "p05": 1.1917613463175591,
+     "median": 4.529818862320975,
+     "p95": 1071.2719912986988
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9773178747331545
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9773178747331545
+    },
+    "pointwise": {
+     "violations": 4,
+     "worst_true_over_bound": 2.4210894630495696
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 79,
+     "C1": 2,
+     "C0": 119
+    },
+    "n": 200,
+    "n_containing_centre": 114
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0146488696532852,
+    "L_violations": 0,
+    "L_tightness_median": 1.0126330984368677,
+    "A_violations": 0,
+    "A_tightness_median": 1.0125243936733144
+   }
+  },
+  {
+   "family": "case:simple",
+   "class": "NFWMCRLudlowSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "mass_at_200": 1995262314968882.8,
+    "scatter_sigma": 0.0,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.2547203274804253,
+    "scale_radius": 105.96122271746846,
+    "inner_slope": 1.0,
+    "id": 100.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9007097453462045
+    },
+    "tightness": {
+     "min": 1.1102355727433941,
+     "p05": 1.2700048211272614,
+     "median": 26.16721800335485,
+     "p95": 48.43832040793916
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9007097453462045
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9007097453462045
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9111255785129533
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 73,
+     "C1": 5,
+     "C0": 122
+    },
+    "n": 200,
+    "n_containing_centre": 119
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0120999386557972,
+    "L_violations": 0,
+    "L_tightness_median": 1.011743342712538,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121679294014374
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 20.0,
+    "b0": 2.9847383096839595,
+    "sigma": 330.0,
+    "r_core": 0.0,
+    "r_cut": 20.0,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 188.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9761076004125772
+    },
+    "tightness": {
+     "min": 1.0244772190866296,
+     "p05": 1.1891531062321974,
+     "median": 1.704526209549583,
+     "p95": 4.360617347341644
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9761076004125772
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9761076004125772
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9878793562022262
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 77,
+     "C1": 0,
+     "C0": 123
+    },
+    "n": 200,
+    "n_containing_centre": 107
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0141191892047257,
+    "L_violations": 0,
+    "L_tightness_median": 1.0131682889237845,
+    "A_violations": 0,
+    "A_tightness_median": 1.012069074414676
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     10.0,
+     8.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 12.0,
+    "b0": 1.2086956791282146,
+    "sigma": 210.0,
+    "r_core": 0.0,
+    "r_cut": 12.0,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 198.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.932571249442429
+    },
+    "tightness": {
+     "min": 1.0723041275375857,
+     "p05": 1.2416233617316976,
+     "median": 1.7203952794673043,
+     "p95": 4.239422544621639
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.932571249442429
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.932571249442429
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9438179613830429
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 78,
+     "C1": 2,
+     "C0": 120
+    },
+    "n": 200,
+    "n_containing_centre": 108
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0139176493852347,
+    "L_violations": 0,
+    "L_tightness_median": 1.0130681882808033,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120673127526554
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     5.5,
+     -6.5
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 2.632764408668475,
+    "b0": 0.12524091365421988,
+    "sigma": 67.5980119451993,
+    "r_core": 0.0,
+    "r_cut": 2.632764408668475,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 208.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9770224503700113
+    },
+    "tightness": {
+     "min": 1.0235179341286238,
+     "p05": 1.173004358858143,
+     "median": 1.754507055068801,
+     "p95": 5.537410979868892
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9770224503700113
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9770224503700113
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9946746356273777
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 70,
+     "C1": 3,
+     "C0": 127
+    },
+    "n": 200,
+    "n_containing_centre": 116
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0140269643721331,
+    "L_violations": 0,
+    "L_tightness_median": 1.0131204998204004,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121309389895128
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -7.5,
+     3.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 2.2520342394989386,
+    "b0": 0.1120188785980069,
+    "sigma": 63.9302525824687,
+    "r_core": 0.0,
+    "r_cut": 2.2520342394989386,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 220.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9801454498832721
+    },
+    "tightness": {
+     "min": 1.020256738547419,
+     "p05": 1.2022883382181644,
+     "median": 1.6889996064147577,
+     "p95": 7.7372434953880544
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9801454498832721
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9801454498832721
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9919659017161282
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 71,
+     "C1": 5,
+     "C0": 124
+    },
+    "n": 200,
+    "n_containing_centre": 111
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0143500567602475,
+    "L_violations": 0,
+    "L_tightness_median": 1.0132821187991463,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121222979508862
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     12.0,
+     -5.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 1.8946457081379977,
+    "b0": 0.0990116358469541,
+    "sigma": 60.10407640085654,
+    "r_core": 0.0,
+    "r_cut": 1.8946457081379977,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 232.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9632001740167907
+    },
+    "tightness": {
+     "min": 1.0382057924987125,
+     "p05": 1.154285246409155,
+     "median": 1.7633503291339456,
+     "p95": 3.5388358291965307
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9632001740167907
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9632001740167907
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9806262572374109
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 63,
+     "C1": 1,
+     "C0": 136
+    },
+    "n": 200,
+    "n_containing_centre": 114
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.014218175249765,
+    "L_violations": 0,
+    "L_tightness_median": 1.013224095730025,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121292100267305
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -4.0,
+     -9.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 1.6206565966927626,
+    "b0": 0.08855869932689772,
+    "sigma": 56.84292592299587,
+    "r_core": 0.0,
+    "r_cut": 1.6206565966927626,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 244.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9439046761140424
+    },
+    "tightness": {
+     "min": 1.0594290136551672,
+     "p05": 1.1833357689981467,
+     "median": 1.7649478653779276,
+     "p95": 4.305979188548661
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9439046761140424
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9439046761140424
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9609158417907555
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 67,
+     "C1": 0,
+     "C0": 133
+    },
+    "n": 200,
+    "n_containing_centre": 123
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0142720185102074,
+    "L_violations": 0,
+    "L_tightness_median": 1.013278613993541,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121189901170728
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     3.0,
+     13.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 1.3862896863102931,
+    "b0": 0.07920930867756328,
+    "sigma": 53.75872022286245,
+    "r_core": 0.0,
+    "r_cut": 1.3862896863102931,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 256.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9585673672426368
+    },
+    "tightness": {
+     "min": 1.0432234959933449,
+     "p05": 1.1740218818052583,
+     "median": 1.7911207886519422,
+     "p95": 5.058549888230848
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9585673672426368
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9585673672426368
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9757471576296013
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 69,
+     "C1": 4,
+     "C0": 127
+    },
+    "n": 200,
+    "n_containing_centre": 113
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0148092291975201,
+    "L_violations": 0,
+    "L_tightness_median": 1.013502476898875,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121762437972819
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -14.0,
+     4.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 1.1987547773279585,
+    "b0": 0.07139830598275228,
+    "sigma": 51.03930638755519,
+    "r_core": 0.0,
+    "r_cut": 1.1987547773279585,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 268.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9743737422638685
+    },
+    "tightness": {
+     "min": 1.026300234319319,
+     "p05": 1.1532370688288627,
+     "median": 1.7993427743734367,
+     "p95": 7.907383128989274
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9743737422638685
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9743737422638685
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9861245879051979
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 67,
+     "C1": 4,
+     "C0": 129
+    },
+    "n": 200,
+    "n_containing_centre": 118
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0143551780276234,
+    "L_violations": 0,
+    "L_tightness_median": 1.0133330577693576,
+    "A_violations": 0,
+    "A_tightness_median": 1.0122401291880143
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     15.0,
+     9.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.99763115748444,
+    "b0": 0.06262045682710994,
+    "sigma": 47.79901264117967,
+    "r_core": 0.0,
+    "r_cut": 0.99763115748444,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 280.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9831795775958112
+    },
+    "tightness": {
+     "min": 1.017108189376065,
+     "p05": 1.1457199602338612,
+     "median": 1.7786430646623201,
+     "p95": 3.0839152894793687
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9831795775958112
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9831795775958112
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.995036620692224
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 65,
+     "C1": 0,
+     "C0": 135
+    },
+    "n": 200,
+    "n_containing_centre": 117
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0139359455746362,
+    "L_violations": 0,
+    "L_tightness_median": 1.0131021138650267,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121207622224313
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -9.0,
+     -12.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.8533614012892967,
+    "b0": 0.056009439299003455,
+    "sigma": 45.20551512403241,
+    "r_core": 0.0,
+    "r_cut": 0.8533614012892967,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 292.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9359206485376084
+    },
+    "tightness": {
+     "min": 1.0684666499905913,
+     "p05": 1.1569962161534606,
+     "median": 1.8258303301532934,
+     "p95": 7.0012577207510525
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9359206485376084
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9359206485376084
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9523447019141805
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 66,
+     "C1": 1,
+     "C0": 133
+    },
+    "n": 200,
+    "n_containing_centre": 124
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0140716548869095,
+    "L_violations": 0,
+    "L_tightness_median": 1.013205996182833,
+    "A_violations": 0,
+    "A_tightness_median": 1.012268407784858
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     8.5,
+     5.5
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.6977114973109454,
+    "b0": 0.04850559728465946,
+    "sigma": 42.068472032638006,
+    "r_core": 0.0,
+    "r_cut": 0.6977114973109454,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 304.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9669825354942206
+    },
+    "tightness": {
+     "min": 1.0341448405672644,
+     "p05": 1.1666880671767903,
+     "median": 1.6655883385941395,
+     "p95": 6.272184437181245
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9669825354942206
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9669825354942206
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9786442439532904
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 62,
+     "C1": 3,
+     "C0": 135
+    },
+    "n": 200,
+    "n_containing_centre": 119
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.014109928365138,
+    "L_violations": 0,
+    "L_tightness_median": 1.0131739829114492,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121469991067817
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -6.5,
+     11.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.6141140130578953,
+    "b0": 0.04427934966344886,
+    "sigma": 40.19401838263497,
+    "r_core": 0.0,
+    "r_cut": 0.6141140130578953,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "H0": 67.66,
+    "Om0": 0.30966,
+    "id": 316.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.977960356208808
+    },
+    "tightness": {
+     "min": 1.0225363366227151,
+     "p05": 1.201444465982397,
+     "median": 1.780148219287141,
+     "p95": 6.409976615886793
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.977960356208808
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.977960356208808
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9897544560399968
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 58,
+     "C1": 5,
+     "C0": 137
+    },
+    "n": 200,
+    "n_containing_centre": 125
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0142776841131582,
+    "L_violations": 0,
+    "L_tightness_median": 1.0133066567983349,
+    "A_violations": 0,
+    "A_tightness_median": 1.0121354880070506
+   }
+  },
+  {
+   "family": "case:viz_cluster",
+   "class": "NFWMCRLudlowSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "mass_at_200": 1995262314968882.8,
+    "scatter_sigma": 0.0,
+    "redshift_object": 0.5,
+    "redshift_source": 2.0,
+    "centre": [
+     0.0,
+     0.0
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.2547203274804253,
+    "scale_radius": 105.96122271746846,
+    "inner_slope": 1.0,
+    "id": 328.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9073997495397127
+    },
+    "tightness": {
+     "min": 1.1020501168390884,
+     "p05": 1.3461840459534609,
+     "median": 24.80816714158188,
+     "p95": 45.2649480872684
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9073997495397127
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9073997495397127
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9178929461056305
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 85,
+     "C1": 0,
+     "C0": 115
+    },
+    "n": 200,
+    "n_containing_centre": 113
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0118795200370274,
+    "L_violations": 0,
+    "L_tightness_median": 1.0117328336611289,
+    "A_violations": 0,
+    "A_tightness_median": 1.012381465603915
+   }
+  },
+  {
+   "family": "case:pandora",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -30.7476,
+     14.088
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 2.579099649029582,
+    "b0": 13.02703845991313,
+    "sigma": 596.0634863969821,
+    "r_core": 0.0,
+    "r_cut": 2.579099649029582,
+    "redshift_object": 0.308,
+    "redshift_source": 5.662,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9413228579456167
+    },
+    "tightness": {
+     "min": 1.0623347680969342,
+     "p05": 1.2321875144331733,
+     "median": 1.7464481308142559,
+     "p95": 4.0468148352687905
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9413228579456167
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9413228579456167
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9565216974067318
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 63,
+     "C1": 2,
+     "C0": 135
+    },
+    "n": 200,
+    "n_containing_centre": 117
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0143063012006288,
+    "L_violations": 0,
+    "L_tightness_median": 1.0133000631838252,
+    "A_violations": 0,
+    "A_tightness_median": 1.012098598414867
+   }
+  },
+  {
+   "family": "case:pandora",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -10.6992,
+     -3.8597
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 35.431311291376204,
+    "b0": 12.009110974997183,
+    "sigma": 572.3017844750117,
+    "r_core": 0.0,
+    "r_cut": 35.431311291376204,
+    "redshift_object": 0.308,
+    "redshift_source": 5.662,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9857857456356084
+    },
+    "tightness": {
+     "min": 1.0144192127217528,
+     "p05": 1.214238411896033,
+     "median": 1.842375531889081,
+     "p95": 6.892996585295893
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9857857456356084
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9857857456356084
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9976742188465891
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 67,
+     "C1": 2,
+     "C0": 131
+    },
+    "n": 200,
+    "n_containing_centre": 120
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0141638478085868,
+    "L_violations": 0,
+    "L_tightness_median": 1.0131119730712186,
+    "A_violations": 0,
+    "A_tightness_median": 1.0120622098697154
+   }
+  },
+  {
+   "family": "case:pandora",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     -18.1656,
+     29.9987
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.06786985577034753,
+    "b0": 0.14589719325517728,
+    "sigma": 63.08021132047333,
+    "r_core": 0.0,
+    "r_cut": 0.06786985577034753,
+    "redshift_object": 0.308,
+    "redshift_source": 5.662,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9815794400534821
+    },
+    "tightness": {
+     "min": 1.0187662446816472,
+     "p05": 1.1148835837718805,
+     "median": 1.9199777373878475,
+     "p95": 6.0332845347297095
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9815794400534821
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9815794400534821
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9993870610119658
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 74,
+     "C1": 4,
+     "C0": 122
+    },
+    "n": 200,
+    "n_containing_centre": 102
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0145504717526885,
+    "L_violations": 0,
+    "L_tightness_median": 1.01347206755438,
+    "A_violations": 0,
+    "A_tightness_median": 1.0124841839935708
+   }
+  },
+  {
+   "family": "case:pandora",
+   "class": "dPIEMassSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "centre": [
+     63.9972,
+     -26.8626
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "ra": 0.0,
+    "rs": 0.07179912457514115,
+    "b0": 0.15188177628391933,
+    "sigma": 64.3609587371126,
+    "r_core": 0.0,
+    "r_cut": 0.07179912457514115,
+    "redshift_object": 0.308,
+    "redshift_source": 5.662,
+    "H0": 67.66,
+    "Om0": 0.30966
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9805355468888843
+    },
+    "tightness": {
+     "min": 1.019850838832793,
+     "p05": 1.1337120824402704,
+     "median": 1.8245115210334153,
+     "p95": 4.829826591968295
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9805355468888843
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9805355468888843
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9982754691340906
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 69,
+     "C1": 3,
+     "C0": 128
+    },
+    "n": 200,
+    "n_containing_centre": 113
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0146313127561482,
+    "L_violations": 0,
+    "L_tightness_median": 1.0135416726646294,
+    "A_violations": 0,
+    "A_tightness_median": 1.0125809333228046
+   }
+  },
+  {
+   "family": "case:pandora",
+   "class": "NFWMCRLudlowSph",
+   "status": "enveloped (pointwise analytic, radial 1-D table)",
+   "params": {
+    "mass_at_200": 1180821890941415.5,
+    "scatter_sigma": 0.0,
+    "redshift_object": 0.308,
+    "redshift_source": 5.662,
+    "centre": [
+     -30.7476,
+     14.088
+    ],
+    "ell_comps": [
+     0.0,
+     0.0
+    ],
+    "kappa_s": 0.20379017624647572,
+    "scale_radius": 117.57392488298485,
+    "inner_slope": 1.0
+   },
+   "triangles": {
+    "full": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9642457740153335
+    },
+    "tightness": {
+     "min": 1.0370799924129073,
+     "p05": 1.3367341260517933,
+     "median": 22.84856389095184,
+     "p95": 44.8449338243083
+    },
+    "c2": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9642457740153335
+    },
+    "c2c0": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9642457740153335
+    },
+    "pointwise": {
+     "violations": 0,
+     "worst_true_over_bound": 0.9753963396284834
+    },
+    "C2_only": 0,
+    "C1_only": 0,
+    "C0_only": 0,
+    "active_term_counts": {
+     "C2": 89,
+     "C1": 2,
+     "C0": 109
+    },
+    "n": 200,
+    "n_containing_centre": 108
+   },
+   "points": {
+    "n": 100,
+    "M_violations": 0,
+    "M_tightness_median": 1.0118344247463438,
+    "L_violations": 0,
+    "L_tightness_median": 1.0117341977910494,
+    "A_violations": 0,
+    "A_tightness_median": 1.0123121188333686
+   }
+  }
+ ]
+}

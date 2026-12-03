@@ -55,6 +55,12 @@ PyAutoLens#749, released 2026.9.26.1) are recorded on the
 
 ## Journal
 
+### 2026-12-03 — certified point solver evidence moved in (#542)
+
+The research project `point_solver_robust` (2026-11-28 to 2026-12-03) built a certified solver that returns every
+image inside the field or raises a flag; its harness, truth and write-ups are now in this repo, recorded in
+[point_solver_robust_ledger.md](point_solver_robust_ledger.md). The library port is PyAutoLens#909.
+
 ### 2026-10-23 — human decision: keep the 1.0″ starting grid
 
 The human (chat, 2026-10-23) kept 1.0″ as the production starting grid, closing the 2026-10-22

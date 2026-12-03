@@ -1,0 +1,23 @@
+# Run outputs the point-solver harness writes under this root (scripts/cluster/image_plane/point_solver/_paths.py,
+# RESULTS). They are regenerated, not committed: see README.md, "Not committed".
+_progress_*.md
+*.log
+*.jsonl
+*.npz
+# per-problem outputs: <set>__<config>.json, val_*.json, planted_*.json, NumPy truth caches <set>__numpy*.json
+*__*.json
+val_*.json
+planted_*.json
+scores/
+seed_runs/
+certified/
+*_logs/
+/review2/*.log
+/ral1/*/
+!/ral1/cache/
+/ral1/cache/*
+!/ral1/cache/cache_summary.json
+!/ral1/timing_a100/
+# committed files whose names contain "__"
+!/truth/**/*__*.json
+!/external/score_*.json

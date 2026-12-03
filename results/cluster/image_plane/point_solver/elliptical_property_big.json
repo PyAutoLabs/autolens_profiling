@@ -1,0 +1,75 @@
+{
+ "zero": {
+  "profiles": 40,
+  "triangles": 40000,
+  "containing": 15847,
+  "violations": 0,
+  "violations_bound_only": 0,
+  "nonfinite_true": 0,
+  "worst": null,
+  "q_range": [
+   0.20786361268806608,
+   0.9957489244935732
+  ],
+  "tightness_bound_over_true": {
+   "median": 2.3035709730495855,
+   "min": 1.0632833298407758,
+   "p10": 1.502173889436397
+  }
+ },
+ "cored": {
+  "profiles": 40,
+  "triangles": 40000,
+  "containing": 15849,
+  "violations": 0,
+  "violations_bound_only": 0,
+  "nonfinite_true": 0,
+  "worst": null,
+  "q_range": [
+   0.2102509033684207,
+   0.9794352622504737
+  ],
+  "tightness_bound_over_true": {
+   "median": 5.2124566892849025,
+   "min": 1.297266000763333,
+   "p10": 1.8519612657882365
+  }
+ },
+ "nearcut": {
+  "profiles": 40,
+  "triangles": 40000,
+  "containing": 16045,
+  "violations": 0,
+  "violations_bound_only": 0,
+  "nonfinite_true": 0,
+  "worst": null,
+  "q_range": [
+   0.20686411788240264,
+   0.9885422816354013
+  ],
+  "tightness_bound_over_true": {
+   "median": 48.675578184811414,
+   "min": 2.3300311284072186,
+   "p10": 6.619673475146183
+  }
+ },
+ "tiny": {
+  "profiles": 40,
+  "triangles": 40000,
+  "containing": 15946,
+  "violations": 0,
+  "violations_bound_only": 14,
+  "nonfinite_true": 0,
+  "worst": null,
+  "q_range": [
+   0.20216147860694228,
+   0.9829007286987841
+  ],
+  "tightness_bound_over_true": {
+   "median": 3.878221780374397,
+   "min": 1.1017532896415094,
+   "p10": 1.7204110145666323
+  }
+ },
+ "wall_s": 50.32646918296814
+}

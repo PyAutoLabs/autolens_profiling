@@ -1,0 +1,23 @@
+# Ruff settings for the point-solver research harness (moved from point_solver_robust, autolens_profiling#542).
+#
+# The code here is the code the evidence in results/cluster/image_plane/point_solver/ was produced with. It was moved with
+# `ruff format` (layout only) and the path edits listed in README.md; it was NOT rewritten to satisfy the lint rules
+# below, because each fix changes code and the point of the move is that it stays the evidence's code. New code in
+# this folder should still keep to the repo rules. (Named .ruff.toml, not ruff.toml: the repo's scripts find the
+# repository root by walking up to the first ruff.toml.)
+extend = "../../../../ruff.toml"
+
+[lint]
+extend-ignore = [
+    "I001",  # import order: sys.path set-up (_paths) must stay before the local imports, as written
+    "E401",  # several imports on one line
+    "E731",  # lambda assigned to a name
+    "E741",  # ambiguous variable names (l, I, O) in formulas
+    "E743",  # ambiguous function name
+    "B023",  # closures over loop variables (left as written; not audited in the move)
+    "F541",  # f-string without placeholders
+    "F841",  # unused local variables
+    "UP031", # printf-style formatting
+    "UP035", # deprecated typing import
+    "UP037", # quoted annotations
+]

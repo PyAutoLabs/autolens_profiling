@@ -779,6 +779,10 @@ iteration counts, budgets in iterations, geometry or formatting, not a measured 
 - `scripts/cluster/image_plane/robust_settings_sweep.py::<module>`: `projected > ROW_WALL_CAP` is a
   resource guard (R-class): a row whose projected wall exceeds the cap is recorded `unusable` with
   its reason, never as a result.
+- `scripts/cluster/image_plane/point_solver/time_certified_jax.py::load` (autolens_profiling#542,
+  research harness moved from point_solver_robust): waits up to `wait_s` for the 1-minute load
+  average to fall below `MAX_LOAD` before a timing block and returns the load it records. It
+  accepts or rejects no measurement.
 - `scripts/imaging/pixelized/nautilus_batch_capture.py::<module>`: a sample count (`len(...) > 1`).
 - `scripts/misc/hazards/_likelihood.py::ell_comps_radius_from_axis_ratio`: a geometric axis ratio.
 - `scripts/misc/likelihood_breakdown/fixed_light_numpy_solvers.py::nnls_factor_reuse`: NNLS

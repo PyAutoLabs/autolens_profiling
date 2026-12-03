@@ -1,0 +1,978 @@
+{
+ "31": {
+  "summary": {
+   "setting": "31",
+   "truth": "truth/viz_cluster.json",
+   "n_problems": 22,
+   "skipped": {},
+   "unsupported": null,
+   "wall_s": 263.05591678619385,
+   "run": "2026-12-03 10:01",
+   "n_truth": 77,
+   "lost@0.01": 11,
+   "problems_with_loss@0.01": 11,
+   "lost@0.05": 11,
+   "problems_with_loss@0.05": 11,
+   "n_extra": 0,
+   "max_match_dist": 0.00024975218107543395
+  },
+  "rows": [
+   {
+    "label": "viz_cluster/truth/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.149195788299888,
+       10.359891630886302
+      ],
+      "mu": -0.8879923486101079
+     }
+    ],
+    "max_match_dist": 0.00015590685573203857,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/truth/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00010239801372298843,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior01/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.226808354937885,
+       10.323053575337529
+      ],
+      "mu": -0.38794148249165106
+     }
+    ],
+    "max_match_dist": 0.00024975218107543395,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior01/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00010889853304217316,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior02/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.13617573172676,
+       10.346404985380515
+      ],
+      "mu": -0.74317235936451
+     }
+    ],
+    "max_match_dist": 0.00014940847517672914,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior02/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00016911485897747752,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior03/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.157365597168274,
+       10.250390185910637
+      ],
+      "mu": -0.9214469758151996
+     }
+    ],
+    "max_match_dist": 0.0001709934751724365,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior03/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 2.8523273355429205e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior04/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.176387736326395,
+       10.299819133149944
+      ],
+      "mu": -0.5008427902010529
+     }
+    ],
+    "max_match_dist": 0.00013139865689297469,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior04/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00012807469212777674,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior05/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.187800417702718,
+       10.257735177669058
+      ],
+      "mu": -0.7934930956120081
+     }
+    ],
+    "max_match_dist": 0.00014623699146953486,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior05/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00011295143439303865,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior06/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.123065952394686,
+       10.315390749449033
+      ],
+      "mu": -0.7734990083525518
+     }
+    ],
+    "max_match_dist": 0.0001349922002631202,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior06/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00011403860787676075,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior07/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.119245102220276,
+       10.423384324082868
+      ],
+      "mu": -1.1115740020696336
+     }
+    ],
+    "max_match_dist": 8.781434991749205e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior07/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.0001233885697944283,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior08/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.099660766119186,
+       10.346735607874914
+      ],
+      "mu": -0.9634845266704791
+     }
+    ],
+    "max_match_dist": 7.031587681145369e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior08/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 5.6345757963684686e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior09/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.166444972791515,
+       10.337702793487937
+      ],
+      "mu": -0.6404485218425985
+     }
+    ],
+    "max_match_dist": 0.00010694728672599683,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior09/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00010459785741281826,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior10/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.171366221801744,
+       10.249178237349204
+      ],
+      "mu": -0.7180325291339864
+     }
+    ],
+    "max_match_dist": 5.435284696743859e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior10/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 4.8091058696046766e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   }
+  ]
+ },
+ "101": {
+  "summary": {
+   "setting": "101",
+   "truth": "truth/viz_cluster.json",
+   "n_problems": 22,
+   "skipped": {},
+   "unsupported": null,
+   "wall_s": 187.52426743507385,
+   "run": "2026-12-03 10:04",
+   "n_truth": 77,
+   "lost@0.01": 11,
+   "problems_with_loss@0.01": 11,
+   "lost@0.05": 11,
+   "problems_with_loss@0.05": 11,
+   "n_extra": 0,
+   "max_match_dist": 0.0002991462182676416
+  },
+  "rows": [
+   {
+    "label": "viz_cluster/truth/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.149195788299888,
+       10.359891630886302
+      ],
+      "mu": -0.8879923486101079
+     }
+    ],
+    "max_match_dist": 0.0002359847722089914,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/truth/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 6.506748682231673e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior01/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.226808354937885,
+       10.323053575337529
+      ],
+      "mu": -0.38794148249165106
+     }
+    ],
+    "max_match_dist": 0.0001967574675489185,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior01/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.0001746221470275888,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior02/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.13617573172676,
+       10.346404985380515
+      ],
+      "mu": -0.74317235936451
+     }
+    ],
+    "max_match_dist": 0.00011300347162713854,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior02/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 8.331709951755692e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior03/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.157365597168274,
+       10.250390185910637
+      ],
+      "mu": -0.9214469758151996
+     }
+    ],
+    "max_match_dist": 0.0001467576926919047,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior03/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00010907227338329983,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior04/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.176387736326395,
+       10.299819133149944
+      ],
+      "mu": -0.5008427902010529
+     }
+    ],
+    "max_match_dist": 0.00011787624426159445,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior04/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.0001867325319381855,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior05/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.187800417702718,
+       10.257735177669058
+      ],
+      "mu": -0.7934930956120081
+     }
+    ],
+    "max_match_dist": 9.251632801962938e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior05/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 5.4796242281046423e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior06/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.123065952394686,
+       10.315390749449033
+      ],
+      "mu": -0.7734990083525518
+     }
+    ],
+    "max_match_dist": 8.199885289820326e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior06/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 6.835155051393161e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior07/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.119245102220276,
+       10.423384324082868
+      ],
+      "mu": -1.1115740020696336
+     }
+    ],
+    "max_match_dist": 9.732701346711338e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior07/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00015532367040113425,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior08/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.099660766119186,
+       10.346735607874914
+      ],
+      "mu": -0.9634845266704791
+     }
+    ],
+    "max_match_dist": 0.00019534267872857965,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior08/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00010033514053163642,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior09/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.166444972791515,
+       10.337702793487937
+      ],
+      "mu": -0.6404485218425985
+     }
+    ],
+    "max_match_dist": 0.00014628664409558584,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior09/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.0002122017531051626,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior10/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.171366221801744,
+       10.249178237349204
+      ],
+      "mu": -0.7180325291339864
+     }
+    ],
+    "max_match_dist": 0.0002991462182676416,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior10/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00010801431230367949,
+    "lost@0.05": 0,
+    "n_extra": 0
+   }
+  ]
+ },
+ "301": {
+  "summary": {
+   "setting": "301",
+   "truth": "truth/viz_cluster.json",
+   "n_problems": 22,
+   "skipped": {},
+   "unsupported": null,
+   "wall_s": 169.41493773460388,
+   "run": "2026-12-03 10:07",
+   "n_truth": 77,
+   "lost@0.01": 10,
+   "problems_with_loss@0.01": 10,
+   "lost@0.05": 10,
+   "problems_with_loss@0.05": 10,
+   "n_extra": 0,
+   "max_match_dist": 0.00024769828187990356
+  },
+  "rows": [
+   {
+    "label": "viz_cluster/truth/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.149195788299888,
+       10.359891630886302
+      ],
+      "mu": -0.8879923486101079
+     }
+    ],
+    "max_match_dist": 6.941636789261348e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/truth/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 4.218559842705686e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior01/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.226808354937885,
+       10.323053575337529
+      ],
+      "mu": -0.38794148249165106
+     }
+    ],
+    "max_match_dist": 5.3984573159031606e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior01/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00014003489560932515,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior02/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.13617573172676,
+       10.346404985380515
+      ],
+      "mu": -0.74317235936451
+     }
+    ],
+    "max_match_dist": 0.0001258247301029416,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior02/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.0001233048365795027,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior03/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.157365597168274,
+       10.250390185910637
+      ],
+      "mu": -0.9214469758151996
+     }
+    ],
+    "max_match_dist": 9.488214273382987e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior03/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00015451313165785687,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior04/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.176387736326395,
+       10.299819133149944
+      ],
+      "mu": -0.5008427902010529
+     }
+    ],
+    "max_match_dist": 0.00015074123383377661,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior04/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 7.911429865643236e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior05/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.187800417702718,
+       10.257735177669058
+      ],
+      "mu": -0.7934930956120081
+     }
+    ],
+    "max_match_dist": 0.00017852078970653903,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior05/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 8.618690677743759e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior06/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.123065952394686,
+       10.315390749449033
+      ],
+      "mu": -0.7734990083525518
+     }
+    ],
+    "max_match_dist": 0.00013563898113397858,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior06/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 8.634982132597499e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior07/point_0",
+    "n_truth": 5,
+    "n_returned": 5,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00011709375238719058,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior07/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 0.00024769828187990356,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior08/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.099660766119186,
+       10.346735607874914
+      ],
+      "mu": -0.9634845266704791
+     }
+    ],
+    "max_match_dist": 5.604520191084259e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior08/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 9.84242768944282e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior09/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.166444972791515,
+       10.337702793487937
+      ],
+      "mu": -0.6404485218425985
+     }
+    ],
+    "max_match_dist": 8.826163449144083e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior09/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 8.967273412980582e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior10/point_0",
+    "n_truth": 5,
+    "n_returned": 4,
+    "lost@0.01": 1,
+    "lost_detail": [
+     {
+      "pos": [
+       8.171366221801744,
+       10.249178237349204
+      ],
+      "mu": -0.7180325291339864
+     }
+    ],
+    "max_match_dist": 8.862970407143312e-05,
+    "lost@0.05": 1,
+    "n_extra": 0
+   },
+   {
+    "label": "viz_cluster/prior10/point_1",
+    "n_truth": 2,
+    "n_returned": 2,
+    "lost@0.01": 0,
+    "lost_detail": [],
+    "max_match_dist": 5.652081243511166e-05,
+    "lost@0.05": 0,
+    "n_extra": 0
+   }
+  ]
+ }
+}

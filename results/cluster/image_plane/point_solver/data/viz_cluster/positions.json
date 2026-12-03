@@ -1,0 +1,79 @@
+{
+  "producer": "scripts/cluster/image_plane/_datasets.py::produce_viz_cluster (_oracle.solve on the explicit-constants truth tracer; never the triangle solver)",
+  "constants_sha256": "33ec81f96f3f08c9dc5ddd115d468758a79c458bba4950daebb073f2e8bedf24",
+  "oracle_h": 0.1,
+  "oracle_box": [
+    -60.0,
+    60.0,
+    -60.0,
+    60.0
+  ],
+  "magnification_floor": 0.1,
+  "sources": [
+    {
+      "name": "point_0",
+      "plane_index": 1,
+      "beta": [
+        0.3,
+        0.5
+      ],
+      "positions": [
+        [
+          -4.05643419511505,
+          -9.524853650794398
+        ],
+        [
+          -2.5536851583206897,
+          11.715926494712392
+        ],
+        [
+          8.630071339262383,
+          5.9875782409561085
+        ],
+        [
+          11.526414415828185,
+          -0.43971112413417035
+        ],
+        [
+          10.359891630886418,
+          8.14919578829993
+        ]
+      ],
+      "magnifications": [
+        -16.337486484249652,
+        29.8993227402324,
+        -6.205410817688239,
+        34.83956954089838,
+        -0.8879923532910453
+      ],
+      "n_accepted": 5,
+      "n_below_magnification_floor": 0,
+      "stable": true
+    },
+    {
+      "name": "point_1",
+      "plane_index": 2,
+      "beta": [
+        -0.8,
+        1.2
+      ],
+      "positions": [
+        [
+          -16.446279690363678,
+          19.057492265321734
+        ],
+        [
+          14.317753906964409,
+          -14.60488805532118
+        ]
+      ],
+      "magnifications": [
+        25.31377981838122,
+        -29.47200878307588
+      ],
+      "n_accepted": 2,
+      "n_below_magnification_floor": 0,
+      "stable": true
+    }
+  ]
+}

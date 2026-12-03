@@ -1,0 +1,88 @@
+{
+ "result": {
+  "dPIE ra 0.6 > rs 0.3": {
+   "sources": 24,
+   "images": 61,
+   "lost": 0,
+   "silent": 0,
+   "refused_all": false,
+   "domain_ok": true
+  },
+  "dPIE ra 0.3 < rs 0.6 (control)": {
+   "sources": 24,
+   "images": 62,
+   "lost": 0,
+   "silent": 0,
+   "refused_all": false,
+   "domain_ok": true
+  },
+  "dPIE ra == rs 0.4": {
+   "sources": 0,
+   "images": null,
+   "lost": null,
+   "silent": 0,
+   "refused_all": true,
+   "flagged_all": true,
+   "domain_ok": false,
+   "note": "deflection non-finite everywhere (library and backend B)"
+  },
+  "dPIE b0 -1": {
+   "sources": 24,
+   "images": 24,
+   "lost": 0,
+   "silent": 0,
+   "refused_all": true,
+   "domain_ok": false
+  },
+  "zero-core dPIE b0 -1": {
+   "sources": 24,
+   "images": 24,
+   "lost": 24,
+   "silent": 0,
+   "refused_all": true,
+   "domain_ok": false
+  },
+  "SIS b -1": {
+   "sources": 24,
+   "images": 25,
+   "lost": 25,
+   "silent": 0,
+   "refused_all": true,
+   "domain_ok": false
+  },
+  "SIE b -1": {
+   "sources": 24,
+   "images": 25,
+   "lost": 0,
+   "silent": 0,
+   "refused_all": true,
+   "domain_ok": false
+  },
+  "NFW kappa_s -0.3": {
+   "sources": 24,
+   "images": 28,
+   "lost": 0,
+   "silent": 0,
+   "refused_all": true,
+   "domain_ok": false
+  },
+  "NFW rs -2": {
+   "sources": 24,
+   "images": 35,
+   "lost": 35,
+   "silent": 0,
+   "refused_all": true,
+   "domain_ok": false
+  },
+  "elliptical dPIE pieces sign-flipped (ra > rs equivalent)": {
+   "sources": 24,
+   "images": 46,
+   "lost": 0,
+   "silent": 0,
+   "refused_all": false,
+   "domain_ok": true
+  }
+ },
+ "wall_s": 162.42598700523376,
+ "config": "K128_s0.01_ck_kn32_cc64_sr4_cr256_mf0.1_p5"
+}

@@ -1,0 +1,5544 @@
+{
+ "case": "galaxy_subhalo",
+ "oracle_parameters": {
+  "oracle_version": 1,
+  "accept_residual_arcsec": 1e-10,
+  "stability_tol_arcsec": 1e-06,
+  "calibration_tol_arcsec": 1e-06,
+  "fd_step_arcsec": 1e-05,
+  "newton_max_iter": 60,
+  "line_search_steps": 24,
+  "certify_newton_correction_arcsec": 5e-08,
+  "newton_floor_step_arcsec": 1e-13,
+  "dedup_tol_arcsec": 5e-07,
+  "refine_sigma_min": 0.3,
+  "refine_neighbour_spacing_h": 8.0,
+  "refine_factor": 16,
+  "refine_half_width_h": 6.0,
+  "refine_depth": 3,
+  "refine_max_boxes": 400,
+  "ray_tracing": "Tracer.traced_grid_2d_list_from (NumPy fp64), no triangle solver"
+ },
+ "problems": {
+  "galaxy_subhalo/src000": {
+   "label": "galaxy_subhalo/src000",
+   "beta": [
+    -0.08294951389620013,
+    0.2578460874399291
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.4587523874792862,
+      -1.3251423662880504
+     ],
+     "magnification": -4.113305942338829,
+     "parity": -1,
+     "residual": 1.3877787807814457e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.7344816580060856,
+      1.8387969653221372
+     ],
+     "magnification": 5.047148138205887,
+     "parity": 1,
+     "residual": 4.163336342344337e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.0156332863990436,
+      1.784327941211877
+     ],
+     "magnification": -0.620865647096277,
+     "parity": -1,
+     "residual": 4.163336342344337e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.1032903598620187,
+      1.6100975065498346
+     ],
+     "magnification": 6.420306934267546,
+     "parity": 1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.9678476373959055,
+      1.6530958418263817
+     ],
+     "magnification": -3.7135521598323322,
+     "parity": -1,
+     "residual": 1.8041124150158794e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 8.881784197001252e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.4016007840000384,
+   "oracle_wall_s": 1.401578837998386,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 5,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.9932540914523899,
+     1.760887346783854
+    ],
+    "subhalo_theta_e": 0.06730225481835295,
+    "subhalo_host_image": [
+     -0.9406250000000002,
+     1.7491908936854443
+    ]
+   }
+  },
+  "galaxy_subhalo/src001": {
+   "label": "galaxy_subhalo/src001",
+   "beta": [
+    -0.21746997561174664,
+    0.6504698962814179
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.12253411754104898,
+      -1.029882849754765
+     ],
+     "magnification": -0.8631177124665649,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.1004147102628671,
+      -0.8584347089144073
+     ],
+     "magnification": -0.38262672634810363,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.989153373052403,
+      2.2287542200215573
+     ],
+     "magnification": 2.4415424250323574,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.577566798522237e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5221045350008353,
+   "oracle_wall_s": 0.5220880759989086,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.10127158254664648,
+     -0.9072663001384893
+    ],
+    "subhalo_theta_e": 0.08954652357428557,
+    "subhalo_host_image": [
+     0.12187500000000001,
+     -0.9463131755936209
+    ]
+   }
+  },
+  "galaxy_subhalo/src002": {
+   "label": "galaxy_subhalo/src002",
+   "beta": [
+    0.09795808584193404,
+    -0.18735679693084603
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.0030632340994239,
+      -1.7425018736428155
+     ],
+     "magnification": 3.6477680286319134,
+     "parity": 1,
+     "residual": 7.473417450352271e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.4161642347051447,
+      1.2662110885354234
+     ],
+     "magnification": -1.2837846089639597,
+     "parity": -1,
+     "residual": 1.9478403400799703e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.504595173746474,
+      1.4103246908280875
+     ],
+     "magnification": -0.17309120858256152,
+     "parity": -1,
+     "residual": 2.5018537765542007e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 1.2947314098277875e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9180427690007491,
+   "oracle_wall_s": 0.9180258289998164,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     0.5034854154908699,
+     1.3971797865548443
+    ],
+    "subhalo_theta_e": 0.08443966943424977,
+    "subhalo_host_image": [
+     0.359375,
+     1.3739132187121879
+    ]
+   }
+  },
+  "galaxy_subhalo/src003": {
+   "label": "galaxy_subhalo/src003",
+   "beta": [
+    0.8875645279585599,
+    -1.3831444503364902
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.8216179484430746,
+      -2.8860642782275283
+     ],
+     "magnification": 2.167563449845692,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 0.0,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4004790920007508,
+   "oracle_wall_s": 0.4004581090011925,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     1.8387816515925612,
+     -3.0106568511511704
+    ],
+    "subhalo_theta_e": 0.022464437644080775,
+    "subhalo_host_image": [
+     1.8203125,
+     -2.9102062006339575
+    ]
+   }
+  },
+  "galaxy_subhalo/src004": {
+   "label": "galaxy_subhalo/src004",
+   "beta": [
+    0.048359221537517545,
+    0.27647949766202096
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.34156434481525516,
+      1.9509284422675404
+     ],
+     "magnification": 6.024168665807322,
+     "parity": 1,
+     "residual": 1.1123893155135927e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.6779512184264644,
+      -1.1131687099941858
+     ],
+     "magnification": -2.601314011629632,
+     "parity": -1,
+     "residual": 1.2118257228641695e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.4672143489065705e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7927737239988346,
+   "oracle_wall_s": 0.7927600570001232,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.5708422103199546,
+     1.7707123412919579
+    ],
+    "subhalo_theta_e": 0.05122466061225418,
+    "subhalo_host_image": [
+     -0.5109375,
+     1.8908221315960245
+    ]
+   }
+  },
+  "galaxy_subhalo/src005": {
+   "label": "galaxy_subhalo/src005",
+   "beta": [
+    -0.3722134409687479,
+    -1.5232302283081833
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.2378455550694887,
+      -3.218501727436187
+     ],
+     "magnification": 3.173670354520577,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.3591888575518537,
+      -3.262479810751968
+     ],
+     "magnification": -0.16579454092711257,
+     "parity": -1,
+     "residual": 3.554447978966673e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.828670879282072e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0260260020004353,
+   "oracle_wall_s": 1.0260094469995238,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -0.3551443031838003,
+     -3.2571309856539084
+    ],
+    "subhalo_theta_e": 0.04776227396901407,
+    "subhalo_host_image": [
+     -0.31171875000000004,
+     -3.226395683994839
+    ]
+   }
+  },
+  "galaxy_subhalo/src006": {
+   "label": "galaxy_subhalo/src006",
+   "beta": [
+    -0.2110967068921817,
+    0.05198447070518184
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.5537884041837107,
+      1.1011790953004528
+     ],
+     "magnification": 4.067266983390219,
+     "parity": 1,
+     "residual": 1.2276156489239667e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.2107643497230143,
+      0.40959148340527113
+     ],
+     "magnification": -1.12898800879332,
+     "parity": -1,
+     "residual": 1.4033044459902308e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.276002271264017,
+      0.445730368684333
+     ],
+     "magnification": -0.06231038151230471,
+     "parity": -1,
+     "residual": 1.6782945342419286e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 3.1401849173675503e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0570283279994328,
+   "oracle_wall_s": 1.0570106179984577,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.2736017078275534,
+     0.44564674631310314
+    ],
+    "subhalo_theta_e": 0.04003273602637603,
+    "subhalo_host_image": [
+     1.2546875000000002,
+     0.3933198708854326
+    ]
+   }
+  },
+  "galaxy_subhalo/src007": {
+   "label": "galaxy_subhalo/src007",
+   "beta": [
+    0.2865037369906575,
+    -0.9525042987396368
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.11422825545659544,
+      0.5599716844555629
+     ],
+     "magnification": -0.557654648152409,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.0026480562254247,
+      -2.572685571883872
+     ],
+     "magnification": 2.106717692984747,
+     "parity": 1,
+     "residual": 2.2887833992611187e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 8.881784197001252e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.6690269950013317,
+   "oracle_wall_s": 0.6690114980010549,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -0.2178790539819298,
+     0.6712298627425828
+    ],
+    "subhalo_theta_e": 0.07338603409886953,
+    "subhalo_host_image": [
+     -0.10312500000000002,
+     0.61884731978763
+    ]
+   }
+  },
+  "galaxy_subhalo/src008": {
+   "label": "galaxy_subhalo/src008",
+   "beta": [
+    0.07926615893291265,
+    -0.11371279689791164
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.8388287861304288,
+      1.341405263320259
+     ],
+     "magnification": 9.776688988480888,
+     "parity": 1,
+     "residual": 5.721958498152797e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.1759018117226434,
+      -1.466613064683201
+     ],
+     "magnification": 4.090498965726664,
+     "parity": 1,
+     "residual": 5.721958498152797e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5150708096681877,
+      1.4226354923055815
+     ],
+     "magnification": -6.494401846258209,
+     "parity": -1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.395948665145472,
+      -0.2307777809590994
+     ],
+     "magnification": -2.320065378329417,
+     "parity": -1,
+     "residual": 2.1228933251263786e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 3.1401849173675503e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9693043080005737,
+   "oracle_wall_s": 0.9692909280020103,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.5414521424057301,
+     -0.2240553458403507
+    ],
+    "subhalo_theta_e": 0.03960539690028446,
+    "subhalo_host_image": [
+     -1.4187500000000002,
+     -0.30220678152894476
+    ]
+   }
+  },
+  "galaxy_subhalo/src009": {
+   "label": "galaxy_subhalo/src009",
+   "beta": [
+    0.8123575121947879,
+    -0.0629753631580882
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.7663569724121779,
+      -0.06406226294412705
+     ],
+     "magnification": -0.9118686257688219,
+     "parity": -1,
+     "residual": 8.326672684688674e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.240046966320676,
+      -0.8654590840339859
+     ],
+     "magnification": 3.01938595638346,
+     "parity": 1,
+     "residual": 1.5265566588595902e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.215298566817618,
+      -0.5999707140229752
+     ],
+     "magnification": -0.5257177448997561,
+     "parity": -1,
+     "residual": 2.2591401799415137e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.577566798522237e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0121711200008576,
+   "oracle_wall_s": 1.0121547570015537,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     2.243925451983247,
+     -0.6199491420912809
+    ],
+    "subhalo_theta_e": 0.08284940516749352,
+    "subhalo_host_image": [
+     2.2671875,
+     -0.7018414209836389
+    ]
+   }
+  },
+  "galaxy_subhalo/src010": {
+   "label": "galaxy_subhalo/src010",
+   "beta": [
+    0.3219928694906826,
+    -0.06228091504732232
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.7991557185931406,
+      -0.6850554147196629
+     ],
+     "magnification": 5.264008538187598,
+     "parity": 1,
+     "residual": 4.163336342344337e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.4888983669456735,
+      -1.2855939355004076
+     ],
+     "magnification": 5.520997704727758,
+     "parity": 1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.7102340687934319,
+      -1.1368922409803768
+     ],
+     "magnification": -0.968032169211057,
+     "parity": -1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.5449522521659926,
+      -1.0668489665079597
+     ],
+     "magnification": -2.1727082235178754,
+     "parity": -1,
+     "residual": 1.5265566588595902e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.2289811202383536,
+      -0.40111395129952543
+     ],
+     "magnification": -2.9911790728689,
+     "parity": -1,
+     "residual": 2.0816681711721685e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 8.005932084973442e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0944008089973067,
+   "oracle_wall_s": 1.0943793449987425,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.6624336287032262,
+     -1.0921372331344967
+    ],
+    "subhalo_theta_e": 0.09215147213563195,
+    "subhalo_host_image": [
+     1.6703124999999999,
+     -1.0220903984247593
+    ]
+   }
+  },
+  "galaxy_subhalo/src011": {
+   "label": "galaxy_subhalo/src011",
+   "beta": [
+    -0.1519177945429456,
+    1.249054723976876
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.008088112937946508,
+      -0.3345412902781892
+     ],
+     "magnification": -0.2719085943801702,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.7346807398547351,
+      2.96472624854487
+     ],
+     "magnification": 3.3571430059463565,
+     "parity": 1,
+     "residual": 1.942890293094024e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.1188630228279524e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.6723899220014573,
+   "oracle_wall_s": 0.6723682659976475,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -0.6141373205634928,
+     2.848624322173322
+    ],
+    "subhalo_theta_e": 0.05696330797350113,
+    "subhalo_host_image": [
+     -0.6781250000000001,
+     2.9345631651153945
+    ]
+   }
+  },
+  "galaxy_subhalo/src012": {
+   "label": "galaxy_subhalo/src012",
+   "beta": [
+    -0.36662722526175845,
+    -0.05856418021922559
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.0568958233118717,
+      0.49135388974385175
+     ],
+     "magnification": -2.004121201967744,
+     "parity": -1,
+     "residual": 1.1188630228279524e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.879603079323701,
+      0.43204918462510233
+     ],
+     "magnification": 7.377773495461213,
+     "parity": 1,
+     "residual": 1.6243534171511178e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.5700924586837751e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 3.4589221149981313,
+   "oracle_wall_s": 3.4589095049996104,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 5
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.7721474350287953,
+     0.5419446382235855
+    ],
+    "subhalo_theta_e": 0.027450562236423386,
+    "subhalo_host_image": [
+     -1.8453125000000004,
+     0.5322447794091861
+    ]
+   }
+  },
+  "galaxy_subhalo/src013": {
+   "label": "galaxy_subhalo/src013",
+   "beta": [
+    1.3100099348228853,
+    -0.2234730970425237
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.2926017314664528,
+      0.026479132763649892
+     ],
+     "magnification": -0.23473277133105194,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.6947804463366243,
+      -1.0485206697170266
+     ],
+     "magnification": 3.258327041766783,
+     "parity": 1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.67362325838139,
+      -0.8935388055641958
+     ],
+     "magnification": -2.24451691194134,
+     "parity": -1,
+     "residual": 8.326672684688674e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.806845382322805,
+      -0.92698716131609
+     ],
+     "magnification": -1.1995067480920645,
+     "parity": -1,
+     "residual": 1.3877787807814457e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.754290105721389,
+      -0.7831002671666051
+     ],
+     "magnification": 3.5221004959459585,
+     "parity": 1,
+     "residual": 1.3877787807814457e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.7342238036525468e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0617406829987885,
+   "oracle_wall_s": 1.0617268220012193,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     2.7500958476650004,
+     -0.9176856741769754
+    ],
+    "subhalo_theta_e": 0.07593011127790482,
+    "subhalo_host_image": [
+     2.73671875,
+     -0.9206030464187704
+    ]
+   }
+  },
+  "galaxy_subhalo/src014": {
+   "label": "galaxy_subhalo/src014",
+   "beta": [
+    -0.02850498111560918,
+    0.1490488155239487
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.9147667423544136,
+      -1.1591927420345403
+     ],
+     "magnification": -4.138901953947254,
+     "parity": -1,
+     "residual": 2.8609792490763984e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.9300163165703955,
+      1.486227170860528
+     ],
+     "magnification": -0.9729606306871889,
+     "parity": -1,
+     "residual": 2.8609792490763984e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.5462848456502132,
+      1.7953571928761107
+     ],
+     "magnification": 6.107703507777009,
+     "parity": 1,
+     "residual": 2.8609792490763984e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.4208818669374055,
+      0.6947375140690805
+     ],
+     "magnification": -8.170730840666865,
+     "parity": -1,
+     "residual": 1.0772060116306953e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.3645487169489883,
+      -0.9201970507175246
+     ],
+     "magnification": 8.755712982451328,
+     "parity": 1,
+     "residual": 1.0772060116306953e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.2112863483383702,
+      1.3961447128331819
+     ],
+     "magnification": 6.639057445708939,
+     "parity": 1,
+     "residual": 1.2118257228641695e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.0625500634883707,
+      1.631047931913433
+     ],
+     "magnification": -2.6863770306134525,
+     "parity": -1,
+     "residual": 2.2041230194153869e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 7,
+   "stable": true,
+   "stability": {
+    "n_coarse": 7,
+    "n_fine": 7,
+    "max_shift": 1.1322097734007351e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.6209116729987727,
+   "oracle_wall_s": 1.620896561002155,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 5,
+    "fine": 5
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.9543666604618595,
+     1.5538521520824016
+    ],
+    "subhalo_theta_e": 0.09730123414325306,
+    "subhalo_host_image": [
+     -0.9031250000000001,
+     1.6219934125046047
+    ]
+   }
+  },
+  "galaxy_subhalo/src015": {
+   "label": "galaxy_subhalo/src015",
+   "beta": [
+    0.8634524722629473,
+    0.9687221725635533
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.14883137017481357,
+      -0.17380875162945034
+     ],
+     "magnification": -0.1448552583345022,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.6576999443856055,
+      2.237303423791462
+     ],
+     "magnification": 3.3980242919823103,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.3889044079987798,
+   "oracle_wall_s": 0.38887793799949577,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     1.5438033197274528,
+     2.2780030470634802
+    ],
+    "subhalo_theta_e": 0.022791545652586082,
+    "subhalo_host_image": [
+     1.6117187499999999,
+     2.2674529712626943
+    ]
+   }
+  },
+  "galaxy_subhalo/src016": {
+   "label": "galaxy_subhalo/src016",
+   "beta": [
+    -0.2947596642624772,
+    0.04988619903719552
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.09979170663289,
+      0.3526135528805281
+     ],
+     "magnification": -1.0228914586634317,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.7611525933929073,
+      0.9685044224316623
+     ],
+     "magnification": 3.861601886812187,
+     "parity": 1,
+     "residual": 1.6883057536160649e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 5.551115123125783e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7931895250003436,
+   "oracle_wall_s": 0.7931732580000244,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.243133794393248,
+     0.44729419443827123
+    ],
+    "subhalo_theta_e": 0.09261198570810954,
+    "subhalo_host_image": [
+     1.2000000000000002,
+     0.3067173305069887
+    ]
+   }
+  },
+  "galaxy_subhalo/src017": {
+   "label": "galaxy_subhalo/src017",
+   "beta": [
+    -0.7022941012570465,
+    1.2276243306987382
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.08435847569901431,
+      -0.18203251250633184
+     ],
+     "magnification": -0.6074803909296891,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.5976617614655753,
+      2.7706915401751004
+     ],
+     "magnification": 1.7976113916594256,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.09307891203311612,
+      -0.20086764896866433
+     ],
+     "magnification": -0.8359381398923251,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.08891220821428415,
+      -0.19280910983516528
+     ],
+     "magnification": 1.1941721503950424,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 2.0556465870815523e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0186799260009138,
+   "oracle_wall_s": 1.0186669309987337,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.07056976719100637,
+     -0.20046984884411387
+    ],
+    "subhalo_theta_e": 0.02202223369995429,
+    "subhalo_host_image": [
+     0.09140625000000002,
+     -0.18989411197565034
+    ]
+   }
+  },
+  "galaxy_subhalo/src018": {
+   "label": "galaxy_subhalo/src018",
+   "beta": [
+    -0.013459813994953803,
+    -0.07412240994975197
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.3520992720555252,
+      1.0611695386207882
+     ],
+     "magnification": -0.925685839915041,
+     "parity": -1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.7692154147022975,
+      1.2892576470481194
+     ],
+     "magnification": -4.898287407212797,
+     "parity": -1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.9171639259003719,
+      1.3856234829576348
+     ],
+     "magnification": 7.875590518723241,
+     "parity": 1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.2138124084097455,
+      0.9664830018567359
+     ],
+     "magnification": -1.4385846602305858,
+     "parity": -1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.9582056748880797,
+      -1.582271335125969
+     ],
+     "magnification": 4.65093087361434,
+     "parity": 1,
+     "residual": 4.0497527310531634e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.4217791915866692e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.699644647000241,
+   "oracle_wall_s": 1.699629343002016,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 10,
+    "fine": 9
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.2992396249337825,
+     1.024100575626851
+    ],
+    "subhalo_theta_e": 0.08263111509703494,
+    "subhalo_host_image": [
+     -1.2875000000000003,
+     1.0076566416950188
+    ]
+   }
+  },
+  "galaxy_subhalo/src019": {
+   "label": "galaxy_subhalo/src019",
+   "beta": [
+    0.467440574020593,
+    1.131524993309151
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.6077861050047436,
+      2.7780154471038836
+     ],
+     "magnification": 2.447739074027894,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.11488259664629585,
+      -0.2447673909290411
+     ],
+     "magnification": -0.17304299033833,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 8.777083671441753e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4909337030003371,
+   "oracle_wall_s": 0.4909140669988119,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -0.20823510597556477,
+     -0.3364719688975037
+    ],
+    "subhalo_theta_e": 0.04350087570453408,
+    "subhalo_host_image": [
+     -0.12812500000000002,
+     -0.2778498170475074
+    ]
+   }
+  },
+  "galaxy_subhalo/src020": {
+   "label": "galaxy_subhalo/src020",
+   "beta": [
+    -0.24231056026732684,
+    0.18224836909600906
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.4902915132426406,
+      1.280688955356303
+     ],
+     "magnification": 5.037652851886719,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.3510948536957565,
+      -0.07425561916451624
+     ],
+     "magnification": -6.07079509383254,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.522560269672795e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.7990944320008566,
+   "oracle_wall_s": 1.7990674809989287,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 5,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.4187287639071635,
+     1.4987414273871829
+    ],
+    "subhalo_theta_e": 0.056336327807602546,
+    "subhalo_host_image": [
+     -1.3968750000000003,
+     1.4298440260399328
+    ]
+   }
+  },
+  "galaxy_subhalo/src021": {
+   "label": "galaxy_subhalo/src021",
+   "beta": [
+    1.3881772906052576,
+    -0.08819006588306072
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.28109069619531285,
+      -0.011872875798147928
+     ],
+     "magnification": -0.19828659004595947,
+     "parity": -1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.856238139445643,
+      -0.625199456322965
+     ],
+     "magnification": 2.077286681151867,
+     "parity": 1,
+     "residual": 2.2887833992611187e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.577566798522237e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.699427387000469,
+   "oracle_wall_s": 0.6994110240011651,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -0.12557155059903646,
+     -0.07429135710392108
+    ],
+    "subhalo_theta_e": 0.09403399607425188,
+    "subhalo_host_image": [
+     -0.21250000000000002,
+     -0.00360843918243516
+    ]
+   }
+  },
+  "galaxy_subhalo/src022": {
+   "label": "galaxy_subhalo/src022",
+   "beta": [
+    -0.02068960906953062,
+    -0.3463549199263354
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.4754189376729213,
+      1.0256724568752387
+     ],
+     "magnification": -1.0275784288866738,
+     "parity": -1,
+     "residual": 1.734723475976807e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5029678374755288,
+      -2.068402899142781
+     ],
+     "magnification": 3.598829996459067,
+     "parity": 1,
+     "residual": 3.8163916471489756e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.280369834735101e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0166284380029538,
+   "oracle_wall_s": 1.016614865999145,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     0.6034876972843837,
+     1.1508283640824655
+    ],
+    "subhalo_theta_e": 0.08963081034499355,
+    "subhalo_host_image": [
+     0.45625000000000004,
+     1.1294414641022055
+    ]
+   }
+  },
+  "galaxy_subhalo/src023": {
+   "label": "galaxy_subhalo/src023",
+   "beta": [
+    -1.29091704136586,
+    0.024581200054345023
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.3341463145570601,
+      0.01072113431165171
+     ],
+     "magnification": -0.48337963099700487,
+     "parity": -1,
+     "residual": 1.0408340855860843e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.765479491830352,
+      0.49883546824115044
+     ],
+     "magnification": 2.186366351789887,
+     "parity": 1,
+     "residual": 8.673617379884035e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.07032438467769e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5371219260014186,
+   "oracle_wall_s": 0.5371071999979904,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.2965659364832007,
+     -0.05022469211034476
+    ],
+    "subhalo_theta_e": 0.06334384776372172,
+    "subhalo_host_image": [
+     0.30078125,
+     0.02119958019680657
+    ]
+   }
+  },
+  "galaxy_subhalo/src024": {
+   "label": "galaxy_subhalo/src024",
+   "beta": [
+    -0.13190027020284192,
+    0.06169011238937733
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.3325630937536682,
+      -1.5491111480734974
+     ],
+     "magnification": -15.411745206462424,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.3624363252688978,
+      1.254054694789016
+     ],
+     "magnification": 4.260619986837137,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.2846898617115872,
+      -1.585559875874817
+     ],
+     "magnification": 17.24391147707885,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.3404662976308444,
+      0.4533067927735863
+     ],
+     "magnification": -2.523062632264698,
+     "parity": -1,
+     "residual": 1.8619006149354548e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 2.1762920114812466e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.6817514870017476,
+   "oracle_wall_s": 1.6817342579997785,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.223300962336529,
+     0.37383389819168333
+    ],
+    "subhalo_theta_e": 0.02842452137344128,
+    "subhalo_host_image": [
+     1.30390625,
+     0.47856924657046324
+    ]
+   }
+  },
+  "galaxy_subhalo/src025": {
+   "label": "galaxy_subhalo/src025",
+   "beta": [
+    -1.4528121710294986,
+    0.34490040277531975
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.1371235920152855,
+      -0.024378884519036106
+     ],
+     "magnification": -0.10130818357599998,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.8875143688803573,
+      1.0527165481776388
+     ],
+     "magnification": 2.3287008397585485,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 6.280369834735101e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4444288790000428,
+   "oracle_wall_s": 0.44441376800023136,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -2.7829778449410556,
+     1.2074508081777122
+    ],
+    "subhalo_theta_e": 0.0504998604075002,
+    "subhalo_host_image": [
+     -2.85546875,
+     1.1235777504307485
+    ]
+   }
+  },
+  "galaxy_subhalo/src026": {
+   "label": "galaxy_subhalo/src026",
+   "beta": [
+    -0.15684079992969147,
+    0.05354909635024868
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.322126552872375,
+      0.4018200625546909
+     ],
+     "magnification": -1.8712237109013778,
+     "parity": -1,
+     "residual": 1.6653345369377348e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.4235825731339018,
+      1.1928462564901168
+     ],
+     "magnification": 4.227846126843588,
+     "parity": 1,
+     "residual": 2.7755575615628914e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.4661847990028036,
+   "oracle_wall_s": 1.4661679549972177,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.3037775719360811,
+     0.3696976088052112
+    ],
+    "subhalo_theta_e": 0.02519756497372973,
+    "subhalo_host_image": [
+     1.2820312500000002,
+     0.46774392902315776
+    ]
+   }
+  },
+  "galaxy_subhalo/src027": {
+   "label": "galaxy_subhalo/src027",
+   "beta": [
+    0.38738432718755744,
+    0.688649811627168
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.5461996268157545,
+      2.3165654840149035
+     ],
+     "magnification": 4.01750582153286,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.39386182160307787,
+      -0.6221890871434319
+     ],
+     "magnification": -0.6962634724741287,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.6707263341924294,
+      2.2341385423391382
+     ],
+     "magnification": -0.2237185420101159,
+     "parity": -1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 5.551115123125783e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.16934246999881,
+   "oracle_wall_s": 1.169323701000394,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.6701301889510693,
+     2.240118226746584
+    ],
+    "subhalo_theta_e": 0.03303613246778818,
+    "subhalo_host_image": [
+     0.6328125,
+     2.2805335632990213
+    ]
+   }
+  },
+  "galaxy_subhalo/src028": {
+   "label": "galaxy_subhalo/src028",
+   "beta": [
+    -0.26796948049760555,
+    0.22534814556296548
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.14024530134374,
+      -0.4317087107290091
+     ],
+     "magnification": -0.7107146347501029,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.4666757715815377,
+      1.530406382399313
+     ],
+     "magnification": 3.122226847450828,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.2674267389329605,
+      -0.4734089815532148
+     ],
+     "magnification": -1.009469169677105,
+     "parity": -1,
+     "residual": 1.6883057536160649e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 3.1401849173675503e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.1256022519992257,
+   "oracle_wall_s": 1.1255801139996038,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.195677471138008,
+     -0.44694891242954127
+    ],
+    "subhalo_theta_e": 0.06835563522179211,
+    "subhalo_host_image": [
+     1.1968750000000001,
+     -0.4745097524902236
+    ]
+   }
+  },
+  "galaxy_subhalo/src029": {
+   "label": "galaxy_subhalo/src029",
+   "beta": [
+    0.29694621503588636,
+    -1.6649423927658378
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.9309597266615237,
+      -3.3671666208376014
+     ],
+     "magnification": 2.357038745171601,
+     "parity": 1,
+     "residual": 4.002966042486721e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 9.930136612989092e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.4239861630012456,
+   "oracle_wall_s": 0.42397278400312643,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.7768311237229043,
+     -3.3518877801529467
+    ],
+    "subhalo_theta_e": 0.050683107600582505,
+    "subhalo_host_image": [
+     0.86328125,
+     -3.3689290317010276
+    ]
+   }
+  },
+  "galaxy_subhalo/src030": {
+   "label": "galaxy_subhalo/src030",
+   "beta": [
+    0.00882864013953349,
+    0.19800134838856043
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.8805666043250806,
+      1.7037360364271241
+     ],
+     "magnification": 7.611850145658242,
+     "parity": 1,
+     "residual": 1.2188824373837152e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.7600896777372474,
+      -1.1621309281511243
+     ],
+     "magnification": -3.2798580616402417,
+     "parity": -1,
+     "residual": 1.2188824373837152e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.6646636667870701,
+      1.8258864545584712
+     ],
+     "magnification": -27.378390547190314,
+     "parity": -1,
+     "residual": 1.2188824373837152e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.6145525888087248,
+      1.8352916395219787
+     ],
+     "magnification": 27.732620900361617,
+     "parity": 1,
+     "residual": 1.2188824373837152e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 4,
+   "stable": true,
+   "stability": {
+    "n_coarse": 4,
+    "n_fine": 4,
+    "max_shift": 5.950836838078908e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.2617505230009556,
+   "oracle_wall_s": 1.2617378189970623,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 5,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.6690426713186363,
+     1.6739177857309644
+    ],
+    "subhalo_theta_e": 0.052276468459827974,
+    "subhalo_host_image": [
+     -0.7203125,
+     1.7491908936854443
+    ]
+   }
+  },
+  "galaxy_subhalo/src031": {
+   "label": "galaxy_subhalo/src031",
+   "beta": [
+    -1.4256979080945729,
+    -0.27280778699707986
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.12585668677230522,
+      0.03498854324537268
+     ],
+     "magnification": -0.08439369452222739,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.892011760543903,
+      -0.14273123615058633
+     ],
+     "magnification": 3.1827660390774786,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.884195700632517,
+      -0.24857151121301102
+     ],
+     "magnification": 5.088973858422636,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.861010672972257,
+      -0.21030449525002176
+     ],
+     "magnification": -0.9992181620987102,
+     "parity": -1,
+     "residual": 2.2887833992611187e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.901146812601899,
+      -0.22251921792639298
+     ],
+     "magnification": -3.100139252160279,
+     "parity": -1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.1270951119217139e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7275817360023211,
+   "oracle_wall_s": 0.7275637370003096,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -2.8773125729004603,
+     -0.206887710034829
+    ],
+    "subhalo_theta_e": 0.02415488928962481,
+    "subhalo_host_image": [
+     -2.8835937500000006,
+     -0.1953067707493031
+    ]
+   }
+  },
+  "galaxy_subhalo/src032": {
+   "label": "galaxy_subhalo/src032",
+   "beta": [
+    0.33916160596599726,
+    -0.06885538296830468
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.2351998617294229,
+      -0.3005278644390914
+     ],
+     "magnification": -1.2667560316502107,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.7814890168639443,
+      -1.006686041099538
+     ],
+     "magnification": 3.6202924743258618,
+     "parity": 1,
+     "residual": 3.925231146709438e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.440892098500626e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.923213781999948,
+   "oracle_wall_s": 0.9231965529979789,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.0862741071145012,
+     -0.31253413460686424
+    ],
+    "subhalo_theta_e": 0.07722543836196549,
+    "subhalo_host_image": [
+     -1.1820312500000003,
+     -0.21695740584391407
+    ]
+   }
+  },
+  "galaxy_subhalo/src033": {
+   "label": "galaxy_subhalo/src033",
+   "beta": [
+    -0.6434540993266482,
+    -0.5368806294357502
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.6812102209725897,
+      -1.5650366128376085
+     ],
+     "magnification": 4.748095605053657,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.49844794750198496,
+      0.43777881450847117
+     ],
+     "magnification": -0.7296832624766675,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 7.850462293418876e-17,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.5479300419974606,
+   "oracle_wall_s": 0.547916470997734,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.5545230221207796,
+     0.41802704231749827
+    ],
+    "subhalo_theta_e": 0.02255527523637654,
+    "subhalo_host_image": [
+     0.49843750000000003,
+     0.4528591173956127
+    ]
+   }
+  },
+  "galaxy_subhalo/src034": {
+   "label": "galaxy_subhalo/src034",
+   "beta": [
+    -0.07686973892324948,
+    0.33089080922021086
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.3112122403473612,
+      -1.2719104365791996
+     ],
+     "magnification": -3.38662123457912,
+     "parity": -1,
+     "residual": 1.1188630228279524e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.9561888000611238,
+      1.8028253550239106
+     ],
+     "magnification": 4.168173517152356,
+     "parity": 1,
+     "residual": 2.8609792490763985e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 8.005932084973442e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9700124419978238,
+   "oracle_wall_s": 0.9699976199990488,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.8011522709749664,
+     1.9465501083938663
+    ],
+    "subhalo_theta_e": 0.03878416729297832,
+    "subhalo_host_image": [
+     -0.8585937500000002,
+     1.8669162220123916
+    ]
+   }
+  },
+  "galaxy_subhalo/src035": {
+   "label": "galaxy_subhalo/src035",
+   "beta": [
+    0.07816474413504422,
+    -0.6964659075632056
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.7193422952192899,
+      -2.3937085245588032
+     ],
+     "magnification": -0.4810975658995649,
+     "parity": -1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5210825586012707,
+      -2.3408943559618147
+     ],
+     "magnification": 3.836379362514241,
+     "parity": 1,
+     "residual": 6.938893903907228e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.07723700367804763,
+      0.9101130954023411
+     ],
+     "magnification": -1.2986667127021645,
+     "parity": -1,
+     "residual": 9.71445146547012e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.577566798522237e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.8605239930002426,
+   "oracle_wall_s": 0.8605111920005584,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.7053692991125518,
+     -2.3685658832881504
+    ],
+    "subhalo_theta_e": 0.07519123525946644,
+    "subhalo_host_image": [
+     0.6625000000000001,
+     -2.331953821648723
+    ]
+   }
+  },
+  "galaxy_subhalo/src036": {
+   "label": "galaxy_subhalo/src036",
+   "beta": [
+    0.16714345676657952,
+    -0.3167220964869036
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.0975784268016042,
+      -1.8221655338262184
+     ],
+     "magnification": 3.0863848093472668,
+     "parity": 1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.07352727162581693,
+      1.3541696389281481
+     ],
+     "magnification": -1.4372663094902207,
+     "parity": -1,
+     "residual": 1.6883057536160649e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.06549964808657537,
+      1.2607876577829438
+     ],
+     "magnification": -0.39747477883789034,
+     "parity": -1,
+     "residual": 1.6883057536160649e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 6.661338147750939e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7880571889982093,
+   "oracle_wall_s": 0.788044387998525,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.06394126329715116,
+     1.278894042966717
+    ],
+    "subhalo_theta_e": 0.04459821879726415,
+    "subhalo_host_image": [
+     -0.09375,
+     1.3062549840415283
+    ]
+   }
+  },
+  "galaxy_subhalo/src037": {
+   "label": "galaxy_subhalo/src037",
+   "beta": [
+    0.21257973876770941,
+    1.3705480457337147
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.05047339227401398,
+      3.1745536279485713
+     ],
+     "magnification": -2.7015473341772074,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.03762035606618535,
+      -0.16983429639374142
+     ],
+     "magnification": -0.11571794923580622,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.1382409615726084,
+      3.098967260949618
+     ],
+     "magnification": 3.600283564162279,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.031111899230518367,
+      2.98696271513803
+     ],
+     "magnification": -1.767395804764824,
+     "parity": -1,
+     "residual": 1.6653345369377348e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.1879899340124552,
+      3.074382201589675
+     ],
+     "magnification": 4.073896569999782,
+     "parity": 1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 4.449557262054371e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.6739870300007169,
+   "oracle_wall_s": 0.673972111002513,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.02976217350304891,
+     3.074915518555117
+    ],
+    "subhalo_theta_e": 0.0997810433606193,
+    "subhalo_host_image": [
+     0.021875000000000002,
+     3.083411281390845
+    ]
+   }
+  },
+  "galaxy_subhalo/src038": {
+   "label": "galaxy_subhalo/src038",
+   "beta": [
+    -0.15123766408641726,
+    0.27140716638059004
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.0323046780915686,
+      1.7861084117199422
+     ],
+     "magnification": 5.628711477615087,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.09068514295344553,
+      -1.3920297452419879
+     ],
+     "magnification": -6.197898170204812,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 9.155133597044475e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.2226669590017991,
+   "oracle_wall_s": 1.222649249000824,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.0873933600959693,
+     1.6095632083733429
+    ],
+    "subhalo_theta_e": 0.04313565151465301,
+    "subhalo_host_image": [
+     -1.10234375,
+     1.7045364588028094
+    ]
+   }
+  },
+  "galaxy_subhalo/src039": {
+   "label": "galaxy_subhalo/src039",
+   "beta": [
+    -1.082209643018046,
+    1.2356452028455072
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.0015407367677605138,
+      -0.001920215458317198
+     ],
+     "magnification": -0.001773295940506806,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.217692906532327,
+      2.560285931854877
+     ],
+     "magnification": 3.939010447205352,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.065258280771007,
+      2.601112496759882
+     ],
+     "magnification": -2.8454892278716666,
+     "parity": -1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.191737740589335,
+      2.7250536447040252
+     ],
+     "magnification": -2.4901769714496953,
+     "parity": -1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.030795820887562,
+      2.750033084818996
+     ],
+     "magnification": 4.13122580930541,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.4043333874306805e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9998412450004253,
+   "oracle_wall_s": 0.9998188179997669,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -2.13151919621285,
+     2.6640899953265045
+    ],
+    "subhalo_theta_e": 0.09366422347871592,
+    "subhalo_host_image": [
+     -2.1296875,
+     2.661223897045931
+    ]
+   }
+  },
+  "galaxy_subhalo/src040": {
+   "label": "galaxy_subhalo/src040",
+   "beta": [
+    0.3075424487549602,
+    0.008596797548301935
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.1429457050455267,
+      -0.49839719071840377
+     ],
+     "magnification": -2.508878223807354,
+     "parity": -1,
+     "residual": 1.1188630228279524e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.6674176471219169,
+      -0.9540497764107412
+     ],
+     "magnification": 7.722712213740651,
+     "parity": 1,
+     "residual": 1.1857187100668868e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.7163878841565645,
+      -0.9050878730536246
+     ],
+     "magnification": -3.784609231582818,
+     "parity": -1,
+     "residual": 1.1857187100668868e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.659610041372529,
+      -0.8544571574251727
+     ],
+     "magnification": -0.8738673535057525,
+     "parity": -1,
+     "residual": 1.3092278833360675e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.786831692369168,
+      -0.6127508299939448
+     ],
+     "magnification": 5.457379370275536,
+     "parity": 1,
+     "residual": 1.3092278833360675e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 1.1322097734007351e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.517579774998012,
+   "oracle_wall_s": 1.5175612940001884,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 4
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.6859960310719515,
+     -0.8524190318379007
+    ],
+    "subhalo_theta_e": 0.043119776197002024,
+    "subhalo_host_image": [
+     1.72578125,
+     -0.7925034554423224
+    ]
+   }
+  },
+  "galaxy_subhalo/src041": {
+   "label": "galaxy_subhalo/src041",
+   "beta": [
+    1.5378899643423722,
+    0.3776592619945113
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      2.9780017065979694,
+      0.49145695909565856
+     ],
+     "magnification": 2.674550680098043,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.0032202179716501016,
+      -0.001053274926148392
+     ],
+     "magnification": -0.0020027486368895484,
+     "parity": -1,
+     "residual": 1.6653345369377348e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.7565869552596247e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.39807114499853924,
+   "oracle_wall_s": 0.3980487170010747,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     2.9117671317516556,
+     0.30980082423793676
+    ],
+    "subhalo_theta_e": 0.04373381110969476,
+    "subhalo_host_image": [
+     2.9734375000000006,
+     0.4176768353668699
+    ]
+   }
+  },
+  "galaxy_subhalo/src042": {
+   "label": "galaxy_subhalo/src042",
+   "beta": [
+    0.13253502005752824,
+    0.31873274775617133
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.5778745528384968,
+      -0.9438080161895336
+     ],
+     "magnification": -0.6563403280810715,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.6567432927825722,
+      -1.0633662822594034
+     ],
+     "magnification": -0.6985719162935076,
+     "parity": -1,
+     "residual": 1.1443916996305594e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.10442672211900568,
+      2.054302438873347
+     ],
+     "magnification": 4.514254329758549,
+     "parity": 1,
+     "residual": 3.2487068343022356e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 1.1518563880486e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9582115319972218,
+   "oracle_wall_s": 0.9581920889977482,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.6066454862513171,
+     -1.0147550993545669
+    ],
+    "subhalo_theta_e": 0.07365563408451735,
+    "subhalo_host_image": [
+     -0.6414062500000001,
+     -0.987359171293821
+    ]
+   }
+  },
+  "galaxy_subhalo/src043": {
+   "label": "galaxy_subhalo/src043",
+   "beta": [
+    1.410081428023168,
+    0.8398230310811652
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      2.6555037662078025,
+      1.3812428104204906
+     ],
+     "magnification": 3.591418694578664,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.6943486860000121,
+   "oracle_wall_s": 0.694331456998043,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     2.695021309894557,
+     1.6244580061081197
+    ],
+    "subhalo_theta_e": 0.0943108572954261,
+    "subhalo_host_image": [
+     2.625,
+     1.5326845427393347
+    ]
+   }
+  },
+  "galaxy_subhalo/src044": {
+   "label": "galaxy_subhalo/src044",
+   "beta": [
+    0.21180187313307752,
+    -0.09441430542758353
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.334193058410768,
+      -0.23279134460618794
+     ],
+     "magnification": -2.295851595194166,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.482096497218223,
+      -1.2422916362851582
+     ],
+     "magnification": 3.7874710409553787,
+     "parity": 1,
+     "residual": 8.326672684688674e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 7.021666937153402e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7712961940014793,
+   "oracle_wall_s": 0.7712808899996162,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.1896753859197269,
+     -0.19681995529804422
+    ],
+    "subhalo_theta_e": 0.031429910899725515,
+    "subhalo_host_image": [
+     -1.30390625,
+     -0.23590171155169867
+    ]
+   }
+  },
+  "galaxy_subhalo/src045": {
+   "label": "galaxy_subhalo/src045",
+   "beta": [
+    1.3532222001967407,
+    0.6516727559041675
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.051572074920944386,
+      -0.02931365165701138
+     ],
+     "magnification": -0.034819666172445723,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.7069913423858365,
+      1.044083265420867
+     ],
+     "magnification": 2.676274126156449,
+     "parity": 1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.6253136038881584,
+      1.252028291127802
+     ],
+     "magnification": -0.9615597751212589,
+     "parity": -1,
+     "residual": 2.482534153247273e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.473664942997857,
+   "oracle_wall_s": 0.47365060200172593,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     2.6298864826126964,
+     1.2392416742731729
+    ],
+    "subhalo_theta_e": 0.04773834927165099,
+    "subhalo_host_image": [
+     2.6710937500000003,
+     1.13710939736488
+    ]
+   }
+  },
+  "galaxy_subhalo/src046": {
+   "label": "galaxy_subhalo/src046",
+   "beta": [
+    0.00872012059787982,
+    0.23816773780510267
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.35096173166602135,
+      1.9032849577181885
+     ],
+     "magnification": 6.346354053470242,
+     "parity": 1,
+     "residual": 8.582937747229195e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.7472932545719012,
+      -1.1664065914792672
+     ],
+     "magnification": -3.1901151973752238,
+     "parity": -1,
+     "residual": 9.020562075079397e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.6361023247966788,
+      1.7258838877353406
+     ],
+     "magnification": -1.2449846325843354,
+     "parity": -1,
+     "residual": 9.020562075079397e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.9651411131407862,
+      1.6681585771356013
+     ],
+     "magnification": 5.332338602369835,
+     "parity": 1,
+     "residual": 1.4304896245381993e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.701206443493437,
+      1.8985004474691267
+     ],
+     "magnification": -1.9848916572784079,
+     "parity": -1,
+     "residual": 1.4304896245381993e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 4.47545209131181e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9687428140023258,
+   "oracle_wall_s": 0.9687290500005474,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 2
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -0.667951868109296,
+     1.7999863572546793
+    ],
+    "subhalo_theta_e": 0.08701965564210107,
+    "subhalo_host_image": [
+     -0.68125,
+     1.8069259206044068
+    ]
+   }
+  },
+  "galaxy_subhalo/src047": {
+   "label": "galaxy_subhalo/src047",
+   "beta": [
+    0.4397903381784675,
+    -0.8143252256589104
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.3311300834273885,
+      -2.336013217346195
+     ],
+     "magnification": 2.1194607518338353,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.2384395538797758,
+      0.6246642404862386
+     ],
+     "magnification": -0.5262353509123693,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.2771242658387115,
+      0.7311294063146638
+     ],
+     "magnification": -0.5674006951182976,
+     "parity": -1,
+     "residual": 2.2887833992611187e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7273878739979409,
+   "oracle_wall_s": 0.7273716079980659,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 2,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -0.24359472026371204,
+     0.6913989167085642
+    ],
+    "subhalo_theta_e": 0.05963892979989906,
+    "subhalo_host_image": [
+     -0.27265625,
+     0.6716207428307444
+    ]
+   }
+  },
+  "galaxy_subhalo/src048": {
+   "label": "galaxy_subhalo/src048",
+   "beta": [
+    -0.09147961322720893,
+    -0.08254924831891733
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.2945549124504283,
+      -1.0268101294310221
+     ],
+     "magnification": -9.222394102452125,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.9402251145225099,
+      0.9144772640851727
+     ],
+     "magnification": -0.6174345906703258,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.6037290164242382,
+      0.6098930320100054
+     ],
+     "magnification": 7.7362625151903055,
+     "parity": 1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.37967970823426517,
+      -1.7610521614629515
+     ],
+     "magnification": 6.448936226716014,
+     "parity": 1,
+     "residual": 1.0007415106216802e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.022994177858069,
+      0.98467604792082
+     ],
+     "magnification": -0.8811303967119887,
+     "parity": -1,
+     "residual": 1.6883057536160649e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 6.684427777288335e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.6801830189979228,
+   "oracle_wall_s": 1.6801624199979415,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 5,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     0.9666888913361843,
+     0.9508293744583509
+    ],
+    "subhalo_theta_e": 0.057198017186103,
+    "subhalo_host_image": [
+     1.0054687500000001,
+     0.922407266009988
+    ]
+   }
+  },
+  "galaxy_subhalo/src049": {
+   "label": "galaxy_subhalo/src049",
+   "beta": [
+    -1.1007638045846735,
+    -0.1722605031707272
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -2.6078288736160267,
+      -0.12403451753492448
+     ],
+     "magnification": 4.633963659706409,
+     "parity": 1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.4433112891531878,
+      0.12002856079254592
+     ],
+     "magnification": -0.3759706928840976,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.6474618887542603,
+      0.052404406004224066
+     ],
+     "magnification": -7.5203806032549165,
+     "parity": -1,
+     "residual": 8.326672684688674e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.627808117210825,
+      0.14644061384940021
+     ],
+     "magnification": 7.062075873956911,
+     "parity": 1,
+     "residual": 1.3877787807814457e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -2.512477791301094,
+      0.032842101054252594
+     ],
+     "magnification": -0.09146863411192571,
+     "parity": -1,
+     "residual": 3.0531133177191805e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 5.311767472816653e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.2959590460013715,
+   "oracle_wall_s": 1.2959432600000582,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 4,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -2.5199764567606957,
+     0.03225594625756647
+    ],
+    "subhalo_theta_e": 0.07631146662152748,
+    "subhalo_host_image": [
+     -2.5835937500000004,
+     0.02119958019680657
+    ]
+   }
+  },
+  "galaxy_subhalo/src050": {
+   "label": "galaxy_subhalo/src050",
+   "beta": [
+    0.12821209446561657,
+    -0.27800670183389165
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.0678015068863924,
+      1.383385699566057
+     ],
+     "magnification": -2.7428190062867435,
+     "parity": -1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.0358491262490395,
+      -1.7878947527191593
+     ],
+     "magnification": 3.2833988933204634,
+     "parity": 1,
+     "residual": 2.7755575615628914e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 7.153457808806092e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.1678601000021445,
+   "oracle_wall_s": 1.1678452770029253,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     0.01675828441776675,
+     1.2259343775176914
+    ],
+    "subhalo_theta_e": 0.039005393666745825,
+    "subhalo_host_image": [
+     0.10859375,
+     1.339181991581249
+    ]
+   }
+  },
+  "galaxy_subhalo/src051": {
+   "label": "galaxy_subhalo/src051",
+   "beta": [
+    -1.241682934770253,
+    -1.1350591381000195
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -2.2025945901350443,
+      -2.2089716747281876
+     ],
+     "magnification": 2.577924362005324,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 1,
+   "stable": true,
+   "stability": {
+    "n_coarse": 1,
+    "n_fine": 1,
+    "max_shift": 4.440892098500626e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.39160967399948277,
+   "oracle_wall_s": 0.3915929260001576,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -2.073395629914512,
+     -2.3298752963340306
+    ],
+    "subhalo_theta_e": 0.027052259759077914,
+    "subhalo_host_image": [
+     -2.16484375,
+     -2.2494107753505186
+    ]
+   }
+  },
+  "galaxy_subhalo/src052": {
+   "label": "galaxy_subhalo/src052",
+   "beta": [
+    0.28567098875270297,
+    -0.185843869182718
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      1.5165345300926492,
+      -1.403011615639575
+     ],
+     "magnification": 3.2171535474922868,
+     "parity": 1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.211255238332372,
+      0.22107310401971517
+     ],
+     "magnification": -1.4777806132311877,
+     "parity": -1,
+     "residual": 6.206335383118183e-17,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 4.965068306494546e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.9935044689991628,
+   "oracle_wall_s": 0.9934916669990344,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.2971292202773583,
+     0.23982071573513317
+    ],
+    "subhalo_theta_e": 0.03813318624824829,
+    "subhalo_host_image": [
+     -1.24921875,
+     0.2115447470702613
+    ]
+   }
+  },
+  "galaxy_subhalo/src053": {
+   "label": "galaxy_subhalo/src053",
+   "beta": [
+    1.2568216084942,
+    0.44094847267734666
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.26509853248341203,
+      -0.11161493601630988
+     ],
+     "magnification": -0.18527533725925363,
+     "parity": -1,
+     "residual": 5.551115123125783e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      2.6833561445539025,
+      0.6606267317145643
+     ],
+     "magnification": 2.5600078883469206,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 2.220446049250313e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.8437330570013728,
+   "oracle_wall_s": 0.843711401001201,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 0,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     -0.14662230511103133,
+     0.010890152184078503
+    ],
+    "subhalo_theta_e": 0.08717052196149572,
+    "subhalo_host_image": [
+     -0.20468750000000002,
+     -0.09111308935648782
+    ]
+   }
+  },
+  "galaxy_subhalo/src054": {
+   "label": "galaxy_subhalo/src054",
+   "beta": [
+    0.37753006986222143,
+    0.016103294113020233
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.1204377596852961,
+      -0.38103140859358225
+     ],
+     "magnification": -0.7359866866785054,
+     "parity": -1,
+     "residual": 6.736447455048117e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.868853064778743,
+      -0.6808100726838707
+     ],
+     "magnification": 4.007693599656611,
+     "parity": 1,
+     "residual": 1.0888758524337804e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -1.0491203378901253,
+      -0.3561324563641493
+     ],
+     "magnification": -0.5204335046023087,
+     "parity": -1,
+     "residual": 1.6743451780617611e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 3.1401849173675503e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.1916616859998612,
+   "oracle_wall_s": 1.1916461889995844,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     -1.0785472346064298,
+     -0.36295491765163534
+    ],
+    "subhalo_theta_e": 0.04011737054634763,
+    "subhalo_host_image": [
+     -1.08203125,
+     -0.37572872987106115
+    ]
+   }
+  },
+  "galaxy_subhalo/src055": {
+   "label": "galaxy_subhalo/src055",
+   "beta": [
+    0.4063345936270562,
+    0.8204091438072395
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.47016511421716556,
+      2.4875442638840357
+     ],
+     "magnification": 4.720452214276349,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      -0.30380402870435647,
+      -0.5396689710207198
+     ],
+     "magnification": -0.531836230628883,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.7399578278076537,
+      2.3929852907202616
+     ],
+     "magnification": 4.101814829489051,
+     "parity": 1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5647277181710714,
+      2.385325572586141
+     ],
+     "magnification": -0.7775496374685069,
+     "parity": -1,
+     "residual": 1.2412670766236366e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.5885058085126006,
+      2.4938531903878047
+     ],
+     "magnification": -3.015269987988755,
+     "parity": -1,
+     "residual": 1.2412670766236366e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 5,
+   "stable": true,
+   "stability": {
+    "n_coarse": 5,
+    "n_fine": 5,
+    "max_shift": 9.694605782913356e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.6530114960005449,
+   "oracle_wall_s": 0.6529966729976877,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     0.5792956680861941,
+     2.4172818890381964
+    ],
+    "subhalo_theta_e": 0.05768314656467177,
+    "subhalo_host_image": [
+     0.60078125,
+     2.4334411736547117
+    ]
+   }
+  },
+  "galaxy_subhalo/src056": {
+   "label": "galaxy_subhalo/src056",
+   "beta": [
+    -0.19158021522021443,
+    0.01583920282619913
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -1.5533418556345968,
+      1.0069028265655002
+     ],
+     "magnification": 4.444497101219981,
+     "parity": 1,
+     "residual": 3.6880726988814706e-17,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.2186925906936186,
+      0.573802843468781
+     ],
+     "magnification": -0.5027500939777241,
+     "parity": -1,
+     "residual": 1.958010289948917e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.1756867728457219,
+      0.5472609373765125
+     ],
+     "magnification": -0.9875426512150787,
+     "parity": -1,
+     "residual": 2.1277074694434023e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.002966042486721e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 1.0632727289994364,
+   "oracle_wall_s": 1.063259446000302,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 3,
+    "fine": 3
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.2043597800409218,
+     0.5732748281609146
+    ],
+    "subhalo_theta_e": 0.028169964560421985,
+    "subhalo_host_image": [
+     1.21015625,
+     0.530891614715773
+    ]
+   }
+  },
+  "galaxy_subhalo/src057": {
+   "label": "galaxy_subhalo/src057",
+   "beta": [
+    1.0914123476822246,
+    1.042161833622155
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.025981634958215052,
+      -0.026567281254630797
+     ],
+     "magnification": -0.020906865226259463,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.8836265871731128,
+      2.3452102587387422
+     ],
+     "magnification": 3.4208339753029064,
+     "parity": 1,
+     "residual": 2.220446049250313e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.9573779711165202,
+      2.0897660786309182
+     ],
+     "magnification": -0.11591715325201277,
+     "parity": -1,
+     "residual": 3.1401849173675503e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 4.440892098500626e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.7156071940007678,
+   "oracle_wall_s": 0.7155855370001518,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 0
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     1.9640301016263522,
+     2.0995911147151594
+    ],
+    "subhalo_theta_e": 0.09919000261355608,
+    "subhalo_host_image": [
+     1.98359375,
+     2.1970884072052086
+    ]
+   }
+  },
+  "galaxy_subhalo/src058": {
+   "label": "galaxy_subhalo/src058",
+   "beta": [
+    0.11069741279507245,
+    -0.20414856152851377
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      0.42580753581770403,
+      1.391133553893207
+     ],
+     "magnification": -5.368605176852644,
+     "parity": -1,
+     "residual": 1.3877787807814457e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.1812785512694015,
+      -1.4960190075179225
+     ],
+     "magnification": 5.5830594149796475,
+     "parity": 1,
+     "residual": 1.8619006149354548e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 2,
+   "stable": true,
+   "stability": {
+    "n_coarse": 2,
+    "n_fine": 2,
+    "max_shift": 1.1322097734007351e-15,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 6.21224220500153,
+   "oracle_wall_s": 6.212222665999434,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 18,
+    "fine": 23
+   },
+   "meta": {
+    "source_disc_radius": 0.37860453897219554,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "IsothermalSph",
+    "subhalo_centre": [
+     1.0901610603409917,
+     -1.7667560079008877
+    ],
+    "subhalo_theta_e": 0.05584061141441887,
+    "subhalo_host_image": [
+     1.0718750000000001,
+     -1.6246997418914313
+    ]
+   }
+  },
+  "galaxy_subhalo/src059": {
+   "label": "galaxy_subhalo/src059",
+   "beta": [
+    0.40270619164645705,
+    -1.416941841416799
+   ],
+   "redshift": 1.0,
+   "plane_index": 1,
+   "box": [
+    -4.0,
+    4.0,
+    -4.0,
+    4.0
+   ],
+   "h": 0.02,
+   "field": {
+    "origin": [
+     0.0,
+     0.0
+    ],
+    "size": 7.0
+   },
+   "roots": [
+    {
+     "position": [
+      -0.02536574321771947,
+      0.12867445816400347
+     ],
+     "magnification": -0.09604757382103889,
+     "parity": -1,
+     "residual": 0.0,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      1.1667443375716997,
+      -3.004451412905572
+     ],
+     "magnification": -4.983523227341,
+     "parity": -1,
+     "residual": 1.1102230246251565e-16,
+     "accepted": true,
+     "stable": true
+    },
+    {
+     "position": [
+      0.9779593300917307,
+      -3.1141454403804754
+     ],
+     "magnification": 2.794154560573858,
+     "parity": 1,
+     "residual": 3.1401849173675503e-16,
+     "accepted": true,
+     "stable": true
+    }
+   ],
+   "n_accepted": 3,
+   "stable": true,
+   "stability": {
+    "n_coarse": 3,
+    "n_fine": 3,
+    "max_shift": 7.108895957933346e-16,
+    "only_in_coarse": [],
+    "only_in_fine": []
+   },
+   "wall_s": 0.836992567001289,
+   "oracle_wall_s": 0.8369581080005446,
+   "lattice_points": {
+    "coarse": 160801,
+    "fine": 641601
+   },
+   "refine_boxes": {
+    "coarse": 1,
+    "fine": 1
+   },
+   "meta": {
+    "source_disc_radius": 1.806399594474937,
+    "tangential_caustic_radius": 0.34418594452017776,
+    "cut_radius": 1.6421814495226699,
+    "subhalo_class": "dPIEMassB0Sph",
+    "subhalo_centre": [
+     1.1245216495101278,
+     -3.0487111293455182
+    ],
+    "subhalo_theta_e": 0.07454745005750076,
+    "subhalo_host_image": [
+     1.07734375,
+     -3.073939128536953
+    ]
+   }
+  }
+ }
+}
