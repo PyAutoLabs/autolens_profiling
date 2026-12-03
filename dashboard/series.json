@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated": "2026-12-02T20:03:22Z",
+ "generated": "2026-12-03T09:12:51Z",
  "reference_host": "euclid-ral-gpu-2",
  "loadavg_cap": 8.0,
  "drift_ratio": 2.0,
@@ -13814,6 +13814,27 @@
    "sparse": true
   },
   {
+   "version": "2026.12.1.1",
+   "single_jit_s": 0.0406714475248009,
+   "vmap_per_call_s": 0.031565332498090966,
+   "host": "euclid-ral-compute-2",
+   "backend": "cpu",
+   "job": "419755",
+   "loadavg": 24.67,
+   "has_provenance": true,
+   "source": "results/multi_galaxy_hard/mge/hst/jax_cpu_dense_fp64/hpc_ral_cpu/runtime.json",
+   "headline_estimator": "steady median",
+   "single_jit_block_mean_s": 0.04210983910597861,
+   "single_jit_median_s": 0.0406714475248009,
+   "qualified": false,
+   "reason": "loadavg 24.7 above the cap 8",
+   "key": "runtime:multi_galaxy_hard/mge:hst:jax_cpu_dense_fp64:hpc_ral_cpu:default",
+   "section": "runtime",
+   "cell": "multi_galaxy_hard/mge/hst",
+   "config": "hpc_ral_cpu_fp64",
+   "sparse": false
+  },
+  {
    "version": "2026.10.25.1",
    "single_jit_s": 0.0015562975022476166,
    "vmap_per_call_s": 0.0010969028672358641,
@@ -15521,6 +15542,24 @@
    "cell": "multi_galaxy/rectangular/hst",
    "config": "hpc_ral_cpu_fp64",
    "sparse": true
+  },
+  {
+   "version": "2026.12.1.1",
+   "single_jit_s": 0.04542755861766636,
+   "vmap_per_call_s": null,
+   "host": "euclid-ral-compute-2",
+   "backend": "cpu",
+   "job": "419757",
+   "loadavg": 24.67,
+   "has_provenance": true,
+   "source": "results/multi_galaxy_hard/mge/hst/jax_cpu_dense_fp64/hpc_ral_cpu/breakdown.json",
+   "qualified": false,
+   "reason": "loadavg 24.7 above the cap 8",
+   "key": "breakdown:multi_galaxy_hard/mge:hst:jax_cpu_dense_fp64:hpc_ral_cpu:default",
+   "section": "breakdown",
+   "cell": "multi_galaxy_hard/mge/hst",
+   "config": "hpc_ral_cpu_fp64",
+   "sparse": false
   },
   {
    "version": "2026.10.25.1",

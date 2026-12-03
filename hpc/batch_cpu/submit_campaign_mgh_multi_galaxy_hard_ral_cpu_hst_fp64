@@ -18,31 +18,30 @@
 # writes its row (runtime: also parity.json and fit.png) into the mirrored cell named by
 # --output-path under the gitignored output/mgh_p2/ scratch tree, never over results/.
 #
-# MEMORY. --mem=32gb: the first 16/32/64/128 GB step at or above
-# 3.0x the laptop gradient leg's 8.4 GB peak RSS (no RAL measurement yet).
+# MEMORY. --mem=16gb: the next 16/32/64/128 GB step at or above
+# 1.5x the measured sacct MaxRSS (7.1 GiB, job 419755), at least 16 GB.
 # One leg per array task on `ral` (CPU work never goes on `gpu`); JAX CPU legs get
 # NPROC=8 and the XLA:CPU workaround flag.
 #
-# WALL-BASIS: nothing measured on RAL yet; every leg declares a guess (3x floor) from the
-# laptop --fast legs (module docstring). --time is 3.0x the submit's bound (1800 s,
-# the slowest leg) plus 15 min, rounded up to 30 min.
+# WALL-BASIS: measured by job 419755 (walls.tsv); --time is 1.25x the submit's
+# bound (302 s, the slowest leg, or the slowest task's sacct Elapsed if larger) plus 15 min, rounded up to 30 min.
 #   1 leg(s): mge jax_cpu_dense_fp64 breakdown
 #   cell: multi_galaxy_hard/likelihood_breakdown/hst  device: ral_cpu  precision: fp64
-#   source: unmeasured  probe-first: yes  wall: 1200  headroom: 3.0
+#   source: measured-wall  wall: 119  ref: 419755_0  measured-on: hst  headroom: 1.25  median: included
 #   1 leg(s): mge jax_cpu_dense_fp64 gradient
 #   cell: multi_galaxy_hard/gradient_breakdown/hst  device: ral_cpu  precision: fp64
-#   source: unmeasured  probe-first: yes  wall: 1800  headroom: 3.0
+#   source: measured-wall  wall: 246  ref: 419755_1  measured-on: hst  headroom: 1.25  median: included
 #   1 leg(s): mge jax_cpu_dense_fp64 runtime
 #   cell: multi_galaxy_hard/likelihood_runtime/hst  device: ral_cpu  precision: fp64
-#   source: unmeasured  probe-first: yes  wall: 900  headroom: 3.0
+#   source: measured-wall  wall: 90  ref: 419755_2  measured-on: hst  headroom: 1.25  median: included
 
 #SBATCH -J mgh_multi_galaxy_hard_ral_cpu_hst_fp64
 #SBATCH --partition=ral
 #SBATCH --array=0-2%3
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=32gb
-#SBATCH --time=2:00:00
+#SBATCH --mem=16gb
+#SBATCH --time=0:30:00
 #SBATCH -o output/output.%A_%a.out
 #SBATCH -e error/error.%A_%a.err
 

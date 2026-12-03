@@ -72,8 +72,19 @@ rounded up to 30 min (0:30:00); ``--mem`` the next 16/32/64 GB step at or above
 :data:`p2d.MEM_HEADROOM` 1.5x the measured MaxRSS, at least 16 GB (16 GB). The rows' own in-process
 peaks were 1.7 GB (runtime), 1.4 GB (breakdown) and 4.2 GB (gradient). A sequential job has one
 sacct record, so each leg's measured wall is its WALL line (the job's 8 s of dataset preflight is
-in its Elapsed, which bounds ``--time``). The RAL CPU legs keep their guesses until array 419755
-lands.
+in its Elapsed, which bounds ``--time``).
+
+MEASURED (phase 2c-CPU): the RAL CPU array 419755 (``ral``, 8 CPUs per task, 2026-12-02, every
+task exit 0, parity match) measured its three legs, one per array task (SLURM job ids 419757,
+419758, 419755; ``walls.tsv`` WALL: breakdown 119 s, gradient 246 s, runtime 90 s;
+:data:`MEASURED_WALLS`, cited by array index ``419755_<task>``). sacct Elapsed was 174 s, 302 s
+and 145 s, and .batch MaxRSS 0.86 GB, 7.07 GB (the gradient task) and 0.83 GB. The array submit
+cites them as the A100 job does: ``--time`` is :data:`p2d.WALL_HEADROOM` 1.25x the slowest leg's
+wall, or the slowest task's Elapsed (302 s) if larger, plus 15 min, rounded up to 30 min
+(0:30:00); ``--mem`` the next 16/32/64 GB step at or above :data:`p2d.MEM_HEADROOM` 1.5x the
+gradient task's MaxRSS (7.07 GiB, stored as 7.07 x 2**20 KiB), at least 16 GB (16 GB). The three
+tasks shared one node (load average ~37 at their ends), so the walls carry that contention; the
+rows' in-process peaks were 8.3 GB (gradient), 1.2 GB (runtime) and 1.0 GB (breakdown).
 
 Stdlib only; nothing here imports the modelling stack except :func:`prepare_dataset`, which the
 submits call to simulate a missing dataset under a lock.
@@ -125,9 +136,16 @@ MEASURED_WALLS = {
     "multi_galaxy_hard/mge/hst jax_gpu_dense_fp64@hpc_a100 [breakdown]": (119, "419756_0"),
     "multi_galaxy_hard/mge/hst jax_gpu_dense_fp64@hpc_a100 [gradient]": (319, "419756_1"),
     "multi_galaxy_hard/mge/hst jax_gpu_dense_fp64@hpc_a100 [runtime]": (72, "419756_2"),
+    "multi_galaxy_hard/mge/hst jax_cpu_dense_fp64@hpc_ral_cpu [breakdown]": (119, "419755_0"),
+    "multi_galaxy_hard/mge/hst jax_cpu_dense_fp64@hpc_ral_cpu [gradient]": (246, "419755_1"),
+    "multi_galaxy_hard/mge/hst jax_cpu_dense_fp64@hpc_ral_cpu [runtime]": (90, "419755_2"),
 }
-#: Per measured host class: (sacct Elapsed seconds, sacct .batch MaxRSS KiB, job).
-MEASURED_JOBS = {"hpc_a100": (518, 4084032, "419756")}
+#: Per measured host class: (sacct Elapsed seconds, sacct .batch MaxRSS KiB, job). A sequential
+#: job's Elapsed is the job's; an array's is its slowest task's (the gradient task, 419755_1).
+MEASURED_JOBS = {
+    "hpc_a100": (518, 4084032, "419756"),
+    "hpc_ral_cpu": (302, round(7.07 * 2**20), "419755"),
+}
 
 
 @dataclass(frozen=True, order=True)
@@ -304,11 +322,12 @@ def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
         header += [
             "# One A100 job runs the hpc_a100 legs in turn (JAX_PLATFORMS=cuda,cpu).",
         ]
-    span = (
-        "the legs in turn, or the job's sacct Elapsed if larger"
-        if sequential
-        else "the slowest leg"
-    )
+    if sequential:
+        span = "the legs in turn, or the job's sacct Elapsed if larger"
+    elif measured:
+        span = "the slowest leg, or the slowest task's sacct Elapsed if larger"
+    else:
+        span = "the slowest leg"
     if measured:
         header += [
             "#",

@@ -3,11 +3,11 @@
  "version": 1,
  "project": "autolens_profiling",
  "scope": "release-runtime",
- "generated_at": "2026-12-02T20:03:22Z",
+ "generated_at": "2026-12-03T09:12:51Z",
  "evidence_updated_at": "2026-12-01T00:00:00Z",
  "evidence_updated_at_reason": null,
  "valid_until": null,
- "producer_revision": "f27ac3a069be3abe605bb6e3b1fad6eece43cfb6",
+ "producer_revision": "3423ed0252b3379dc1764e21db9c91049737bb8b",
  "comparison_policy": {
   "id": "runtime-drift-2x-1ms",
   "ratio": 2.0,
@@ -694,6 +694,14 @@
     "reason": "loadavg 97.5 above the cap 8",
     "evidence": {
      "path": "results/multi_galaxy/rectangular/hst/numba_cpu_sparse_fp64/hpc_ral_cpu/runtime.json",
+     "fragment": null
+    }
+   },
+   {
+    "id": "runtime:multi_galaxy_hard/mge:hst:jax_cpu_dense_fp64:hpc_ral_cpu:default@2026.12.1.1",
+    "reason": "loadavg 24.7 above the cap 8",
+    "evidence": {
+     "path": "results/multi_galaxy_hard/mge/hst/jax_cpu_dense_fp64/hpc_ral_cpu/runtime.json",
      "fragment": null
     }
    },
@@ -1430,6 +1438,14 @@
     "reason": "loadavg 98.5 above the cap 8",
     "evidence": {
      "path": "results/multi_galaxy/rectangular/hst/numba_cpu_sparse_fp64/hpc_ral_cpu/breakdown.json",
+     "fragment": null
+    }
+   },
+   {
+    "id": "breakdown:multi_galaxy_hard/mge:hst:jax_cpu_dense_fp64:hpc_ral_cpu:default@2026.12.1.1",
+    "reason": "loadavg 24.7 above the cap 8",
+    "evidence": {
+     "path": "results/multi_galaxy_hard/mge/hst/jax_cpu_dense_fp64/hpc_ral_cpu/breakdown.json",
      "fragment": null
     }
    },
@@ -20209,6 +20225,6 @@
   "single_jit_s is the steady median (>= 5 warm calls, median of individually timed calls) where a record also carries single_jit_block_mean_s, else the legacy headline; a comparison whose endpoints use different estimators is insufficient",
   "rows without a device.provenance block (pre-autolens_profiling#342) are unqualified",
   "HPC rows measured off the reference host euclid-ral-gpu-2 are unqualified",
-  "177 row(s) above the load-average cap 8 are listed under coverage.excluded and never enter records"
+  "179 row(s) above the load-average cap 8 are listed under coverage.excluded and never enter records"
  ]
 }
