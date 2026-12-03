@@ -841,6 +841,14 @@ iteration counts, budgets in iterations, geometry or formatting, not a measured 
   S1 is the gate. `scripts/misc/campaigns/test/test_multi_galaxy_group_p2d.py::test_the_jax_runtime_cells_take_the_headline_median_in_the_wall_gate`
   is a count of scripts (the six 2d JAX runtime scripts are in `HEADLINE_MEDIAN_SCRIPTS`), not a
   timing comparison.
+- `scripts/misc/campaigns/multi_galaxy_hard_p2.py::WALL_HEADROOM`,
+  `scripts/misc/campaigns/multi_galaxy_hard_p2.py::MEM_HEADROOM` and
+  `scripts/misc/campaigns/multi_galaxy_hard_p2.py::mem_gb` (autolens_profiling#540): the N = 40
+  cell's submit sizing, a 3x floor on its declared, unmeasured wall guesses and 3x the laptop
+  gradient leg's peak RSS for `--mem`; nothing measured on RAL yet, so every row is
+  `source: unmeasured`.
+  `scripts/misc/campaigns/test/test_multi_galaxy_hard_p2.py::test_every_submit_passes_the_wall_gate_with_its_own_rows`
+  checks the submits against the wall gate. S1 is the gate.
 - `scripts/misc/campaigns/cluster_p2e.py::WALL_HEADROOM` and
   `scripts/misc/campaigns/cluster_p2e.py::MEM_HEADROOM` (autolens_profiling#474): the 2e
   generator's copies of the same two multipliers, applied to batch 0's walls and MaxRSS since it

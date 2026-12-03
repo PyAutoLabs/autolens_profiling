@@ -1,0 +1,430 @@
+{
+  "schema": "gradient-witness",
+  "version": 2,
+  "likelihood": {
+    "dataset_type": "multi_galaxy_hard",
+    "variant": "mge"
+  },
+  "instrument": "hst",
+  "setup_id": "jax_cpu_dense_fp64",
+  "host_class": "hpc_ral_cpu",
+  "autolens_version": "2026.8.17.1",
+  "measured_at": "2026-12-02T22:22:26Z",
+  "hostname": "euclid-ral-compute-2",
+  "device": {
+    "backend": "cpu",
+    "device": "cpu:0",
+    "hostname": "euclid-ral-compute-2",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_cpu_multi_thread_eigen=false --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 252,
+    "jax_compilation_cache_dir": "/mnt/ral/jnightin/profiling/autolens_profiling_wt/multi-galaxy-hard-n40/output/jax_cache/mgh_419758_1",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-02T22:22:26Z",
+      "host": "euclid-ral-compute-2",
+      "slurm": {
+        "job_id": "419758",
+        "array_job_id": "419755",
+        "array_task_id": "1"
+      },
+      "loadavg_at_import": [
+        24.67,
+        7.15,
+        3.17
+      ],
+      "loadavg_at_write": [
+        38.47,
+        24.71,
+        11.39
+      ],
+      "profiling_revision": "f27ac3a069be3abe605bb6e3b1fad6eece43cfb6",
+      "library_revisions": {
+        "autolens_profiling": "f27ac3a069be3abe605bb6e3b1fad6eece43cfb6",
+        "PyAutoNerves": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
+        "PyAutoFit": "edc49e8ca1f260c5abba8ae25367984243415931",
+        "PyAutoArray": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
+        "PyAutoGalaxy": "5e532c7a9dd4533a44421d602ce40250a24a3e0e",
+        "PyAutoLens": "8e0c7049d9673dc7040d334f3d43ad696e636a86"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.0.1",
+        "jaxlib": "0.12.0.1",
+        "numpy": "2.5.4",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.5.1"
+      }
+    }
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "jax",
+    "device": "cpu",
+    "cpus_per_eval": 8,
+    "cpus_per_eval_basis": "jax cpu: NPROC threads in XLA's CPU intra-op pool",
+    "devices_per_eval": 0,
+    "peak_rss_gb": 8.314249,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "configuration": {
+    "dataset_type": "multi_galaxy_hard",
+    "pixel_scale_arcsec": 0.05,
+    "mask_radius_arcsec": 3.0,
+    "image_pixels_masked": 11304,
+    "over_sampled_pixels": 49248,
+    "source_pixels": null,
+    "source_pixels_requested": null,
+    "standard_size": true,
+    "galaxy_group_cell": {
+      "dataset_type": "multi_galaxy_hard",
+      "instrument": "hst",
+      "dataset": "autolens_profiling#540: the multi_galaxy hst setup (grid 200x200 at 0.05\", exposure 900 s, sky 0.1, 3.0\" mask, radial-bin over-sampling on every lens) with three PowerLaw lenses and two SersicCore sources at one redshift; no extra galaxy, no noise scaling; PSF from instruments/imaging.py hst (21x21, sigma 0.05\")",
+      "mask_radius_arcsec": 3.0,
+      "noise_scaled_region": null,
+      "lens_light": "workspace MGE: 20 linear Gaussians per main lens",
+      "main_lenses": 3,
+      "extra_galaxies": 0,
+      "ruling": "likelihood-lifecycle 2d draft (#473), decisions D1-D9 on the campaign page",
+      "source": "MGE, 20 linear Gaussians (one basis) per source, 2 sources at z = 1.0",
+      "sequence": {
+        "kind": "iid",
+        "unit_low": 0.4,
+        "unit_high": 0.6,
+        "seed": 235
+      }
+    },
+    "memo_provenance": {
+      "requested": "off",
+      "settings_nnls_warm_start_memo": false,
+      "env_AUTOARRAY_NNLS_WARM_START": "0",
+      "env_before": null,
+      "note": "Both gates are set for memo=off: the Settings flag and the AUTOARRAY_NNLS_WARM_START env kill-switch (autoarray/inversion/inversion/nnls_memo.py:63). settings_nnls_warm_start_memo is read back off the constructed Settings, so it records what took effect. The library default is true and both production projects leave it unset."
+    },
+    "instance": "iid draw 0 of the seeded sequence",
+    "instance_unit_vector": [
+      0.499784489007424,
+      0.41402443684610074,
+      0.41327450881714656,
+      0.4200167345680767,
+      0.5789514047288555,
+      0.4702516857248635,
+      0.567334291975647,
+      0.47173759315010344,
+      0.5239626288064884,
+      0.5543072472409505,
+      0.5399346262699198,
+      0.5099305691842051,
+      0.5974626164364525,
+      0.4381789532715836,
+      0.5552315204832754,
+      0.5058238713539893,
+      0.45735024341537395,
+      0.5870995335054062,
+      0.509803788830344,
+      0.41707028300618887,
+      0.5825033050631517,
+      0.448949082839756,
+      0.40837186746640336,
+      0.4213445530544281,
+      0.4063112164413929,
+      0.5074403877162705,
+      0.4955850019469513,
+      0.4475423059696162,
+      0.44079418180433566,
+      0.5127801607011474,
+      0.5113205816640739,
+      0.46505055600768297,
+      0.58798262206524,
+      0.45798242170876696,
+      0.5692352182326155,
+      0.5558614455067667,
+      0.4533939982638437,
+      0.4376672151389485,
+      0.5343263622646496,
+      0.5367711089334803
+    ]
+  },
+  "point": "iid draw 0 of the seeded sequence",
+  "n_parameters": 420,
+  "precision": "float64",
+  "log_likelihood": 21752.553628510563,
+  "value_and_grad_log_likelihood": 21752.553628510555,
+  "repeats": 10,
+  "statistic": "median",
+  "vmap_batch": 8,
+  "vmap_note": null,
+  "timings": {
+    "forward.single_call_s": 0.050589767401106656,
+    "forward.first_call_s": 15.412714215926826,
+    "forward.vmap_per_call_s": 0.037674105071346276,
+    "value_and_grad.single_call_s": 0.16871704754885286,
+    "value_and_grad.first_call_s": 69.57723573199473,
+    "value_and_grad.vmap_per_call_s": 0.1793794450641144
+  },
+  "grad_over_forward": 3.3350034249250604,
+  "grad_over_forward_vmap": 4.761345882653619,
+  "gradient": {
+    "finite": true,
+    "l2_norm": 857706.3036613071,
+    "nonzero": true
+  },
+  "fd": {
+    "status": "fail",
+    "directions": [
+      {
+        "step": 0.001,
+        "fd_h": 16049.861683897689,
+        "fd_half": 16165.756252354186,
+        "fd": 16204.387775173018,
+        "analytic": 16383.848185480478,
+        "rel_error": 0.010953495679146939
+      },
+      {
+        "step": 0.001,
+        "fd_h": 10417.245300146533,
+        "fd_half": 9326.921148272959,
+        "fd": 8963.479764315101,
+        "analytic": 8663.083145833732,
+        "rel_error": 0.034675486016296206
+      },
+      {
+        "step": 0.001,
+        "fd_h": 10266.958711825282,
+        "fd_half": 9703.686618791835,
+        "fd": 9515.929254447352,
+        "analytic": 9643.641858134368,
+        "rel_error": 0.013243192309064327
+      }
+    ],
+    "rule": {
+      "directions": 3,
+      "steps": [
+        0.001,
+        0.0005
+      ],
+      "richardson": true,
+      "tolerance": 0.0001,
+      "tiny": 1e-08,
+      "seed": 20261101
+    },
+    "max_rel_error": 0.034675486016296206
+  },
+  "fd_sweep": {
+    "status": "pass",
+    "directions": [
+      {
+        "analytic": 16383.848185480478,
+        "steps": [
+          {
+            "step": 0.1,
+            "central": 22024.026035486895
+          },
+          {
+            "step": 0.03,
+            "central": 17975.846048909625
+          },
+          {
+            "step": 0.01,
+            "central": 16108.648414375966
+          },
+          {
+            "step": 0.003,
+            "central": 15218.758053456137
+          },
+          {
+            "step": 0.001,
+            "central": 16049.861683897689
+          },
+          {
+            "step": 0.0003,
+            "central": 16247.83665363187
+          },
+          {
+            "step": 0.0001,
+            "central": 16383.702835337317
+          },
+          {
+            "step": 3e-05,
+            "central": 16383.835099744221
+          },
+          {
+            "step": 1e-05,
+            "central": 16383.846739881845
+          },
+          {
+            "step": 3e-06,
+            "central": 16383.84810272934
+          },
+          {
+            "step": 1e-06,
+            "central": 16383.848231271259
+          },
+          {
+            "step": 1e-07,
+            "central": 16383.848251280142
+          },
+          {
+            "step": 1e-08,
+            "central": 16383.851107093506
+          }
+        ],
+        "class": "agree"
+      },
+      {
+        "analytic": 8663.083145833732,
+        "steps": [
+          {
+            "step": 0.1,
+            "central": 17085.09781800076
+          },
+          {
+            "step": 0.03,
+            "central": 14474.063163214487
+          },
+          {
+            "step": 0.01,
+            "central": 13948.486290596884
+          },
+          {
+            "step": 0.003,
+            "central": 12717.2098001732
+          },
+          {
+            "step": 0.001,
+            "central": 10417.245300146533
+          },
+          {
+            "step": 0.0003,
+            "central": 8737.593279808305
+          },
+          {
+            "step": 0.0001,
+            "central": 8663.151850869326
+          },
+          {
+            "step": 3e-05,
+            "central": 8663.0893328523
+          },
+          {
+            "step": 1e-05,
+            "central": 8663.083834835561
+          },
+          {
+            "step": 3e-06,
+            "central": 8663.083230809812
+          },
+          {
+            "step": 1e-06,
+            "central": 8663.083162900875
+          },
+          {
+            "step": 1e-07,
+            "central": 8663.083681312855
+          },
+          {
+            "step": 1e-08,
+            "central": 8663.088556204457
+          }
+        ],
+        "class": "agree"
+      },
+      {
+        "analytic": 9643.641858134368,
+        "steps": [
+          {
+            "step": 0.1,
+            "central": 1662.0385074792284
+          },
+          {
+            "step": 0.03,
+            "central": 11218.611903672598
+          },
+          {
+            "step": 0.01,
+            "central": 11471.363159885732
+          },
+          {
+            "step": 0.003,
+            "central": 11314.295255341372
+          },
+          {
+            "step": 0.001,
+            "central": 10266.958711825282
+          },
+          {
+            "step": 0.0003,
+            "central": 9677.966304455671
+          },
+          {
+            "step": 0.0001,
+            "central": 9644.10681015579
+          },
+          {
+            "step": 3e-05,
+            "central": 9643.652350435636
+          },
+          {
+            "step": 1e-05,
+            "central": 9643.643027629878
+          },
+          {
+            "step": 3e-06,
+            "central": 9643.641944421688
+          },
+          {
+            "step": 1e-06,
+            "central": 9643.641866205144
+          },
+          {
+            "step": 1e-07,
+            "central": 9643.641587899765
+          },
+          {
+            "step": 1e-08,
+            "central": 9643.642624723725
+          }
+        ],
+        "class": "agree"
+      }
+    ],
+    "rule": {
+      "directions": 3,
+      "steps": [
+        0.1,
+        0.03,
+        0.01,
+        0.003,
+        0.001,
+        0.0003,
+        0.0001,
+        3e-05,
+        1e-05,
+        3e-06,
+        1e-06,
+        1e-07,
+        1e-08
+      ],
+      "run": 3,
+      "tolerance": 0.0001,
+      "tiny": 1e-08,
+      "seed": 20261101
+    }
+  },
+  "hazard": {
+    "flag": false,
+    "reasons": [],
+    "threshold_grad_over_forward": 4.0
+  }
+}

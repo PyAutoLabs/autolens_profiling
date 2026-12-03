@@ -1049,7 +1049,13 @@ def test_declared_size_variant_is_current_in_its_own_regime_beside_the_standard_
     spec.loader.exec_module(cm)
     designations = json.loads((TOOLING.parents[2] / cm.DESIGNATIONS).read_text())
     holds = json.loads((TOOLING.parents[2] / cm.HOLDS).read_text())
-    cov = cm.build(json.loads(json.dumps(doc)), designations, holds)
+    # The envelope declares the day-zero tag as the catalogue pin (#540, human decision
+    # 2026-12-02); this fixture's rows carry an older pin, so pin the envelope to theirs here:
+    # this test is about the regime, not the release.
+    assert doc["release_pin"] == cat.lc.DAY_ZERO["tag"]
+    doc = json.loads(json.dumps(doc))
+    doc["release_pin"] = standard["release_pin"]
+    cov = cm.build(doc, designations, holds)
     [cell] = [
         c
         for c in cov["cells"]

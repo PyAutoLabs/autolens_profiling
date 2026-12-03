@@ -1513,6 +1513,12 @@ def build_lifecycle(root, generated, revision, dates=None):
         "evidence_updated_at_reason": "No common measurement wall-clock across legacy evidence; inspect each record's measured_at.",
         "valid_until": None,
         "producer_revision": revision,
+        # The catalogue pin is declared, not inferred: the day-zero tag (catalogue/day_zero.json).
+        # A record measured on a newer release (autolens_profiling#540: the multi_galaxy_hard rows
+        # on 2026.12.1.1) keeps its own release_pin but must not make every day-zero cell stale
+        # (coverage_matrix.catalogue_pin, the Brain profiling conductor). Human decision
+        # 2026-12-02, option (b).
+        "release_pin": lc.DAY_ZERO["tag"],
         "comparison_policy": {"id": "no-temporal-comparisons"},
         "coverage": {
             "expected": {"cells": len(planned_cells)},

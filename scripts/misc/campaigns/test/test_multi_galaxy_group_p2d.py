@@ -310,3 +310,93 @@ def test_prepare_dataset_maps_each_instrument_to_one_dataset_type():
         "hst": "multi_galaxy",
         "euclid": "group",
     }
+
+
+# ----------------------------------------------------- multi_galaxy_hard (autolens_profiling#540)
+
+from cell_builders import galaxy_group as gg  # noqa: E402
+
+
+def _draw0_vector(model):
+    [(_, unit)] = gg.iid_instances(model, 1)
+    return [float(v) for v in model.vector_from_unit_vector(unit)]
+
+
+def test_multi_galaxy_hard_is_a_galaxy_group_type_but_not_a_2d_cell():
+    assert gg.DATASET_TYPES == ("multi_galaxy", "group", "multi_galaxy_hard")
+    assert gg.INSTRUMENTS["multi_galaxy_hard"] == "hst"
+    assert gg.VARIANTS_BY_TYPE["multi_galaxy_hard"] == ("mge",)
+    assert "multi_galaxy_hard" in lc.DATASET_TYPES
+    assert p2d.DATASET_TYPES == ("multi_galaxy", "group")
+    assert all(t.dataset_type != "multi_galaxy_hard" for t in p2d.planned_tasks())
+    spec = gg.SPECS["multi_galaxy_hard"]
+    mg = gg.SPECS["multi_galaxy"]
+    for key in ("pixel_scale", "shape_native", "mask_radius", "psf_shape", "psf_sigma"):
+        assert getattr(spec, key) == getattr(mg, key), key
+    assert (spec.exposure_time, spec.background_sky_level) == (900.0, 0.1)
+    assert spec.noise_scaled is None and spec.extra_galaxies_centres == ()
+    assert len(spec.main_lens_centres) == 3
+    assert all((y * y + x * x) ** 0.5 <= 1.8 for y, x in spec.main_lens_centres)
+
+
+def test_multi_galaxy_hard_model_has_40_free_parameters():
+    model = gg.build_model("multi_galaxy_hard", "mge")
+    assert model.prior_count == 40
+    names = model.model_component_and_parameter_names
+    for i in range(3):
+        assert sum(n.startswith(f"galaxies.lens_{i}.bulge.") for n in names) == 4
+        assert sum(n.startswith(f"galaxies.lens_{i}.mass.") for n in names) == 6
+        assert f"galaxies.lens_{i}.mass.slope" in names
+    for j in range(2):
+        assert sum(n.startswith(f"galaxies.source_{j}.") for n in names) == 4
+    assert sum(n.startswith("fields.shear.") for n in names) == 2
+
+
+def test_multi_galaxy_hard_seeded_draws_are_reproducible_and_on_the_truth():
+    import autolens as al
+
+    first = gg.build_model("multi_galaxy_hard", "mge")
+    assert _draw0_vector(first) == _draw0_vector(gg.build_model("multi_galaxy_hard", "mge"))
+    [(instance, _)] = gg.iid_instances(first, 1)
+    truth = gg.TRUTH["multi_galaxy_hard"]
+    for i, ((centre, einstein_radius, _, _), slope) in enumerate(
+        zip(truth["lenses"], truth["lens_slopes"])
+    ):
+        mass = getattr(instance.galaxies, f"lens_{i}").mass
+        assert isinstance(mass, al.mp.PowerLaw)
+        assert abs(mass.centre[0] - centre[0]) < 0.01 and abs(mass.centre[1] - centre[1]) < 0.01
+        assert abs(mass.einstein_radius - einstein_radius) < 0.05
+        assert abs(mass.slope - slope) < 0.1
+    for j in range(2):
+        assert getattr(instance.galaxies, f"source_{j}").redshift == 1.0
+
+
+def test_multi_galaxy_hard_rejects_pixelized_variants():
+    for variant in gg.PIXELIZED:
+        try:
+            gg.build_model("multi_galaxy_hard", variant)
+        except ValueError as exc:
+            assert "mge" in str(exc)
+        else:
+            raise AssertionError(f"{variant} was not rejected")
+        try:
+            gg.standard_cell("multi_galaxy_hard", variant, root=ROOT / "output" / "never")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"standard_cell({variant}) was not rejected")
+
+
+def test_the_2d_models_are_unchanged_by_multi_galaxy_hard():
+    import autolens as al
+
+    for dataset_type, n in (("multi_galaxy", 20), ("group", 21)):
+        model = gg.build_model(dataset_type, "mge")
+        assert model.prior_count == n
+        assert _draw0_vector(model) == _draw0_vector(gg.build_model(dataset_type, "mge"))
+        [(instance, _)] = gg.iid_instances(model, 1)
+        assert isinstance(instance.galaxies.lens_0.mass, al.mp.Isothermal)
+        assert not any(
+            n.startswith("galaxies.source_") for n in model.model_component_and_parameter_names
+        )
+        assert instance.galaxies.source.redshift == 1.0
