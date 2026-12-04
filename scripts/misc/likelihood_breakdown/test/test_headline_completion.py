@@ -223,8 +223,11 @@ def test_every_opted_in_script_is_in_the_wall_basis_set():
         for dt in ("multi_galaxy", "group")
         for v in ("mge", "rectangular", "delaunay")
     }
-    # autolens_profiling#540: the N = 40 multi_galaxy_hard cell is MGE only.
-    sites.add("scripts/multi_galaxy_hard/mge/likelihood_runtime.py")
+    # autolens_profiling#540 / #544: the multi_galaxy_hard cells (mge, and the pixelized pair).
+    sites |= {
+        f"scripts/multi_galaxy_hard/{v}/likelihood_runtime.py"
+        for v in ("mge", "rectangular", "delaunay")
+    }
     # The cluster driver (2e) runs inside the two cluster likelihood_runtime.py cells.
     sites.discard("scripts/misc/likelihood_breakdown/cluster_standard.py")
     sites |= {

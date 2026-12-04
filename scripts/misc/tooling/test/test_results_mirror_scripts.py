@@ -34,6 +34,10 @@ SHARED_SCRIPT_VARIANTS = {
 MODEL_VARIANT_SCRIPTS = {("imaging", "mge_mass"): ("rectangular", "mge_mass")}
 NOT_YET_MEASURED = {
     ("imaging", "sersic"),
+    # autolens_profiling#544: the pixelized multi_galaxy_hard cells; their RAL rows land after
+    # phase 1's submits.
+    ("multi_galaxy_hard", "delaunay"),
+    ("multi_galaxy_hard", "rectangular"),
 }
 MISC_WITHOUT_SCRIPTS = {
     "logs": "committed SLURM job logs, one folder per campaign; provenance, never a result",
