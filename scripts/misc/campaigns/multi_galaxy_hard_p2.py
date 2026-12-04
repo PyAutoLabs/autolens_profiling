@@ -86,6 +86,24 @@ gradient task's MaxRSS (7.07 GiB, stored as 7.07 x 2**20 KiB), at least 16 GB (1
 tasks shared one node (load average ~37 at their ends), so the walls carry that contention; the
 rows' in-process peaks were 8.3 GB (gradient), 1.2 GB (runtime) and 1.0 GB (breakdown).
 
+PIXELIZED VARIANTS (autolens_profiling#544, phase 1). The ``multi_galaxy_hard/delaunay/hst``
+(N = 35) and ``multi_galaxy_hard/rectangular/hst`` (N = 37) cells: the same dataset (no
+re-simulation), lenses and shear, with one standard-size production pixelization source
+reconstructing both z = 1.0 sources (``galaxy_group.build_model``). They are GPU-only (human
+scope ruling 2026-12-04): the three ``jax_gpu_dense_fp64@hpc_a100`` legs (runtime, breakdown,
+gradient) in one A100 job per variant (:data:`VARIANT_SUBMITS`), no ``hpc_ral_cpu`` leg
+(:data:`HOSTS_BY_VARIANT`). The mge submits and their measured walls above are unchanged. Nothing is measured on RAL yet, so their WALL-BASIS
+rows are ``source: unmeasured`` with ``probe-first: yes`` and :data:`WALL_GUESS_S` per variant.
+Those guesses are PROVISIONAL (:data:`PROVISIONAL_VARIANTS`); the human sizes them before
+anything is submitted. Laptop pilot (2026-12-04, JAX CPU dense ``--fast``, a correctness check
+sharing the CPU with another job): runtime legs 159 s (delaunay) / 121 s (rectangular), gradient
+legs 861 s / 641 s at 17.2 / 16.6 GB peak RSS; parity matched, log evidence and gradients finite.
+The A100 guesses scale the measured mge A100 walls (72 / 119 / 319 s) by ~8x for runtime and
+breakdown and ~6x for the gradient (the multi_galaxy pixelized A100 rows' per-call cost is ~5-7x
+their MGE row's): 600 / 900 / 1800 s, the job's three legs in turn 3300 s, ``--time`` 3:00:00.
+``--mem`` is 3x the laptop gradient leg's peak RSS (:data:`LOCAL_PEAK_RSS_GB`), 64 GB, also
+provisional (the mge A100 job's MaxRSS was 3.9 GiB against an 8.4 GB laptop peak).
+
 Stdlib only; nothing here imports the modelling stack except :func:`prepare_dataset`, which the
 submits call to simulate a missing dataset under a lock.
 """
@@ -116,18 +134,34 @@ RESULTS_ROOT = "$AP_ROOT/output/mgh_p2"
 
 DATASET_TYPE = "multi_galaxy_hard"
 VARIANT = "mge"
+#: The cell variants: mge (#540, measured) and the pixelized pair (#544, phase 1).
+VARIANTS = ("mge", "delaunay", "rectangular")
+#: Free parameters per variant (``galaxy_group.build_model``) and the issue that added it.
+PRIOR_COUNTS = {"mge": 40, "delaunay": 35, "rectangular": 37}
+VARIANT_ISSUES = {
+    "mge": ISSUE,
+    "delaunay": "autolens_profiling#544",
+    "rectangular": "autolens_profiling#544",
+}
 INSTRUMENT = gg.INSTRUMENTS[DATASET_TYPE]
 #: The 2d MGE setups per reference host (one each) and the three measurements of each.
 SETUPS = p2d.SETUPS["parametric"]
 MEASUREMENTS = ("runtime", "breakdown", "gradient")
 
-#: Declared per-leg wall guesses (``source: unmeasured``; module docstring, WALLS).
-WALL_GUESS_S = {"runtime": 900, "breakdown": 1200, "gradient": 1800}
+#: Declared per-leg wall guesses (``source: unmeasured``; module docstring, WALLS and
+#: PIXELIZED VARIANTS), per variant. The pixelized ones are PROVISIONAL placeholders.
+WALL_GUESS_S = {
+    "mge": {"runtime": 900, "breakdown": 1200, "gradient": 1800},
+    "delaunay": {"runtime": 600, "breakdown": 900, "gradient": 1800},
+    "rectangular": {"runtime": 600, "breakdown": 900, "gradient": 1800},
+}
+#: Variants whose walls / memory are provisional (not yet sized from a pilot or RAL run).
+PROVISIONAL_VARIANTS = ("delaunay", "rectangular")
 WALL_HEADROOM = 3.0
 WALL_SLACK_S = 900
 WALL_ROUND_S = 1800
-#: The laptop gradient leg's peak RSS (GB, ``--fast``) and the --mem rule built on it.
-LOCAL_PEAK_RSS_GB = 8.4
+#: The laptop gradient leg's peak RSS (GB, ``--fast``) per variant and the --mem rule built on it.
+LOCAL_PEAK_RSS_GB = {"mge": 8.4, "delaunay": 17.2, "rectangular": 16.6}
 MEM_HEADROOM = 3.0
 MEM_STEPS_GB = p2d.MEM_STEPS_GB
 
@@ -165,18 +199,30 @@ class Task(p2d.Task):
         return super().script
 
 
-def planned_tasks() -> list[Task]:
-    """The six legs: three measurements on each reference host, sorted."""
+#: The reference hosts each variant is measured on: mge both, the pixelized pair the A100 only
+#: (GPU-only, human scope ruling 2026-12-04).
+HOSTS_BY_VARIANT = {
+    "mge": ("hpc_ral_cpu", "hpc_a100"),
+    "delaunay": ("hpc_a100",),
+    "rectangular": ("hpc_a100",),
+}
+
+
+def planned_tasks(variants=VARIANTS) -> list[Task]:
+    """The legs, sorted: three measurements on each of the variant's reference hosts (mge: six;
+    delaunay, rectangular: the three A100 legs)."""
     return sorted(
-        Task(DATASET_TYPE, VARIANT, setup_id, host_class, measurement)
+        Task(DATASET_TYPE, variant, setup_id, host_class, measurement)
+        for variant in variants
         for host_class, setups in SETUPS.items()
+        if host_class in HOSTS_BY_VARIANT[variant]
         for setup_id in setups
         for measurement in MEASUREMENTS
     )
 
 
-def tasks_on(host_class: str) -> list[Task]:
-    return [t for t in planned_tasks() if t.host_class == host_class]
+def tasks_on(host_class: str, variant: str = VARIANT) -> list[Task]:
+    return [t for t in planned_tasks((variant,)) if t.host_class == host_class]
 
 
 def is_measured(tasks: list[Task]) -> bool:
@@ -205,7 +251,7 @@ def wall_bound_s(tasks: list[Task], *, sequential: bool) -> int:
         bound = sum(walls) if sequential else max(walls)
         hosts = {t.host_class for t in tasks}
         return max([bound, *(MEASURED_JOBS[h][0] for h in hosts if h in MEASURED_JOBS)])
-    walls = [WALL_GUESS_S[t.measurement] for t in tasks]
+    walls = [WALL_GUESS_S[t.variant][t.measurement] for t in tasks]
     return sum(walls) if sequential else max(walls)
 
 
@@ -217,14 +263,14 @@ def slurm_time(seconds: float, *, measured: bool = False) -> str:
     )
 
 
-def mem_gb(host_class: str | None = None) -> int:
-    """--mem: from the measured sacct MaxRSS (phase 2d's rule) when there is one, else from the
-    laptop gradient leg's peak."""
-    if host_class in MEASURED_JOBS:
+def mem_gb(host_class: str | None = None, variant: str = VARIANT) -> int:
+    """--mem: from the measured sacct MaxRSS (phase 2d's rule) when there is one (mge only),
+    else from the variant's laptop gradient leg's peak."""
+    if host_class in MEASURED_JOBS and variant == VARIANT:
         peak_gib = MEASURED_JOBS[host_class][1] / 2**20
         need = max(p2d.BATCH1_MEM_FLOOR_GB, p2d.MEM_HEADROOM * peak_gib)
     else:
-        need = MEM_HEADROOM * LOCAL_PEAK_RSS_GB
+        need = MEM_HEADROOM * LOCAL_PEAK_RSS_GB[variant]
     return next(step for step in MEM_STEPS_GB if step >= need)
 
 
@@ -263,7 +309,7 @@ def _basis_rows(tasks: list[Task], measured: bool) -> list[str]:
         rows += _common.wall_rows(
             [t],
             "ral_cpu" if t.host_class == "hpc_ral_cpu" else "a100",
-            None if measured else WALL_GUESS_S[t.measurement],
+            None if measured else WALL_GUESS_S[t.variant][t.measurement],
             measured=measured,
             sequential=False,
             basis=WALL_BASIS if measured else None,
@@ -276,14 +322,17 @@ def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
     sequential = kind == "a100_job"
     measured = is_measured(tasks)
     [host_class] = {t.host_class for t in tasks}
+    [variant] = {t.variant for t in tasks}
     bound = wall_bound_s(tasks, sequential=sequential)
     time = slurm_time(bound, measured=measured)
-    mem = mem_gb(host_class if measured else None)
+    mem = mem_gb(host_class if measured else None, variant)
+    phase = "phase 2b" if variant == VARIANT else "phase 1"
     header = [
         "#!/bin/bash -l",
         "#",
         f"# {title}",
-        f"# The multi_galaxy_hard N = 40 cell ({ISSUE}, phase 2b): {len(tasks)} leg(s).",
+        f"# The multi_galaxy_hard N = {PRIOR_COUNTS[variant]} cell ({VARIANT_ISSUES[variant]}, "
+        f"{phase}): {len(tasks)} leg(s).",
         f"# GENERATED by scripts/misc/campaigns/{MODULE}.py --write; edit the generator, not this",
         "# file (the campaign test fails on a hand edit). Set up the RAL worktree first with",
         "# hpc/ral_setup_multi_galaxy_hard.sh (it prints SETUP_OK).",
@@ -295,7 +344,7 @@ def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
         "# checks the row's library_revisions equal the checkout's HEADs. AP_ROOT is the checkout",
         "# this was submitted from (hpc/<batch>/../..).",
         "#",
-        "# CELLS. Every leg runs one script of the multi_galaxy_hard/mge cell (the shared",
+        f"# CELLS. Every leg runs one script of the multi_galaxy_hard/{variant} cell (the shared",
         "# galaxy/group driver; the gradient leg is likelihood_runtime.py with --gradient) and",
         "# writes its row (runtime: also parity.json and fit.png) into the mirrored cell named by",
         "# --output-path under the gitignored output/mgh_p2/ scratch tree, never over results/.",
@@ -311,7 +360,7 @@ def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
     else:
         header += [
             f"# MEMORY. --mem={mem}gb: the first {'/'.join(map(str, MEM_STEPS_GB))} GB step at or above",
-            f"# {MEM_HEADROOM}x the laptop gradient leg's {LOCAL_PEAK_RSS_GB} GB peak RSS (no RAL measurement yet).",
+            f"# {MEM_HEADROOM}x the laptop gradient leg's {LOCAL_PEAK_RSS_GB[variant]} GB peak RSS (no RAL measurement yet).",
         ]
     if kind == "ral_cpu":
         header += [
@@ -344,6 +393,11 @@ def render(name: str, tasks: list[Task], *, kind: str, title: str) -> str:
             f"({bound} s,",
             f"# {span}) plus {WALL_SLACK_S // 60} min, rounded up to {WALL_ROUND_S // 60} min.",
         ]
+        if variant in PROVISIONAL_VARIANTS:
+            header += [
+                "# PROVISIONAL: these guesses and --mem come from the laptop pilot and the mge A100",
+                "# walls only; size them (module docstring, PIXELIZED VARIANTS) before submitting.",
+            ]
     header += _basis_rows(tasks, measured)
     job = f"mgh_{name.split('mgh_', 1)[1]}"
     sbatch = _common.sbatch_block(
@@ -369,22 +423,36 @@ RAL_CPU_SUBMIT = f"hpc/batch_cpu/submit_campaign_mgh_{DATASET_TYPE}_ral_cpu_{INS
 A100_SUBMIT = f"hpc/batch_gpu/submit_campaign_mgh_{DATASET_TYPE}_a100_{INSTRUMENT}_fp64"
 
 
+#: Each variant's (RAL CPU array or None, A100 job) submits; mge keeps its #540 names, the
+#: GPU-only pixelized variants have no RAL CPU array.
+VARIANT_SUBMITS = {
+    VARIANT: (RAL_CPU_SUBMIT, A100_SUBMIT),
+    **{
+        v: (None, f"hpc/batch_gpu/submit_campaign_mgh_{DATASET_TYPE}_{v}_a100_{INSTRUMENT}_fp64")
+        for v in VARIANTS
+        if v != VARIANT
+    },
+}
+
+
 def submits() -> dict[str, str]:
-    """{repo-relative submit path: rendered text}."""
-    return {
-        RAL_CPU_SUBMIT: render(
-            Path(RAL_CPU_SUBMIT).name,
-            tasks_on("hpc_ral_cpu"),
-            kind="ral_cpu",
-            title=f"RAL CPU array: the hpc_ral_cpu {DATASET_TYPE}/{VARIANT}/{INSTRUMENT} legs.",
-        ),
-        A100_SUBMIT: render(
-            Path(A100_SUBMIT).name,
-            tasks_on("hpc_a100"),
+    """{repo-relative submit path: rendered text}: mge's two, one A100 job per pixelized variant."""
+    out = {}
+    for variant, (cpu, a100) in VARIANT_SUBMITS.items():
+        if cpu is not None:
+            out[cpu] = render(
+                Path(cpu).name,
+                tasks_on("hpc_ral_cpu", variant),
+                kind="ral_cpu",
+                title=f"RAL CPU array: the hpc_ral_cpu {DATASET_TYPE}/{variant}/{INSTRUMENT} legs.",
+            )
+        out[a100] = render(
+            Path(a100).name,
+            tasks_on("hpc_a100", variant),
             kind="a100_job",
-            title=f"A100 job: the hpc_a100 {DATASET_TYPE}/{VARIANT}/{INSTRUMENT} legs.",
-        ),
-    }
+            title=f"A100 job: the hpc_a100 {DATASET_TYPE}/{variant}/{INSTRUMENT} legs.",
+        )
+    return out
 
 
 def main(argv=None) -> int:
