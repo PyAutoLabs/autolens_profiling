@@ -16,17 +16,17 @@ Discovery links are not exact setup/version applicability or evidence that a mod
 
 | Exact configuration | Evidence source | Records |
 |---|---|---|
-| [1ad258f7ea660458ecaf](de5706399088ed20d17e.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json | 14 |
+| [1aa0df848439429ba48f](6cac0df4c8b418caa56d.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/breakdown.json | 26 |
+| [276ea70f63055c8bb55e](2219476e7b375b38ed21.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/runtime.json | 14 |
 | [2e3107c95d70bc050b65](fe5222d1cbad75011ca4.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/experiments/robust_settings_sweep/breakdown.json | 1 |
-| [4cd4b7ee6eae1f714728](2a0e1f097d2191fd37c9.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json | 14 |
-| [534a2dcfac83eb697987](fb1c24dd08df6c6a0288.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/runtime.json | 14 |
+| [5a754a4367e62f877a0d](0c43ea5c877f2f9de24d.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/breakdown.json | 26 |
+| [653fc0ce5c7f18fd3751](d1e7b3e39fc450f001f8.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/triangle/runtime.json | 14 |
+| [6c43eb162b4a232f44c3](76e2d3066925cc6c0bfc.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json | 14 |
 | [6c720640e3ed895baf0b](05d316717f0563b06065.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/experiments/robust_settings_sweep_draws53_73_81/breakdown.json | 1 |
-| [6e458b5acefc5ae694c4](92339ebbef679288bd22.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/breakdown.json | 26 |
-| [759ace5b0aff8630e240](abfd762e4eb479a959f9.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json | 26 |
-| [9a86104380206f5ecb1d](4fb4aca94a8ed057d05a.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/breakdown.json | 26 |
-| [b60f45b1c2358a4c900f](f61e45edb85097b84861.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json | 14 |
-| [cac4702b7718c2300c90](de85a54c7f4e998587a7.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/runtime.json | 14 |
-| [e92f0db7c0565139475c](a56966518ab72cba8e42.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/breakdown.json | 26 |
+| [8803ad07c0566eeaa320](57cf5ab164c318dd8e10.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/runtime.json | 14 |
+| [9a95eaa023f13faab1db](c9fcd180a946f11c2d4f.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/breakdown.json | 26 |
+| [d677a5136433cbf1e9d3](8aa597add5bf6973ed7d.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json | 26 |
+| [f9aea7a89589ca0a276e](5e015aea17e7263c1f70.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json | 14 |
 
 ## unspecified
 

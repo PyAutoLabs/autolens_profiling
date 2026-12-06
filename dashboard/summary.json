@@ -3,11 +3,11 @@
  "version": 1,
  "project": "autolens_profiling",
  "scope": "release-runtime",
- "generated_at": "2026-12-06T14:15:31Z",
+ "generated_at": "2026-12-06T15:10:35Z",
  "evidence_updated_at": "2026-12-01T00:00:00Z",
  "evidence_updated_at_reason": null,
  "valid_until": null,
- "producer_revision": "771398f684b3e4c2e903dfe0a84d29205d9aa643",
+ "producer_revision": "75634ef551af6352c9a18419c6fdb95172a8a190",
  "comparison_policy": {
   "id": "runtime-drift-2x-1ms",
   "ratio": 2.0,
@@ -34,18 +34,18 @@
   },
   "excluded": [
    {
-    "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default@2026.10.25.1",
-    "reason": "loadavg 83.6 above the cap 8",
+    "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default@2026.8.17.1",
+    "reason": "loadavg 70.4 above the cap 8",
     "evidence": {
      "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json",
      "fragment": null
     }
    },
    {
-    "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:certified@2026.8.17.1",
-    "reason": "loadavg 70.4 above the cap 8",
+    "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:triangle@2026.10.25.1",
+    "reason": "loadavg 83.6 above the cap 8",
     "evidence": {
-     "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/runtime.json",
+     "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/runtime.json",
      "fragment": null
     }
    },
@@ -754,18 +754,18 @@
     }
    },
    {
-    "id": "breakdown:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default@2026.10.25.1",
-    "reason": "loadavg 83.6 above the cap 8",
+    "id": "breakdown:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default@2026.8.17.1",
+    "reason": "loadavg 77.9 above the cap 8",
     "evidence": {
      "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/breakdown.json",
      "fragment": null
     }
    },
    {
-    "id": "breakdown:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:certified@2026.8.17.1",
-    "reason": "loadavg 77.9 above the cap 8",
+    "id": "breakdown:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:triangle@2026.10.25.1",
+    "reason": "loadavg 83.6 above the cap 8",
     "evidence": {
-     "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/breakdown.json",
+     "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/breakdown.json",
      "fragment": null
     }
    },
@@ -1501,79 +1501,7 @@
  },
  "records": [
   {
-   "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
-   "axis": "runtime",
-   "unit": "s",
-   "measurement": {
-    "single_jit_s": 0.008917552999264444,
-    "vmap_per_call_s": 0.00495426344423322,
-    "single_jit_block_mean_s": 0.011344428334268741
-   },
-   "identity": {
-    "section": "runtime",
-    "cell": "cluster/image_plane/simple",
-    "config": "local_cpu_fp64",
-    "sparse": false,
-    "tier": "local",
-    "device": "cpu",
-    "backend": "cpu",
-    "precision": "float64",
-    "library": "PyAutoLens",
-    "library_version": "2026.8.17.1",
-    "release_date": "2026-08-17",
-    "reason": null
-   },
-   "provenance": {
-    "host": "DESKTOP-H143S82",
-    "job": null,
-    "loadavg": 2.634,
-    "has_provenance": true,
-    "qualified": false,
-    "reason": "not a reference host class; laptop rows never qualify as trend points"
-   },
-   "evidence": {
-    "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
-    "fragment": null
-   }
-  },
-  {
-   "id": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default@2026.10.25.1",
-   "axis": "runtime",
-   "unit": "s",
-   "measurement": {
-    "single_jit_s": 0.0023180925054475665,
-    "vmap_per_call_s": 0.00020131299970671535,
-    "single_jit_block_mean_s": 0.0038905563221002617
-   },
-   "identity": {
-    "section": "runtime",
-    "cell": "cluster/image_plane/simple",
-    "config": "hpc_a100_fp64",
-    "sparse": false,
-    "tier": "hpc",
-    "device": "a100",
-    "backend": "gpu",
-    "precision": "float64",
-    "library": "PyAutoLens",
-    "library_version": "2026.10.25.1",
-    "release_date": "2026-10-25",
-    "reason": null
-   },
-   "provenance": {
-    "host": "euclid-ral-gpu-1",
-    "job": "413455",
-    "loadavg": 6.9,
-    "has_provenance": true,
-    "qualified": false,
-    "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
-   },
-   "evidence": {
-    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json",
-    "fragment": null
-   }
-  },
-  {
-   "id": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:certified@2026.8.17.1",
+   "id": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
    "measurement": {
@@ -1583,7 +1511,7 @@
    },
    "identity": {
     "section": "runtime",
-    "cell": "cluster/image_plane/simple/certified",
+    "cell": "cluster/image_plane/simple",
     "config": "hpc_a100_fp64",
     "sparse": false,
     "tier": "hpc",
@@ -1604,7 +1532,79 @@
     "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
    },
    "evidence": {
-    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/runtime.json",
+    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:triangle@2026.8.17.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.008917552999264444,
+    "vmap_per_call_s": 0.00495426344423322,
+    "single_jit_block_mean_s": 0.011344428334268741
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "cluster/image_plane/simple/triangle",
+    "config": "local_cpu_fp64",
+    "sparse": false,
+    "tier": "local",
+    "device": "cpu",
+    "backend": "cpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.8.17.1",
+    "release_date": "2026-08-17",
+    "reason": null
+   },
+   "provenance": {
+    "host": "DESKTOP-H143S82",
+    "job": null,
+    "loadavg": 2.634,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "not a reference host class; laptop rows never qualify as trend points"
+   },
+   "evidence": {
+    "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/triangle/runtime.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle@2026.10.25.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.0023180925054475665,
+    "vmap_per_call_s": 0.00020131299970671535,
+    "single_jit_block_mean_s": 0.0038905563221002617
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "cluster/image_plane/simple/triangle",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.10.25.1",
+    "release_date": "2026-10-25",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-1",
+    "job": "413455",
+    "loadavg": 6.9,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
+   },
+   "evidence": {
+    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/runtime.json",
     "fragment": null
    }
   },
@@ -8218,42 +8218,7 @@
    }
   },
   {
-   "id": "breakdown:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default@2026.10.25.1",
-   "axis": "runtime",
-   "unit": "s",
-   "measurement": {
-    "single_jit_s": 1.9319758610799909,
-    "vmap_per_call_s": null
-   },
-   "identity": {
-    "section": "breakdown",
-    "cell": "cluster/image_plane/simple",
-    "config": "hpc_a100_fp64",
-    "sparse": false,
-    "tier": "hpc",
-    "device": "a100",
-    "backend": "gpu",
-    "precision": "float64",
-    "library": "PyAutoLens",
-    "library_version": "2026.10.25.1",
-    "release_date": "2026-10-25",
-    "reason": null
-   },
-   "provenance": {
-    "host": "euclid-ral-gpu-1",
-    "job": "413455",
-    "loadavg": 0.89,
-    "has_provenance": true,
-    "qualified": false,
-    "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
-   },
-   "evidence": {
-    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json",
-    "fragment": null
-   }
-  },
-  {
-   "id": "breakdown:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:certified@2026.8.17.1",
+   "id": "breakdown:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
    "measurement": {
@@ -8262,7 +8227,7 @@
    },
    "identity": {
     "section": "breakdown",
-    "cell": "cluster/image_plane/simple/certified",
+    "cell": "cluster/image_plane/simple",
     "config": "hpc_a100_fp64",
     "sparse": false,
     "tier": "hpc",
@@ -8283,7 +8248,42 @@
     "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
    },
    "evidence": {
-    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/breakdown.json",
+    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "breakdown:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle@2026.10.25.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 1.9319758610799909,
+    "vmap_per_call_s": null
+   },
+   "identity": {
+    "section": "breakdown",
+    "cell": "cluster/image_plane/simple/triangle",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.10.25.1",
+    "release_date": "2026-10-25",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-1",
+    "job": "413455",
+    "loadavg": 0.89,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
+   },
+   "evidence": {
+    "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/breakdown.json",
     "fragment": null
    }
   },
@@ -16046,20 +16046,6 @@
  ],
  "comparisons": [
   {
-   "comparison_key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
-   "policy": "runtime-drift-2x-1ms",
-   "axis": "runtime",
-   "metric": "single_jit_s",
-   "baseline": null,
-   "candidate": null,
-   "ratio": null,
-   "status": "insufficient",
-   "qualified": false,
-   "reasons": [
-    "one release only"
-   ]
-  },
-  {
    "comparison_key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
@@ -16074,7 +16060,21 @@
    ]
   },
   {
-   "comparison_key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:certified",
+   "comparison_key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:triangle",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
+   "comparison_key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",
@@ -18145,7 +18145,7 @@
    ]
   },
   {
-   "comparison_key": "breakdown:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:certified",
+   "comparison_key": "breakdown:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",

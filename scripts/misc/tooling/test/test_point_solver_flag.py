@@ -1,9 +1,11 @@
 """``--point-solver`` (autolens_profiling#545): the certified solver as a point / cluster cell option.
 
-The flag defaults to the triangle ``PointSolver`` (every committed canonical row keeps its name and
-place); ``certified`` appends ``_certsolver`` and the row is placed as the cell's ``certified``
-model variant, which the catalogue keys separately. Older legacy stems that merely contain the word
-``certified`` keep their day-zero placement. Fixtures only: no cell script is run.
+Without the flag a cell runs its canonical solver (``catalogue/solver_changes.json``: the cluster
+image-plane cell is ``certified`` since 2026-12-06, the point-source image-plane cell ``triangle``);
+that solver's row keeps the cell's name and default place. The other solver appends
+``_certsolver`` / ``_trisolver`` and is placed as its ``certified`` / ``triangle`` model variant,
+which the catalogue keys separately. Older legacy stems that merely contain the word ``certified``
+keep their day-zero placement. Fixtures only: no cell script is run.
 """
 
 from __future__ import annotations
@@ -31,11 +33,43 @@ CELL_SCRIPTS = (
 )
 
 
-def test_the_flag_defaults_to_the_triangle_solver():
-    assert pc.parse_profile_cli(argv=[]).point_solver == "triangle"
+def test_without_the_flag_each_cell_runs_its_canonical_solver():
+    assert pc.parse_profile_cli(argv=[]).point_solver is None
     assert pc.parse_profile_cli(argv=["--point-solver", "certified"]).point_solver == "certified"
-    assert pc.POINT_SOLVERS[0] == "triangle"
     assert set(pc.POINT_SOLVERS) == set(point_solvers.SOLVER_CLASSES)
+    assert set(pc.POINT_SOLVER_TOKENS) == set(point_solvers.SOLVER_CLASSES)
+    assert point_solvers.canonical("cluster/image_plane") == "certified"
+    assert point_solvers.canonical("point_source_image/image_plane") == "triangle"
+    assert point_solvers.canonical("imaging/mge") == "triangle"
+    default = pc.parse_profile_cli(argv=[])
+    assert point_solvers.resolve(default, "cluster/image_plane").point_solver == "certified"
+    assert (
+        point_solvers.resolve(default, "point_source_image/image_plane").point_solver == "triangle"
+    )
+    explicit = pc.parse_profile_cli(argv=["--point-solver", "triangle"])
+    assert point_solvers.resolve(explicit, "cluster/image_plane").point_solver == "triangle"
+
+
+def test_the_solver_change_is_declared_and_noted():
+    import build_dashboard as bd
+
+    (change,) = [c for c in lc.SOLVER_CHANGE_ENTRIES if c["dataset_type"] == "cluster"]
+    assert (change["variant"], change["from"], change["to"]) == (
+        "image_plane",
+        "triangle",
+        "certified",
+    )
+    assert change["date"] == "2026-12-06"
+    default = lc.solver_change_notes("cluster", "image_plane", "default")
+    assert len(default) == 1 and default[0].startswith("point_solver_change: 2026-12-06")
+    assert lc.solver_change_notes("cluster", "image_plane", "triangle")[0].startswith(
+        "point_solver_variant:"
+    )
+    assert lc.solver_change_notes("cluster", "image_plane", "certified") == []
+    assert lc.solver_change_notes("point_source_image", "image_plane", "default") == []
+    identity = {"likelihood": "cluster/image_plane", "model_variant": "default"}
+    assert bd.solver_change_notes(identity) == default
+    assert bd.solver_change_notes(None) == []
 
 
 def test_an_unknown_solver_is_refused(capsys):
@@ -44,15 +78,28 @@ def test_an_unknown_solver_is_refused(capsys):
     assert "invalid choice" in capsys.readouterr().err
 
 
-def test_certified_rows_are_suffixed_and_triangle_rows_keep_their_name(tmp_path):
+def test_the_non_canonical_solver_is_suffixed_and_the_canonical_keeps_the_name(tmp_path):
     triangle = pc.parse_profile_cli(argv=["--output-dir", str(tmp_path)])
-    path, _ = pc.resolve_output_paths(triangle, tmp_path, "image_plane_summary_v1")
+    path, _ = pc.resolve_output_paths(
+        triangle, tmp_path, "image_plane_summary_v1", canonical_solver="triangle"
+    )
     assert path.name == "image_plane_summary_v1.json"
     certified = pc.parse_profile_cli(
         argv=["--output-dir", str(tmp_path), "--point-solver", "certified"]
     )
+    path, _ = pc.resolve_output_paths(
+        certified, tmp_path, "image_plane_summary_v1", canonical_solver="certified"
+    )
+    assert path.name == "image_plane_summary_v1.json"
+    explicit_triangle = pc.parse_profile_cli(
+        argv=["--output-dir", str(tmp_path), "--point-solver", "triangle"]
+    )
+    path, _ = pc.resolve_output_paths(
+        explicit_triangle, tmp_path, "image_plane_summary_v1", canonical_solver="certified"
+    )
+    assert path.name == "image_plane_summary_v1_trisolver.json"
     path, png = pc.resolve_output_paths(
-        certified, tmp_path, "image_plane_summary_v1", solves_points=True
+        certified, tmp_path, "image_plane_summary_v1", canonical_solver="triangle"
     )
     assert path.name == "image_plane_summary_v1_certsolver.json"
     assert png.name == "image_plane_summary_v1_certsolver.png"
@@ -67,7 +114,7 @@ def test_certified_rows_are_suffixed_and_triangle_rows_keep_their_name(tmp_path)
         ]
     )
     path, _ = pc.resolve_output_paths(
-        named, tmp_path, "image_plane_summary_v1", cell="image_plane", solves_points=True
+        named, tmp_path, "image_plane_summary_v1", cell="image_plane", canonical_solver="triangle"
     )
     assert path.name == "image_plane_hpc_ral_cpu_fp64_certsolver.json"
 
@@ -103,6 +150,10 @@ def test_a_cell_without_a_point_solver_refuses_certified(tmp_path):
             "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json",
         ),
         (
+            "results/runtime/cluster/image_plane/simple/image_plane_hpc_ral_cpu_fp64_trisolver.json",
+            "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/runtime.json",
+        ),
+        (
             "results/breakdown/point_source_image/image_plane_hpc_a100_fp64_certsolver.json",
             "results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/"
             "breakdown.json",
@@ -113,13 +164,21 @@ def test_certified_rows_are_the_certified_model_variant(legacy, expected):
     new, kind = mm.destination(ROOT, legacy, {"instrument": "simple", "use_mixed_precision": False})
     assert (kind, new) == ("mirrored", expected)
     facts = lc.mirrored(new)
-    assert facts["model_variant"] == ("certified" if "certsolver" in legacy else "default")
+    expected = (
+        "certified"
+        if "certsolver" in legacy
+        else "triangle"
+        if "trisolver" in legacy
+        else "default"
+    )
+    assert facts["model_variant"] == expected
 
 
 def test_older_stems_with_the_word_certified_keep_their_day_zero_placement():
     # The token is ``certsolver``: ``certified`` alone appears in legacy imaging stems.
     assert "certified" not in mm.MODEL_VARIANT_TOKENS
     assert mm.MODEL_VARIANT_TOKENS["certsolver"] == "certified"
+    assert mm.MODEL_VARIANT_TOKENS["trisolver"] == "triangle"
 
 
 def test_certified_refuses_mixed_precision():
@@ -144,5 +203,6 @@ def test_unknown_solver_kinds_raise():
 def test_every_wired_cell_builds_its_solver_through_point_solvers(script):
     text = (ROOT / script).read_text()
     assert "point_solvers" in text
-    assert "solves_points=" in text
+    assert "canonical_solver=" in text
+    assert "point_solvers.resolve(" in text
     assert "al.PointSolver.for_grid(" not in text

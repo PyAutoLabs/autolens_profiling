@@ -2,8 +2,8 @@
 
 ``--point-solver`` (``_profile_cli.POINT_SOLVERS``) picks one:
 
-- ``triangle``: ``al.PointSolver``, the triangle-tiling solver. The default, and the solver of
-  every committed canonical row; its settings are the cell's own, unchanged.
+- ``triangle``: ``al.PointSolver``, the triangle-tiling solver; its settings are the cell's own,
+  unchanged.
 - ``certified``: ``al.CertifiedPointSolver`` (PyAutoLens#910), the certified image finder: every
   image above the magnification threshold inside the field box is returned, or the solve is
   flagged. Its field box is the triangle solver's grid extent (``for_grid``) and every other
@@ -11,14 +11,24 @@
   lens plane, so a cell under ``--use-mixed-precision``, with x64 off, or whose tracer has mass
   in more than one plane in front of a source refuses with the reason instead of running.
 
-A certified row is the cell's ``certified`` model variant (``_profile_cli.resolve_output_paths``
-appends ``_certsolver``; ``build_migration_map.MODEL_VARIANT_TOKENS`` places it under
-``<host_class>/certified/``), so it never replaces the triangle row of the same setup.
+Each cell has a **canonical** solver (:func:`canonical`): the latest dated change for the cell in
+``catalogue/solver_changes.json``, otherwise ``triangle``. Without ``--point-solver`` a cell runs
+its canonical solver, and that solver's rows are the cell's default model variant. The other
+solver's rows are its labelled variant: ``_profile_cli.resolve_output_paths`` appends
+``_certsolver`` / ``_trisolver`` and ``build_migration_map.MODEL_VARIANT_TOKENS`` places them
+under ``<host_class>/certified/`` / ``<host_class>/triangle/``. Since 2026-12-06 the cluster
+image-plane cell is canonically ``certified`` (the triangle solver loses one of ``point_0``'s
+five images there); the point-source image-plane cell stays ``triangle`` (it finds all four).
 """
 
 from __future__ import annotations
 
+import dataclasses
+import json
 from pathlib import Path
+
+#: The dated canonical-solver changes (one source of truth for scripts and catalogue tooling).
+SOLVER_CHANGES = Path(__file__).resolve().parents[3] / "catalogue" / "solver_changes.json"
 
 #: ``--point-solver`` value -> the ``autolens`` class it builds.
 SOLVER_CLASSES = {"triangle": "PointSolver", "certified": "CertifiedPointSolver"}
@@ -33,8 +43,36 @@ CANNOT_RUN = {
 }
 
 
+def solver_changes() -> list[dict]:
+    """The entries of ``catalogue/solver_changes.json``, oldest first."""
+    doc = json.loads(SOLVER_CHANGES.read_text())
+    if doc.get("schema") != "solver-changes" or doc.get("version") != 1:
+        raise ValueError(f"unsupported {SOLVER_CHANGES}")
+    return sorted(doc["changes"], key=lambda c: c["date"])
+
+
+def canonical(cell: str) -> str:
+    """The canonical solver of ``cell`` (``"<dataset_type>/<variant>"``, e.g.
+    ``"cluster/image_plane"``): its latest dated change, otherwise ``triangle``."""
+    kind = "triangle"
+    for change in solver_changes():
+        if f"{change['dataset_type']}/{change['variant']}" == cell:
+            kind = change["to"]
+    if kind not in SOLVER_CLASSES:
+        raise ValueError(f"{SOLVER_CHANGES}: unknown solver {kind!r} for {cell}")
+    return kind
+
+
+def resolve(cli, cell: str):
+    """``cli`` with ``point_solver`` filled in: the explicit ``--point-solver``, otherwise the
+    cell's canonical solver."""
+    kind = getattr(cli, "point_solver", None) or canonical(cell)
+    return dataclasses.replace(cli, point_solver=kind)
+
+
 def solver_kind(cli) -> str:
-    """The ``--point-solver`` of ``cli`` (``triangle`` for a CLI object without the field)."""
+    """The ``point_solver`` of ``cli`` (``triangle`` for a CLI object without the field; a cell
+    calls :func:`resolve` first, so its canonical solver is filled in)."""
     kind = getattr(cli, "point_solver", "triangle") or "triangle"
     if kind not in SOLVER_CLASSES:
         raise ValueError(f"unknown point solver {kind!r}; expected one of {tuple(SOLVER_CLASSES)}")
@@ -98,8 +136,22 @@ def build(kind: str, grid, *, triangle_kwargs: dict, magnification_threshold: fl
     raise ValueError(f"unknown point solver {kind!r}")
 
 
-def record(kind: str, solver, triangle_settings: dict | None = None) -> dict:
-    """The row's ``point_solver`` block: which solver ran, its settings, the PyAutoLens commit."""
+def settings(kind: str, solver, triangle_settings: dict | None = None) -> dict | None:
+    """The settings of the solver that ran (the row's ``configuration.solver``): the certified
+    solver's own for ``certified``, ``triangle_settings`` for ``triangle``."""
+    return record(kind, solver, triangle_settings, revision=False).get("settings")
+
+
+def record(
+    kind: str,
+    solver,
+    triangle_settings: dict | None = None,
+    *,
+    cell: str | None = None,
+    revision: bool = True,
+) -> dict:
+    """The row's ``point_solver`` block: which solver ran, its settings, the PyAutoLens commit,
+    and (given ``cell``) the cell's canonical solver."""
     import autolens as al
 
     from .provenance import git_revision
@@ -107,9 +159,13 @@ def record(kind: str, solver, triangle_settings: dict | None = None) -> dict:
     block = {
         "kind": kind,
         "class": SOLVER_CLASSES[kind],
-        "pyautolens_revision": git_revision(Path(al.__file__).resolve().parent.parent),
         "issue": "PyAutoLabs/autolens_profiling#545",
     }
+    if revision:
+        block["pyautolens_revision"] = git_revision(Path(al.__file__).resolve().parent.parent)
+    if cell is not None:
+        block["canonical"] = canonical(cell)
+        block["canonical_source"] = "catalogue/solver_changes.json"
     if kind == "certified":
         block["settings"] = {
             "field_box": {

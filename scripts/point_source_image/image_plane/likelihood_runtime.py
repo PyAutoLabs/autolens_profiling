@@ -113,6 +113,9 @@ from _profile_cli import (
 )
 
 _cli = parse_profile_cli()
+#: This cell's canonical point solver: triangle (it finds all four images; #545).
+POINT_CELL = "point_source_image/image_plane"
+_cli = point_solvers.resolve(_cli, POINT_CELL)
 
 matplotlib.use("Agg")
 import autofit as af
@@ -225,7 +228,12 @@ with timer.section("solver_build"):
 point_solver_record = point_solvers.record(
     point_solver_kind,
     solver,
-    {"grid_shape_native": [100, 100], "grid_pixel_scales": 0.2, **TRIANGLE_SETTINGS},
+    cell=POINT_CELL,
+    triangle_settings={
+        "grid_shape_native": [100, 100],
+        "grid_pixel_scales": 0.2,
+        **TRIANGLE_SETTINGS,
+    },
 )
 
 print("\n--- Model construction ---")
@@ -517,7 +525,7 @@ dict_path, _ = resolve_output_paths(
     _workspace_root / "results" / "runtime" / "point_source_image" / "image_plane",
     f"image_plane_summary_v{al_version}",
     hints=likelihood_summary,
-    solves_points=True,
+    canonical_solver=point_solvers.canonical(POINT_CELL),
 )
 dict_path.write_text(json.dumps(likelihood_summary, indent=2))
 print(f"\n  Results dict saved to: {dict_path}")

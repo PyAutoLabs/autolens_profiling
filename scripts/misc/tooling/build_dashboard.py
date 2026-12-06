@@ -1007,19 +1007,30 @@ def build_series(root: Path, conf: dict) -> tuple[list[dict], list[dict]]:
         if not by_version:
             continue
         points = [by_version[v] for v in sorted(by_version, key=_version_key)]
-        series.append(
-            {
-                "key": key,
-                "section": section,
-                "cell": cell,
-                "config": config,
-                "sparse": sparse,
-                "identity": fields["identity"],
-                "points": points,
-                "drift": drift(points),
-            }
-        )
+        entry = {
+            "key": key,
+            "section": section,
+            "cell": cell,
+            "config": config,
+            "sparse": sparse,
+            "identity": fields["identity"],
+            "points": points,
+            "drift": drift(points),
+        }
+        notes = solver_change_notes(fields["identity"])
+        if notes:
+            entry["notes"] = notes
+        series.append(entry)
     return series, refused
+
+
+def solver_change_notes(identity: dict | None) -> list[str]:
+    """Dated notes on a series whose cell changed its canonical point solver
+    (``catalogue/solver_changes.json``, autolens_profiling#545)."""
+    if not identity or "/" not in identity.get("likelihood", ""):
+        return []
+    dataset_type, variant = identity["likelihood"].split("/", 1)
+    return lc.solver_change_notes(dataset_type, variant, identity.get("model_variant", "default"))
 
 
 def _config_rank(config: str) -> int:
@@ -1727,6 +1738,8 @@ def render_html(
                     f'<li><i style="background: var(--series-{slots[s["config"]]})"></i>{html.escape(label)}</li>'
                 )
             parts.append("</ul>")
+            for cell_note in dict.fromkeys(n for s in cell_series for n in s.get("notes", [])):
+                parts.append(f'<p class="meta">{html.escape(cell_note)}</p>')
             parts.append(
                 "<details><summary>table</summary><table><tr><th>config</th><th>release</th><th>per call</th><th>vmap</th><th>host / job / load</th><th>drift</th></tr>"
             )

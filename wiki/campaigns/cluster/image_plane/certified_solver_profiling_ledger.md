@@ -1,8 +1,8 @@
 # Certified point solver in the profiling cells (autolens_profiling#545) ledger
 
-**Status:** complete: laptop + RAL CPU + A100 rows on PyAutoLens main (0e405271) and the point-fit caching branch (1aa331e0, PyAutoLens#912, not merged); PR open
+**Status:** option merged (#546); canonical switch PR open: cluster/image_plane is canonically certified since 2026-12-06, point_source_image/image_plane stays triangle
 **Verdict:** the certified solver finds every image (cluster: 5/5 where the triangle solver finds 4/5) at about 3x the steady-state JIT cost of the triangle solver on CPU and A100 (cluster A100 6.6 vs 2.2 ms; RAL CPU 26-29 vs 8-11 ms); caching cuts eager and compile time (cluster A100 eager 2.4 s to 0.83 s triangle, 425 to 201 ms certified) but leaves steady-state JIT unchanged
-**Next:** human /prm of the PR after PyAutoLens#912 merges; refresh the RAL canonical dataset/cluster/simple (stale vs the gallery fixture); decide whether the canonical cluster rows should move to the certified solver, since the triangle rows time a likelihood that loses an image
+**Next:** human /prm of the canonical-switch PR; re-measure the cluster image-plane rows at the next release (until then the certified default rows are stale: CertifiedPointSolver is in no release, so they carry the source-checkout pin); refresh the RAL canonical dataset/cluster/simple (stale vs the gallery fixture)
 
 What do the point-source and cluster image-plane likelihoods cost with `al.CertifiedPointSolver` (PyAutoLens#910) in
 place of the triangle `PointSolver`, on PyAutoLens `origin/main` and on the point-fit caching branch (PyAutoLens#911)?
@@ -112,3 +112,33 @@ checkout `profiling/PyAuto_cps_main` at the origin/main SHAs, worktree
 Library-set-specific submits (`submit_certified_solver_ab_{main,caching}_*`) replaced the single pair. Caching rows
 done (421036, 421044). Independent review: FINDINGS (a cell with no point solver would write a mislabelled
 `_certsolver` row). Fixed in `2176ceec`: `resolve_output_paths(..., solves_points=True)` is opt-in. Re-review CLEAN.
+
+### 2026-12-06: canonical solver per cell (the human: "do what ensures we dont lose images")
+
+Image census at the canonical settings, PyAutoLens `0e405271`, the committed gallery fixture: triangle vs
+`CertifiedPointSolver` vs the independent lens-equation oracle (`_oracle.solve`, box +-60" / h 0.1" for the
+cluster, +-12" / h 0.02" for the point cell, counted inside the solver field with |mu| >= 0.1).
+
+| Cell | Source | Observed | Triangle | Certified | Oracle | Canonical now |
+|---|---|---|---|---|---|---|
+| point_source_image/image_plane (runtime + breakdown) | point_0 | 4 | 4 | 4 | 4 | triangle (unchanged) |
+| cluster/image_plane runtime (solved beta*) | point_0 | 5 | **4** | 5 | 5 | **certified** |
+| cluster/image_plane runtime (solved beta*) | point_1 | 2 | 2 | 2 | 2 | |
+| cluster/image_plane breakdown (back-traced centroid) | point_0 | 5 | **4** | 5 | 5 | **certified** |
+| cluster/image_plane breakdown (back-traced centroid) | point_1 | 2 | 2 | 2 | 2 | |
+
+The triangle misses the same image in both cluster cells: (10.36, 8.15), magnification -0.89, inside the field and
+far above the 0.1 threshold (the nearest triangle image is 2.8" away). The NumPy and JAX triangle paths agree (4).
+
+- `catalogue/solver_changes.json` declares the change (date, from, to, reason, ruling). It sets each cell's
+  `--point-solver` default (`point_solvers.canonical`), a dated `point_solver_change` / `point_solver_variant`
+  limitation on the cell's catalogue records, and a dated note on its dashboard trend series.
+- Cluster rows: the committed certified rows (RAL CPU + A100, PyAutoLens main) are now the default variant; the
+  triangle rows (and the triangle gradient witness) moved to `<host_class>/triangle/` (token `_trisolver`). A
+  non-canonical gradient run is refused (`gradient.json` is the default cell's only).
+- `configuration.solver` of a certified row now records the certified solver's settings (the review nit); the four
+  committed certified cluster rows were relabelled in place (`configuration.solver_label_corrected`), no
+  measurement changed.
+- Coverage: the cluster image-plane runtime/breakdown cells read `stale` (release pin of a source checkout) until
+  the next release re-measures them: no release ships `CertifiedPointSolver` yet.
+

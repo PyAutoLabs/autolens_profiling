@@ -72,6 +72,9 @@ HISTORIC_SOLVER = {
     "residual_threshold": None,
 }
 
+#: The cell whose canonical point solver (``point_solvers.canonical``) the image-plane runtime runs.
+POINT_CELL = "cluster/image_plane"
+
 #: The fit classes per likelihood: the solved headline and the plain sub-row (decision D3).
 FIT_CLASS_NAMES = {
     "image_plane": {
@@ -301,7 +304,21 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
     with timer.section("cell_load"):
         cell = load_cell(profiling_root)
     standard = bool(cli.standard_size)
+    if likelihood == "image_plane":
+        # The cell's canonical solver unless --point-solver names one: certified since
+        # 2026-12-06 (catalogue/solver_changes.json; the triangle solver loses an image).
+        cli = point_solvers.resolve(cli, POINT_CELL)
     point_solver = point_solvers.solver_kind(cli)
+    if (
+        likelihood == "image_plane"
+        and gradient_harness.gradient_requested()
+        and point_solver != point_solvers.canonical(POINT_CELL)
+    ):
+        # gradient.json is written into the default (canonical-solver) cell folder only.
+        raise SystemExit(
+            f"--point-solver {point_solver}: a gradient row is the canonical solver's "
+            f"({point_solvers.canonical(POINT_CELL)}) only (autolens_profiling#545; no row written)"
+        )
     if likelihood == "image_plane":
         point_solvers.refuse_if_needed(cli)
         settings = solver_settings(standard)
@@ -461,9 +478,14 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         "point_centres": [list(c) for c in point_centres],
         "point_centres_source": point_centres_source,
         "instance": "prior medians of tight Gaussians on the truth (cluster_standard.model)",
-        "solver": settings_record(settings) if settings is not None else None,
+        # The settings of the solver that ran (#545: certified rows once carried the triangle's).
+        "solver": (
+            point_solvers.settings(point_solver, solver, settings_record(settings))
+            if settings is not None
+            else None
+        ),
         "point_solver": (
-            point_solvers.record(point_solver, solver, settings_record(settings))
+            point_solvers.record(point_solver, solver, settings_record(settings), cell=POINT_CELL)
             if settings is not None
             else None
         ),
@@ -506,7 +528,9 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         default_basename=f"{likelihood}_likelihood_summary_{INSTRUMENT}_v{al_version}",
         cell=likelihood,
         hints=summary,
-        solves_points=likelihood == "image_plane",
+        canonical_solver=point_solvers.canonical(POINT_CELL)
+        if likelihood == "image_plane"
+        else None,
     )
     dict_path.write_text(json.dumps(summary, indent=2, default=float))
     print(f"\n  Row written: {dict_path}")
