@@ -4,19 +4,18 @@
 # cluster image-plane runtime and breakdown cells, each with --point-solver triangle and
 # --point-solver certified (al.CertifiedPointSolver, PyAutoLens#910); one leg per array task on `ral` (CPU work never goes on `gpu`), 8 CPUs.
 #
-# LIBRARY CODE. A private checkout of the five libraries ($PYAUTO_PRIVATE_BASE, required: the
-# PyAutoLens origin/main checkout for the `main` rows, the point-fit caching branch checkout
-# (PyAutoLens#911) for the `caching` rows) is prepended to PYTHONPATH over the shared venv
+# LIBRARY CODE (caching). A private checkout of the five libraries ($PYAUTO_PRIVATE_BASE,
+# /mnt/ral/jnightin/profiling/PyAuto_cps_caching: the main set with PyAutoLens at the point-fit caching branch (PyAutoLens#911),
+# built by ral_setup_cps_caching.sh on the login node) is prepended to PYTHONPATH over the shared venv
 # ($PYAUTO_HPC_BASE, third-party packages only). The job refuses to run if a library imports
 # from anywhere else, and after each leg checks that the row's library_revisions equal the
-# checkout's HEADs. The shared mirror is never pulled or used. AB_LIBSET (main | caching) names
-# the scratch tree: rows land under the gitignored output/certified_ab_$AB_LIBSET/ in the
-# mirrored layout (certified rows as the `certified` model variant), never over committed rows.
+# checkout's HEADs. The shared mirror is never pulled or used. Rows land under the gitignored
+# output/certified_ab_caching/ in the mirrored layout (certified rows as the `certified` model
+# variant), never over committed rows.
 #
-# Submit from hpc/batch_cpu/ (the -o/-e paths are relative), e.g.
-#   PYAUTO_PRIVATE_BASE=/mnt/ral/jnightin/profiling/PyAuto_cps_main AB_LIBSET=main sbatch --export=ALL <this>
+# Submit with `hpc/sync submit --cpu <this>` (sbatch from hpc/batch_cpu/).
 
-#SBATCH -J cps_ab_ral_cpu
+#SBATCH -J cps_ab_cpu_caching
 #SBATCH --partition=ral
 #SBATCH --array=0-7%4
 #SBATCH --ntasks=1
@@ -28,8 +27,8 @@
 
 export AP_ROOT="$(cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/../.." && pwd)"
 export PYAUTO_HPC_BASE="${PYAUTO_HPC_BASE:-/mnt/ral/jnightin/PyAuto}"
-: "${PYAUTO_PRIVATE_BASE:?set PYAUTO_PRIVATE_BASE to the private library checkout}"
-: "${AB_LIBSET:?set AB_LIBSET to main or caching}"
+export PYAUTO_PRIVATE_BASE="${PYAUTO_PRIVATE_BASE:-/mnt/ral/jnightin/profiling/PyAuto_cps_caching}"
+export AB_LIBSET=caching
 echo "AP_ROOT=$AP_ROOT  PYAUTO_PRIVATE_BASE=$PYAUTO_PRIVATE_BASE  AB_LIBSET=$AB_LIBSET"
 source "$AP_ROOT/activate.sh"
 export PYTHONPATH=$PYAUTO_PRIVATE_BASE/PyAutoNerves:$PYAUTO_PRIVATE_BASE/PyAutoFit:$PYAUTO_PRIVATE_BASE/PyAutoArray:$PYAUTO_PRIVATE_BASE/PyAutoGalaxy:$PYAUTO_PRIVATE_BASE/PyAutoLens:$PYTHONPATH
