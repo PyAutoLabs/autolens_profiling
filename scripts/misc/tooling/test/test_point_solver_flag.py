@@ -51,7 +51,9 @@ def test_certified_rows_are_suffixed_and_triangle_rows_keep_their_name(tmp_path)
     certified = pc.parse_profile_cli(
         argv=["--output-dir", str(tmp_path), "--point-solver", "certified"]
     )
-    path, png = pc.resolve_output_paths(certified, tmp_path, "image_plane_summary_v1")
+    path, png = pc.resolve_output_paths(
+        certified, tmp_path, "image_plane_summary_v1", solves_points=True
+    )
     assert path.name == "image_plane_summary_v1_certsolver.json"
     assert png.name == "image_plane_summary_v1_certsolver.png"
     named = pc.parse_profile_cli(
@@ -64,8 +66,29 @@ def test_certified_rows_are_suffixed_and_triangle_rows_keep_their_name(tmp_path)
             "certified",
         ]
     )
-    path, _ = pc.resolve_output_paths(named, tmp_path, "image_plane_summary_v1", cell="image_plane")
+    path, _ = pc.resolve_output_paths(
+        named, tmp_path, "image_plane_summary_v1", cell="image_plane", solves_points=True
+    )
     assert path.name == "image_plane_hpc_ral_cpu_fp64_certsolver.json"
+
+
+def test_a_cell_without_a_point_solver_refuses_certified(tmp_path):
+    # A source-plane / imaging cell would otherwise write its normal likelihood as a
+    # mislabelled ``certified`` row.
+    certified = pc.parse_profile_cli(
+        argv=["--output-dir", str(tmp_path), "--point-solver", "certified"]
+    )
+    with pytest.raises(SystemExit, match="no image-plane point solver"):
+        pc.resolve_output_paths(certified, tmp_path, "source_plane_summary_v1")
+    explicit = pc.parse_profile_cli(
+        argv=["--output-path", str(tmp_path / "row.json"), "--point-solver", "certified"]
+    )
+    with pytest.raises(SystemExit, match="no image-plane point solver"):
+        pc.resolve_output_paths(explicit, tmp_path, "source_plane_summary_v1")
+    # The triangle default needs no opt-in.
+    pc.resolve_output_paths(
+        pc.parse_profile_cli(argv=["--output-dir", str(tmp_path)]), tmp_path, "x_v1"
+    )
 
 
 @pytest.mark.parametrize(
@@ -121,4 +144,5 @@ def test_unknown_solver_kinds_raise():
 def test_every_wired_cell_builds_its_solver_through_point_solvers(script):
     text = (ROOT / script).read_text()
     assert "point_solvers" in text
+    assert "solves_points=" in text
     assert "al.PointSolver.for_grid(" not in text

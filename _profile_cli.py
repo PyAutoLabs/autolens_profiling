@@ -386,7 +386,7 @@ def _profile_parser() -> argparse.ArgumentParser:
             "is appended to its name and it is placed under ``<host_class>/certified/``, so it "
             "never replaces the triangle row. A cell the certified solver cannot run "
             "(``--use-mixed-precision``, x64 off, more than one lens plane) refuses with the "
-            "reason. Cells without a point solver ignore it."
+            "reason. A cell without a point solver refuses it rather than write a row."
         ),
     )
 
@@ -1258,6 +1258,7 @@ def resolve_output_paths(
     cell: str | None = None,
     hints: dict | None = None,
     place: bool = True,
+    solves_points: bool = False,
 ) -> tuple[Path, Path]:
     """Resolve (json_path, png_path) for the per-cell write.
 
@@ -1295,13 +1296,22 @@ def resolve_output_paths(
       clobber each other.
     - When ``cli.point_solver`` is ``certified``, ``_certsolver`` is appended: the row is the
       cell's ``certified`` model variant (``build_migration_map.MODEL_VARIANT_TOKENS``) and
-      never replaces the triangle row (autolens_profiling#545).
+      never replaces the triangle row (autolens_profiling#545). Only a cell that passes
+      ``solves_points=True`` (one that builds its solver through
+      ``likelihood_breakdown/point_solvers.py``) may write one; any other cell exits instead
+      of writing a row mislabelled as the certified variant.
     - When ``cli.source_pixels`` is set **and no ``--config-name`` was given**,
       ``_n<N>`` is appended, so an ad-hoc local run at a non-fiducial mesh can
       never overwrite the canonical single-config row. A sweep passes its own
       label (``--config-name hpc_a100_fp64_n3000``) and gets no extra suffix —
       the label already says the size.
     """
+    if getattr(cli, "point_solver", "triangle") == "certified" and not solves_points:
+        raise SystemExit(
+            "--point-solver certified: this cell has no image-plane point solver, so a row "
+            "would be mislabelled as the certified variant; no row written "
+            "(autolens_profiling#545)"
+        )
     if getattr(cli, "output_path", None) is not None:
         cli.output_path.parent.mkdir(parents=True, exist_ok=True)
         return cli.output_path, cli.output_path.with_suffix(".png")

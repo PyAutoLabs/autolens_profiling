@@ -517,6 +517,7 @@ dict_path, _ = resolve_output_paths(
     _workspace_root / "results" / "runtime" / "point_source_image" / "image_plane",
     f"image_plane_summary_v{al_version}",
     hints=likelihood_summary,
+    solves_points=True,
 )
 dict_path.write_text(json.dumps(likelihood_summary, indent=2))
 print(f"\n  Results dict saved to: {dict_path}")

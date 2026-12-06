@@ -506,6 +506,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         default_basename=f"{likelihood}_likelihood_summary_{INSTRUMENT}_v{al_version}",
         cell=likelihood,
         hints=summary,
+        solves_points=likelihood == "image_plane",
     )
     dict_path.write_text(json.dumps(summary, indent=2, default=float))
     print(f"\n  Row written: {dict_path}")
