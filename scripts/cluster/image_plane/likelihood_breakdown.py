@@ -321,11 +321,13 @@ predicted_per_system = []
 for dataset, centre in zip(dataset_list, solved_centres):
 
     def solve(source_plane_coordinate, _z=float(dataset.redshift)):
-        return solver.solve(
+        positions = solver.solve(
             tracer=tracer,
             source_plane_coordinate=source_plane_coordinate,
             plane_redshift=_z,
         )
+        # CertifiedPointSolver returns a Grid2DIrregular under jit; the JIT boundary takes arrays.
+        return getattr(positions, "array", positions)
 
     _, predicted = jit_profile(
         solve, f"step2_solve_{dataset.name}", jnp.array(centre), n_repeats=N_REPEATS
