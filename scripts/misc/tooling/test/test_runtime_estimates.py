@@ -19,6 +19,11 @@ spec = importlib.util.spec_from_file_location(
 )
 rx = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rx)
+_lc_spec = importlib.util.spec_from_file_location(
+    "catalogue_lifecycle", TOOLING / "catalogue_lifecycle.py"
+)
+lc = importlib.util.module_from_spec(_lc_spec)
+_lc_spec.loader.exec_module(lc)
 
 needs_pulse = pytest.mark.skipif(
     not (PULSE / rx.SNAPSHOT).is_file(), reason="needs a PyAutoPulse checkout beside the repo"
@@ -215,7 +220,14 @@ def test_no_optimal_planned_cell_is_not_measured():
     ]
     assert missing == []
     coverage = json.loads((REPO / "dashboard/coverage.json").read_text())
-    assert {c["state"] for c in coverage["cells"] if c["class"] == "optimal"} == {"current"}
+    # Only a cell whose canonical point solver changed after the pin's release may be stale
+    # (#545, catalogue/solver_changes.json); it lapses when the pin moves past the change.
+    for c in coverage["cells"]:
+        if c["class"] == "optimal" and c["state"] != "current":
+            assert c["state"] == "stale", c
+            assert lc.solver_change_awaits_release(
+                *c["likelihood"].split("/"), doc["release_pin"]
+            ), c
 
 
 def test_the_setup_baseline_campaign_is_closed_by_day_zero():

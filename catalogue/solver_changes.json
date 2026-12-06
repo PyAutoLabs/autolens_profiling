@@ -1,0 +1,17 @@
+{
+ "schema": "solver-changes",
+ "version": 1,
+ "note": "Dated changes of a cell's canonical image-plane point solver (autolens_profiling#545). The latest change of a cell names its canonical solver; a cell with no entry keeps the triangle PointSolver. The canonical solver's rows are the cell's default model variant; every other solver's rows are its labelled variant (certified -> certified/, triangle -> triangle/). Read by scripts/misc/likelihood_breakdown/point_solvers.py (the --point-solver default per cell), scripts/misc/tooling/build_catalogue.py (a dated limitation on the cell's records) and scripts/misc/tooling/build_dashboard.py (a dated note on the cell's trend series).",
+ "changes": [
+  {
+   "dataset_type": "cluster",
+   "variant": "image_plane",
+   "date": "2026-12-06",
+   "from": "triangle",
+   "to": "certified",
+   "reason": "at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three",
+   "evidence": "wiki/campaigns/cluster/image_plane/certified_solver_profiling_ledger.md",
+   "ruling": "human 2026-12-06, autolens_profiling#545 (\"do what ensures we dont lose images\")"
+  }
+ ]
+}

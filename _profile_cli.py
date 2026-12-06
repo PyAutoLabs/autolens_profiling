@@ -56,9 +56,10 @@ class ProfileCLI:
     #: row keeps its canonical name (no ``_n<N>`` suffix) unlike ``--source-pixels``.
     standard_size: bool = False
     #: ``--point-solver``: the image-plane point solver of a point-source / cluster cell,
-    #: :data:`POINT_SOLVERS` (``triangle`` = ``al.PointSolver``, the default and every committed
-    #: canonical row; ``certified`` = ``al.CertifiedPointSolver``, model variant ``certified``).
-    point_solver: str = "triangle"
+    #: :data:`POINT_SOLVERS` (``triangle`` = ``al.PointSolver``; ``certified`` =
+    #: ``al.CertifiedPointSolver``). ``None`` (the flag not given) runs the cell's canonical
+    #: solver (``likelihood_breakdown/point_solvers.canonical``, ``catalogue/solver_changes.json``).
+    point_solver: str | None = None
 
     def parse_cell_args(self, cell_parser: argparse.ArgumentParser, *, argv=None):
         """Finish staged parsing, rejecting flags neither parser understands.
@@ -377,24 +378,29 @@ def _profile_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--point-solver",
         choices=POINT_SOLVERS,
-        default="triangle",
+        default=None,
         help=(
             "The image-plane point solver of the point-source and cluster image-plane cells: "
-            "``triangle`` (``al.PointSolver``, the default; every canonical row) or "
-            "``certified`` (``al.CertifiedPointSolver``, PyAutoLens#910: fp64 JAX, one lens "
-            "plane). A certified row is the cell's ``certified`` model variant: ``_certsolver`` "
-            "is appended to its name and it is placed under ``<host_class>/certified/``, so it "
-            "never replaces the triangle row. A cell the certified solver cannot run "
+            "``triangle`` (``al.PointSolver``) or ``certified`` (``al.CertifiedPointSolver``, "
+            "PyAutoLens#910: fp64 JAX, one lens plane). Not given: the cell's canonical solver "
+            "(catalogue/solver_changes.json; cluster/image_plane is certified since 2026-12-06, "
+            "point_source_image/image_plane is triangle), whose rows are the cell's default "
+            "model variant. The other solver's row is a labelled variant: ``_certsolver`` / "
+            "``_trisolver`` is appended and it is placed under ``<host_class>/certified/`` / "
+            "``<host_class>/triangle/``. A cell the certified solver cannot run "
             "(``--use-mixed-precision``, x64 off, more than one lens plane) refuses with the "
-            "reason. A cell without a point solver refuses it rather than write a row."
+            "reason. A cell without a point solver refuses ``certified`` rather than write a row."
         ),
     )
 
     return parser
 
 
-#: ``--point-solver`` choices; the first is the default (the committed canonical rows).
+#: ``--point-solver`` choices (each cell's default is its canonical solver).
 POINT_SOLVERS = ("triangle", "certified")
+#: The name token of a row run with a cell's non-canonical solver (its model variant is the
+#: solver name: ``build_migration_map.MODEL_VARIANT_TOKENS``).
+POINT_SOLVER_TOKENS = {"certified": "certsolver", "triangle": "trisolver"}
 
 
 #: Flags whose value ``--standard-size`` replaces (mesh family, size, over-sampling,
@@ -1258,7 +1264,7 @@ def resolve_output_paths(
     cell: str | None = None,
     hints: dict | None = None,
     place: bool = True,
-    solves_points: bool = False,
+    canonical_solver: str | None = None,
 ) -> tuple[Path, Path]:
     """Resolve (json_path, png_path) for the per-cell write.
 
@@ -1294,19 +1300,21 @@ def resolve_output_paths(
     - When ``cli.use_sparse_operator`` is set, ``_sparse`` is appended to the
       resolved basename so dense and sparse JSONs from the same config don't
       clobber each other.
-    - When ``cli.point_solver`` is ``certified``, ``_certsolver`` is appended: the row is the
-      cell's ``certified`` model variant (``build_migration_map.MODEL_VARIANT_TOKENS``) and
-      never replaces the triangle row (autolens_profiling#545). Only a cell that passes
-      ``solves_points=True`` (one that builds its solver through
-      ``likelihood_breakdown/point_solvers.py``) may write one; any other cell exits instead
-      of writing a row mislabelled as the certified variant.
+    - ``canonical_solver`` is the cell's canonical point solver (``point_solvers.canonical``),
+      passed only by a cell that builds its solver through ``likelihood_breakdown/
+      point_solvers.py``. A row run with the other solver gets its token
+      (:data:`POINT_SOLVER_TOKENS`: ``_certsolver`` / ``_trisolver``) and is that solver's model
+      variant (``build_migration_map.MODEL_VARIANT_TOKENS``), never replacing the canonical row
+      (autolens_profiling#545). A cell with no ``canonical_solver`` given ``--point-solver
+      certified`` exits instead of writing a row mislabelled as the certified variant.
     - When ``cli.source_pixels`` is set **and no ``--config-name`` was given**,
       ``_n<N>`` is appended, so an ad-hoc local run at a non-fiducial mesh can
       never overwrite the canonical single-config row. A sweep passes its own
       label (``--config-name hpc_a100_fp64_n3000``) and gets no extra suffix —
       the label already says the size.
     """
-    if getattr(cli, "point_solver", "triangle") == "certified" and not solves_points:
+    requested_solver = getattr(cli, "point_solver", None)
+    if requested_solver == "certified" and canonical_solver is None:
         raise SystemExit(
             "--point-solver certified: this cell has no image-plane point solver, so a row "
             "would be mislabelled as the certified variant; no row written "
@@ -1331,10 +1339,10 @@ def resolve_output_paths(
         basename = f"{basename}_n{int(cli.source_pixels)}"
     if cli.use_sparse_operator:
         basename = f"{basename}_sparse"
-    if getattr(cli, "point_solver", "triangle") == "certified":
-        # The certified point solver is the cell's ``certified`` model variant
-        # (build_migration_map.MODEL_VARIANT_TOKENS); the triangle default keeps its name.
-        basename = f"{basename}_certsolver"
+    if canonical_solver is not None and (requested_solver or canonical_solver) != canonical_solver:
+        # The non-canonical point solver's row is that solver's model variant
+        # (build_migration_map.MODEL_VARIANT_TOKENS); the canonical solver keeps the name.
+        basename = f"{basename}_{POINT_SOLVER_TOKENS[requested_solver]}"
     if cli.rect_mesh == "rtu":
         # Keep the two rectangular-mesh families' results disjoint; the
         # bilinear default keeps the unsuffixed (pre-split) filenames.

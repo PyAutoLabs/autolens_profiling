@@ -1462,6 +1462,15 @@ def build_lifecycle(root, generated, revision, dates=None):
     if undated:
         raise UndatedRows(undated)
     records, excluded = label_lifecycle(candidates, planned, refs)
+    for record in records:
+        # autolens_profiling#545: a dated note where a cell's canonical point solver changed.
+        record["limitations"].extend(
+            lc.solver_change_notes(
+                record["likelihood"]["dataset_type"],
+                record["likelihood"]["variant"],
+                record["model_variant"],
+            )
+        )
     stamped = lc.day_zero_cells(records)
     for record in records:
         if (

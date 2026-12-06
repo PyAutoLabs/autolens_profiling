@@ -81,6 +81,9 @@ from _profile_cli import (  # noqa: E402
 )
 
 _cli = parse_profile_cli()
+#: This cell's canonical point solver: triangle (it finds all four images; #545).
+POINT_CELL = "point_source_image/image_plane"
+_cli = point_solvers.resolve(_cli, POINT_CELL)
 
 matplotlib.use("Agg")
 import autofit as af  # noqa: E402
@@ -448,6 +451,7 @@ summary = {
         POINT_SOLVER,
         solver,
         {"grid_shape_native": [100, 100], "grid_pixel_scales": 0.2, **TRIANGLE_SETTINGS},
+        cell=POINT_CELL,
     ),
     "device": device_info_dict(),
     "resources": resources_dict("jax"),
@@ -518,7 +522,7 @@ dict_path, chart_path = resolve_output_paths(
     default_basename=f"image_plane_breakdown_{INSTRUMENT}_v{al_version}",
     cell="image_plane",
     hints=summary,
-    solves_points=True,
+    canonical_solver=point_solvers.canonical(POINT_CELL),
 )
 dict_path.write_text(json.dumps(summary, indent=2))
 

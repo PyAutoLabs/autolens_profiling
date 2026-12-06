@@ -132,6 +132,10 @@ from _profile_cli import (  # noqa: E402
 )
 
 _cli = parse_profile_cli()
+#: This cell's canonical point solver: certified since 2026-12-06 (the triangle solver finds
+#: 4 of point_0's 5 images; catalogue/solver_changes.json, #545).
+POINT_CELL = "cluster/image_plane"
+_cli = point_solvers.resolve(_cli, POINT_CELL)
 
 _script_dir = Path(__file__).resolve().parent
 _workspace_root = _profiling_root()
@@ -592,10 +596,13 @@ breakdown_summary = {
             f"{SOLVER_SETTINGS['shape_native'][0]}x{SOLVER_SETTINGS['shape_native'][1]} "
             f"@ {SOLVER_SETTINGS['pixel_scales']} arcsec"
         ),
-        "solver_pixel_scale_precision": SOLVER_SETTINGS["pixel_scale_precision"],
-        "solver": settings_record(SOLVER_SETTINGS),
+        "solver_pixel_scale_precision": (
+            SOLVER_SETTINGS["pixel_scale_precision"] if POINT_SOLVER == "triangle" else None
+        ),
+        # The settings of the solver that ran (#545: certified rows once carried the triangle's).
+        "solver": point_solvers.settings(POINT_SOLVER, solver, settings_record(SOLVER_SETTINGS)),
         "point_solver": point_solvers.record(
-            POINT_SOLVER, solver, settings_record(SOLVER_SETTINGS)
+            POINT_SOLVER, solver, settings_record(SOLVER_SETTINGS), cell=POINT_CELL
         ),
         "eager_warmed_before_timing": POINT_SOLVER == "certified",
         "standard_size": bool(_cli.standard_size),
@@ -642,7 +649,7 @@ dict_path, chart_path = resolve_output_paths(
     default_basename=f"image_plane_breakdown_v{al_version}",
     cell="image_plane",
     hints=breakdown_summary,
-    solves_points=True,
+    canonical_solver=point_solvers.canonical(POINT_CELL),
 )
 dict_path.write_text(json.dumps(breakdown_summary, indent=2))
 print(f"\n  Results dict saved to: {dict_path}")

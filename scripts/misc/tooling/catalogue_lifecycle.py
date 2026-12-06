@@ -246,6 +246,77 @@ def size_variant_note(entry: dict) -> str:
     )
 
 
+#: Dated changes of a cell's canonical image-plane point solver (autolens_profiling#545):
+#: ``{schema, version, changes}``, each ``{dataset_type, variant, date, from, to, reason,
+#: evidence, ruling}``. ``likelihood_breakdown/point_solvers.py`` reads the same file for each
+#: cell's ``--point-solver`` default.
+SOLVER_CHANGES = "catalogue/solver_changes.json"
+POINT_SOLVER_NAMES = ("triangle", "certified")
+
+
+def _solver_changes() -> list[dict]:
+    path = Path(__file__).resolve().parents[3] / SOLVER_CHANGES
+    if not path.is_file():
+        return []
+    doc = json.loads(path.read_text())
+    if doc.get("schema") != "solver-changes" or doc.get("version") != 1:
+        raise ValueError(f"Unsupported {SOLVER_CHANGES}")
+    for entry in doc["changes"]:
+        ok = (
+            entry.get("dataset_type") in DATASET_TYPES
+            and isinstance(entry.get("variant"), str)
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(entry.get("date"))) is not None
+            and entry.get("from") in POINT_SOLVER_NAMES
+            and entry.get("to") in POINT_SOLVER_NAMES
+            and entry["from"] != entry["to"]
+            and all(isinstance(entry.get(k), str) for k in ("reason", "evidence", "ruling"))
+        )
+        if not ok:
+            raise ValueError(f"{SOLVER_CHANGES}: invalid change {entry!r}")
+    return sorted(doc["changes"], key=lambda c: c["date"])
+
+
+SOLVER_CHANGE_ENTRIES = _solver_changes()
+
+
+def solver_change_awaits_release(dataset_type: str, variant: str, pin: str) -> bool:
+    """True while a cell's declared canonical-solver change is newer than the catalogue pin's
+    release (``YYYY.M.D.n``): its new canonical rows can only be measured on a library source
+    checkout until a release ships the solver, so the coverage matrix may read the cell
+    ``stale``. It lapses by itself once the catalogue pin moves past the change date."""
+    try:
+        year, month, day = (int(v) for v in str(pin).split(".")[:3])
+    except ValueError:
+        return False
+    pin_date = f"{year:04d}-{month:02d}-{day:02d}"
+    return any(
+        (c["dataset_type"], c["variant"]) == (dataset_type, variant) and c["date"] > pin_date
+        for c in SOLVER_CHANGE_ENTRIES
+    )
+
+
+def solver_change_notes(dataset_type: str, variant: str, model_variant: str) -> list[str]:
+    """Dated notes for a record of a cell whose canonical point solver changed: on the default
+    variant (the canonical solver's rows) and on the former canonical solver's variant."""
+    notes = []
+    for c in SOLVER_CHANGE_ENTRIES:
+        if (c["dataset_type"], c["variant"]) != (dataset_type, variant):
+            continue
+        if model_variant == "default":
+            notes.append(
+                f"point_solver_change: {c['date']} the canonical image-plane point solver changed "
+                f"from {c['from']} to {c['to']} ({c['ruling']}): {c['reason']}. Rows of the "
+                f"{c['from']} solver, the trend before that date, are model variant "
+                f"{c['from']} ({SOLVER_CHANGES}; {c['evidence']})"
+            )
+        elif model_variant == c["from"]:
+            notes.append(
+                f"point_solver_variant: the {c['from']} solver's rows, canonical for this cell "
+                f"until {c['date']} (replaced by {c['to']}: {c['reason']}; {SOLVER_CHANGES})"
+            )
+    return notes
+
+
 def mirrored(path: str) -> dict | None:
     """The cell facts of a repo-relative path in the mirrored tree, else None.
 
