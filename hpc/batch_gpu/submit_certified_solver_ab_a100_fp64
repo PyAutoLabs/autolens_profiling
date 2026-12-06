@@ -1,0 +1,168 @@
+#!/bin/bash -l
+#
+# Certified vs triangle point solver A/B (hpc_a100), autolens_profiling#545: the point-source and
+# cluster image-plane runtime and breakdown cells, each with --point-solver triangle and
+# --point-solver certified (al.CertifiedPointSolver, PyAutoLens#910); every leg in turn in one A100 job (one GPU job at a time).
+#
+# LIBRARY CODE. A private checkout of the five libraries ($PYAUTO_PRIVATE_BASE, required: the
+# PyAutoLens origin/main checkout for the `main` rows, the point-fit caching branch checkout
+# (PyAutoLens#911) for the `caching` rows) is prepended to PYTHONPATH over the shared venv
+# ($PYAUTO_HPC_BASE, third-party packages only). The job refuses to run if a library imports
+# from anywhere else, and after each leg checks that the row's library_revisions equal the
+# checkout's HEADs. The shared mirror is never pulled or used. AB_LIBSET (main | caching) names
+# the scratch tree: rows land under the gitignored output/certified_ab_$AB_LIBSET/ in the
+# mirrored layout (certified rows as the `certified` model variant), never over committed rows.
+#
+# Submit from hpc/batch_gpu/ (the -o/-e paths are relative), e.g.
+#   PYAUTO_PRIVATE_BASE=/mnt/ral/jnightin/profiling/PyAuto_cps_main AB_LIBSET=main sbatch --export=ALL <this>
+
+#SBATCH -J cps_ab_a100
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32gb
+#SBATCH --time=3:00:00
+#SBATCH -o output/output.%A.out
+#SBATCH -e error/error.%A.err
+
+export AP_ROOT="$(cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/../.." && pwd)"
+export PYAUTO_HPC_BASE="${PYAUTO_HPC_BASE:-/mnt/ral/jnightin/PyAuto}"
+: "${PYAUTO_PRIVATE_BASE:?set PYAUTO_PRIVATE_BASE to the private library checkout}"
+: "${AB_LIBSET:?set AB_LIBSET to main or caching}"
+echo "AP_ROOT=$AP_ROOT  PYAUTO_PRIVATE_BASE=$PYAUTO_PRIVATE_BASE  AB_LIBSET=$AB_LIBSET"
+source "$AP_ROOT/activate.sh"
+export PYTHONPATH=$PYAUTO_PRIVATE_BASE/PyAutoNerves:$PYAUTO_PRIVATE_BASE/PyAutoFit:$PYAUTO_PRIVATE_BASE/PyAutoArray:$PYAUTO_PRIVATE_BASE/PyAutoGalaxy:$PYAUTO_PRIVATE_BASE/PyAutoLens:$PYTHONPATH
+
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export NPROC=${SLURM_CPUS_PER_TASK:-8}
+export JAX_ENABLE_X64=True
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export XLA_FLAGS="--xla_disable_hlo_passes=constant_folding"
+# XLA:CPU deadlock workaround (autolens_profiling#473, D12), on every JAX_PLATFORMS=cpu leg.
+XLA_FLAGS_BASE="$XLA_FLAGS"
+XLA_CPU_WORKAROUND_FLAG="--xla_cpu_multi_thread_eigen=false"
+unset PYAUTO_SMALL_DATASETS
+export MPLBACKEND=Agg
+export NUMBA_CACHE_DIR="$AP_ROOT/output/numba_cache/cps_${SLURM_JOB_ID:-local}_${SLURM_ARRAY_TASK_ID:-0}"
+mkdir -p "$NUMBA_CACHE_DIR" "$MPLCONFIGDIR" "$AP_ROOT/output/cps_logs"
+
+echo "=========================================="
+date
+hostname
+lscpu | grep 'Model name' || true
+echo "partition: ${SLURM_JOB_PARTITION:-unset}  nodelist: ${SLURM_JOB_NODELIST:-unset}  cpus: ${SLURM_CPUS_PER_TASK:-unset}"
+echo "loadavg:   $(cat /proc/loadavg)"
+for r in PyAutoNerves PyAutoFit PyAutoArray PyAutoGalaxy PyAutoLens; do
+    printf '%-14s %s\n' "$r" "$(git -C $PYAUTO_PRIVATE_BASE/$r rev-parse HEAD 2>&1)"
+done
+echo "AP_ROOT rev: $(git -C $AP_ROOT rev-parse HEAD 2>&1)"
+
+cd "$AP_ROOT"
+python3 - <<'EOF_PY' || exit 3
+import os
+import autoarray, autofit, autogalaxy, autolens, autonerves
+base = os.path.realpath(os.environ["PYAUTO_PRIVATE_BASE"])
+for m in (autonerves, autofit, autoarray, autogalaxy, autolens):
+    print(f"{m.__name__:<11} {m.__file__}")
+    if not os.path.realpath(m.__file__).startswith(base + os.sep):
+        raise SystemExit(f"REFUSING: {m.__name__} imported from {m.__file__}, not {base}")
+if not hasattr(autolens, "CertifiedPointSolver"):
+    raise SystemExit("REFUSING: this PyAutoLens has no CertifiedPointSolver (PyAutoLens#910)")
+print("import origin: OK")
+EOF_PY
+
+check_revisions() {
+python3 - "$1" <<'EOF_PY'
+import json, os, subprocess, sys
+path = sys.argv[1]
+revs = json.load(open(path))["device"]["provenance"]["library_revisions"]
+base = os.environ["PYAUTO_PRIVATE_BASE"]
+for repo in ("PyAutoNerves", "PyAutoFit", "PyAutoArray", "PyAutoGalaxy", "PyAutoLens"):
+    head = subprocess.check_output(["git", "-C", f"{base}/{repo}", "rev-parse", "HEAD"], text=True).strip()
+    if revs.get(repo) != head:
+        raise SystemExit(f"MISMATCH {path}: {repo} row {revs.get(repo)} != private checkout {head}")
+print("revisions OK", path)
+EOF_PY
+}
+
+STATUS=0
+run_leg() {
+    local I=$1
+    local LOG="$AP_ROOT/output/cps_logs/cps_ab_a100_${AB_LIBSET}_${SLURM_JOB_ID:-local}_${I}.log"
+    export JAX_PLATFORMS=cuda,cpu
+    if [ "$JAX_PLATFORMS" = cpu ]; then
+        export XLA_FLAGS="$XLA_FLAGS_BASE $XLA_CPU_WORKAROUND_FLAG"
+    else
+        export XLA_FLAGS="$XLA_FLAGS_BASE"
+    fi
+    export JAX_COMPILATION_CACHE_DIR="$AP_ROOT/output/jax_cache/cps_${SLURM_JOB_ID:-local}_${I}"
+    rm -rf "$JAX_COMPILATION_CACHE_DIR" && mkdir -p "$JAX_COMPILATION_CACHE_DIR"
+    echo "------------------------------------------"
+    echo "LEG $I: ${CELLNAMES[$I]}"
+    echo "  scripts/${CELLS[$I]}.py ${FLAGS[$I]} -> $RESULTS_ROOT/${OUTS[$I]}"
+    local T0=$(date +%s)
+    printf 'START\t%s\t%s\t%s\t%s\t%s\n' "${SLURM_JOB_ID:-local}" "$AB_LIBSET" "$I" "$T0" "${CELLNAMES[$I]}" >> "$AP_ROOT/output/cps_logs/walls.tsv"
+    python3 -u scripts/${CELLS[$I]}.py ${FLAGS[$I]} --output-path "$RESULTS_ROOT/${OUTS[$I]}" > "$LOG" 2>&1 \
+        || { echo "LEG $I FAILED (rc $?), see $LOG"; tail -20 "$LOG"; STATUS=4; }
+    local WALL=$(( $(date +%s) - T0 ))
+    printf 'WALL\t%s\t%s\t%s\t%s\t%s\n' "${SLURM_JOB_ID:-local}" "$AB_LIBSET" "$I" "$WALL" "${CELLNAMES[$I]}" | tee -a "$AP_ROOT/output/cps_logs/walls.tsv"
+    if [ -f "$RESULTS_ROOT/${OUTS[$I]}" ]; then
+        check_revisions "$RESULTS_ROOT/${OUTS[$I]}" || STATUS=4
+    else
+        echo "LEG $I: no row at $RESULTS_ROOT/${OUTS[$I]}"; STATUS=4
+    fi
+}
+
+CELLNAMES=(
+    "point_source_image/image_plane/likelihood_runtime --point-solver triangle @hpc_a100"
+    "point_source_image/image_plane/likelihood_runtime --point-solver certified @hpc_a100"
+    "point_source_image/image_plane/likelihood_breakdown --point-solver triangle @hpc_a100"
+    "point_source_image/image_plane/likelihood_breakdown --point-solver certified @hpc_a100"
+    "cluster/image_plane/likelihood_runtime --point-solver triangle @hpc_a100"
+    "cluster/image_plane/likelihood_runtime --point-solver certified @hpc_a100"
+    "cluster/image_plane/likelihood_breakdown --point-solver triangle @hpc_a100"
+    "cluster/image_plane/likelihood_breakdown --point-solver certified @hpc_a100"
+)
+CELLS=(
+    point_source_image/image_plane/likelihood_runtime
+    point_source_image/image_plane/likelihood_runtime
+    point_source_image/image_plane/likelihood_breakdown
+    point_source_image/image_plane/likelihood_breakdown
+    cluster/image_plane/likelihood_runtime
+    cluster/image_plane/likelihood_runtime
+    cluster/image_plane/likelihood_breakdown
+    cluster/image_plane/likelihood_breakdown
+)
+FLAGS=(
+    "--point-solver triangle --config-name hpc_a100_fp64"
+    "--point-solver certified --config-name hpc_a100_fp64"
+    "--point-solver triangle --config-name hpc_a100_fp64"
+    "--point-solver certified --config-name hpc_a100_fp64"
+    "--standard-size --point-solver triangle --config-name hpc_a100_fp64"
+    "--standard-size --point-solver certified --config-name hpc_a100_fp64"
+    "--standard-size --point-solver triangle --config-name hpc_a100_fp64"
+    "--standard-size --point-solver certified --config-name hpc_a100_fp64"
+)
+OUTS=(
+    results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json
+    results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/runtime.json
+    results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json
+    results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/breakdown.json
+    results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json
+    results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/runtime.json
+    results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json
+    results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/breakdown.json
+)
+RESULTS_ROOT="$AP_ROOT/output/certified_ab_$AB_LIBSET"
+
+nvidia-smi || true
+for I in "${!CELLS[@]}"; do
+    run_leg $I
+done
+
+echo "=========================================="
+echo "exit status: $STATUS (0 ok, 4 a leg failed or its revisions/row check failed)"
+echo "loadavg: $(cat /proc/loadavg)"
+date
+exit $STATUS

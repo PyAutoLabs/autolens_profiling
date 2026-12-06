@@ -55,6 +55,10 @@ class ProfileCLI:
     #: (:data:`STANDARD_SOURCE_PIXELS`, :func:`requested_source_pixels`). A canonical cell, so the
     #: row keeps its canonical name (no ``_n<N>`` suffix) unlike ``--source-pixels``.
     standard_size: bool = False
+    #: ``--point-solver``: the image-plane point solver of a point-source / cluster cell,
+    #: :data:`POINT_SOLVERS` (``triangle`` = ``al.PointSolver``, the default and every committed
+    #: canonical row; ``certified`` = ``al.CertifiedPointSolver``, model variant ``certified``).
+    point_solver: str = "triangle"
 
     def parse_cell_args(self, cell_parser: argparse.ArgumentParser, *, argv=None):
         """Finish staged parsing, rejecting flags neither parser understands.
@@ -370,7 +374,27 @@ def _profile_parser() -> argparse.ArgumentParser:
         ),
     )
 
+    parser.add_argument(
+        "--point-solver",
+        choices=POINT_SOLVERS,
+        default="triangle",
+        help=(
+            "The image-plane point solver of the point-source and cluster image-plane cells: "
+            "``triangle`` (``al.PointSolver``, the default; every canonical row) or "
+            "``certified`` (``al.CertifiedPointSolver``, PyAutoLens#910: fp64 JAX, one lens "
+            "plane). A certified row is the cell's ``certified`` model variant: ``_certsolver`` "
+            "is appended to its name and it is placed under ``<host_class>/certified/``, so it "
+            "never replaces the triangle row. A cell the certified solver cannot run "
+            "(``--use-mixed-precision``, x64 off, more than one lens plane) refuses with the "
+            "reason. Cells without a point solver ignore it."
+        ),
+    )
+
     return parser
+
+
+#: ``--point-solver`` choices; the first is the default (the committed canonical rows).
+POINT_SOLVERS = ("triangle", "certified")
 
 
 #: Flags whose value ``--standard-size`` replaces (mesh family, size, over-sampling,
@@ -440,6 +464,7 @@ def parse_profile_cli(default_config_name: str | None = None, *, argv=None) -> P
         output_path=Path(args.output_path).resolve() if args.output_path else None,
         fit_png=bool(args.fit_png),
         standard_size=bool(args.standard_size),
+        point_solver=args.point_solver,
     )
 
 
@@ -1268,6 +1293,9 @@ def resolve_output_paths(
     - When ``cli.use_sparse_operator`` is set, ``_sparse`` is appended to the
       resolved basename so dense and sparse JSONs from the same config don't
       clobber each other.
+    - When ``cli.point_solver`` is ``certified``, ``_certsolver`` is appended: the row is the
+      cell's ``certified`` model variant (``build_migration_map.MODEL_VARIANT_TOKENS``) and
+      never replaces the triangle row (autolens_profiling#545).
     - When ``cli.source_pixels`` is set **and no ``--config-name`` was given**,
       ``_n<N>`` is appended, so an ad-hoc local run at a non-fiducial mesh can
       never overwrite the canonical single-config row. A sweep passes its own
@@ -1293,6 +1321,10 @@ def resolve_output_paths(
         basename = f"{basename}_n{int(cli.source_pixels)}"
     if cli.use_sparse_operator:
         basename = f"{basename}_sparse"
+    if getattr(cli, "point_solver", "triangle") == "certified":
+        # The certified point solver is the cell's ``certified`` model variant
+        # (build_migration_map.MODEL_VARIANT_TOKENS); the triangle default keeps its name.
+        basename = f"{basename}_certsolver"
     if cli.rect_mesh == "rtu":
         # Keep the two rectangular-mesh families' results disjoint; the
         # bilinear default keeps the unsuffixed (pre-split) filenames.

@@ -35,6 +35,17 @@ Three-tier numerical assertions
    the underlying solver / chi-squared stack.  This depends on the seeded
    simulator (``noise_seed=1`` in ``simulators/point_source.py``) staying
    bit-stable.
+
+Point solver (``--point-solver``, autolens_profiling#545)
+---------------------------------------------------------
+
+``triangle`` (default) times ``al.PointSolver`` as above. ``certified`` times
+``al.CertifiedPointSolver`` (PyAutoLens#910) on the same field (the triangle grid's
+extent) in every block, and writes the cell's ``certified`` model-variant row. Its
+eager reference runs a jitted JAX solve, so it is warmed once before the eager
+timing. The triangle regression constant is not applied to a certified row (its
+parity witness against the eager certified fit stands). It refuses under
+``--use-mixed-precision`` or with x64 off (``likelihood_breakdown/point_solvers.py``).
 """
 
 import sys as _sys
@@ -78,6 +89,7 @@ if _smoke_os.environ.get("AUTOLENS_PROFILING_SMOKE") == "1":
 # Sweep-driver CLI args (--config-name / --output-dir / --use-mixed-precision).
 # Tolerates extra/unknown args via parse_known_args inside the helper.
 sys.path.insert(0, str(_profiling_root()))
+from likelihood_breakdown import point_solvers  # noqa: E402
 from likelihood_breakdown.timing import headline_steady_median  # noqa: E402
 from simulators.point_source import INSTRUMENTS  # noqa: E402
 from vram import (  # noqa: E402
@@ -197,15 +209,24 @@ with timer.section("dataset_load"):
 n_observed_positions = dataset.positions.shape[0]
 positions_noise_sigma = float(dataset.positions_noise_map[0])
 
-print("\n--- Point solver ---")
+point_solver_kind = point_solvers.solver_kind(_cli)
+print(f"\n--- Point solver ({point_solvers.SOLVER_CLASSES[point_solver_kind]}) ---")
+point_solvers.refuse_if_needed(_cli)
 
+TRIANGLE_SETTINGS = {"pixel_scale_precision": 0.001, "magnification_threshold": 0.1}
 with timer.section("solver_build"):
     grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
-    solver = al.PointSolver.for_grid(
-        grid=grid,
-        pixel_scale_precision=0.001,
-        magnification_threshold=0.1,
+    solver = point_solvers.build(
+        point_solver_kind,
+        grid,
+        triangle_kwargs=TRIANGLE_SETTINGS,
+        magnification_threshold=TRIANGLE_SETTINGS["magnification_threshold"],
     )
+point_solver_record = point_solvers.record(
+    point_solver_kind,
+    solver,
+    {"grid_shape_native": [100, 100], "grid_pixel_scales": 0.2, **TRIANGLE_SETTINGS},
+)
 
 print("\n--- Model construction ---")
 
@@ -249,6 +270,11 @@ with timer.section("register_pytrees"):
     _register_model_pytrees(model)
 
 params_tree = jax.tree_util.tree_map(jnp.asarray, instance)
+point_solvers.refuse_if_needed(
+    _cli,
+    solver if point_solvers.is_certified(_cli) else None,
+    al.Tracer(galaxies=list(instance.galaxies)),
+)
 
 
 # ---------------------------------------------------------------------------
@@ -263,6 +289,11 @@ analysis_eager = al.AnalysisPoint(
     fit_positions_cls=al.FitPositionsImagePairAll,
     use_jax=False,
 )
+
+if point_solvers.is_certified(_cli):
+    # The certified eager path runs a jitted JAX solve: compile it outside the timed blocks.
+    with timer.section("certified_eager_warmup"):
+        analysis_eager.log_likelihood_function(instance=instance)
 
 with timer.section("fit_eager"):
     fit_eager = analysis_eager.fit_from(instance=instance)
@@ -460,6 +491,7 @@ likelihood_summary = {
     "resources": resources_dict("jax"),
     "dataset": instrument,
     "fit_positions_cls": "FitPositionsImagePairAll",
+    "point_solver": point_solver_record,
     "configuration": {
         "observed_image_positions": int(n_observed_positions),
         "positions_noise_sigma": positions_noise_sigma,
@@ -517,7 +549,8 @@ ax.set_yticklabels(labels, fontsize=10)
 ax.invert_yaxis()
 ax.set_xlabel("Time per call (s)", fontsize=11)
 fig.suptitle(
-    "Point-Source Likelihood — Image-Plane Chi-Squared",
+    "Point-Source Likelihood — Image-Plane Chi-Squared"
+    + (" (CertifiedPointSolver)" if point_solvers.is_certified(_cli) else ""),
     fontsize=12,
     fontweight="bold",
 )
@@ -553,17 +586,21 @@ _pinned_drift: list = []
 _pinned_expected = None
 
 EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE = 7.196577317761017
-_pinned_expected = EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE
+# The constant is the triangle solver's; a certified row is witnessed by parity.json alone.
+_pinned_expected = None if point_solvers.is_certified(_cli) else EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE
 
-_rec = check_pinned(log_likelihood_ref, _pinned_expected, label="eager", rtol=1e-4)
-if _rec is not None:
-    _pinned_drift.append(_rec)
-_rec = check_pinned(float(full_result), _pinned_expected, label="JIT", rtol=1e-4)
-if _rec is not None:
-    _pinned_drift.append(_rec)
-_rec = check_pinned(np.array(result_vmap), _pinned_expected, label="vmap", rtol=1e-4)
-if _rec is not None:
-    _pinned_drift.append(_rec)
+for _label, _got in (
+    ("eager", log_likelihood_ref),
+    ("JIT", float(full_result)),
+    ("vmap", np.array(result_vmap)),
+):
+    _rec = (
+        check_pinned(_got, _pinned_expected, label=_label, rtol=1e-4)
+        if _pinned_expected is not None
+        else None
+    )
+    if _rec is not None:
+        _pinned_drift.append(_rec)
 
 timer.summary()
 
@@ -588,7 +625,8 @@ write_parity_json(
     use_mixed_precision=_cli.use_mixed_precision,
     reference_source=(
         "eager NumPy AnalysisPoint(use_jax=False).fit_from(instance).figure_of_merit in the same "
-        f"process: {instrument}, FitPositionsImagePairAll (image-plane chi-squared), same dataset, PointSolver, "
+        f"process: {instrument}, FitPositionsImagePairAll (image-plane chi-squared), same dataset, "
+        f"{point_solvers.SOLVER_CLASSES[point_solver_kind]}, "
         "model and instance"
     ),
     autolens_version=al_version,
