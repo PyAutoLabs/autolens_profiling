@@ -25,6 +25,14 @@ The primary path uses ``PointSolved`` and
 ``FitPositionsImagePairAllSolved``. A separately labelled free-centre
 ``PointFlux`` / ``FitPositionsImagePairAll`` full-likelihood control confirms
 that the instrument does not silently conflate the two likelihood variants.
+
+``--point-solver certified`` (autolens_profiling#545) decomposes the same likelihood with
+``al.CertifiedPointSolver`` (PyAutoLens#910) on the same field: the solved source centre,
+the whole certified solve (lattice search + Newton finish, one prefix: its internal stages
+are not triangle steps) and the pairing residual, beside the same fused controls. The row
+is the cell's ``certified`` model variant; the triangle step metadata and the
+magnification-filter prefix are triangle-only and left out. It refuses under
+``--use-mixed-precision`` or with x64 off.
 """
 
 import os
@@ -58,6 +66,7 @@ if os.environ.get("AUTOLENS_PROFILING_SMOKE") == "1":
     print(f"[smoke] {__file__}: imports + module setup OK; exiting.")
     sys.exit(0)
 
+from likelihood_breakdown import point_solvers  # noqa: E402
 from likelihood_breakdown.provenance import source_revisions, thread_environment  # noqa: E402
 from likelihood_breakdown.timing import Timer, block, jit_profile  # noqa: E402
 
@@ -126,11 +135,16 @@ auto_simulate_if_missing(
 )
 dataset = al.from_json(file_path=dataset_path / "point_dataset_positions_only.json")
 
+POINT_SOLVER = point_solvers.solver_kind(_cli)
+CERTIFIED = POINT_SOLVER == "certified"
+point_solvers.refuse_if_needed(_cli)
+TRIANGLE_SETTINGS = {"pixel_scale_precision": 0.001, "magnification_threshold": 0.1}
 grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
-solver = al.PointSolver.for_grid(
-    grid=grid,
-    pixel_scale_precision=0.001,
-    magnification_threshold=0.1,
+solver = point_solvers.build(
+    POINT_SOLVER,
+    grid,
+    triangle_kwargs=TRIANGLE_SETTINGS,
+    magnification_threshold=TRIANGLE_SETTINGS["magnification_threshold"],
 )
 
 model_solved = _model(solved=True)
@@ -145,6 +159,9 @@ register_model_pytrees(model_solved)
 register_model_pytrees(model_plain)
 params_solved = jax.tree_util.tree_map(jnp.asarray, instance_solved)
 params_plain = jax.tree_util.tree_map(jnp.asarray, instance_plain)
+point_solvers.refuse_if_needed(
+    _cli, solver if CERTIFIED else None, al.Tracer(galaxies=list(instance_solved.galaxies))
+)
 
 analysis_solved = al.AnalysisPoint(
     dataset=dataset,
@@ -234,6 +251,18 @@ def _prefix_function(step_number: int, stage: str):
     return prefix
 
 
+def certified_solve_prefix(params):
+    """The solved centre plus the whole certified solve (search + Newton finish)."""
+    fit = analysis_solved.fit_from(instance=params).positions
+    positions = solver.solve(
+        tracer=fit.tracer,
+        source_plane_coordinate=fit.source_plane_coordinate,
+        xp=jnp,
+        plane_redshift=fit.plane_redshift,
+    )
+    return jnp.asarray(positions.array)
+
+
 def magnification_filter_prefix(params):
     fit = analysis_solved.fit_from(instance=params).positions
     kept_triangles = solver.solve_triangles(
@@ -251,6 +280,10 @@ def magnification_filter_prefix(params):
 
 
 print("\n--- Eager controls ---")
+if CERTIFIED:
+    # The certified eager path runs a jitted JAX solve: compile it before the eager controls.
+    analysis_solved_eager.log_likelihood_function(instance=instance_solved)
+    analysis_plain_eager.log_likelihood_function(instance=instance_plain)
 solved_eager = float(analysis_solved_eager.log_likelihood_function(instance=instance_solved))
 plain_eager = float(analysis_plain_eager.log_likelihood_function(instance=instance_plain))
 print(f"  solved likelihood: {solved_eager:.12f}")
@@ -288,7 +321,7 @@ _, source_centre = jit_profile(
 )
 prefix_order.append(("Solved source centre", jit_records["source_centre"]["steady_per_call_s"]))
 
-for step_number in range(solver.n_steps):
+for step_number in range(0 if CERTIFIED else solver.n_steps):
     for stage in PREFIX_STAGES:
         label = f"step_{step_number:02d}_{stage}"
         _, _ = jit_profile(
@@ -306,20 +339,36 @@ for step_number in range(solver.n_steps):
             )
         )
 
-_, filtered_means = jit_profile(
-    magnification_filter_prefix,
-    "magnification_filter",
-    params_solved,
-    n_repeats=N_REPEATS,
-    timer=timer,
-    jit_records=jit_records,
-)
-prefix_order.append(
-    (
-        "Magnification filter",
-        jit_records["magnification_filter"]["steady_per_call_s"],
+if CERTIFIED:
+    _, filtered_means = jit_profile(
+        certified_solve_prefix,
+        "certified_solve",
+        params_solved,
+        n_repeats=N_REPEATS,
+        timer=timer,
+        jit_records=jit_records,
     )
-)
+    prefix_order.append(
+        (
+            "Certified solve (lattice search + Newton finish)",
+            jit_records["certified_solve"]["steady_per_call_s"],
+        )
+    )
+else:
+    _, filtered_means = jit_profile(
+        magnification_filter_prefix,
+        "magnification_filter",
+        params_solved,
+        n_repeats=N_REPEATS,
+        timer=timer,
+        jit_records=jit_records,
+    )
+    prefix_order.append(
+        (
+            "Magnification filter",
+            jit_records["magnification_filter"]["steady_per_call_s"],
+        )
+    )
 
 steps: dict[str, float] = {}
 previous_prefix = 0.0
@@ -338,21 +387,33 @@ batched_params = jax.tree_util.tree_map(
 vmap_result = block(jax.jit(jax.vmap(full_solved))(batched_params))
 np.testing.assert_allclose(np.asarray(vmap_result), float(solved_result), rtol=1.0e-4)
 
-gradient = block(jax.grad(full_solved)(params_solved))
-gradient_leaves = [np.asarray(leaf) for leaf in jax.tree_util.tree_leaves(gradient)]
-gradient_finite = all(np.isfinite(leaf).all() for leaf in gradient_leaves)
-if not gradient_finite:
+gradient_error = None
+try:
+    gradient = block(jax.grad(full_solved)(params_solved))
+    gradient_leaves = [np.asarray(leaf) for leaf in jax.tree_util.tree_leaves(gradient)]
+    gradient_finite = all(np.isfinite(leaf).all() for leaf in gradient_leaves)
+    gradient_l2 = float(np.sqrt(sum(float(np.vdot(leaf, leaf)) for leaf in gradient_leaves)))
+except Exception as exc:  # noqa: BLE001 — a certified gradient failure is recorded, not fatal
+    if not CERTIFIED:
+        raise
+    gradient_finite, gradient_l2 = False, None
+    gradient_error = f"{type(exc).__name__}: {str(exc).splitlines()[0][:300]}"
+    print(f"  certified gradient: {gradient_error}")
+if not gradient_finite and not CERTIFIED:
     raise AssertionError("solved point-source gradient contains non-finite values")
-gradient_l2 = float(np.sqrt(sum(float(np.vdot(leaf, leaf)) for leaf in gradient_leaves)))
 
 fit_eager = analysis_solved_eager.fit_from(instance=instance_solved).positions
 shape_eager = Point(*fit_eager.source_plane_coordinate)
 step_metadata = []
-for step in solver.steps(
-    tracer=fit_eager.tracer,
-    shape=shape_eager,
-    xp=np,
-    plane_redshift=fit_eager.plane_redshift,
+for step in (
+    ()
+    if CERTIFIED
+    else solver.steps(
+        tracer=fit_eager.tracer,
+        shape=shape_eager,
+        xp=np,
+        plane_redshift=fit_eager.plane_redshift,
+    )
 ):
     step_metadata.append(
         {
@@ -383,13 +444,19 @@ summary = {
     "source_revisions": source_revisions(_ROOT),
     "instrument": INSTRUMENT,
     "config_name": config_name,
+    "point_solver": point_solvers.record(
+        POINT_SOLVER,
+        solver,
+        {"grid_shape_native": [100, 100], "grid_pixel_scales": 0.2, **TRIANGLE_SETTINGS},
+    ),
     "device": device_info_dict(),
     "resources": resources_dict("jax"),
     "thread_environment": thread_environment(),
     "precision": {
         "jax_enable_x64": bool(jax.config.jax_enable_x64),
         "mixed_precision_requested": bool(_cli.use_mixed_precision),
-        "note": "PointSolver has no Settings mixed-precision switch; device task validates precision-specific execution.",
+        "note": "PointSolver has no Settings mixed-precision switch; device task validates precision-specific execution."
+        + (" CertifiedPointSolver refuses mixed precision (fp64 contract)." if CERTIFIED else ""),
     },
     "configuration": {
         "likelihood": "image_plane_solved (FitPositionsImagePairAllSolved)",
@@ -403,9 +470,9 @@ summary = {
         "solver_grid_pixel_scale": 0.2,
         "solver_pixel_scale_precision": 0.001,
         "magnification_threshold": 0.1,
-        "neighbor_degree": int(solver.neighbor_degree),
-        "max_containing_size": MAX_CONTAINING_SIZE,
-        "n_steps": int(solver.n_steps),
+        "neighbor_degree": None if CERTIFIED else int(solver.neighbor_degree),
+        "max_containing_size": None if CERTIFIED else MAX_CONTAINING_SIZE,
+        "n_steps": None if CERTIFIED else int(solver.n_steps),
         "n_repeats": N_REPEATS,
     },
     "steps": steps,
@@ -425,11 +492,17 @@ summary = {
         "vmap_values": np.asarray(vmap_result).tolist(),
         "gradient_all_finite": gradient_finite,
         "gradient_l2": gradient_l2,
+        "gradient_error": gradient_error,
         "filtered_finite_positions": filtered_finite,
     },
     "step_metadata": step_metadata,
     "methodology": {
-        "prefix_rows": "successive differences of cumulative JIT prefixes",
+        "prefix_rows": "successive differences of cumulative JIT prefixes"
+        + (
+            "; certified: one prefix for the whole certified solve (its stages are not triangle steps)"
+            if CERTIFIED
+            else ""
+        ),
         "negative_rows": "retained; XLA fusion and timing noise can move work across boundaries",
         "authoritative_runtime": "fused_full_solved_s",
         "ray_trace_prefix": (
@@ -445,6 +518,7 @@ dict_path, chart_path = resolve_output_paths(
     default_basename=f"image_plane_breakdown_{INSTRUMENT}_v{al_version}",
     cell="image_plane",
     hints=summary,
+    solves_points=True,
 )
 dict_path.write_text(json.dumps(summary, indent=2))
 
@@ -472,7 +546,9 @@ difference_ax.axvline(0.0, color="black", linewidth=0.8)
 difference_ax.set_xlabel("Successive-difference steady-state time [s]")
 difference_ax.set_title("Signed differences (fusion/noise retained)")
 fig.suptitle(
-    f"Point-source image-plane solved breakdown ({config_name}); "
+    f"Point-source image-plane solved breakdown ({config_name}"
+    + (", CertifiedPointSolver" if CERTIFIED else "")
+    + "); "
     f"fused={full_solved_time * 1000:.3f} ms"
 )
 fig.savefig(chart_path, dpi=150)
@@ -503,7 +579,7 @@ write_parity_json(
     reference_source=(
         "eager NumPy AnalysisPoint(use_jax=False).log_likelihood_function(instance) in the same "
         f"process: {INSTRUMENT}, PointSolved / FitPositionsImagePairAllSolved (image-plane chi-squared, the solved lane), "
-        "same dataset, model and instance"
+        f"same dataset, model, instance and {point_solvers.SOLVER_CLASSES[POINT_SOLVER]}"
     ),
     autolens_version=al_version,
     quantity="log_likelihood_function of the solved lane (fused JIT vs eager NumPy reference)",

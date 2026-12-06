@@ -18,7 +18,11 @@ Discovery links are not exact setup/version applicability or evidence that a mod
 |---|---|---|
 | [02cbe9236fb3e9da1f69](1495cb0d5cf858a35cc5.md) | results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/history/2026.10.25.1_2026-10-28/breakdown.json | 203 |
 | [03d51da82c799265f53b](aa02ac8412564f599bb7.md) | results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/experiments/p4/breakdown.json | 202 |
+| [0a489a58602a3135499c](aaa937a18a8b7e7ed0ad.md) | results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/runtime.json | 4 |
+| [0f83cdfa71c76115e17b](ca06e57546434da600e6.md) | results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/breakdown.json | 19 |
 | [226802f544ab50a06e18](9833863224dc3e0e5b3b.md) | results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/experiments/plain_runtime/history/2026.10.25.1_2026-10-28/runtime.json | 4 |
+| [321dad07df520c50c3d7](984c3a0a5966285f8ab8.md) | results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/runtime.json | 4 |
+| [44f3d8327f6085c3dd74](8a1c19b3567cf074228b.md) | results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/breakdown.json | 20 |
 | [45d7b49468014f26b6cb](37963e037c35b4fb9d51.md) | results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json | 206 |
 | [4bfe62034187c5ef6760](a4836126b721a30d0990.md) | results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json | 4 |
 | [5a3f92a675f974adb137](76a35152917a437c1393.md) | results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/experiments/plain_runtime/history/2026.10.25.1_2026-10-28/runtime.json | 4 |

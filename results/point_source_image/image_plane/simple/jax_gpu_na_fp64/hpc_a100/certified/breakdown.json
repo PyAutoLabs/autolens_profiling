@@ -1,0 +1,200 @@
+{
+  "autolens_version": "2026.8.17.1",
+  "package_versions": {
+    "jax": "0.12.0.1",
+    "jaxlib": "0.12.0.1"
+  },
+  "source_revisions": {
+    "autolens_profiling": "771398f684b3e4c2e903dfe0a84d29205d9aa643",
+    "PyAutoNerves": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
+    "PyAutoFit": "1ceb8d352dcf80d701f038eabf3fa74a7c24b9e6",
+    "PyAutoArray": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
+    "PyAutoGalaxy": "51a700fd982f41c532ee6b5c3749b2c7dc29ad53",
+    "PyAutoLens": "0e405271584366c859505ca12e098e9534d9e45f"
+  },
+  "instrument": "simple",
+  "config_name": "hpc_a100_fp64",
+  "point_solver": {
+    "kind": "certified",
+    "class": "CertifiedPointSolver",
+    "pyautolens_revision": "0e405271584366c859505ca12e098e9534d9e45f",
+    "issue": "PyAutoLabs/autolens_profiling#545",
+    "settings": {
+      "field_box": {
+        "y_min": -10.0,
+        "y_max": 10.0,
+        "x_min": -10.0,
+        "x_max": 10.0
+      },
+      "field_box_source": "CertifiedPointSolver.for_grid on the triangle solver's grid",
+      "scale": null,
+      "start_scale": 0.4,
+      "stop_scale": 0.01,
+      "magnification_threshold": 0.1,
+      "slot_rule": "R7",
+      "repair": true,
+      "defaults": "library defaults except the field box and magnification_threshold"
+    }
+  },
+  "device": {
+    "backend": "gpu",
+    "device": "cuda:0",
+    "hostname": "euclid-ral-gpu-1",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 124,
+    "jax_compilation_cache_dir": "/mnt/ral/jnightin/profiling/autolens_profiling_wt/certified-solver-profiling/output/jax_cache/cps_421018_3",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-06T13:57:33Z",
+      "host": "euclid-ral-gpu-1",
+      "slurm": {
+        "job_id": "421018",
+        "array_job_id": null,
+        "array_task_id": null
+      },
+      "loadavg_at_import": [
+        7.29,
+        6.49,
+        4.57
+      ],
+      "loadavg_at_write": [
+        7.52,
+        6.86,
+        4.92
+      ],
+      "profiling_revision": "771398f684b3e4c2e903dfe0a84d29205d9aa643",
+      "library_revisions": {
+        "autolens_profiling": "771398f684b3e4c2e903dfe0a84d29205d9aa643",
+        "PyAutoNerves": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
+        "PyAutoFit": "1ceb8d352dcf80d701f038eabf3fa74a7c24b9e6",
+        "PyAutoArray": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
+        "PyAutoGalaxy": "51a700fd982f41c532ee6b5c3749b2c7dc29ad53",
+        "PyAutoLens": "0e405271584366c859505ca12e098e9534d9e45f"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.0.1",
+        "jaxlib": "0.12.0.1",
+        "numpy": "2.5.4",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.5.1"
+      }
+    },
+    "nvidia_smi": "NVIDIA A100 80GB PCIe, 499 MiB, 81920 MiB"
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "jax",
+    "device": "gpu",
+    "cpus_per_eval": 8,
+    "cpus_per_eval_basis": "jax gpu: one device; cpus_per_eval = NPROC host threads",
+    "devices_per_eval": 1,
+    "peak_rss_gb": 1.9589,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "thread_environment": {
+    "NPROC": "8",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "precision": {
+    "jax_enable_x64": true,
+    "mixed_precision_requested": false,
+    "note": "PointSolver has no Settings mixed-precision switch; device task validates precision-specific execution. CertifiedPointSolver refuses mixed precision (fp64 contract)."
+  },
+  "configuration": {
+    "likelihood": "image_plane_solved (FitPositionsImagePairAllSolved)",
+    "plain_control": "image_plane (FitPositionsImagePairAll)",
+    "observed_positions": 4,
+    "position_noise_sigma": 0.05,
+    "dataset_noise_seed": 1,
+    "lens_redshift": 0.5,
+    "source_redshift": 1.0,
+    "solver_grid_shape": [
+      100,
+      100
+    ],
+    "solver_grid_pixel_scale": 0.2,
+    "solver_pixel_scale_precision": 0.001,
+    "magnification_threshold": 0.1,
+    "neighbor_degree": null,
+    "max_containing_size": null,
+    "n_steps": null,
+    "n_repeats": 5
+  },
+  "steps": {
+    "Solved source centre": 0.00034941202029585837,
+    "Certified solve (lattice search + Newton finish)": 0.0025659784674644474,
+    "Pairing chi-squared / fused-wrapper residual": -0.00012446660548448563
+  },
+  "prefix_steady_per_call_s": {
+    "Solved source centre": 0.00034941202029585837,
+    "Certified solve (lattice search + Newton finish)": 0.0029153904877603056
+  },
+  "total_step_by_step": 0.00279092388227582,
+  "fused_full_solved_s": 0.00279092388227582,
+  "fused_full_plain_control_s": 0.0027427224442362784,
+  "jit_phases": {
+    "full_solved": {
+      "lower_s": 2.2634815610945225,
+      "compile_s": 15.085330495145172,
+      "first_call_s": 0.022804797161370516,
+      "steady_per_call_s": 0.00279092388227582
+    },
+    "full_plain_control": {
+      "lower_s": 1.2658178601413965,
+      "compile_s": 14.938947442919016,
+      "first_call_s": 0.021695230156183243,
+      "steady_per_call_s": 0.0027427224442362784
+    },
+    "source_centre": {
+      "lower_s": 0.3084722119383514,
+      "compile_s": 0.801039129961282,
+      "first_call_s": 0.0024784021079540253,
+      "steady_per_call_s": 0.00034941202029585837
+    },
+    "certified_solve": {
+      "lower_s": 0.7363551873713732,
+      "compile_s": 8.372055200394243,
+      "first_call_s": 0.021357103250920773,
+      "steady_per_call_s": 0.0029153904877603056
+    }
+  },
+  "likelihoods": {
+    "solved_eager": 7.733499348934621,
+    "solved_jit": 7.733499348580794,
+    "plain_eager": 7.2227669230706635,
+    "plain_jit": 7.2227669230706635
+  },
+  "numerical_controls": {
+    "vmap_batch": 2,
+    "vmap_values": [
+      7.733499348580794,
+      7.733499348580794
+    ],
+    "gradient_all_finite": true,
+    "gradient_l2": 1728.100603706732,
+    "gradient_error": null,
+    "filtered_finite_positions": 4
+  },
+  "step_metadata": [],
+  "methodology": {
+    "prefix_rows": "successive differences of cumulative JIT prefixes; certified: one prefix for the whole certified solve (its stages are not triangle steps)",
+    "negative_rows": "retained; XLA fusion and timing noise can move work across boundaries",
+    "authoritative_runtime": "fused_full_solved_s",
+    "ray_trace_prefix": "jnp.sum(plane_triangles.vertices): deflections only; the vertices[indices] gather is counted in containment (PyAutoArray#579 fix)"
+  }
+}
