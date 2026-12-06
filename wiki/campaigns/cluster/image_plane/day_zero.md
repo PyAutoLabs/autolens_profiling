@@ -16,8 +16,8 @@ Stamped current runtime records (each cell's parity witness is a `match`; the ce
 
 | instrument | host | setup | class | per call | projected calls/s per node | record |
 |---|---|---|---|---|---|---|
-| simple | `hpc_a100` | `jax_gpu_na_fp64` | optimal | 0.2013 ms | 1.99e+04 | [`lifecycle/d92190013ae10eaa21f6`](../../../../results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json) |
-| simple | `hpc_ral_cpu` | `jax_cpu_na_fp64` | optimal | 6.145 ms | 4.72e+03 | [`lifecycle/86d6277f36e3c8ec1d2f`](../../../../results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json) |
+| simple | `hpc_a100` | `jax_gpu_na_fp64` | optimal | 0.2013 ms | 1.99e+04 | [`lifecycle/85a8838d18f94f3a63a6`](../../../../results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/runtime.json) |
+| simple | `hpc_ral_cpu` | `jax_cpu_na_fp64` | optimal | 6.145 ms | 4.72e+03 | [`lifecycle/702451364a9caf3d05dd`](../../../../results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/runtime.json) |
 
 ## Untested branches
 

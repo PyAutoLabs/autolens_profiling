@@ -116,15 +116,20 @@
     "point_centres_source": "plain sub-row only: back-traced centroid of each system's observed images",
     "instance": "prior medians of tight Gaussians on the truth (cluster_standard.model)",
     "solver": {
-      "grid_shape_native": [
-        100,
-        100
-      ],
-      "grid_pixel_scales": 1.0,
-      "pixel_scale_precision": 0.001,
+      "field_box": {
+        "y_min": -50.0,
+        "y_max": 50.0,
+        "x_min": -50.0,
+        "x_max": 50.0
+      },
+      "field_box_source": "CertifiedPointSolver.for_grid on the triangle solver's grid",
+      "scale": null,
+      "start_scale": 2.0,
+      "stop_scale": 0.01,
       "magnification_threshold": 0.1,
-      "residual_threshold": 10.0,
-      "residual_threshold_source": "explicit"
+      "slot_rule": "R7",
+      "repair": true,
+      "defaults": "library defaults except the field box and magnification_threshold"
     },
     "point_solver": {
       "kind": "certified",
@@ -146,7 +151,9 @@
         "slot_rule": "R7",
         "repair": true,
         "defaults": "library defaults except the field box and magnification_threshold"
-      }
+      },
+      "canonical": "certified",
+      "canonical_source": "catalogue/solver_changes.json"
     },
     "eager_warmed_before_timing": true,
     "standard_size": true,
@@ -155,7 +162,8 @@
     "n_predicted_images_per_family": {
       "point_0": 5,
       "point_1": 2
-    }
+    },
+    "solver_label_corrected": "2026-12-06 (autolens_profiling#545): configuration.solver and solver_pixel_scale_precision rewritten from the triangle settings the producing run recorded to the certified solver's own (point_solver.settings); no measurement changed"
   },
   "eager_log_likelihood": 29.304450451836576,
   "log_likelihood_jit": 29.30445045183735,
