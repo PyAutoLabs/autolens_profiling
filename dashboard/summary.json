@@ -3,11 +3,11 @@
  "version": 1,
  "project": "autolens_profiling",
  "scope": "release-runtime",
- "generated_at": "2026-12-03T23:07:20Z",
+ "generated_at": "2026-12-07T09:32:53Z",
  "evidence_updated_at": "2026-12-01T00:00:00Z",
  "evidence_updated_at_reason": null,
  "valid_until": null,
- "producer_revision": "d00f65f2fd458145caec7eb4400a3c0af53ed6e9",
+ "producer_revision": "f7abe161040ebefa16ab7d22017d1a10a2befb29",
  "comparison_policy": {
   "id": "runtime-drift-2x-1ms",
   "ratio": 2.0,
@@ -27,10 +27,10 @@
    "reason": "no declared cell matrix; the results/ scan is the inventory"
   },
   "observed": {
-   "series": 298,
-   "points": 408,
+   "series": 302,
+   "points": 412,
    "releases": 8,
-   "cells": 69
+   "cells": 71
   },
   "excluded": [
    {
@@ -7544,6 +7544,42 @@
    }
   },
   {
+   "id": "runtime:multi_galaxy_hard/delaunay:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.052653387654572725,
+    "vmap_per_call_s": 0.029595727869309484,
+    "single_jit_block_mean_s": 0.05280589461326599
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "multi_galaxy_hard/delaunay/hst",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.12.1.1",
+    "release_date": "2026-12-01",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-2",
+    "job": "420326",
+    "loadavg": 6.17,
+    "has_provenance": true,
+    "qualified": true,
+    "reason": null
+   },
+   "evidence": {
+    "path": "results/multi_galaxy_hard/delaunay/hst/jax_gpu_dense_fp64/hpc_a100/runtime.json",
+    "fragment": null
+   }
+  },
+  {
    "id": "runtime:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
    "axis": "runtime",
    "unit": "s",
@@ -7576,6 +7612,42 @@
    },
    "evidence": {
     "path": "results/multi_galaxy_hard/mge/hst/jax_gpu_dense_fp64/hpc_a100/runtime.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "runtime:multi_galaxy_hard/rectangular:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.040564330061897635,
+    "vmap_per_call_s": 0.0227219467429677,
+    "single_jit_block_mean_s": 0.04080661968328059
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "multi_galaxy_hard/rectangular/hst",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.12.1.1",
+    "release_date": "2026-12-01",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-2",
+    "job": "420328",
+    "loadavg": 6.16,
+    "has_provenance": true,
+    "qualified": true,
+    "reason": null
+   },
+   "evidence": {
+    "path": "results/multi_galaxy_hard/rectangular/hst/jax_gpu_dense_fp64/hpc_a100/runtime.json",
     "fragment": null
    }
   },
@@ -15345,6 +15417,41 @@
    }
   },
   {
+   "id": "breakdown:multi_galaxy_hard/delaunay:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.05411611832678318,
+    "vmap_per_call_s": null
+   },
+   "identity": {
+    "section": "breakdown",
+    "cell": "multi_galaxy_hard/delaunay/hst",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.12.1.1",
+    "release_date": "2026-12-01",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-2",
+    "job": "420326",
+    "loadavg": 2.0,
+    "has_provenance": true,
+    "qualified": true,
+    "reason": null
+   },
+   "evidence": {
+    "path": "results/multi_galaxy_hard/delaunay/hst/jax_gpu_dense_fp64/hpc_a100/breakdown.json",
+    "fragment": null
+   }
+  },
+  {
    "id": "breakdown:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
    "axis": "runtime",
    "unit": "s",
@@ -15376,6 +15483,41 @@
    },
    "evidence": {
     "path": "results/multi_galaxy_hard/mge/hst/jax_gpu_dense_fp64/hpc_a100/breakdown.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "breakdown:multi_galaxy_hard/rectangular:hst:jax_gpu_dense_fp64:hpc_a100:default@2026.12.1.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.041560297319665554,
+    "vmap_per_call_s": null
+   },
+   "identity": {
+    "section": "breakdown",
+    "cell": "multi_galaxy_hard/rectangular/hst",
+    "config": "hpc_a100_fp64",
+    "sparse": false,
+    "tier": "hpc",
+    "device": "a100",
+    "backend": "gpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.12.1.1",
+    "release_date": "2026-12-01",
+    "reason": null
+   },
+   "provenance": {
+    "host": "euclid-ral-gpu-2",
+    "job": "420328",
+    "loadavg": 2.0,
+    "has_provenance": true,
+    "qualified": true,
+    "reason": null
+   },
+   "evidence": {
+    "path": "results/multi_galaxy_hard/rectangular/hst/jax_gpu_dense_fp64/hpc_a100/breakdown.json",
     "fragment": null
    }
   },
@@ -17744,7 +17886,35 @@
    ]
   },
   {
+   "comparison_key": "runtime:multi_galaxy_hard/delaunay:hst:jax_gpu_dense_fp64:hpc_a100:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
    "comparison_key": "runtime:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
+   "comparison_key": "runtime:multi_galaxy_hard/rectangular:hst:jax_gpu_dense_fp64:hpc_a100:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",
@@ -20056,7 +20226,35 @@
    ]
   },
   {
+   "comparison_key": "breakdown:multi_galaxy_hard/delaunay:hst:jax_gpu_dense_fp64:hpc_a100:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
    "comparison_key": "breakdown:multi_galaxy_hard/mge:hst:jax_gpu_dense_fp64:hpc_a100:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
+   "comparison_key": "breakdown:multi_galaxy_hard/rectangular:hst:jax_gpu_dense_fp64:hpc_a100:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",

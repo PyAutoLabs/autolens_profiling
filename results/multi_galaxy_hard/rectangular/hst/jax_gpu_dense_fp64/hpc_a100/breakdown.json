@@ -1,0 +1,328 @@
+{
+  "autolens_version": "2026.8.17.1",
+  "device": {
+    "backend": "gpu",
+    "device": "cuda:0",
+    "hostname": "euclid-ral-gpu-2",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 124,
+    "jax_compilation_cache_dir": "/mnt/ral/jnightin/profiling/autolens_profiling_wt/multi-galaxy-hard-pixelized/output/jax_cache/mgh_420328_0",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-04T12:58:47Z",
+      "host": "euclid-ral-gpu-2",
+      "slurm": {
+        "job_id": "420328",
+        "array_job_id": null,
+        "array_task_id": null
+      },
+      "loadavg_at_import": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "loadavg_at_write": [
+        4.15,
+        2.76,
+        2.27
+      ],
+      "profiling_revision": "f7abe161040ebefa16ab7d22017d1a10a2befb29",
+      "library_revisions": {
+        "autolens_profiling": "f7abe161040ebefa16ab7d22017d1a10a2befb29",
+        "PyAutoNerves": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
+        "PyAutoFit": "edc49e8ca1f260c5abba8ae25367984243415931",
+        "PyAutoArray": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
+        "PyAutoGalaxy": "5e532c7a9dd4533a44421d602ce40250a24a3e0e",
+        "PyAutoLens": "8e0c7049d9673dc7040d334f3d43ad696e636a86"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.0.1",
+        "jaxlib": "0.12.0.1",
+        "numpy": "2.5.4",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.5.1"
+      }
+    },
+    "nvidia_smi": "NVIDIA A100 80GB PCIe, 1543 MiB, 81920 MiB"
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "jax",
+    "device": "gpu",
+    "cpus_per_eval": 8,
+    "cpus_per_eval_basis": "jax gpu: one device; cpus_per_eval = NPROC host threads",
+    "devices_per_eval": 1,
+    "peak_rss_gb": 1.515024,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "instrument": "hst",
+  "model": "rectangular",
+  "use_mixed_precision": false,
+  "configuration": {
+    "dataset_type": "multi_galaxy_hard",
+    "pixel_scale_arcsec": 0.05,
+    "mask_radius_arcsec": 3.0,
+    "image_pixels_masked": 11304,
+    "over_sampled_pixels": 49248,
+    "source_pixels": 1225,
+    "source_pixels_requested": 1225,
+    "standard_size": true,
+    "galaxy_group_cell": {
+      "dataset_type": "multi_galaxy_hard",
+      "instrument": "hst",
+      "dataset": "autolens_profiling#540: the multi_galaxy hst setup (grid 200x200 at 0.05\", exposure 900 s, sky 0.1, 3.0\" mask, radial-bin over-sampling on every lens) with three PowerLaw lenses and two SersicCore sources at one redshift; no extra galaxy, no noise scaling; PSF from instruments/imaging.py hst (21x21, sigma 0.05\")",
+      "mask_radius_arcsec": 3.0,
+      "noise_scaled_region": null,
+      "lens_light": "workspace MGE: 20 linear Gaussians per main lens",
+      "main_lenses": 3,
+      "extra_galaxies": 0,
+      "ruling": "likelihood-lifecycle 2d draft (#473), decisions D1-D9 on the campaign page",
+      "production_preset": {
+        "preset": "hst_rect_adapt_standard_multi_galaxy_hard",
+        "variant": "production",
+        "provenance": "subhalo_validation/scripts/pipelines/rectangular_adapt.py (rect_adapt source_pix[2], job 342311): RectangularBilinearAdaptImage shape (32, 32) (MESH_PIXELS_YX :38), regularization Adapt; the rest of the stage (adapt S/N cap, over-sampling, MGE, threads) as hst_source_pix_2 \u2014 production data (human ruling 2026-10-24): subtracted S/N adapt image, uncapped over-sampling cut; RectangularBilinearAdaptImage mesh; standard size (human ruling 2026-10-23): rectangular 32x32 -> 35x35 \u2014 likelihood-lifecycle 2d (#473, decision D5): the hst_rect_adapt_standard preset (hst, standard size) on the multi_galaxy_hard dataset at hst; light-profile over-sampling [4, 2, 2] at [0.3, 0.6] on every galaxy centre (workspace modeling.py); lens light = the workspace MGE (not the preset's); no positions penalty",
+        "mesh_kind": "rectangular",
+        "adapt_snr_cap": 3.0,
+        "over_sample_size_lp_rule": {
+          "sub_size_list": [
+            4,
+            2,
+            2
+          ],
+          "radial_list": [
+            0.3,
+            0.6
+          ],
+          "centre": [
+            0.0,
+            0.0
+          ]
+        },
+        "over_sample_size_pixelization_rule": {
+          "source_snr_cut": 3.0,
+          "sub_size_above": 4,
+          "sub_size_below": 2
+        },
+        "regularization": {
+          "scheme": "adapt",
+          "free": false,
+          "coefficient": 1.0
+        },
+        "positions_penalty": null,
+        "lens_light": "mge_60_linear_2_basis",
+        "mge_total_gaussians": 30,
+        "mge_gaussian_per_basis": 2,
+        "sequence": {
+          "kind": "iid",
+          "unit_low": 0.4,
+          "unit_high": 0.6,
+          "seed": 235
+        },
+        "memo": "off",
+        "size_override": "production data (human ruling 2026-10-24): subtracted S/N adapt image, uncapped over-sampling cut; RectangularBilinearAdaptImage mesh; standard size (human ruling 2026-10-23): rectangular 32x32 -> 35x35; likelihood-lifecycle 2d (#473, decision D5): the hst_rect_adapt_standard preset (hst, standard size) on the multi_galaxy_hard dataset at hst; light-profile over-sampling [4, 2, 2] at [0.3, 0.6] on every galaxy centre (workspace modeling.py); lens light = the workspace MGE (not the preset's); no positions penalty",
+        "mesh": {
+          "kind": "rectangular",
+          "shape": [
+            35,
+            35
+          ],
+          "source_pixels": 1225,
+          "class": "RectangularBilinearAdaptImage",
+          "free_weights": {
+            "weight_power": {
+              "type": "Uniform",
+              "lower": 0.0,
+              "upper": 10.0
+            },
+            "weight_floor": {
+              "type": "LogUniform",
+              "lower": 1e-05,
+              "upper": 1.0
+            }
+          }
+        },
+        "production_data": {
+          "enabled": true,
+          "lens_light_source": "truth"
+        },
+        "production_source": {
+          "adapt_image": "PyAutoGalaxy@7472211 autogalaxy/analysis/adapt_images/adapt_images.py:138 galaxy_name_image_dict_via_result_from: the source's subtracted S/N map (data minus the other galaxies' model images, over the noise map), floored at adapt_minimum_percent (0.01, subhalo_validation config/general.yaml:28) x max",
+          "mesh_and_regularization_adapt_image": "subhalo_validation scripts/pipelines/spec.py:9-36 capped_galaxy_name_image_dict_from (S/N capped at 3.0); used by delaunay_adapt_split.py:123,:165 and rectangular_adapt.py:109",
+          "over_sampling": "subhalo_validation scripts/imaging.py:213-255 apply_adaptive_pixelization_over_sampling: sub-size 4 where the UNCAPPED source S/N > 3.0, else 2; light-profile bins :175-184",
+          "rectangular_mesh": "subhalo_validation scripts/pipelines/rectangular_adapt.py:74-96 (source_pix[2]): af.Model(al.mesh.RectangularBilinearAdaptImage, shape) with al.reg.Adapt; weight priors config/priors/mesh/rectangular.yaml:43-61",
+          "model_stand_in": "no previous-stage fit exists in a profiling cell: the dataset's truth tracer (tracer.json) stands in for the maximum-likelihood model whose lens light is subtracted"
+        }
+      },
+      "production_data_record": {
+        "over_sampling_preset": "hst_rect_adapt_standard_multi_galaxy_hard",
+        "over_sample_size_lp_rule": {
+          "sub_size_list": [
+            4,
+            2,
+            2
+          ],
+          "radial_list": [
+            0.3,
+            0.6
+          ],
+          "centres": [
+            [
+              0.6,
+              0.4
+            ],
+            [
+              -0.7,
+              -0.3
+            ],
+            [
+              0.2,
+              -1.1
+            ]
+          ]
+        },
+        "over_sample_size_pixelization_rule": {
+          "source_snr_cut": 3.0,
+          "sub_size_above": 4,
+          "sub_size_below": 2,
+          "threshold_map": "uncapped subtracted S/N (production)",
+          "pixels_above": 4885,
+          "pixels_below": 6419
+        },
+        "adapt_image": "subtracted S/N (truth tracer, every lens-plane galaxy removed), floored",
+        "lens_light_source": "truth",
+        "adapt_minimum_percent": 0.01,
+        "mesh_adapt_snr_cap": 3.0
+      }
+    },
+    "memo_provenance": {
+      "requested": "off",
+      "settings_nnls_warm_start_memo": false,
+      "env_AUTOARRAY_NNLS_WARM_START": "0",
+      "env_before": null,
+      "note": "Both gates are set for memo=off: the Settings flag and the AUTOARRAY_NNLS_WARM_START env kill-switch (autoarray/inversion/inversion/nnls_memo.py:63). settings_nnls_warm_start_memo is read back off the constructed Settings, so it records what took effect. The library default is true and both production projects leave it unset."
+    },
+    "instance": "iid draw 0 of the seeded sequence",
+    "instance_unit_vector": [
+      0.499784489007424,
+      0.41402443684610074,
+      0.41327450881714656,
+      0.4200167345680767,
+      0.5789514047288555,
+      0.4702516857248635,
+      0.567334291975647,
+      0.47173759315010344,
+      0.5239626288064884,
+      0.5543072472409505,
+      0.5399346262699198,
+      0.5099305691842051,
+      0.5974626164364525,
+      0.4381789532715836,
+      0.5552315204832754,
+      0.5058238713539893,
+      0.45735024341537395,
+      0.5870995335054062,
+      0.509803788830344,
+      0.41707028300618887,
+      0.5825033050631517,
+      0.448949082839756,
+      0.40837186746640336,
+      0.4213445530544281,
+      0.4063112164413929,
+      0.5074403877162705,
+      0.4955850019469513,
+      0.4475423059696162,
+      0.44079418180433566,
+      0.5127801607011474,
+      0.5113205816640739,
+      0.46505055600768297,
+      0.58798262206524,
+      0.45798242170876696,
+      0.5692352182326155,
+      0.5558614455067667,
+      0.4533939982638437
+    ],
+    "inversion_path": "dense",
+    "inversion_class": "InversionImagingMapping",
+    "sparse_batch_size": null,
+    "n_repeats": 10,
+    "fast": false,
+    "xla_cpu_workaround": null
+  },
+  "steps": {
+    "Ray-trace grids (tracer)": 0.0008635427802801132,
+    "Blurred image (non-linear light)": 0.00011836122721433631,
+    "Data vector D (mapping + PSF)": 0.008886079397052526,
+    "Curvature matrix F": 0.0022314639762043946,
+    "Regularization (F + H)": 0.00023019332438707456,
+    "Reconstruction (NNLS)": 0.02631818945519626,
+    "Mapped reconstruction, chi-squared & log evidence": 0.002912467159330849
+  },
+  "total_step_by_step": 0.041560297319665554,
+  "prefix_per_call_s": {
+    "Ray-trace grids (tracer)": 0.0008635427802801132,
+    "Blurred image (non-linear light)": 0.0009819040074944495,
+    "Data vector D (mapping + PSF)": 0.009867983404546976,
+    "Curvature matrix F": 0.01209944738075137,
+    "Regularization (F + H)": 0.012329640705138445,
+    "Reconstruction (NNLS)": 0.038647830160334705,
+    "Mapped reconstruction, chi-squared & log evidence": 0.041560297319665554
+  },
+  "steps_note": "Each row is one stage of AnalysisImaging.fit_from in the library's own lazy order; the rows sum to total_step_by_step. JAX rows are successive differences of jitted prefixes (params -> stage k), so XLA fusion can move work across a boundary and a small negative row is noise; numba rows time each cached property on first access, per instance, and report the median over the warm instances.",
+  "jit_phases": {
+    "prefix_1": {
+      "lower_s": 0.7124466369859874,
+      "compile_s": 0.699097721837461,
+      "first_call_s": 0.004244549199938774,
+      "steady_per_call_s": 0.0008635427802801132
+    },
+    "prefix_2": {
+      "lower_s": 1.7536497581750154,
+      "compile_s": 0.8270748248323798,
+      "first_call_s": 0.0250087920576334,
+      "steady_per_call_s": 0.0009819040074944495
+    },
+    "prefix_3": {
+      "lower_s": 4.17344743385911,
+      "compile_s": 13.397280461154878,
+      "first_call_s": 0.24992990912869573,
+      "steady_per_call_s": 0.009867983404546976
+    },
+    "prefix_4": {
+      "lower_s": 4.233440333977342,
+      "compile_s": 12.226479387842119,
+      "first_call_s": 0.25782728288322687,
+      "steady_per_call_s": 0.01209944738075137
+    },
+    "prefix_5": {
+      "lower_s": 4.194364274851978,
+      "compile_s": 11.280852103140205,
+      "first_call_s": 0.2328088115900755,
+      "steady_per_call_s": 0.012329640705138445
+    },
+    "prefix_6": {
+      "lower_s": 4.270437609869987,
+      "compile_s": 14.546248101163656,
+      "first_call_s": 0.26268845796585083,
+      "steady_per_call_s": 0.038647830160334705
+    },
+    "prefix_7": {
+      "lower_s": 4.426065396051854,
+      "compile_s": 14.413062025792897,
+      "first_call_s": 0.2668992383405566,
+      "steady_per_call_s": 0.041560297319665554
+    }
+  }
+}
