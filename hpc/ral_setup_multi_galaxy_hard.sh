@@ -1,5 +1,9 @@
 #!/bin/bash -l
-# RAL login-node setup for the multi_galaxy_hard N = 40 cell (autolens_profiling#540, phase 2b).
+# RAL login-node setup for the multi_galaxy_hard cells: the N = 40 mge cell (autolens_profiling#540,
+# phase 2b; task multi-galaxy-hard-n40) and the N = 35 delaunay / N = 37 rectangular cells
+# (autolens_profiling#544, phase 1, GPU-only: A100 jobs only; task multi-galaxy-hard-pixelized,
+# the default). Set
+# MGH_TASK=multi-galaxy-hard-n40 to set up the mge task's worktree instead.
 #
 # Run ON THE RAL LOGIN NODE, under nohup (the /mnt/ral filesystem is slow; a checkout can take
 # many minutes and a dropped ssh must not kill it):
@@ -8,14 +12,16 @@
 #         > /mnt/ral/jnightin/profiling/autolens_profiling_wt/ral_setup_multi_galaxy_hard.log 2>&1 &
 #
 # (copy this file next to the bundle first: it runs before the worktree exists). It
-#   1. verifies the bundle $WTROOT/multi-galaxy-hard-n40.bundle against the canonical checkout
+#   1. verifies the bundle $WTROOT/$MGH_TASK.bundle against the canonical checkout
 #      (fetching origin/main once if the bundle's prerequisite commit is missing);
 #   2. fetches the branch into refs/remotes/bundle/ and adds the worktree $WT, or fast-forwards it;
 #   3. checks the private library checkout PyAuto_$PIN (five repos, each `git describe --tags`
 #      == $PIN, the submits' own guard);
-#   4. simulates dataset/multi_galaxy_hard/hst in the worktree with those pinned libraries if it
-#      is missing (200x200 HST image, a few seconds of compute; the submits would also simulate it
-#      under a lock, but doing it here keeps the first leg's wall clean);
+#   4. reuses dataset/multi_galaxy_hard/hst if it is missing: copied from the mge task's worktree
+#      ($WTROOT/multi-galaxy-hard-n40, the dataset the N = 40 rows were measured on; no
+#      re-simulation), else simulated with those pinned libraries (200x200 HST image, a few
+#      seconds of compute; the submits would also simulate it under a lock, but doing it here
+#      keeps the first leg's wall clean);
 #   5. creates the SLURM output/error dirs; prints SETUP_OK and the sbatch lines.
 # It never submits anything.
 set -euo pipefail
@@ -23,9 +29,12 @@ set -euo pipefail
 PROFILING=/mnt/ral/jnightin/profiling
 CANON=$PROFILING/autolens_profiling
 WTROOT=$PROFILING/autolens_profiling_wt
-WT=$WTROOT/multi-galaxy-hard-n40
-BUNDLE=$WTROOT/multi-galaxy-hard-n40.bundle
-BRANCH=feature/multi-galaxy-hard-n40
+TASK=${MGH_TASK:-multi-galaxy-hard-pixelized}
+WT=$WTROOT/$TASK
+BUNDLE=$WTROOT/$TASK.bundle
+BRANCH=feature/$TASK
+# The dataset the N = 40 mge rows were measured on (reused, never re-simulated, by #544).
+MGE_DATASET=$WTROOT/multi-galaxy-hard-n40/dataset/multi_galaxy_hard/hst
 REF=refs/remotes/bundle/$BRANCH
 PIN=2026.12.1.1
 PRIVATE=$PROFILING/PyAuto_$PIN
@@ -72,6 +81,13 @@ echo "== 4. dataset"
 DATASET=$WT/dataset/multi_galaxy_hard/hst
 if [ -f "$DATASET/data.fits" ] && [ -f "$DATASET/tracer.json" ]; then
     echo "present: $DATASET"
+elif [ "$DATASET" != "$MGE_DATASET" ] && [ -f "$MGE_DATASET/data.fits" ] && [ -f "$MGE_DATASET/tracer.json" ]; then
+    mkdir -p "$(dirname "$DATASET")"
+    cp -r "$MGE_DATASET" "$DATASET"
+    for f in "$MGE_DATASET"/*; do
+        cmp "$f" "$DATASET/$(basename "$f")" || { echo "REFUSING: copy of $f differs"; exit 1; }
+    done
+    echo "copied (reused, not re-simulated): $MGE_DATASET -> $DATASET"
 else
     (
         set +eu
@@ -97,6 +113,11 @@ mkdir -p "$WT/hpc/batch_cpu/output" "$WT/hpc/batch_cpu/error" \
          "$WT/hpc/batch_gpu/output" "$WT/hpc/batch_gpu/error" "$WT/output"
 
 echo "SETUP_OK $HEAD"
-echo "submit (human go):"
-echo "  cd $WT/hpc/batch_cpu && sbatch submit_campaign_mgh_multi_galaxy_hard_ral_cpu_hst_fp64"
-echo "  cd $WT/hpc/batch_gpu && sbatch submit_campaign_mgh_multi_galaxy_hard_a100_hst_fp64"
+echo "submit (human go; the mge pair is #540's, already measured):"
+if [ "$TASK" = multi-galaxy-hard-n40 ]; then
+    echo "  cd $WT/hpc/batch_cpu && sbatch submit_campaign_mgh_multi_galaxy_hard_ral_cpu_hst_fp64"
+    echo "  cd $WT/hpc/batch_gpu && sbatch submit_campaign_mgh_multi_galaxy_hard_a100_hst_fp64"
+else
+    echo "  cd $WT/hpc/batch_gpu && sbatch submit_campaign_mgh_multi_galaxy_hard_delaunay_a100_hst_fp64"
+    echo "  cd $WT/hpc/batch_gpu && sbatch submit_campaign_mgh_multi_galaxy_hard_rectangular_a100_hst_fp64"
+fi

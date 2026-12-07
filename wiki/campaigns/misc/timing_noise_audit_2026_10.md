@@ -850,9 +850,12 @@ iteration counts, budgets in iterations, geometry or formatting, not a measured 
   `scripts/misc/campaigns/multi_galaxy_hard_p2.py::mem_gb` (autolens_profiling#540): the N = 40
   cell's submit sizing, a 3x floor on its declared, unmeasured wall guesses and 3x the laptop
   gradient leg's peak RSS for `--mem`; nothing measured on RAL yet, so every row is
-  `source: unmeasured`.
-  `scripts/misc/campaigns/test/test_multi_galaxy_hard_p2.py::test_every_submit_passes_the_wall_gate_with_its_own_rows`
-  checks the submits against the wall gate. S1 is the gate.
+  `source: unmeasured`. Since 2026-12-02 the mge submits cite their measured walls and
+  `scripts/misc/campaigns/test/test_multi_galaxy_hard_p2.py::test_the_mge_submits_cite_their_measured_walls`
+  checks them against the wall gate. The pixelized delaunay / rectangular legs
+  (autolens_profiling#544) keep the 3x floor on PROVISIONAL, unmeasured guesses;
+  `scripts/misc/campaigns/test/test_multi_galaxy_hard_p2.py::test_the_pixelized_submits_declare_provisional_unmeasured_walls`
+  checks their `--time` covers it. S1 is the gate.
 - `scripts/misc/campaigns/cluster_p2e.py::WALL_HEADROOM` and
   `scripts/misc/campaigns/cluster_p2e.py::MEM_HEADROOM` (autolens_profiling#474): the 2e
   generator's copies of the same two multipliers, applied to batch 0's walls and MaxRSS since it

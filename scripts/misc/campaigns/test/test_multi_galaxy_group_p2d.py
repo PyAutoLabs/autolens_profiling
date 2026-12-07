@@ -325,7 +325,6 @@ def _draw0_vector(model):
 def test_multi_galaxy_hard_is_a_galaxy_group_type_but_not_a_2d_cell():
     assert gg.DATASET_TYPES == ("multi_galaxy", "group", "multi_galaxy_hard")
     assert gg.INSTRUMENTS["multi_galaxy_hard"] == "hst"
-    assert gg.VARIANTS_BY_TYPE["multi_galaxy_hard"] == ("mge",)
     assert "multi_galaxy_hard" in lc.DATASET_TYPES
     assert p2d.DATASET_TYPES == ("multi_galaxy", "group")
     assert all(t.dataset_type != "multi_galaxy_hard" for t in p2d.planned_tasks())
@@ -371,20 +370,57 @@ def test_multi_galaxy_hard_seeded_draws_are_reproducible_and_on_the_truth():
         assert getattr(instance.galaxies, f"source_{j}").redshift == 1.0
 
 
-def test_multi_galaxy_hard_rejects_pixelized_variants():
-    for variant in gg.PIXELIZED:
-        try:
-            gg.build_model("multi_galaxy_hard", variant)
-        except ValueError as exc:
-            assert "mge" in str(exc)
-        else:
-            raise AssertionError(f"{variant} was not rejected")
-        try:
-            gg.standard_cell("multi_galaxy_hard", variant, root=ROOT / "output" / "never")
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(f"standard_cell({variant}) was not rejected")
+def _standard_pixelization(dataset_type, variant):
+    """The pixelization ``standard_cell`` gives a mesh variant, without the dataset (Delaunay:
+    the requested vertex count; the image-plane grid only adds the 30 zeroed edge points)."""
+    import autofit as af
+    import autolens as al
+
+    sys.path.insert(0, str(ROOT))
+    import _production_config as prod
+
+    preset = gg.standard_preset(dataset_type, variant)
+    if preset.mesh_kind == "delaunay":
+        mesh = prod.production_mesh(
+            preset, n_vertices=prod.STANDARD_HILBERT_PIXELS, mesh_class=al.mesh.Delaunay
+        )
+    else:
+        mesh = prod.production_mesh(preset)
+    reg = prod.regularization_model(preset)
+    if isinstance(reg, af.Model) or isinstance(mesh, af.Model):
+        return af.Model(al.Pixelization, mesh=mesh, regularization=reg)
+    return al.Pixelization(mesh=mesh, regularization=reg)
+
+
+# autolens_profiling#544: one pixelized source reconstructs both z = 1.0 sources; the lenses and
+# shear keep the N = 40 cell's 32 parameters, the mesh / regularization add their free ones.
+PIXELIZED_HARD_PRIOR_COUNT = {"delaunay": 35, "rectangular": 37}
+
+
+def test_multi_galaxy_hard_builds_the_pixelized_variants():
+    assert gg.VARIANTS_BY_TYPE["multi_galaxy_hard"] == gg.VARIANTS
+    for variant, n in PIXELIZED_HARD_PRIOR_COUNT.items():
+        gg.check_variant("multi_galaxy_hard", variant)
+        model = gg.build_model(
+            "multi_galaxy_hard",
+            variant,
+            source_pixelization=_standard_pixelization("multi_galaxy_hard", variant),
+        )
+        assert model.prior_count == n, variant
+        names = model.model_component_and_parameter_names
+        for i in range(3):
+            assert sum(n.startswith(f"galaxies.lens_{i}.bulge.") for n in names) == 4
+            assert sum(n.startswith(f"galaxies.lens_{i}.mass.") for n in names) == 6
+        assert sum(n.startswith("fields.shear.") for n in names) == 2
+        source = [n for n in names if n.startswith("galaxies.source")]
+        assert len(source) == n - 32
+        assert all(n.startswith("galaxies.source.pixelization.") for n in source), source
+        assert not any(n.startswith("galaxies.source_") for n in names)
+        galaxies = dict(model.galaxies.direct_prior_model_tuples)
+        assert sorted(galaxies) == ["lens_0", "lens_1", "lens_2", "source"]
+        [(instance, _)] = gg.iid_instances(model, 1)
+        assert instance.galaxies.source.redshift == 1.0
+        assert instance.galaxies.source.pixelization is not None
 
 
 def test_the_2d_models_are_unchanged_by_multi_galaxy_hard():

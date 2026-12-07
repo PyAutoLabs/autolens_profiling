@@ -20,7 +20,8 @@ instrument (decision D2 on the campaign page).
 - ``multi_galaxy_hard`` at ``hst`` (the ``multi_galaxy`` grid, PSF, exposure, sky and mask;
   autolens_profiling#540): three lenses at z = 0.5 (Sersic light + PowerLaw mass, Einstein radii
   1.0 / 0.7 / 0.5, centres within 1.8" of the origin), an external shear and two SersicCore
-  sources, both at z = 1.0. No extra galaxy and no noise scaling. MGE variant only.
+  sources, both at z = 1.0. No extra galaxy and no noise scaling. Every variant: the MGE source
+  pair (#540) or one pixelized source reconstructing both sources (#544).
 
 The cell model is the workspace modeling model (``{multi_galaxy,group}/modeling.py``, the MGE
 form): each main lens an MGE of 20 linear Gaussians + Isothermal, an external shear, each group
@@ -34,7 +35,12 @@ physical.
 ``multi_galaxy_hard`` is the N = 40 cell (autolens_profiling#540): each of the three lenses an MGE
 of 20 Gaussians (centre + ellipticity free, 4) + PowerLaw (centre on sigma 0.005 Gaussians,
 ellipticity, Einstein radius and slope free, 6), the external shear (2) and two MGE sources of 20
-Gaussians each (4 each): 30 + 2 + 8 = 40 free parameters.
+Gaussians each (4 each): 30 + 2 + 8 = 40 free parameters. Its pixelized variants
+(autolens_profiling#544) keep the lenses and shear and replace the two MGE sources with one
+``source`` galaxy at z = 1.0 carrying the standard-size production pixelization, which
+reconstructs both sources in the one source plane: ``delaunay`` 30 + 2 + 3 (AdaptSplit
+inner / outer coefficient and signal scale) = 35, ``rectangular`` 30 + 2 + 5 (the
+RectangularBilinearAdaptImage weight power and floor, and Adapt's three) = 37.
 """
 
 from __future__ import annotations
@@ -49,11 +55,12 @@ from pathlib import Path
 DATASET_TYPES = ("multi_galaxy", "group", "multi_galaxy_hard")
 VARIANTS = ("mge", "rectangular", "delaunay")
 PIXELIZED = ("rectangular", "delaunay")
-#: The variants each dataset type is built for: ``multi_galaxy_hard`` (#540) is MGE only.
+#: The variants each dataset type is built for: every type takes all three
+#: (``multi_galaxy_hard``: mge #540, the pixelized pair #544).
 VARIANTS_BY_TYPE = {
     "multi_galaxy": VARIANTS,
     "group": VARIANTS,
-    "multi_galaxy_hard": ("mge",),
+    "multi_galaxy_hard": VARIANTS,
 }
 
 
@@ -165,14 +172,13 @@ IID_UNIT_LOW, IID_UNIT_HIGH = 0.4, 0.6
 
 
 def check_variant(dataset_type: str, variant: str) -> None:
-    """Refuse a variant the dataset type is not built for (``multi_galaxy_hard``: MGE only)."""
+    """Refuse a variant the dataset type is not built for (:data:`VARIANTS_BY_TYPE`)."""
     if variant not in VARIANTS:
         raise KeyError(f"no {dataset_type} cell for variant {variant!r}")
     allowed = VARIANTS_BY_TYPE.get(dataset_type, VARIANTS)
     if variant not in allowed:
         raise ValueError(
-            f"{dataset_type} is built for the variant(s) {list(allowed)} only, not {variant!r} "
-            "(autolens_profiling#540: the N = 40 cell has two MGE sources; no pixelized source)"
+            f"{dataset_type} is built for the variant(s) {list(allowed)} only, not {variant!r}"
         )
 
 
@@ -655,8 +661,9 @@ def build_model(dataset_type: str, variant: str, *, source_pixelization=None):
     ``source_pixelization``: the ``al.Pixelization`` (or its ``af.Model``) of a mesh variant;
     None for ``mge`` (an MGE source of 20 Gaussians). Prior creation order is fixed (main lenses,
     shear, extra galaxies, sources) so the seeded iid draws land on the same parameters.
-    ``multi_galaxy_hard`` (MGE only) gives each lens a PowerLaw with a free slope and has two MGE
-    sources (``source_0``, ``source_1``); the other types keep one ``source``.
+    ``multi_galaxy_hard`` gives each lens a PowerLaw with a free slope; its mge variant has two
+    MGE sources (``source_0``, ``source_1``), its mesh variants one pixelized ``source`` that
+    reconstructs both (one source plane, z = 1.0). The other types keep one ``source``.
     """
     import autofit as af
     import autolens as al

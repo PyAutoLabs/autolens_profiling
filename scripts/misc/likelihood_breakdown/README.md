@@ -223,8 +223,10 @@ For *how long the likelihood actually takes* on production hardware — i.e. a s
 | `multi_galaxy/rectangular` | hst | `jax_cpu_sparse_fp64` | hpc_a100 | sparse (w-tilde) | 2.57 s | v2026.8.17.1 |
 | `multi_galaxy/rectangular` | hst | `jax_gpu_dense_fp64` | hpc_a100 | dense (mapping) | 38.4 ms | v2026.8.17.1 |
 | `multi_galaxy/rectangular` | hst | `jax_gpu_sparse_fp64` | hpc_a100 | sparse (w-tilde) | 55.9 ms | v2026.8.17.1 |
+| `multi_galaxy_hard/delaunay` | hst | `jax_gpu_dense_fp64` | hpc_a100 | dense (mapping) | 54.1 ms | v2026.8.17.1 |
 | `multi_galaxy_hard/mge` | hst | `jax_cpu_dense_fp64` | hpc_ral_cpu | dense (mapping) | 45.4 ms | v2026.8.17.1 |
 | `multi_galaxy_hard/mge` | hst | `jax_gpu_dense_fp64` | hpc_a100 | dense (mapping) | 13.9 ms | v2026.8.17.1 |
+| `multi_galaxy_hard/rectangular` | hst | `jax_gpu_dense_fp64` | hpc_a100 | dense (mapping) | 41.6 ms | v2026.8.17.1 |
 | `point_source_image/image_plane` | simple | `jax_cpu_na_fp64` | local_laptop | dense (mapping) | 62.7 ms | v2026.8.17.1 |
 | `point_source_image/image_plane` | simple | `jax_cpu_na_fp64` | hpc_ral_cpu | dense (mapping) | 1.5 ms | v2026.8.17.1 |
 | `point_source_image/image_plane` | simple | `jax_gpu_na_fp64` | hpc_a100 | dense (mapping) | 1.1 ms | v2026.8.17.1 |
