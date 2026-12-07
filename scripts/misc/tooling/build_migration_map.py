@@ -23,7 +23,7 @@ Target layout (epic report section 3.7, plus the human rulings of 2026-10-23)::
     archive/YYYY/MM/<slug>/...        (archive/undated/<slug>/... when no date is derivable)
 
 ``<model_variant>`` is present only for non-default model variants (``light_fixed``,
-``rtu`` rectangular mesh, ``mge_mass``). ``setup_id`` is
+``rtu`` rectangular mesh, ``mge_mass``, ``certified`` point solver). ``setup_id`` is
 ``<backend>_<device>_<operator>_<precision>[_<transformer>]`` (ruling R1); the site/tier
 moves to ``host_class``. Rules applied (human rulings, 2026-10-23):
 
@@ -95,8 +95,13 @@ CELL_MEASUREMENTS = {
     "likelihood_runtime_solved": ("jax", None),
     "likelihood_runtime_numba_mge_mass": ("numba", "mge_mass"),
 }
-#: File-name tokens that name a model variant (``--rect-mesh rtu`` appends ``_rtu``).
-MODEL_VARIANT_TOKENS = {"rtu": "rtu"}
+#: File-name tokens that name a model variant (``--rect-mesh rtu`` appends ``_rtu``;
+#: a point-source / cluster image-plane row run with the cell's non-canonical point solver
+#: appends ``_certsolver`` (``al.CertifiedPointSolver``, model variant ``certified``) or
+#: ``_trisolver`` (``al.PointSolver``, model variant ``triangle``), autolens_profiling#545).
+#: The token is not ``certified``: older legacy stems (``certified_solver_phase_c1_*``) carry
+#: that word and must keep their day-zero placement.
+MODEL_VARIANT_TOKENS = {"rtu": "rtu", "certsolver": "certified", "trisolver": "triangle"}
 MESHES = (("delaunay", "nn"), ("delaunay",), ("rectangular",))
 #: Fixed-light script tags measuring several backends in one file (no single setup).
 MIXED_BACKEND_TAGS = {("cpu", "kernels")}

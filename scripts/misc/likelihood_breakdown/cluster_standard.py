@@ -32,6 +32,12 @@ writes ``parity.json`` for the headline class (the JIT value against the eager N
 ``AnalysisPoint`` in the same process, tolerance 1e-4 x |reference| in fp64) and renders
 ``fit.png`` from the headline class's eager fits. The two breakdowns decompose the same headline
 class.
+
+``--point-solver certified`` (autolens_profiling#545) swaps the image-plane ``PointSolver`` for
+``al.CertifiedPointSolver`` (PyAutoLens#910) on the same field (the solver grid's extent), in
+the runtime and the breakdown alike; the row is the cell's ``certified`` model variant. The
+cluster has one lens plane (every lens at z = 0.5) and two source planes, which the certified
+solver supports; the source-plane likelihood solves nothing, so the flag does not apply to it.
 """
 
 from __future__ import annotations
@@ -65,6 +71,9 @@ HISTORIC_SOLVER = {
     "magnification_threshold": 0.1,
     "residual_threshold": None,
 }
+
+#: The cell whose canonical point solver (``point_solvers.canonical``) the image-plane runtime runs.
+POINT_CELL = "cluster/image_plane"
 
 #: The fit classes per likelihood: the solved headline and the plain sub-row (decision D3).
 FIT_CLASS_NAMES = {
@@ -109,21 +118,43 @@ def settings_record(settings: dict) -> dict:
     }
 
 
-def build_solver(settings: dict, *, use_jax: bool = True):
-    """``al.PointSolver.for_grid`` with every setting of ``settings`` passed explicitly."""
+def build_solver(settings: dict, *, use_jax: bool = True, point_solver: str = "triangle"):
+    """``al.PointSolver.for_grid`` with every setting of ``settings`` passed explicitly, or, for
+    ``point_solver="certified"``, ``al.CertifiedPointSolver.for_grid`` on the same grid (field
+    box = the grid's extent, the same ``magnification_threshold``, library defaults otherwise;
+    ``likelihood_breakdown/point_solvers.py``)."""
     import autolens as al
 
+    from . import point_solvers
+
+    grid = al.Grid2D.uniform(
+        shape_native=tuple(settings["shape_native"]), pixel_scales=settings["pixel_scales"]
+    )
     kwargs = {
-        "grid": al.Grid2D.uniform(
-            shape_native=tuple(settings["shape_native"]), pixel_scales=settings["pixel_scales"]
-        ),
         "pixel_scale_precision": settings["pixel_scale_precision"],
         "magnification_threshold": settings["magnification_threshold"],
         "use_jax": use_jax,
     }
     if settings["residual_threshold"] is not None:
         kwargs["residual_threshold"] = settings["residual_threshold"]
-    return al.PointSolver.for_grid(**kwargs)
+    return point_solvers.build(
+        point_solver,
+        grid,
+        triangle_kwargs=kwargs,
+        magnification_threshold=settings["magnification_threshold"],
+    )
+
+
+def refuse_certified_if_needed(cli, solver, cell: dict) -> None:
+    """``point_solvers.refuse_if_needed`` for the cluster cell: every source plane checked."""
+    from . import point_solvers
+
+    point_solvers.refuse_if_needed(
+        cli,
+        solver,
+        cell["tracer"],
+        plane_redshifts=tuple(float(d.redshift) for d in cell["dataset_list"]),
+    )
 
 
 # --------------------------------------------------------------------------- the cell
@@ -258,7 +289,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         write_parity_json,
     )
 
-    from . import timing
+    from . import point_solvers, timing
     from .provenance import thread_environment
 
     if cli.instrument not in (None, INSTRUMENT):
@@ -274,14 +305,36 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         cell = load_cell(profiling_root)
     standard = bool(cli.standard_size)
     if likelihood == "image_plane":
+        # The cell's canonical solver unless --point-solver names one: certified since
+        # 2026-12-06 (catalogue/solver_changes.json; the triangle solver loses an image).
+        cli = point_solvers.resolve(cli, POINT_CELL)
+    point_solver = point_solvers.solver_kind(cli)
+    if (
+        likelihood == "image_plane"
+        and gradient_harness.gradient_requested()
+        and point_solver != point_solvers.canonical(POINT_CELL)
+    ):
+        # gradient.json is written into the default (canonical-solver) cell folder only.
+        raise SystemExit(
+            f"--point-solver {point_solver}: a gradient row is the canonical solver's "
+            f"({point_solvers.canonical(POINT_CELL)}) only (autolens_profiling#545; no row written)"
+        )
+    if likelihood == "image_plane":
+        point_solvers.refuse_if_needed(cli)
         settings = solver_settings(standard)
         with timer.section("solver_build"):
-            solver = build_solver(settings)
+            solver = build_solver(settings, point_solver=point_solver)
+        refuse_certified_if_needed(cli, solver, cell)
         point_centres = backtraced_centres(cell)
         point_centres_source = (
             "plain sub-row only: back-traced centroid of each system's observed images"
         )
     else:
+        if point_solver != "triangle":
+            raise SystemExit(
+                "--point-solver certified: the source-plane likelihood solves nothing "
+                "(autolens_profiling#545; no row written)"
+            )
         settings, solver = None, None
         point_centres = cell["source_centres"]
         point_centres_source = "plain sub-row only: the simulator's true source centres"
@@ -299,6 +352,10 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         params = jnp.asarray(m.physical_values_from_prior_medians)
 
         eager = analyses(cell, likelihood, arm, solver, use_jax=False)
+        if point_solver == "certified":
+            # The certified eager path runs a jitted JAX solve: compile it before the timed call.
+            for a in eager:
+                a.log_likelihood_function(instance=instance)
         t0 = time.perf_counter()
         eager_value = float(sum(a.log_likelihood_function(instance=instance) for a in eager))
         eager_s = time.perf_counter() - t0
@@ -421,7 +478,18 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         "point_centres": [list(c) for c in point_centres],
         "point_centres_source": point_centres_source,
         "instance": "prior medians of tight Gaussians on the truth (cluster_standard.model)",
-        "solver": settings_record(settings) if settings is not None else None,
+        # The settings of the solver that ran (#545: certified rows once carried the triangle's).
+        "solver": (
+            point_solvers.settings(point_solver, solver, settings_record(settings))
+            if settings is not None
+            else None
+        ),
+        "point_solver": (
+            point_solvers.record(point_solver, solver, settings_record(settings), cell=POINT_CELL)
+            if settings is not None
+            else None
+        ),
+        "eager_warmed_before_timing": point_solver == "certified",
         "standard_size": bool(cli.standard_size),
         "n_repeats": n_repeats,
         "jax_enable_x64": bool(jax.config.jax_enable_x64),
@@ -460,6 +528,9 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         default_basename=f"{likelihood}_likelihood_summary_{INSTRUMENT}_v{al_version}",
         cell=likelihood,
         hints=summary,
+        canonical_solver=point_solvers.canonical(POINT_CELL)
+        if likelihood == "image_plane"
+        else None,
     )
     dict_path.write_text(json.dumps(summary, indent=2, default=float))
     print(f"\n  Row written: {dict_path}")
@@ -475,7 +546,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         reference_source=(
             f"eager NumPy AnalysisPoint(use_jax=False, {headline_cls}) "
             f"summed over {len(cell['dataset_list'])} systems in the same process: same dataset, "
-            "model, instance and solver"
+            f"model, instance and solver ({point_solvers.SOLVER_CLASSES[point_solver]})"
         ),
         autolens_version=al_version,
         quantity=PARITY_QUANTITY,

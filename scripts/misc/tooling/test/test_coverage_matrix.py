@@ -133,7 +133,21 @@ def test_the_built_catalogue_declares_the_day_zero_pin():
     assert hard and {r["release_pin"] for r in hard} == {"2026.12.1.1"}
     assert {r["class"] for r in hard} == {"experimental"}
     cov = cm.build(doc, DESIGNATIONS, HOLDS)
-    assert cov["totals"]["current"] == cov["totals"]["planned_cells"]
+    # A cell whose canonical point solver changed after the pin's release (#545,
+    # catalogue/solver_changes.json) may read stale until a release re-measures it; nothing else.
+    stale = [c for c in cov["cells"] if c["state"] == "stale"]
+    assert all(
+        lc.solver_change_awaits_release(*c["likelihood"].split("/"), doc["release_pin"])
+        for c in stale
+    )
+    assert cov["totals"]["current"] + len(stale) == cov["totals"]["planned_cells"]
+
+
+def test_a_solver_change_awaits_only_releases_before_its_date():
+    assert lc.solver_change_awaits_release("cluster", "image_plane", "2026.10.25.1")
+    assert not lc.solver_change_awaits_release("cluster", "image_plane", "2027.1.10.1")
+    assert not lc.solver_change_awaits_release("point_source_image", "image_plane", "2026.10.25.1")
+    assert not lc.solver_change_awaits_release("cluster", "image_plane", "not-a-pin")
 
 
 def test_local_current_never_covers_a_cell():

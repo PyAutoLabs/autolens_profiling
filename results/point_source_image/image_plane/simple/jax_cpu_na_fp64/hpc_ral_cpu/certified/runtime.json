@@ -1,0 +1,122 @@
+{
+  "autolens_version": "2026.8.17.1",
+  "device": {
+    "backend": "cpu",
+    "device": "cpu:0",
+    "hostname": "euclid-ral-compute-10-4",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_cpu_multi_thread_eigen=false --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 236,
+    "jax_compilation_cache_dir": "/mnt/ral/jnightin/profiling/autolens_profiling_wt/certified-solver-profiling/output/jax_cache/cps_421030_1",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-06T13:59:06Z",
+      "host": "euclid-ral-compute-10-4",
+      "slurm": {
+        "job_id": "421030",
+        "array_job_id": "421028",
+        "array_task_id": "1"
+      },
+      "loadavg_at_import": [
+        69.84,
+        71.56,
+        71.6
+      ],
+      "loadavg_at_write": [
+        71.8,
+        71.68,
+        71.63
+      ],
+      "profiling_revision": "771398f684b3e4c2e903dfe0a84d29205d9aa643",
+      "library_revisions": {
+        "autolens_profiling": "771398f684b3e4c2e903dfe0a84d29205d9aa643",
+        "PyAutoNerves": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
+        "PyAutoFit": "1ceb8d352dcf80d701f038eabf3fa74a7c24b9e6",
+        "PyAutoArray": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
+        "PyAutoGalaxy": "51a700fd982f41c532ee6b5c3749b2c7dc29ad53",
+        "PyAutoLens": "0e405271584366c859505ca12e098e9534d9e45f"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.0.1",
+        "jaxlib": "0.12.0.1",
+        "numpy": "2.5.4",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.5.1"
+      }
+    }
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "jax",
+    "device": "cpu",
+    "cpus_per_eval": 8,
+    "cpus_per_eval_basis": "jax cpu: NPROC threads in XLA's CPU intra-op pool",
+    "devices_per_eval": 0,
+    "peak_rss_gb": 1.317806,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "dataset": "simple",
+  "fit_positions_cls": "FitPositionsImagePairAll",
+  "point_solver": {
+    "kind": "certified",
+    "class": "CertifiedPointSolver",
+    "pyautolens_revision": "0e405271584366c859505ca12e098e9534d9e45f",
+    "issue": "PyAutoLabs/autolens_profiling#545",
+    "settings": {
+      "field_box": {
+        "y_min": -10.0,
+        "y_max": 10.0,
+        "x_min": -10.0,
+        "x_max": 10.0
+      },
+      "field_box_source": "CertifiedPointSolver.for_grid on the triangle solver's grid",
+      "scale": null,
+      "start_scale": 0.4,
+      "stop_scale": 0.01,
+      "magnification_threshold": 0.1,
+      "slot_rule": "R7",
+      "repair": true,
+      "defaults": "library defaults except the field box and magnification_threshold"
+    }
+  },
+  "configuration": {
+    "observed_image_positions": 4,
+    "positions_noise_sigma": 0.05,
+    "free_parameters": 8
+  },
+  "eager_per_call": 0.05307652060873806,
+  "eager_log_likelihood": 7.222766923070998,
+  "full_pipeline_single_jit": 0.02221827800385654,
+  "full_pipeline_single_jit_median": 0.022205515066161752,
+  "full_pipeline_single_jit_median_ms": 22.20551506616175,
+  "full_pipeline_single_jit_p10_ms": 21.7059263959527,
+  "full_pipeline_single_jit_p90_ms": 22.690024878829718,
+  "full_pipeline_single_jit_median_protocol": {
+    "n_warm": 5,
+    "n_timed": 200,
+    "statistic": "median of individually timed calls after warm calls",
+    "full_pipeline_single_jit_is": "mean of one 10-call block after one first call (first block after compile)",
+    "issue": "autolens_profiling#371; timing-noise audit P8 (#362)"
+  },
+  "full_pipeline_log_likelihood": 7.222766923070998,
+  "vmap": {
+    "batch_size": 3,
+    "batch_time": 0.048996671987697485,
+    "per_call": 0.01633222399589916,
+    "speedup_vs_single_jit": 1.4
+  },
+  "pinned_expected": null,
+  "pinned_drift": []
+}

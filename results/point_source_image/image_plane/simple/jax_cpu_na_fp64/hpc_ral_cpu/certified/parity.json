@@ -1,0 +1,16 @@
+{
+  "schema": "parity-witness",
+  "version": 1,
+  "status": "match",
+  "log_likelihood": 7.733499348580906,
+  "reference_log_likelihood": 7.733499348930672,
+  "tolerance": 0.0007733499348930673,
+  "tolerance_rule": "0.0001 x |reference_log_likelihood| (fp64)",
+  "reference": {
+    "source": "eager NumPy AnalysisPoint(use_jax=False).log_likelihood_function(instance) in the same process: simple, PointSolved / FitPositionsImagePairAllSolved (image-plane chi-squared, the solved lane), same dataset, model, instance and CertifiedPointSolver",
+    "date": "2026-12-06"
+  },
+  "measured_at": "2026-12-06T13:59:44Z",
+  "autolens_version": "2026.8.17.1",
+  "quantity": "log_likelihood_function of the solved lane (fused JIT vs eager NumPy reference)"
+}

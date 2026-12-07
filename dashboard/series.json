@@ -1,50 +1,11 @@
 {
  "schema_version": 1,
- "generated": "2026-12-07T09:32:53Z",
+ "generated": "2026-12-07T09:53:30Z",
  "reference_host": "euclid-ral-gpu-2",
  "loadavg_cap": 8.0,
  "drift_ratio": 2.0,
  "drift_floor_s": 0.001,
  "series": [
-  {
-   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
-   "section": "runtime",
-   "cell": "cluster/image_plane/simple",
-   "config": "local_cpu_fp64",
-   "sparse": false,
-   "identity": {
-    "likelihood": "cluster/image_plane",
-    "instrument": "simple",
-    "setup_id": "jax_cpu_na_fp64",
-    "host_class": "local_laptop",
-    "model_variant": "default",
-    "measurement": "runtime"
-   },
-   "points": [
-    {
-     "version": "2026.8.17.1",
-     "single_jit_s": 0.008917552999264444,
-     "vmap_per_call_s": 0.00495426344423322,
-     "host": "DESKTOP-H143S82",
-     "backend": "cpu",
-     "job": null,
-     "loadavg": 2.634,
-     "has_provenance": true,
-     "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
-     "headline_estimator": "steady median",
-     "single_jit_block_mean_s": 0.011344428334268741,
-     "single_jit_median_s": 0.008917552999264444,
-     "qualified": false,
-     "reason": "not a reference host class; laptop rows never qualify as trend points"
-    }
-   ],
-   "drift": {
-    "status": "single-release",
-    "ratio": null,
-    "from": null,
-    "to": null
-   }
-  },
   {
    "key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default",
    "section": "runtime",
@@ -61,6 +22,90 @@
    },
    "points": [
     {
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.006577229360118508,
+     "vmap_per_call_s": 0.0005110895823842535,
+     "host": "euclid-ral-gpu-1",
+     "backend": "gpu",
+     "job": "421018",
+     "loadavg": 6.93,
+     "has_provenance": true,
+     "source": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json",
+     "headline_estimator": "steady median",
+     "single_jit_block_mean_s": 0.0069757999541858835,
+     "single_jit_median_s": 0.006577229360118508,
+     "qualified": false,
+     "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   },
+   "notes": [
+    "point_solver_change: 2026-12-06 the canonical image-plane point solver changed from triangle to certified (human 2026-12-06, autolens_profiling#545 (\"do what ensures we dont lose images\")): at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three. Rows of the triangle solver, the trend before that date, are model variant triangle (catalogue/solver_changes.json; wiki/campaigns/cluster/image_plane/certified_solver_profiling_ledger.md)"
+   ]
+  },
+  {
+   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:triangle",
+   "section": "runtime",
+   "cell": "cluster/image_plane/simple/triangle",
+   "config": "local_cpu_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "cluster/image_plane",
+    "instrument": "simple",
+    "setup_id": "jax_cpu_na_fp64",
+    "host_class": "local_laptop",
+    "model_variant": "triangle",
+    "measurement": "runtime"
+   },
+   "points": [
+    {
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.008917552999264444,
+     "vmap_per_call_s": 0.00495426344423322,
+     "host": "DESKTOP-H143S82",
+     "backend": "cpu",
+     "job": null,
+     "loadavg": 2.634,
+     "has_provenance": true,
+     "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/triangle/runtime.json",
+     "headline_estimator": "steady median",
+     "single_jit_block_mean_s": 0.011344428334268741,
+     "single_jit_median_s": 0.008917552999264444,
+     "qualified": false,
+     "reason": "not a reference host class; laptop rows never qualify as trend points"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   },
+   "notes": [
+    "point_solver_variant: the triangle solver's rows, canonical for this cell until 2026-12-06 (replaced by certified: at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three; catalogue/solver_changes.json)"
+   ]
+  },
+  {
+   "key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle",
+   "section": "runtime",
+   "cell": "cluster/image_plane/simple/triangle",
+   "config": "hpc_a100_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "cluster/image_plane",
+    "instrument": "simple",
+    "setup_id": "jax_gpu_na_fp64",
+    "host_class": "hpc_a100",
+    "model_variant": "triangle",
+    "measurement": "runtime"
+   },
+   "points": [
+    {
      "version": "2026.10.25.1",
      "single_jit_s": 0.0023180925054475665,
      "vmap_per_call_s": 0.00020131299970671535,
@@ -69,7 +114,7 @@
      "job": "413455",
      "loadavg": 6.9,
      "has_provenance": true,
-     "source": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json",
+     "source": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/runtime.json",
      "headline_estimator": "steady median",
      "single_jit_block_mean_s": 0.0038905563221002617,
      "single_jit_median_s": 0.0023180925054475665,
@@ -82,7 +127,10 @@
     "ratio": null,
     "from": null,
     "to": null
-   }
+   },
+   "notes": [
+    "point_solver_variant: the triangle solver's rows, canonical for this cell until 2026-12-06 (replaced by certified: at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three; catalogue/solver_changes.json)"
+   ]
   },
   {
    "key": "runtime:cluster/source_plane:simple:jax_cpu_na_fp64:local_laptop:default",
@@ -5567,6 +5615,45 @@
    }
   },
   {
+   "key": "runtime:point_source_image/image_plane:simple:jax_gpu_na_fp64:hpc_a100:certified",
+   "section": "runtime",
+   "cell": "point_source_image/image_plane/simple/certified",
+   "config": "hpc_a100_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "point_source_image/image_plane",
+    "instrument": "simple",
+    "setup_id": "jax_gpu_na_fp64",
+    "host_class": "hpc_a100",
+    "model_variant": "certified",
+    "measurement": "runtime"
+   },
+   "points": [
+    {
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.0025562848895788193,
+     "vmap_per_call_s": 7.636407462996431e-05,
+     "host": "euclid-ral-gpu-1",
+     "backend": "gpu",
+     "job": "421018",
+     "loadavg": 5.83,
+     "has_provenance": true,
+     "source": "results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/runtime.json",
+     "headline_estimator": "steady median",
+     "single_jit_block_mean_s": 0.002722358563914895,
+     "single_jit_median_s": 0.0025562848895788193,
+     "qualified": false,
+     "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   }
+  },
+  {
    "key": "legacy:runtime:point_source_image/image_plane_solved:local_cpu_fp64",
    "section": "runtime",
    "cell": "point_source_image/image_plane_solved",
@@ -5974,13 +6061,13 @@
    },
    "points": [
     {
-     "version": "2026.10.25.1",
-     "single_jit_s": 1.9319758610799909,
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.5026290784589946,
      "vmap_per_call_s": null,
      "host": "euclid-ral-gpu-1",
      "backend": "gpu",
-     "job": "413455",
-     "loadavg": 0.89,
+     "job": "421018",
+     "loadavg": 5.04,
      "has_provenance": true,
      "source": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json",
      "qualified": false,
@@ -5992,7 +6079,49 @@
     "ratio": null,
     "from": null,
     "to": null
-   }
+   },
+   "notes": [
+    "point_solver_change: 2026-12-06 the canonical image-plane point solver changed from triangle to certified (human 2026-12-06, autolens_profiling#545 (\"do what ensures we dont lose images\")): at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three. Rows of the triangle solver, the trend before that date, are model variant triangle (catalogue/solver_changes.json; wiki/campaigns/cluster/image_plane/certified_solver_profiling_ledger.md)"
+   ]
+  },
+  {
+   "key": "breakdown:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle",
+   "section": "breakdown",
+   "cell": "cluster/image_plane/simple/triangle",
+   "config": "hpc_a100_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "cluster/image_plane",
+    "instrument": "simple",
+    "setup_id": "jax_gpu_na_fp64",
+    "host_class": "hpc_a100",
+    "model_variant": "triangle",
+    "measurement": "breakdown"
+   },
+   "points": [
+    {
+     "version": "2026.10.25.1",
+     "single_jit_s": 1.9319758610799909,
+     "vmap_per_call_s": null,
+     "host": "euclid-ral-gpu-1",
+     "backend": "gpu",
+     "job": "413455",
+     "loadavg": 0.89,
+     "has_provenance": true,
+     "source": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/breakdown.json",
+     "qualified": false,
+     "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   },
+   "notes": [
+    "point_solver_variant: the triangle solver's rows, canonical for this cell until 2026-12-06 (replaced by certified: at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three; catalogue/solver_changes.json)"
+   ]
   },
   {
    "key": "legacy:breakdown:cluster/source_plane:local_cpu_fp64",
@@ -12087,6 +12216,42 @@
    }
   },
   {
+   "key": "breakdown:point_source_image/image_plane:simple:jax_gpu_na_fp64:hpc_a100:certified",
+   "section": "breakdown",
+   "cell": "point_source_image/image_plane/simple/certified",
+   "config": "hpc_a100_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "point_source_image/image_plane",
+    "instrument": "simple",
+    "setup_id": "jax_gpu_na_fp64",
+    "host_class": "hpc_a100",
+    "model_variant": "certified",
+    "measurement": "breakdown"
+   },
+   "points": [
+    {
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.00279092388227582,
+     "vmap_per_call_s": null,
+     "host": "euclid-ral-gpu-1",
+     "backend": "gpu",
+     "job": "421018",
+     "loadavg": 7.29,
+     "has_provenance": true,
+     "source": "results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/breakdown.json",
+     "qualified": false,
+     "reason": "off the reference host (euclid-ral-gpu-1 != euclid-ral-gpu-2)"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   }
+  },
+  {
    "key": "breakdown:point_source_source/source_plane:simple:jax_cpu_na_fp64:local_laptop:default",
    "section": "breakdown",
    "cell": "point_source_source/source_plane/simple",
@@ -12367,6 +12532,27 @@
  ],
  "refused": [
   {
+   "version": "2026.8.17.1",
+   "single_jit_s": 0.02927431999705732,
+   "vmap_per_call_s": 0.022725831665512588,
+   "host": "euclid-ral-compute-10-4",
+   "backend": "cpu",
+   "job": "421034",
+   "loadavg": 70.4,
+   "has_provenance": true,
+   "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json",
+   "headline_estimator": "steady median",
+   "single_jit_block_mean_s": 0.02965831741069754,
+   "single_jit_median_s": 0.02927431999705732,
+   "qualified": false,
+   "reason": "loadavg 70.4 above the cap 8",
+   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default",
+   "section": "runtime",
+   "cell": "cluster/image_plane/simple",
+   "config": "hpc_ral_cpu_fp64",
+   "sparse": false
+  },
+  {
    "version": "2026.10.25.1",
    "single_jit_s": 0.005707957490812987,
    "vmap_per_call_s": 0.00614502855266134,
@@ -12375,15 +12561,15 @@
    "job": "413506",
    "loadavg": 83.61,
    "has_provenance": true,
-   "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json",
+   "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/runtime.json",
    "headline_estimator": "steady median",
    "single_jit_block_mean_s": 0.0054068813333287835,
    "single_jit_median_s": 0.005707957490812987,
    "qualified": false,
    "reason": "loadavg 83.6 above the cap 8",
-   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default",
+   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:triangle",
    "section": "runtime",
-   "cell": "cluster/image_plane/simple",
+   "cell": "cluster/image_plane/simple/triangle",
    "config": "hpc_ral_cpu_fp64",
    "sparse": false
   },
@@ -14006,6 +14192,27 @@
    "sparse": false
   },
   {
+   "version": "2026.8.17.1",
+   "single_jit_s": 0.022205515066161752,
+   "vmap_per_call_s": 0.01633222399589916,
+   "host": "euclid-ral-compute-10-4",
+   "backend": "cpu",
+   "job": "421030",
+   "loadavg": 69.84,
+   "has_provenance": true,
+   "source": "results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/runtime.json",
+   "headline_estimator": "steady median",
+   "single_jit_block_mean_s": 0.02221827800385654,
+   "single_jit_median_s": 0.022205515066161752,
+   "qualified": false,
+   "reason": "loadavg 69.8 above the cap 8",
+   "key": "runtime:point_source_image/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:certified",
+   "section": "runtime",
+   "cell": "point_source_image/image_plane/simple/certified",
+   "config": "hpc_ral_cpu_fp64",
+   "sparse": false
+  },
+  {
    "version": "2026.10.17.1",
    "single_jit_s": 0.00014712498523294926,
    "vmap_per_call_s": 5.261209638168414e-05,
@@ -14069,6 +14276,24 @@
    "sparse": false
   },
   {
+   "version": "2026.8.17.1",
+   "single_jit_s": 0.506414256679515,
+   "vmap_per_call_s": null,
+   "host": "euclid-ral-compute-10-1",
+   "backend": "cpu",
+   "job": "421028",
+   "loadavg": 77.93,
+   "has_provenance": true,
+   "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/breakdown.json",
+   "qualified": false,
+   "reason": "loadavg 77.9 above the cap 8",
+   "key": "breakdown:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default",
+   "section": "breakdown",
+   "cell": "cluster/image_plane/simple",
+   "config": "hpc_ral_cpu_fp64",
+   "sparse": false
+  },
+  {
    "version": "2026.10.25.1",
    "single_jit_s": 1.592690843041055,
    "vmap_per_call_s": null,
@@ -14077,12 +14302,12 @@
    "job": "413505",
    "loadavg": 83.61,
    "has_provenance": true,
-   "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/breakdown.json",
+   "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/breakdown.json",
    "qualified": false,
    "reason": "loadavg 83.6 above the cap 8",
-   "key": "breakdown:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default",
+   "key": "breakdown:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:triangle",
    "section": "breakdown",
-   "cell": "cluster/image_plane/simple",
+   "cell": "cluster/image_plane/simple/triangle",
    "config": "hpc_ral_cpu_fp64",
    "sparse": false
   },
@@ -15726,6 +15951,24 @@
    "key": "breakdown:point_source_image/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default",
    "section": "breakdown",
    "cell": "point_source_image/image_plane/simple",
+   "config": "hpc_ral_cpu_fp64",
+   "sparse": false
+  },
+  {
+   "version": "2026.8.17.1",
+   "single_jit_s": 0.021217282768338917,
+   "vmap_per_call_s": null,
+   "host": "euclid-ral-compute-10-1",
+   "backend": "cpu",
+   "job": "421032",
+   "loadavg": 76.81,
+   "has_provenance": true,
+   "source": "results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/breakdown.json",
+   "qualified": false,
+   "reason": "loadavg 76.8 above the cap 8",
+   "key": "breakdown:point_source_image/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:certified",
+   "section": "breakdown",
+   "cell": "point_source_image/image_plane/simple/certified",
    "config": "hpc_ral_cpu_fp64",
    "sparse": false
   },

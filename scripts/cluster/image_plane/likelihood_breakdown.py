@@ -29,7 +29,8 @@ Steps profiled (headline, ``FitPositionsImagePairRepeatSolved``):
    Lombardi 2024, arXiv:2406.15280 — see ``autolens/point/fit/solved.py``'s
    module docstring for the attribution split).
 2. Triangle-tiling PointSolver solve at beta*, JIT-compiled per source plane —
-   the dominant step. Lower/compile/first-call/steady-state are reported
+   the dominant step (``--point-solver certified``: the ``CertifiedPointSolver`` solve).
+   Lower/compile/first-call/steady-state are reported
    separately so compile amortisation is explicit. ``solver.solve()`` only
    consumes a source-plane coordinate and the tracer's mass profiles, never the
    point-source profile type.
@@ -65,6 +66,12 @@ explicitly (``likelihood_breakdown/cluster_standard.py``: ``STANDARD_SOLVER``), 
 this breakdown decomposes the likelihood the cluster runtime cell times. The
 cell's ``parity.json`` is the runtime's (``likelihood_runtime.py``), never this
 script's.
+
+``--point-solver certified`` (autolens_profiling#545) runs every step with
+``al.CertifiedPointSolver`` (PyAutoLens#910) on the same field (the solver grid's extent):
+step 2 is then the whole certified solve per source plane, and the eager fit totals (steps 3-5)
+are timed after one untimed call that compiles the certified eager solve. The row is the
+cell's ``certified`` model variant.
 
 Output
 ------
@@ -112,6 +119,7 @@ if _smoke_os.environ.get("AUTOLENS_PROFILING_SMOKE") == "1":
     sys.exit(0)
 
 sys.path.insert(0, str(_profiling_root()))
+from likelihood_breakdown import point_solvers  # noqa: E402
 from likelihood_breakdown.provenance import source_revisions, thread_environment  # noqa: E402
 
 from _profile_cli import (  # noqa: E402
@@ -124,6 +132,10 @@ from _profile_cli import (  # noqa: E402
 )
 
 _cli = parse_profile_cli()
+#: This cell's canonical point solver: certified since 2026-12-06 (the triangle solver finds
+#: 4 of point_0's 5 images; catalogue/solver_changes.json, #545).
+POINT_CELL = "cluster/image_plane"
+_cli = point_solvers.resolve(_cli, POINT_CELL)
 
 _script_dir = Path(__file__).resolve().parent
 _workspace_root = _profiling_root()
@@ -295,23 +307,31 @@ register_instance_pytree(Tracer, no_flatten=("cosmology",))
 
 from likelihood_breakdown.cluster_standard import (  # noqa: E402
     build_solver,
+    refuse_certified_if_needed,
     settings_record,
     solver_settings,
 )
 
 # --standard-size: the workspace cluster solver (decision D1); else the historic 200x200 @ 0.7".
+# --point-solver certified: CertifiedPointSolver on the same field (autolens_profiling#545).
+POINT_SOLVER = point_solvers.solver_kind(_cli)
+point_solvers.refuse_if_needed(_cli)
 SOLVER_SETTINGS = solver_settings(_cli.standard_size)
-solver = build_solver(SOLVER_SETTINGS, use_jax=True)
+solver = build_solver(SOLVER_SETTINGS, use_jax=True, point_solver=POINT_SOLVER)
+refuse_certified_if_needed(_cli, solver, cell)
+SOLVER_NAME = point_solvers.SOLVER_CLASSES[POINT_SOLVER]
 
 predicted_per_system = []
 for dataset, centre in zip(dataset_list, solved_centres):
 
     def solve(source_plane_coordinate, _z=float(dataset.redshift)):
-        return solver.solve(
+        positions = solver.solve(
             tracer=tracer,
             source_plane_coordinate=source_plane_coordinate,
             plane_redshift=_z,
         )
+        # CertifiedPointSolver returns a Grid2DIrregular under jit; the JIT boundary takes arrays.
+        return getattr(positions, "array", positions)
 
     _, predicted = jit_profile(
         solve, f"step2_solve_{dataset.name}", jnp.array(centre), n_repeats=N_REPEATS
@@ -319,7 +339,7 @@ for dataset, centre in zip(dataset_list, solved_centres):
     predicted_per_system.append(predicted)
     likelihood_steps.append(
         (
-            f"2.{dataset.name} PointSolver solve at beta* (z={float(dataset.redshift):.1f})",
+            f"2.{dataset.name} {SOLVER_NAME} solve at beta* (z={float(dataset.redshift):.1f})",
             timer.records[-1][1] / N_REPEATS,
         )
     )
@@ -333,6 +353,18 @@ for dataset, centre in zip(dataset_list, solved_centres):
 # finds a parameter-free profile (a centre-bearing profile raises
 # `PointProfileMismatchException`).
 # ---------------------------------------------------------------------------
+if POINT_SOLVER == "certified":
+    # The certified eager (concrete) solve is jitted on first use: compile it untimed, once per
+    # system, so steps 3-5 time the solve and not its compile (the triangle eager path has none).
+    for dataset in dataset_list:
+        _ = al.FitPositionsImagePairRepeatSolved(
+            name=dataset.name,
+            data=dataset.positions,
+            noise_map=dataset.positions_noise_map,
+            tracer=tracer_solved,
+            solver=solver,
+        ).log_likelihood
+
 fit_solved_log_likelihoods = []
 fit_solved_total_times = []
 for dataset in dataset_list:
@@ -564,8 +596,15 @@ breakdown_summary = {
             f"{SOLVER_SETTINGS['shape_native'][0]}x{SOLVER_SETTINGS['shape_native'][1]} "
             f"@ {SOLVER_SETTINGS['pixel_scales']} arcsec"
         ),
-        "solver_pixel_scale_precision": SOLVER_SETTINGS["pixel_scale_precision"],
-        "solver": settings_record(SOLVER_SETTINGS),
+        "solver_pixel_scale_precision": (
+            SOLVER_SETTINGS["pixel_scale_precision"] if POINT_SOLVER == "triangle" else None
+        ),
+        # The settings of the solver that ran (#545: certified rows once carried the triangle's).
+        "solver": point_solvers.settings(POINT_SOLVER, solver, settings_record(SOLVER_SETTINGS)),
+        "point_solver": point_solvers.record(
+            POINT_SOLVER, solver, settings_record(SOLVER_SETTINGS), cell=POINT_CELL
+        ),
+        "eager_warmed_before_timing": POINT_SOLVER == "certified",
         "standard_size": bool(_cli.standard_size),
         "jax_enable_x64": bool(jax.config.jax_enable_x64),
         "n_repeats": N_REPEATS,
@@ -610,6 +649,7 @@ dict_path, chart_path = resolve_output_paths(
     default_basename=f"image_plane_breakdown_v{al_version}",
     cell="image_plane",
     hints=breakdown_summary,
+    canonical_solver=point_solvers.canonical(POINT_CELL),
 )
 dict_path.write_text(json.dumps(breakdown_summary, indent=2))
 print(f"\n  Results dict saved to: {dict_path}")

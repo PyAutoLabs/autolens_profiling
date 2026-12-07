@@ -55,6 +55,11 @@ class ProfileCLI:
     #: (:data:`STANDARD_SOURCE_PIXELS`, :func:`requested_source_pixels`). A canonical cell, so the
     #: row keeps its canonical name (no ``_n<N>`` suffix) unlike ``--source-pixels``.
     standard_size: bool = False
+    #: ``--point-solver``: the image-plane point solver of a point-source / cluster cell,
+    #: :data:`POINT_SOLVERS` (``triangle`` = ``al.PointSolver``; ``certified`` =
+    #: ``al.CertifiedPointSolver``). ``None`` (the flag not given) runs the cell's canonical
+    #: solver (``likelihood_breakdown/point_solvers.canonical``, ``catalogue/solver_changes.json``).
+    point_solver: str | None = None
 
     def parse_cell_args(self, cell_parser: argparse.ArgumentParser, *, argv=None):
         """Finish staged parsing, rejecting flags neither parser understands.
@@ -370,7 +375,32 @@ def _profile_parser() -> argparse.ArgumentParser:
         ),
     )
 
+    parser.add_argument(
+        "--point-solver",
+        choices=POINT_SOLVERS,
+        default=None,
+        help=(
+            "The image-plane point solver of the point-source and cluster image-plane cells: "
+            "``triangle`` (``al.PointSolver``) or ``certified`` (``al.CertifiedPointSolver``, "
+            "PyAutoLens#910: fp64 JAX, one lens plane). Not given: the cell's canonical solver "
+            "(catalogue/solver_changes.json; cluster/image_plane is certified since 2026-12-06, "
+            "point_source_image/image_plane is triangle), whose rows are the cell's default "
+            "model variant. The other solver's row is a labelled variant: ``_certsolver`` / "
+            "``_trisolver`` is appended and it is placed under ``<host_class>/certified/`` / "
+            "``<host_class>/triangle/``. A cell the certified solver cannot run "
+            "(``--use-mixed-precision``, x64 off, more than one lens plane) refuses with the "
+            "reason. A cell without a point solver refuses ``certified`` rather than write a row."
+        ),
+    )
+
     return parser
+
+
+#: ``--point-solver`` choices (each cell's default is its canonical solver).
+POINT_SOLVERS = ("triangle", "certified")
+#: The name token of a row run with a cell's non-canonical solver (its model variant is the
+#: solver name: ``build_migration_map.MODEL_VARIANT_TOKENS``).
+POINT_SOLVER_TOKENS = {"certified": "certsolver", "triangle": "trisolver"}
 
 
 #: Flags whose value ``--standard-size`` replaces (mesh family, size, over-sampling,
@@ -440,6 +470,7 @@ def parse_profile_cli(default_config_name: str | None = None, *, argv=None) -> P
         output_path=Path(args.output_path).resolve() if args.output_path else None,
         fit_png=bool(args.fit_png),
         standard_size=bool(args.standard_size),
+        point_solver=args.point_solver,
     )
 
 
@@ -1233,6 +1264,7 @@ def resolve_output_paths(
     cell: str | None = None,
     hints: dict | None = None,
     place: bool = True,
+    canonical_solver: str | None = None,
 ) -> tuple[Path, Path]:
     """Resolve (json_path, png_path) for the per-cell write.
 
@@ -1268,12 +1300,26 @@ def resolve_output_paths(
     - When ``cli.use_sparse_operator`` is set, ``_sparse`` is appended to the
       resolved basename so dense and sparse JSONs from the same config don't
       clobber each other.
+    - ``canonical_solver`` is the cell's canonical point solver (``point_solvers.canonical``),
+      passed only by a cell that builds its solver through ``likelihood_breakdown/
+      point_solvers.py``. A row run with the other solver gets its token
+      (:data:`POINT_SOLVER_TOKENS`: ``_certsolver`` / ``_trisolver``) and is that solver's model
+      variant (``build_migration_map.MODEL_VARIANT_TOKENS``), never replacing the canonical row
+      (autolens_profiling#545). A cell with no ``canonical_solver`` given ``--point-solver
+      certified`` exits instead of writing a row mislabelled as the certified variant.
     - When ``cli.source_pixels`` is set **and no ``--config-name`` was given**,
       ``_n<N>`` is appended, so an ad-hoc local run at a non-fiducial mesh can
       never overwrite the canonical single-config row. A sweep passes its own
       label (``--config-name hpc_a100_fp64_n3000``) and gets no extra suffix —
       the label already says the size.
     """
+    requested_solver = getattr(cli, "point_solver", None)
+    if requested_solver == "certified" and canonical_solver is None:
+        raise SystemExit(
+            "--point-solver certified: this cell has no image-plane point solver, so a row "
+            "would be mislabelled as the certified variant; no row written "
+            "(autolens_profiling#545)"
+        )
     if getattr(cli, "output_path", None) is not None:
         cli.output_path.parent.mkdir(parents=True, exist_ok=True)
         return cli.output_path, cli.output_path.with_suffix(".png")
@@ -1293,6 +1339,10 @@ def resolve_output_paths(
         basename = f"{basename}_n{int(cli.source_pixels)}"
     if cli.use_sparse_operator:
         basename = f"{basename}_sparse"
+    if canonical_solver is not None and (requested_solver or canonical_solver) != canonical_solver:
+        # The non-canonical point solver's row is that solver's model variant
+        # (build_migration_map.MODEL_VARIANT_TOKENS); the canonical solver keeps the name.
+        basename = f"{basename}_{POINT_SOLVER_TOKENS[requested_solver]}"
     if cli.rect_mesh == "rtu":
         # Keep the two rectangular-mesh families' results disjoint; the
         # bilinear default keeps the unsuffixed (pre-split) filenames.

@@ -1,5 +1,5 @@
 {
- "catalogue_generated_at": "2026-12-07T09:32:53Z",
+ "catalogue_generated_at": "2026-12-07T09:53:30Z",
  "catalogue_release_pin": "2026.10.25.1",
  "cells": [
   {
@@ -10,10 +10,10 @@
    "likelihood": "cluster/image_plane",
    "measurement": "breakdown",
    "model_variant": "default",
-   "reason": null,
+   "reason": "release_pin 2026.8.17.1 behind 2026.10.25.1",
    "record": "lifecycle/3e40f16956193e0fd997",
    "setup_id": "jax_cpu_na_fp64",
-   "state": "current"
+   "state": "stale"
   },
   {
    "cell": "cluster/image_plane/simple jax_cpu_na_fp64@hpc_ral_cpu [runtime]",
@@ -23,10 +23,10 @@
    "likelihood": "cluster/image_plane",
    "measurement": "runtime",
    "model_variant": "default",
-   "reason": null,
+   "reason": "release_pin 2026.8.17.1 behind 2026.10.25.1",
    "record": "lifecycle/86d6277f36e3c8ec1d2f",
    "setup_id": "jax_cpu_na_fp64",
-   "state": "current"
+   "state": "stale"
   },
   {
    "cell": "cluster/image_plane/simple jax_gpu_na_fp64@hpc_a100 [breakdown]",
@@ -36,10 +36,10 @@
    "likelihood": "cluster/image_plane",
    "measurement": "breakdown",
    "model_variant": "default",
-   "reason": null,
+   "reason": "release_pin 2026.8.17.1 behind 2026.10.25.1",
    "record": "lifecycle/59b6b80251e208f0a191",
    "setup_id": "jax_gpu_na_fp64",
-   "state": "current"
+   "state": "stale"
   },
   {
    "cell": "cluster/image_plane/simple jax_gpu_na_fp64@hpc_a100 [runtime]",
@@ -49,10 +49,10 @@
    "likelihood": "cluster/image_plane",
    "measurement": "runtime",
    "model_variant": "default",
-   "reason": null,
+   "reason": "release_pin 2026.8.17.1 behind 2026.10.25.1",
    "record": "lifecycle/d92190013ae10eaa21f6",
    "setup_id": "jax_gpu_na_fp64",
-   "state": "current"
+   "state": "stale"
   },
   {
    "cell": "cluster/source_plane/simple jax_cpu_na_fp64@hpc_ral_cpu [breakdown]",
@@ -3023,20 +3023,20 @@
  "matrix": [
   {
    "class": "optimal",
-   "current": 2,
+   "current": 0,
    "likelihood": "cluster/image_plane",
    "measurement": "breakdown",
    "missing": 0,
-   "stale": 0,
+   "stale": 2,
    "superseded": 0
   },
   {
    "class": "optimal",
-   "current": 2,
+   "current": 0,
    "likelihood": "cluster/image_plane",
    "measurement": "runtime",
    "missing": 0,
-   "stale": 0,
+   "stale": 2,
    "superseded": 0
   },
   {
@@ -4552,13 +4552,13 @@
   "holds": "catalogue/designation_holds.json"
  },
  "totals": {
-  "current": 232,
-  "current_records_unplanned": 318,
+  "current": 228,
+  "current_records_unplanned": 330,
   "missing": 0,
   "missing_size_fallback": 0,
   "planned_cells": 232,
-  "records_superseded": 949,
-  "stale": 0,
+  "records_superseded": 951,
+  "stale": 4,
   "superseded": 0
  },
  "unplanned_current_records": [
@@ -4620,7 +4620,6 @@
   "lifecycle/340c91f9524b196bdbed",
   "lifecycle/34401722a28437bc0319",
   "lifecycle/345b903cfcd5d079c143",
-  "lifecycle/34d004359e7319172a25",
   "lifecycle/35132a47b09428b3d2a5",
   "lifecycle/35214c6fdb7dfc2f568e",
   "lifecycle/35270561ac7db6553c22",
@@ -4655,6 +4654,7 @@
   "lifecycle/4c6e007df6f34c521a82",
   "lifecycle/4ca130ae912a1d0cb669",
   "lifecycle/4cbaa1a32013c65a1422",
+  "lifecycle/4d4b4dd420910003502f",
   "lifecycle/4dbe2c5f4980ae6530fd",
   "lifecycle/4dd2f0537763e4a3e9ad",
   "lifecycle/4fb184ef3c1c77042b5d",
@@ -4673,7 +4673,7 @@
   "lifecycle/5c366a3050ff073f7047",
   "lifecycle/5d49ec0ee5607d58077a",
   "lifecycle/5e3fdc9e94b3396f8f17",
-  "lifecycle/5fb76068ef60fef5a998",
+  "lifecycle/5efec573260c06b0ef73",
   "lifecycle/60441325b10aa7e4bad9",
   "lifecycle/60b310553366c21a0b76",
   "lifecycle/60e85df258c0c7eedc91",
@@ -4689,6 +4689,7 @@
   "lifecycle/6e7f6f4d600d1d9e8afa",
   "lifecycle/6e8bc9caec91f6c4bde8",
   "lifecycle/6f529b75ee24d00fe8c3",
+  "lifecycle/702451364a9caf3d05dd",
   "lifecycle/70c2c401e592ce344f07",
   "lifecycle/718b910d32a246c4bf84",
   "lifecycle/718dc6226fa3ba959aa1",
@@ -4700,7 +4701,9 @@
   "lifecycle/77694762c2b9b9be47f6",
   "lifecycle/780ad479b1fe66279696",
   "lifecycle/7a1e63b78bdfeaf6908e",
+  "lifecycle/7a422d203bd8ed79eeb3",
   "lifecycle/7b265a01e433b6761dbb",
+  "lifecycle/7b3849bdaa164116352c",
   "lifecycle/7cbb59805fb04b7ca122",
   "lifecycle/7d41dc73443543f2c89f",
   "lifecycle/7d5a0a2b290861849341",
@@ -4714,6 +4717,7 @@
   "lifecycle/84717f072291c7bd3883",
   "lifecycle/84a1a86dfdd1ee6c1c82",
   "lifecycle/84cc85952546c05eabe2",
+  "lifecycle/85a8838d18f94f3a63a6",
   "lifecycle/85c760621cf4de77b93a",
   "lifecycle/86dc8ba07787d464aee1",
   "lifecycle/896a8d2b7825d7302e0c",
@@ -4737,6 +4741,8 @@
   "lifecycle/97158eb5dfede5c98506",
   "lifecycle/97b03dbb5d8de763ba23",
   "lifecycle/97d2ae3cab5f9bbc9d8f",
+  "lifecycle/98ccc0483fb01b134124",
+  "lifecycle/994519d0d008b4bea4df",
   "lifecycle/99811cb0b413614d19ef",
   "lifecycle/99fa611619412f541e16",
   "lifecycle/9a0e8848999c25625de1",
@@ -4750,6 +4756,7 @@
   "lifecycle/9d69f400b26801e069d4",
   "lifecycle/9e27224ae5581602d1a4",
   "lifecycle/9e4861d45b9802a91868",
+  "lifecycle/9ec889b634d3b70743ea",
   "lifecycle/9ed0a3f9aa3440153b66",
   "lifecycle/9ee62cee6fa5eec42940",
   "lifecycle/a06ab73ff4acdb9b8169",
@@ -4770,6 +4777,7 @@
   "lifecycle/ab3efcae2f56329b2532",
   "lifecycle/ab8c9d0f57ec5fbcd53b",
   "lifecycle/abcd6baa55a705a394e2",
+  "lifecycle/aeafd6564ea8804e7cf4",
   "lifecycle/afa6f74cee50f11342c7",
   "lifecycle/b12f32604906c2d7de0e",
   "lifecycle/b1e93aafb78b109ea0da",
@@ -4809,13 +4817,16 @@
   "lifecycle/cb1dfb4b45303a65708f",
   "lifecycle/cbc5540f3214caf61aba",
   "lifecycle/cc5fff1cc5aad475f69b",
+  "lifecycle/cc71e3a76fec74d0a9ee",
   "lifecycle/ccf6774f9d486d6e4c9c",
   "lifecycle/cd14a3aae4282553a20e",
   "lifecycle/cd3b9a5952e82e3a194e",
   "lifecycle/cd9d34f8b0ff57e2c3d3",
+  "lifecycle/cdee8134ccdbab8ced01",
   "lifecycle/cece2927810c69a76169",
   "lifecycle/cfba00e49ad2fb8681cb",
   "lifecycle/d19ef612cd8a4877503c",
+  "lifecycle/d349b449f4ceba0f2ea3",
   "lifecycle/d353258789a57fc9dd91",
   "lifecycle/d49b3d9ea46c5534f20e",
   "lifecycle/d4a258c915c1ca238e4b",
@@ -4860,6 +4871,7 @@
   "lifecycle/ef505aa7b5676b96a94d",
   "lifecycle/f04b65e0236da45e7aa8",
   "lifecycle/f18b9ad5b0ac13cbf5a9",
+  "lifecycle/f2166e13dbf6736bc003",
   "lifecycle/f2ba43f663bf3aebe064",
   "lifecycle/f2d8c60fa7436997e676",
   "lifecycle/f39b7653da7a75bf1763",

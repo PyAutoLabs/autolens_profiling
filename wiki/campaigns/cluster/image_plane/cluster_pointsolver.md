@@ -7,7 +7,7 @@
 **Headline:** initial scale 0.5″/0.7″ misses 2 stress roots at 0.78×/0.75× the production control's speed; the control (1.0″) misses 5 at 5.29 ms; RAL Xeon 8490H job 412572. Carried evidence: two-source cluster solved likelihood 47.36 → 9.085 ms (5.21x) from the static step-0 lattice, RAL Xeon 8490H job 350636.
 **Library PRs:** none yet.
 **Profiling PRs:** phase 1 #438 (autolens_profiling#436), merged; #439 starting-grid follow-up #440, merged (`03d36c81`).
-**Ledger:** [cluster_pointsolver_campaign.md](cluster_pointsolver_campaign.md); carried cluster rows live in [point_source_cpu_campaign.md](../../point_source_image/image_plane/point_source_cpu_campaign.md) (phases 1–3).
+**Ledger:** [cluster_pointsolver_campaign.md](cluster_pointsolver_campaign.md); the certified solver as a profiling option and, since 2026-12-06, this cell's canonical solver (the triangle loses one of point_0's 5 images; #545): [certified_solver_profiling_ledger.md](certified_solver_profiling_ledger.md); carried cluster rows live in [point_source_cpu_campaign.md](../../point_source_image/image_plane/point_source_cpu_campaign.md) (phases 1–3).
 **Mind contract:** epic `cluster-pointsolver-speed`; PyAutoPulse task `tasks/cluster_pointsolver_speed.md` (migrated from `draft/research/autolens_profiling/cluster_pointsolver_speed.md`); phase 1 `active/cluster_pointsolver_robust_settings_p1.md`.
 **Next:** the spurious-core candidates library task (`draft/feature/autolens/point_solver_spurious_core_candidates.md`, start_dev in progress), then the validation check (`draft/feature/autolens_workspace/cluster_point_solver_validation_check.md`); any A2744 full sweep needs a reference tracer, `--release-executables` and explicit human authorization.
 
