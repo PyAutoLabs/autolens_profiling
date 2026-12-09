@@ -38,6 +38,17 @@ class.
 the runtime and the breakdown alike; the row is the cell's ``certified`` model variant. The
 cluster has one lens plane (every lens at z = 0.5) and two source planes, which the certified
 solver supports; the source-plane likelihood solves nothing, so the flag does not apply to it.
+
+``--instrument pandora`` (autolens_profiling#549) runs the same two likelihoods on Pandora
+(Abell 2744), the intermediate tier: the 24 observed positions in seven families (z = 1.688 to
+5.662) and the gallery's fixed starting model (dPIE pair + NFW host of ``mass.csv`` and all 188
+luminosity-scaled members, sigma_ref 150 km/s), pinned in ``pandora_cluster/``. The model has the
+same shape as Simple's (tight Gaussians on the reference values, one shared member normalisation,
+a free host centre), so its prior-median instance is the gallery model. The image-plane solver
+field covers Pandora's +-60" (:data:`PANDORA_SOLVER`). Simple stays the default; its rows are
+unchanged. Every row also records the per-family log L (eager NumPy, summing to the headline)
+and the absolute JAX-NumPy difference; certified image-plane rows record each family's solve
+status, and a row with any flagged solve is labelled diagnostic only.
 """
 
 from __future__ import annotations
@@ -51,6 +62,8 @@ from typing import Any
 LIKELIHOODS = ("image_plane", "source_plane")
 #: The instrument folder every cluster row is keyed by (``catalogue_lifecycle.DEFAULT_INSTRUMENTS``).
 INSTRUMENT = "simple"
+#: The cluster datasets a row can be keyed by (``--instrument``; Simple is the default).
+DATASETS = ("simple", "pandora")
 
 #: The standard cell's PointSolver (decision D1): the workspace cluster solver
 #: (``autolens_workspace/scripts/cluster/modeling.py``), kept by the human 2026-10-23 with
@@ -72,6 +85,11 @@ HISTORIC_SOLVER = {
     "residual_threshold": None,
 }
 
+#: Pandora's solver field: 120 x 120 @ 1.0" (+-60", ``point_solver/cases.PANDORA_FIELD``), so
+#: every observed image (|y| <= 51.9", |x| <= 39.0") lies inside it; the refinement settings
+#: are the standard cell's.
+PANDORA_SOLVER = {**STANDARD_SOLVER, "shape_native": (120, 120)}
+
 #: The cell whose canonical point solver (``point_solvers.canonical``) the image-plane runtime runs.
 POINT_CELL = "cluster/image_plane"
 
@@ -89,6 +107,9 @@ HEADLINE_ARM = "solved"
 SUB_ARM = "plain"
 #: Steady repeats of the JIT block: the image-plane call re-runs the multi-plane forward solve.
 N_REPEATS = {"image_plane": 3, "source_plane": 10}
+#: Individually timed calls of the headline steady median (after 5 warm calls), fixed so a slow
+#: cell (Pandora's image plane, ~0.3 s per call) still times 200 rather than the budget's share.
+HEADLINE_N_TIMED = 200
 #: The vmap batch per backend: the A100 table has no cluster entry, and on CPU the batch is
 #: capped at 3 like every other cell (``vram.config._NON_GPU_BATCH_CAP``).
 VMAP_BATCH = {"cpu": 3, "gpu": 16}
@@ -99,9 +120,20 @@ PARITY_QUANTITY = (
 )
 
 
-def solver_settings(standard: bool) -> dict:
-    """The PointSolver settings of the standard cell (``standard``) or the historic breakdown."""
+def solver_settings(standard: bool, dataset: str = INSTRUMENT) -> dict:
+    """The PointSolver settings of the standard cell (``standard``) or the historic breakdown;
+    Pandora has one field (:data:`PANDORA_SOLVER`) either way."""
+    if dataset == "pandora":
+        return dict(PANDORA_SOLVER)
     return dict(STANDARD_SOLVER if standard else HISTORIC_SOLVER)
+
+
+def dataset_of(cli) -> str:
+    """The cluster dataset a CLI names (``--instrument``; Simple when omitted)."""
+    dataset = getattr(cli, "instrument", None) or INSTRUMENT
+    if dataset not in DATASETS:
+        raise SystemExit(f"cluster cells are keyed by instrument {DATASETS}, not {dataset!r}")
+    return dataset
 
 
 def settings_record(settings: dict) -> dict:
@@ -160,8 +192,10 @@ def refuse_certified_if_needed(cli, solver, cell: dict) -> None:
 # --------------------------------------------------------------------------- the cell
 
 
-def load_cell(profiling_root: Path) -> dict:
-    """The dataset, scaling table and truth tracer of the standard cluster."""
+def load_cell(profiling_root: Path, dataset: str = INSTRUMENT) -> dict:
+    """The dataset, scaling table and truth tracer of the standard cluster (or Pandora)."""
+    if dataset == "pandora":
+        return load_pandora()
     import autolens as al
     import numpy as np
 
@@ -185,6 +219,7 @@ def load_cell(profiling_root: Path) -> dict:
         for d, c in zip(dataset_list, centres, strict=True)
     ]
     return {
+        "dataset": INSTRUMENT,
         "dataset_list": dataset_list,
         "gallery_revision": GALLERY_REVISION,
         "lenses": lenses,
@@ -192,6 +227,43 @@ def load_cell(profiling_root: Path) -> dict:
         "tracer": al.Tracer(galaxies=lenses + sources),
         "positions_list": [np.asarray(d.positions) for d in dataset_list],
         "n_mass_profiles": len(lenses),
+    }
+
+
+def load_pandora(directory: Path | None = None) -> dict:
+    """Pandora's families and the gallery reference tracer, from the pinned ``pandora_cluster/``
+    inputs (checked by ``_profile_cli.validate_pandora_cluster``). The tracer holds the dPIE pair,
+    the NFW host, the 188 members at sigma_ref 150 km/s and one ``PointSolved`` per family."""
+    import autolens as al
+    import numpy as np
+
+    import pandora_cluster
+    from _profile_cli import validate_pandora_cluster
+
+    directory = Path(directory) if directory is not None else pandora_cluster.DIRECTORY
+    loaded = validate_pandora_cluster(directory)
+    dataset_list = loaded["dataset_list"]
+    source_redshift = max(float(d.redshift) for d in dataset_list)
+    main = loaded["main"]
+    lenses = main + pandora_cluster.member_galaxies(loaded["members"], source_redshift)
+    sources = [
+        al.Galaxy(redshift=d.redshift, **{d.name: al.ps.PointSolved()}) for d in dataset_list
+    ]
+    return {
+        "dataset": "pandora",
+        "dataset_list": dataset_list,
+        "gallery_revision": pandora_cluster.GALLERY_REVISION,
+        "main": main,
+        "members": loaded["members"],
+        "source_redshift": source_redshift,
+        "lenses": lenses,
+        "source_centres": None,
+        "tracer": al.Tracer(galaxies=lenses + sources),
+        "positions_list": [np.asarray(d.positions) for d in dataset_list],
+        "n_mass_profiles": len(lenses),
+        "inputs": {
+            name: {"sha256": pandora_cluster.SHA256[name]} for name in pandora_cluster.INPUTS
+        },
     }
 
 
@@ -219,7 +291,12 @@ def model(cell: dict, *, solved: bool, point_centres):
 
     from simple_cluster import gaussian, lens_model
 
-    model = lens_model(cell["lenses"])
+    if cell.get("dataset") == "pandora":
+        import pandora_cluster
+
+        model = pandora_cluster.lens_model(cell["main"], cell["members"], cell["source_redshift"])
+    else:
+        model = lens_model(cell["lenses"])
     for i, (d, centre) in enumerate(zip(cell["dataset_list"], point_centres)):
         if solved:
             point = af.Model(al.ps.PointSolved)
@@ -252,6 +329,34 @@ def analyses(cell: dict, likelihood: str, arm: str, solver, *, use_jax: bool) ->
 
 
 # --------------------------------------------------------------------------- the runtime
+
+
+def certified_solve_status(cell: dict, solver, tracer, solved_centres) -> dict:
+    """Per family, the certified solve of ``tracer`` (the timed instance) at its analytically
+    solved source centre (beta*): the flag and its causes, the number of images and how many are
+    certified (eager, concrete). A flagged solve also records its ``fallback()`` re-solve, which
+    the eager fit runs and the traced (JIT) fit cannot."""
+    import numpy as np
+
+    def one(s, d, centre):
+        result = s.solve_result(
+            tracer=tracer, source_plane_coordinate=tuple(centre), plane_redshift=float(d.redshift)
+        )
+        mask = np.asarray(result.image_mask)
+        return {
+            "flag": bool(result.flag),
+            "causes": list(result.causes()),
+            "n_images": int(mask.sum()),
+            "n_certified": int((np.asarray(result.certified) & mask).sum()),
+        }
+
+    status = {}
+    for d, centre in zip(cell["dataset_list"], solved_centres, strict=True):
+        entry = {**one(solver, d, centre), "n_observed": len(d.positions)}
+        if entry["flag"]:
+            entry["fallback"] = one(solver.fallback(), d, centre)
+        status[d.name] = entry
+    return status
 
 
 def summed_likelihood(model, analysis_list):
@@ -292,17 +397,14 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
     from . import point_solvers, timing
     from .provenance import thread_environment
 
-    if cli.instrument not in (None, INSTRUMENT):
-        raise SystemExit(
-            f"cluster cells are keyed by instrument {INSTRUMENT!r}, not {cli.instrument!r}"
-        )
+    dataset = dataset_of(cli)
 
     timer = timing.Timer()
     jit_records: dict[str, dict] = {}
     n_repeats = N_REPEATS[likelihood]
 
     with timer.section("cell_load"):
-        cell = load_cell(profiling_root)
+        cell = load_cell(profiling_root, dataset)
     standard = bool(cli.standard_size)
     if likelihood == "image_plane":
         # The cell's canonical solver unless --point-solver names one: certified since
@@ -321,7 +423,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         )
     if likelihood == "image_plane":
         point_solvers.refuse_if_needed(cli)
-        settings = solver_settings(standard)
+        settings = solver_settings(standard, dataset)
         with timer.section("solver_build"):
             solver = build_solver(settings, point_solver=point_solver)
         refuse_certified_if_needed(cli, solver, cell)
@@ -336,8 +438,15 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
                 "(autolens_profiling#545; no row written)"
             )
         settings, solver = None, None
-        point_centres = cell["source_centres"]
-        point_centres_source = "plain sub-row only: the simulator's true source centres"
+        if cell["source_centres"] is None:
+            # Pandora is observed data: no true source centres exist.
+            point_centres = backtraced_centres(cell)
+            point_centres_source = (
+                "plain sub-row only: back-traced centroid of each system's observed images"
+            )
+        else:
+            point_centres = cell["source_centres"]
+            point_centres_source = "plain sub-row only: the simulator's true source centres"
 
     arms: dict[str, Any] = {}
     headline_compiled = None
@@ -361,7 +470,13 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         eager_s = time.perf_counter() - t0
         print(f"  eager NumPy log L = {eager_value!r} ({eager_s:.3f} s)")
         if arm == HEADLINE_ARM:
+            # The per-family breakdown of the headline: each factor's eager NumPy log L.
+            per_family = {
+                d.name: float(a.log_likelihood_function(instance=instance))
+                for d, a in zip(cell["dataset_list"], eager, strict=True)
+            }
             eager_fits = [a.fit_from(instance=instance) for a in eager]
+            headline_tracer = al.Tracer(galaxies=list(instance.galaxies))
             # The analytically solved source centre (beta*) of each system, as the fit read it.
             solved_centres = [
                 [float(v) for v in fit.positions.source_plane_coordinate] for fit in eager_fits
@@ -377,7 +492,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
                 point=gradient_harness.POINT_PRIOR_MEDIANS,
                 dataset_type="cluster",
                 variant=likelihood,
-                instrument=INSTRUMENT,
+                instrument=dataset,
                 setup_id=f"jax_{device}_na_fp64",
                 path=getattr(cli, "output_path", None),
                 configuration={"arm": arm, "fit_positions_cls": FIT_CLASS_NAMES[likelihood][arm]},
@@ -410,7 +525,10 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
     headline_cls = FIT_CLASS_NAMES[likelihood][HEADLINE_ARM]
     full_per_call = arms[HEADLINE_ARM]["single_jit_block_s"]
     full_median = timing.headline_steady_median(
-        headline_compiled, headline_params, block_mean_s=full_per_call
+        headline_compiled,
+        headline_params,
+        block_mean_s=full_per_call,
+        n_timed=HEADLINE_N_TIMED,
     )
     del headline_compiled
     jax.clear_caches()
@@ -459,6 +577,17 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
     gc.collect()
 
     al_version = al.__version__
+    if dataset == "pandora":
+        import pandora_cluster
+
+        instance_text = (
+            "prior medians of tight Gaussians on the gallery's fixed starting model "
+            f"(autolens_visualization {pandora_cluster.GALLERY_SCRIPT}: mass.csv dPIE pair + NFW "
+            f"host, {len(cell['members'].luminosities)} members at sigma_ref "
+            f"{pandora_cluster.SIGMA_REF:g} km/s; cluster_standard.model)"
+        )
+    else:
+        instance_text = "prior medians of tight Gaussians on the truth (cluster_standard.model)"
     configuration = {
         "gallery_revision": cell["gallery_revision"],
         "n_images_per_family": {d.name: len(d.positions) for d in cell["dataset_list"]},
@@ -477,7 +606,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         ),
         "point_centres": [list(c) for c in point_centres],
         "point_centres_source": point_centres_source,
-        "instance": "prior medians of tight Gaussians on the truth (cluster_standard.model)",
+        "instance": instance_text,
         # The settings of the solver that ran (#545: certified rows once carried the triangle's).
         "solver": (
             point_solvers.settings(point_solver, solver, settings_record(settings))
@@ -494,23 +623,62 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         "n_repeats": n_repeats,
         "jax_enable_x64": bool(jax.config.jax_enable_x64),
     }
+    if dataset == "pandora":
+        configuration["dataset"] = (
+            "pandora (Abell 2744), autolens_visualization dataset/cluster/a2744"
+        )
+        configuration["inputs"] = cell["inputs"]
+        configuration["n_scaling_members"] = len(cell["members"].luminosities)
+        configuration["sigma_ref_km_s"] = pandora_cluster.SIGMA_REF
+        configuration["source_redshifts"] = {
+            d.name: float(d.redshift) for d in cell["dataset_list"]
+        }
     if likelihood == "image_plane":
         configuration["n_predicted_images_per_family"] = {
-            dataset.name: int(np.isfinite(np.asarray(fit.positions.model_data)).all(axis=1).sum())
-            for dataset, fit in zip(cell["dataset_list"], eager_fits, strict=True)
+            d.name: int(np.isfinite(np.asarray(fit.positions.model_data)).all(axis=1).sum())
+            for d, fit in zip(cell["dataset_list"], eager_fits, strict=True)
         }
+        if point_solver == "certified":
+            configuration["certified_solve_status"] = certified_solve_status(
+                cell, solver, headline_tracer, solved_centres
+            )
+            flagged = sorted(
+                name
+                for name, status in configuration["certified_solve_status"].items()
+                if status["flag"]
+            )
+            configuration["solve_complete"] = not flagged
+            if flagged:
+                configuration["diagnostic_only"] = (
+                    f"the certified solve is flagged for {', '.join(flagged)} at the timed "
+                    "instance: these times are diagnostic only"
+                )
     summary: dict[str, Any] = {
         "autolens_version": al_version,
         "device": device_info_dict(),
         "resources": resources_dict("jax"),
         "thread_environment": thread_environment(),
-        "instrument": INSTRUMENT,
+        "instrument": dataset,
         "model": likelihood,
         "fit_positions_cls": headline_cls,
         "use_mixed_precision": bool(cli.use_mixed_precision),
         "configuration": configuration,
         "eager_log_likelihood": arms[HEADLINE_ARM]["eager_log_likelihood"],
         "log_likelihood_jit": arms[HEADLINE_ARM]["log_likelihood_jit"],
+        "jax_numpy_abs_diff": (
+            abs(
+                arms[HEADLINE_ARM]["log_likelihood_jit"]
+                - arms[HEADLINE_ARM]["eager_log_likelihood"]
+            )
+            if np.isfinite(arms[HEADLINE_ARM]["log_likelihood_jit"])
+            else None
+        ),
+        "per_family_log_likelihood": {
+            "values": per_family,
+            "sum": float(sum(per_family.values())),
+            "source": "eager NumPy AnalysisPoint per family (the headline class); sums to "
+            "eager_log_likelihood",
+        },
         "full_pipeline_single_jit": full_per_call,
         **full_median,
         "vmap": vmap
@@ -525,7 +693,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
     dict_path, _chart = resolve_output_paths(
         cli,
         default_dir=profiling_root / "results" / "runtime" / "cluster" / likelihood,
-        default_basename=f"{likelihood}_likelihood_summary_{INSTRUMENT}_v{al_version}",
+        default_basename=f"{likelihood}_likelihood_summary_{dataset}_v{al_version}",
         cell=likelihood,
         hints=summary,
         canonical_solver=point_solvers.canonical(POINT_CELL)

@@ -1699,20 +1699,16 @@ def auto_simulate_if_missing(
             _validate_simple_cluster(dataset_path)
 
 
-def _validate_simple_cluster(dataset_path: Path) -> None:
-    """Reject legacy simple-cluster caches before their truth enters a fit."""
+def _validate_member_table(members: Path, label: str, recovery: str):
+    """Load a cluster's scaling-member table with its consuming reader
+    (``al.galaxy_table_from_csv``) and reject a missing, empty or non-finite one, naming the file."""
     import csv
 
     import autolens as al
     import numpy as np
 
-    recovery = (
-        "Move the old dataset directory aside and rerun the cluster cell "
-        "to regenerate it with scripts/misc/simulators/cluster.py."
-    )
-    members = dataset_path / "scaling_galaxies.csv"
     if not members.is_file():
-        raise FileNotFoundError(f"Missing simple-cluster member table: {members}. {recovery}")
+        raise FileNotFoundError(f"Missing {label} member table: {members}. {recovery}")
 
     try:
         table = al.galaxy_table_from_csv(file_path=members)
@@ -1724,9 +1720,71 @@ def _validate_simple_cluster(dataset_path: Path) -> None:
         if not np.isfinite(luminosities).all() or (luminosities <= 0).any():
             raise ValueError("member luminosities must be finite and positive")
     except (OSError, csv.Error, KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"Cannot load {label} members from {members}: {exc}. {recovery}") from exc
+    return table
+
+
+def validate_pandora_cluster(directory: Path) -> dict:
+    """Load and check the pinned Pandora fixture (``pandora_cluster/``) before it enters a fit.
+
+    Every input must exist and match its recorded sha256; the member table is read with
+    ``al.galaxy_table_from_csv``, the dPIE pair and NFW host with ``al.galaxy_models_from_csv``
+    and the families with ``al.list_from_csv``. Any failure stops with the offending path.
+    Returns the loaded ``dataset_list``, ``members`` and ``main`` galaxies.
+    """
+    import hashlib
+
+    import autolens as al
+
+    import pandora_cluster
+
+    directory = Path(directory)
+    recovery = (
+        f"Restore it from autolens_visualization {pandora_cluster.GALLERY_DATASET} at "
+        f"{pandora_cluster.GALLERY_REVISION} (pandora_cluster/README.md)."
+    )
+    for filename in pandora_cluster.INPUTS:
+        path = directory / filename
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing Pandora input: {path}. {recovery}")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != pandora_cluster.SHA256[filename]:
+            raise ValueError(
+                f"{path} does not match the reviewed Pandora gallery fixture "
+                f"(sha256 {digest}). {recovery}"
+            )
+    members = _validate_member_table(directory / "scaling_galaxies.csv", "Pandora", recovery)
+    try:
+        main = pandora_cluster.main_galaxies(directory)
+        kinds = [type(getattr(g, "mass", None) or getattr(g, "dark", None)).__name__ for g in main]
+        if kinds != ["dPIEMassSph", "dPIEMassSph", "NFWMCRLudlowSph"]:
+            raise ValueError(f"expected a dPIE pair then an NFW host, found {kinds}")
+    except Exception as exc:
         raise ValueError(
-            f"Cannot load simple-cluster members from {members}: {exc}. {recovery}"
+            f"Cannot load the Pandora mass model from {directory / 'mass.csv'}: {exc}. {recovery}"
         ) from exc
+    points = directory / "point_datasets.csv"
+    try:
+        dataset_list = al.list_from_csv(file_path=points)
+        sizes = {d.name: len(d.positions) for d in dataset_list}
+        if sizes != pandora_cluster.FAMILY_SIZES:
+            raise ValueError(f"family sizes {sizes} != {pandora_cluster.FAMILY_SIZES}")
+    except Exception as exc:
+        raise ValueError(
+            f"Cannot load the Pandora families from {points}: {exc}. {recovery}"
+        ) from exc
+    return {"dataset_list": dataset_list, "members": members, "main": main}
+
+
+def _validate_simple_cluster(dataset_path: Path) -> None:
+    """Reject legacy simple-cluster caches before their truth enters a fit."""
+    import autolens as al
+
+    recovery = (
+        "Move the old dataset directory aside and rerun the cluster cell "
+        "to regenerate it with scripts/misc/simulators/cluster.py."
+    )
+    _validate_member_table(dataset_path / "scaling_galaxies.csv", "simple-cluster", recovery)
 
     truth = dataset_path / "tracer.json"
     try:

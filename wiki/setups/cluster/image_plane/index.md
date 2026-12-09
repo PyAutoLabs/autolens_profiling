@@ -12,6 +12,12 @@ Discovery links are not exact setup/version applicability or evidence that a mod
 
 [Shared and uncategorized findings](../../findings.md)
 
+## pandora
+
+| Exact configuration | Evidence source | Records |
+|---|---|---|
+| [25a8f51f3c15d205a04c](5afd13fc665faafcf554.md) | results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json | 14 |
+
 ## simple
 
 | Exact configuration | Evidence source | Records |
@@ -23,6 +29,7 @@ Discovery links are not exact setup/version applicability or evidence that a mod
 | [653fc0ce5c7f18fd3751](d1e7b3e39fc450f001f8.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/triangle/runtime.json | 14 |
 | [6c43eb162b4a232f44c3](76e2d3066925cc6c0bfc.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/runtime.json | 14 |
 | [6c720640e3ed895baf0b](05d316717f0563b06065.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/experiments/robust_settings_sweep_draws53_73_81/breakdown.json | 1 |
+| [83835937b43d60e29f1f](05f4ac5ddb2994ccb13d.md) | results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json | 14 |
 | [8803ad07c0566eeaa320](57cf5ab164c318dd8e10.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/runtime.json | 14 |
 | [9a95eaa023f13faab1db](c9fcd180a946f11c2d4f.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/breakdown.json | 26 |
 | [d677a5136433cbf1e9d3](8aa597add5bf6973ed7d.md) | results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/breakdown.json | 26 |

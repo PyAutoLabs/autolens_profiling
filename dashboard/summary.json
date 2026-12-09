@@ -3,11 +3,11 @@
  "version": 1,
  "project": "autolens_profiling",
  "scope": "release-runtime",
- "generated_at": "2026-12-07T09:53:30Z",
+ "generated_at": "2026-12-09T21:14:43Z",
  "evidence_updated_at": "2026-12-01T00:00:00Z",
  "evidence_updated_at_reason": null,
  "valid_until": null,
- "producer_revision": "acf6693fb39dedb6618262a070a59fce083d824b",
+ "producer_revision": "68e6546c8d164caaac9c379921efbefd9806fd26",
  "comparison_policy": {
   "id": "runtime-drift-2x-1ms",
   "ratio": 2.0,
@@ -27,12 +27,20 @@
    "reason": "no declared cell matrix; the results/ scan is the inventory"
   },
   "observed": {
-   "series": 306,
-   "points": 416,
+   "series": 308,
+   "points": 418,
    "releases": 8,
-   "cells": 73
+   "cells": 74
   },
   "excluded": [
+   {
+    "id": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
+    "reason": "loadavg 10.8 above the cap 8",
+    "evidence": {
+     "path": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
+     "fragment": null
+    }
+   },
    {
     "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:hpc_ral_cpu:default@2026.8.17.1",
     "reason": "loadavg 70.4 above the cap 8",
@@ -1501,6 +1509,42 @@
  },
  "records": [
   {
+   "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.04565826450198074,
+    "vmap_per_call_s": 0.03550964811115086,
+    "single_jit_block_mean_s": 0.052973020002051875
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "cluster/image_plane/simple",
+    "config": "local_cpu_fp64",
+    "sparse": false,
+    "tier": "local",
+    "device": "cpu",
+    "backend": "cpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.8.17.1",
+    "release_date": "2026-08-17",
+    "reason": null
+   },
+   "provenance": {
+    "host": "DESKTOP-H143S82",
+    "job": null,
+    "loadavg": 3.828,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "not a reference host class; laptop rows never qualify as trend points"
+   },
+   "evidence": {
+    "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
+    "fragment": null
+   }
+  },
+  {
    "id": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
@@ -1605,6 +1649,42 @@
    },
    "evidence": {
     "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/triangle/runtime.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "runtime:cluster/source_plane:pandora:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.009755662998941261,
+    "vmap_per_call_s": 0.006172656733300148,
+    "single_jit_block_mean_s": 0.004247757600387559
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "cluster/source_plane/pandora",
+    "config": "local_cpu_fp64",
+    "sparse": false,
+    "tier": "local",
+    "device": "cpu",
+    "backend": "cpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.8.17.1",
+    "release_date": "2026-08-17",
+    "reason": null
+   },
+   "provenance": {
+    "host": "DESKTOP-H143S82",
+    "job": null,
+    "loadavg": 1.146,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "not a reference host class; laptop rows never qualify as trend points"
+   },
+   "evidence": {
+    "path": "results/cluster/source_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
     "fragment": null
    }
   },
@@ -16188,6 +16268,20 @@
  ],
  "comparisons": [
   {
+   "comparison_key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
    "comparison_key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
@@ -16217,6 +16311,20 @@
   },
   {
    "comparison_key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
+   "comparison_key": "runtime:cluster/source_plane:pandora:jax_cpu_na_fp64:local_laptop:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",
@@ -20653,6 +20761,6 @@
   "single_jit_s is the steady median (>= 5 warm calls, median of individually timed calls) where a record also carries single_jit_block_mean_s, else the legacy headline; a comparison whose endpoints use different estimators is insufficient",
   "rows without a device.provenance block (pre-autolens_profiling#342) are unqualified",
   "HPC rows measured off the reference host euclid-ral-gpu-2 are unqualified",
-  "183 row(s) above the load-average cap 8 are listed under coverage.excluded and never enter records"
+  "184 row(s) above the load-average cap 8 are listed under coverage.excluded and never enter records"
  ]
 }
