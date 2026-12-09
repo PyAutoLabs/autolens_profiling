@@ -113,7 +113,14 @@ CELL_MEASUREMENTS = {
 #: ``_trisolver`` (``al.PointSolver``, model variant ``triangle``), autolens_profiling#545).
 #: The token is not ``certified``: older legacy stems (``certified_solver_phase_c1_*``) carry
 #: that word and must keep their day-zero placement.
-MODEL_VARIANT_TOKENS = {"rtu": "rtu", "certsolver": "certified", "trisolver": "triangle"}
+MODEL_VARIANT_TOKENS = {
+    "rtu": "rtu",
+    "certsolver": "certified",
+    "trisolver": "triangle",
+    # ``--certified-settings fallback`` (autolens_profiling#551): the certified solver's
+    # ``fallback()`` run as the primary solver.
+    "certfallback": "certified_fallback",
+}
 MESHES = (("delaunay", "nn"), ("delaunay",), ("rectangular",))
 #: Fixed-light script tags measuring several backends in one file (no single setup).
 MIXED_BACKEND_TAGS = {("cpu", "kernels")}

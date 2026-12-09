@@ -19,6 +19,15 @@ solver's rows are its labelled variant: ``_profile_cli.resolve_output_paths`` ap
 under ``<host_class>/certified/`` / ``<host_class>/triangle/``. Since 2026-12-06 the cluster
 image-plane cell is canonically ``certified`` (the triangle solver loses one of ``point_0``'s
 five images there); the point-source image-plane cell stays ``triangle`` (it finds all four).
+
+``--certified-settings`` (``_profile_cli.CERTIFIED_SETTINGS``, autolens_profiling#551) picks the
+certified solver's settings: ``default`` (above) or ``fallback``, the default solver's own
+``fallback()`` run as the primary solver (stop scale / 4, slot rule ``R7B``, repair off; the same
+field box, scale and magnification threshold). The solver is built by calling ``fallback()``, so
+its settings follow the library rather than numbers copied here. A ``fallback`` row is the
+``certified_fallback`` model variant (``_certfallback``). Only a cell that passes the settings to
+:func:`build` and ``resolve_output_paths`` accepts it (today the cluster image-plane runtime);
+:func:`refuse_settings_if_unsupported` stops every other cell before it runs.
 """
 
 from __future__ import annotations
@@ -83,6 +92,47 @@ def is_certified(cli) -> bool:
     return solver_kind(cli) == "certified"
 
 
+#: ``--certified-settings`` value -> how the certified solver is built (the row records it).
+CERTIFIED_SETTINGS_SOURCES = {
+    "default": "library defaults except the field box and magnification_threshold",
+    "fallback": (
+        "CertifiedPointSolver.for_grid(...).fallback(): the default solver's fallback run as "
+        "the primary solver (stop_scale / 4, slot_rule R7B, repair off; field box, scale and "
+        "magnification_threshold unchanged; autolens_profiling#551)"
+    ),
+}
+
+
+def certified_settings(cli) -> str:
+    """The ``--certified-settings`` of ``cli`` (``default`` for a CLI object without the field)."""
+    name = getattr(cli, "certified_settings", "default") or "default"
+    if name not in CERTIFIED_SETTINGS_SOURCES:
+        raise ValueError(
+            f"unknown certified settings {name!r}; expected one of "
+            f"{tuple(CERTIFIED_SETTINGS_SOURCES)}"
+        )
+    return name
+
+
+def refuse_settings_if_unsupported(cli, *, supported: bool) -> None:
+    """Exit before a run whose ``--certified-settings`` the cell cannot honour: non-default
+    settings on a cell that does not build them (``supported=False``) or with the triangle
+    solver."""
+    name = certified_settings(cli)
+    if name == "default":
+        return
+    if not supported:
+        raise SystemExit(
+            f"--certified-settings {name}: this cell does not build the certified solver with "
+            "those settings (autolens_profiling#551; no row written)"
+        )
+    if not is_certified(cli):
+        raise SystemExit(
+            f"--certified-settings {name} needs the certified solver, not "
+            f"--point-solver {solver_kind(cli)} (autolens_profiling#551; no row written)"
+        )
+
+
 def precision_refusals(cli) -> list[str]:
     """Reasons the certified solver cannot run under this CLI / JAX configuration."""
     import jax
@@ -106,8 +156,18 @@ def model_refusals(solver, tracer, plane_redshifts=(None,)) -> list[str]:
     return reasons
 
 
-def refuse_if_needed(cli, solver=None, tracer=None, plane_redshifts=(None,)) -> None:
-    """Exit with every reason when a certified cell cannot run (a no-op for ``triangle``)."""
+def refuse_if_needed(
+    cli,
+    solver=None,
+    tracer=None,
+    plane_redshifts=(None,),
+    *,
+    certified_settings_supported: bool = False,
+) -> None:
+    """Exit with every reason when a certified cell cannot run (a no-op for ``triangle``), or
+    when ``--certified-settings`` is not ``default`` and the cell does not build those settings
+    (``certified_settings_supported``, #551)."""
+    refuse_settings_if_unsupported(cli, supported=certified_settings_supported)
     if not is_certified(cli):
         return
     reasons = precision_refusals(cli)
@@ -121,25 +181,50 @@ def refuse_if_needed(cli, solver=None, tracer=None, plane_redshifts=(None,)) -> 
         )
 
 
-def build(kind: str, grid, *, triangle_kwargs: dict, magnification_threshold: float):
+def build(
+    kind: str,
+    grid,
+    *,
+    triangle_kwargs: dict,
+    magnification_threshold: float,
+    certified_settings: str = "default",
+):
     """The cell's point solver: ``al.PointSolver.for_grid(grid, **triangle_kwargs)`` for
     ``triangle``; ``al.CertifiedPointSolver.for_grid(grid, magnification_threshold=...)`` (field
-    box = the grid's extent, every other setting the library default) for ``certified``."""
+    box = the grid's extent, every other setting the library default) for ``certified``, or that
+    solver's ``fallback()`` for ``certified_settings="fallback"`` (#551)."""
     import autolens as al
 
+    if certified_settings not in CERTIFIED_SETTINGS_SOURCES:
+        raise ValueError(f"unknown certified settings {certified_settings!r}")
     if kind == "triangle":
+        if certified_settings != "default":
+            raise ValueError("certified settings apply to the certified solver only")
         return al.PointSolver.for_grid(grid=grid, **triangle_kwargs)
     if kind == "certified":
-        return al.CertifiedPointSolver.for_grid(
+        solver = al.CertifiedPointSolver.for_grid(
             grid=grid, magnification_threshold=magnification_threshold
         )
+        return solver.fallback() if certified_settings == "fallback" else solver
     raise ValueError(f"unknown point solver {kind!r}")
 
 
-def settings(kind: str, solver, triangle_settings: dict | None = None) -> dict | None:
+def settings(
+    kind: str,
+    solver,
+    triangle_settings: dict | None = None,
+    *,
+    certified_settings: str = "default",
+) -> dict | None:
     """The settings of the solver that ran (the row's ``configuration.solver``): the certified
     solver's own for ``certified``, ``triangle_settings`` for ``triangle``."""
-    return record(kind, solver, triangle_settings, revision=False).get("settings")
+    return record(
+        kind,
+        solver,
+        triangle_settings,
+        revision=False,
+        certified_settings=certified_settings,
+    ).get("settings")
 
 
 def record(
@@ -149,6 +234,7 @@ def record(
     *,
     cell: str | None = None,
     revision: bool = True,
+    certified_settings: str = "default",
 ) -> dict:
     """The row's ``point_solver`` block: which solver ran, its settings, the PyAutoLens commit,
     and (given ``cell``) the cell's canonical solver."""
@@ -181,8 +267,12 @@ def record(
             "magnification_threshold": solver.magnification_threshold,
             "slot_rule": solver.slot_rule,
             "repair": solver.repair,
-            "defaults": "library defaults except the field box and magnification_threshold",
+            "defaults": CERTIFIED_SETTINGS_SOURCES[certified_settings],
         }
+        if certified_settings != "default":
+            # Default rows keep their pre-#551 block unchanged.
+            block["settings"]["certified_settings"] = certified_settings
+            block["certified_settings"] = certified_settings
     elif triangle_settings is not None:
         block["settings"] = triangle_settings
     return block
