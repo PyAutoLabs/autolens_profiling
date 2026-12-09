@@ -314,13 +314,18 @@ Both cluster likelihoods, timed on the laptop CPU (Intel i9-10885H, 12 threads, 
 | image plane | Simple | certified | 7 of 7 | 8.1 + 23.3 s | 101.4 ms | 45.66 ms (39.19–76.76) | 35.51 ms | 4.7e-13 |
 | image plane | Simple | triangle (history) | 6 of 7 | 68.0 + 3.3 s | 13.7 ms | 8.92 ms (8.27–10.40) | 4.95 ms | 1.7e-10 |
 | image plane | Pandora | certified | diagnostic only | 113.1 + 51.8 s | 563.7 ms | 378.92 ms (347.48–429.81) | 342.51 ms | not assessed (JIT NaN) |
+| image plane | Simple | certified, fallback settings | 7 of 7 | 2.9 + 10.7 s | 67.7 ms | 39.99 ms (37.33–47.37) | 33.04 ms | 1.4e-13 |
+| image plane | Pandora | certified, fallback settings | 27 for 24 observed | 76.4 + 278.5 s | 911.9 ms | 772.85 ms (642.93–943.34) | 659.09 ms | 2.4e-8 |
 
 - **Simple's image plane** is re-timed with the certified solver, the cluster cell's canonical solver. It finds all seven images, and the triangle row it replaces found six.
 - **Pandora's image plane** is diagnostic only. At the gallery's starting model, the certified solve leaves two cells unresolved for `point_3` and `point_4`. The eager path re-solves them with the fallback, but inside JIT the solver returns NaN. The per-family image counts are in the [Pandora reference](pandora_cluster/README.md).
+- **Fallback settings** time Pandora's image plane properly. They run the certified solver's own fallback as the primary solver: a stop scale four times finer, slot rule `R7B` and repair off, on the same field, scale and threshold. Every Pandora family's solve completes inside JIT, and the JAX log L (−21389.2953) matches NumPy. Run them with `--certified-settings fallback`. The solver comes from the library's `fallback()`, so its settings follow the library.
+- **Pandora finds 27 images for 24 observed.** By family (found for observed): `point_0` 2 for 3, `point_1` 5 for 4, `point_2` 3 for 4, `point_3` 5 for 3, `point_4` 4 for 3, `point_5` 5 for 3 and `point_6` 3 for 4. The model is the gallery's starting model, not a fit, so the counts differ.
+- **The fallback costs Simple about 1.3–1.9 times the default.** Its row (39.99 ms) is below the committed default row (45.66 ms), but that row ran on a busier machine. Timed back to back in one session, the default took 21.3 and 25.4 ms and the fallback 34.0 ms. Both settings find all seven images.
 - **Pandora's per-family log L** (eager NumPy) sums exactly to the headline in both rows. The rows record it as `per_family_log_likelihood`.
 - **Compile times** depend on JAX's persistent compilation cache. The first Pandora image-plane run compiled in 305 s.
 
-The rows are under `results/cluster/{source_plane,image_plane}/{simple,pandora}/jax_cpu_na_fp64/local_laptop/`, with PyAutoLens at `2265c25c5` (the Simple source-plane and triangle rows predate it, at `f216a053b`).
+The rows are under `results/cluster/{source_plane,image_plane}/{simple,pandora}/jax_cpu_na_fp64/local_laptop/`, with PyAutoLens at `2265c25c5` (the Simple source-plane and triangle rows predate it, at `f216a053b`). The fallback-settings rows are in the `certified_fallback/` folder beside them.
 
 ## JAX gradients and compile time
 

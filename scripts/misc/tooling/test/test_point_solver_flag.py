@@ -206,3 +206,126 @@ def test_every_wired_cell_builds_its_solver_through_point_solvers(script):
     assert "canonical_solver=" in text
     assert "point_solvers.resolve(" in text
     assert "al.PointSolver.for_grid(" not in text
+
+
+# --------------------------------------------------- --certified-settings (autolens_profiling#551)
+
+
+def test_certified_settings_default_is_unchanged(tmp_path):
+    assert pc.parse_profile_cli(argv=[]).certified_settings == "default"
+    assert set(pc.CERTIFIED_SETTINGS) == set(point_solvers.CERTIFIED_SETTINGS_SOURCES)
+    # A default row keeps its name (and so its place) whether or not the cell passes settings.
+    cli = pc.parse_profile_cli(argv=["--output-dir", str(tmp_path)])
+    for passed in (None, "default"):
+        path, _ = pc.resolve_output_paths(
+            cli,
+            tmp_path,
+            "image_plane_summary_v1",
+            canonical_solver="certified",
+            certified_settings=passed,
+        )
+        assert path.name == "image_plane_summary_v1.json"
+
+
+def test_fallback_settings_are_their_own_model_variant(tmp_path):
+    cli = pc.parse_profile_cli(
+        argv=["--output-dir", str(tmp_path), "--certified-settings", "fallback"]
+    )
+    path, _ = pc.resolve_output_paths(
+        cli,
+        tmp_path,
+        "image_plane_summary_v1",
+        canonical_solver="certified",
+        certified_settings="fallback",
+    )
+    assert path.name == "image_plane_summary_v1_certfallback.json"
+    # On a canonical-triangle cell the settings token replaces the solver token.
+    explicit = pc.parse_profile_cli(
+        argv=[
+            "--output-dir",
+            str(tmp_path),
+            "--point-solver",
+            "certified",
+            "--certified-settings",
+            "fallback",
+        ]
+    )
+    path, _ = pc.resolve_output_paths(
+        explicit,
+        tmp_path,
+        "image_plane_summary_v1",
+        canonical_solver="triangle",
+        certified_settings="fallback",
+    )
+    assert path.name == "image_plane_summary_v1_certfallback.json"
+    assert mm.MODEL_VARIANT_TOKENS["certfallback"] == "certified_fallback"
+    legacy = (
+        "results/runtime/cluster/image_plane/simple/image_plane_hpc_ral_cpu_fp64_certfallback.json"
+    )
+    new, kind = mm.destination(ROOT, legacy, {"instrument": "simple", "use_mixed_precision": False})
+    assert kind == "mirrored"
+    assert new == (
+        "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified_fallback/"
+        "runtime.json"
+    )
+    assert lc.mirrored(new)["model_variant"] == "certified_fallback"
+
+
+def test_a_cell_that_does_not_build_fallback_settings_refuses_them(tmp_path):
+    cli = pc.parse_profile_cli(
+        argv=["--output-dir", str(tmp_path), "--certified-settings", "fallback"]
+    )
+    with pytest.raises(SystemExit, match="does not build the certified solver"):
+        pc.resolve_output_paths(
+            cli, tmp_path, "image_plane_summary_v1", canonical_solver="certified"
+        )
+    with pytest.raises(SystemExit, match="does not build the certified solver"):
+        point_solvers.refuse_if_needed(point_solvers.resolve(cli, "cluster/image_plane"))
+    # The triangle solver has no certified settings.
+    triangle = pc.parse_profile_cli(
+        argv=["--point-solver", "triangle", "--certified-settings", "fallback"]
+    )
+    with pytest.raises(SystemExit, match="needs the certified solver"):
+        point_solvers.refuse_settings_if_unsupported(triangle, supported=True)
+    point_solvers.refuse_settings_if_unsupported(
+        point_solvers.resolve(cli, "cluster/image_plane"), supported=True
+    )
+
+
+def test_fallback_settings_are_built_by_the_library_fallback():
+    import autolens as al
+
+    grid = al.Grid2D.uniform(shape_native=(20, 20), pixel_scales=1.0)
+    default = point_solvers.build(
+        "certified", grid, triangle_kwargs={}, magnification_threshold=0.1
+    )
+    fallback = point_solvers.build(
+        "certified",
+        grid,
+        triangle_kwargs={},
+        magnification_threshold=0.1,
+        certified_settings="fallback",
+    )
+    assert fallback.tree_flatten()[1] == default.fallback().tree_flatten()[1]
+    assert fallback.stop_scale == pytest.approx(default.stop_scale / 4.0)
+    assert (fallback.slot_rule, fallback.repair) == ("R7B", False)
+    assert (fallback.scale, fallback.magnification_threshold) == (
+        default.scale,
+        default.magnification_threshold,
+    )
+    block = point_solvers.record(
+        "certified", fallback, revision=False, certified_settings="fallback"
+    )
+    assert block["certified_settings"] == "fallback"
+    assert block["settings"]["slot_rule"] == "R7B"
+    assert "fallback()" in block["settings"]["defaults"]
+    # Default rows keep their pre-#551 block.
+    assert "certified_settings" not in point_solvers.record("certified", default, revision=False)
+    with pytest.raises(ValueError):
+        point_solvers.build(
+            "triangle",
+            grid,
+            triangle_kwargs={},
+            magnification_threshold=0.1,
+            certified_settings="fallback",
+        )

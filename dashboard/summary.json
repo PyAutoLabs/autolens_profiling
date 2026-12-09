@@ -3,11 +3,11 @@
  "version": 1,
  "project": "autolens_profiling",
  "scope": "release-runtime",
- "generated_at": "2026-12-09T21:14:43Z",
+ "generated_at": "2026-12-09T23:11:02Z",
  "evidence_updated_at": "2026-12-01T00:00:00Z",
  "evidence_updated_at_reason": null,
  "valid_until": null,
- "producer_revision": "68e6546c8d164caaac9c379921efbefd9806fd26",
+ "producer_revision": "069a5e2fd0f2d97aa034dbc18930d64fb2c6a04a",
  "comparison_policy": {
   "id": "runtime-drift-2x-1ms",
   "ratio": 2.0,
@@ -27,10 +27,10 @@
    "reason": "no declared cell matrix; the results/ scan is the inventory"
   },
   "observed": {
-   "series": 308,
-   "points": 418,
+   "series": 310,
+   "points": 420,
    "releases": 8,
-   "cells": 74
+   "cells": 76
   },
   "excluded": [
    {
@@ -1509,6 +1509,42 @@
  },
  "records": [
   {
+   "id": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:certified_fallback@2026.8.17.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.7728451645016321,
+    "vmap_per_call_s": 0.6590896808888324,
+    "single_jit_block_mean_s": 0.7138654163330406
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "cluster/image_plane/pandora/certified_fallback",
+    "config": "local_cpu_fp64",
+    "sparse": false,
+    "tier": "local",
+    "device": "cpu",
+    "backend": "cpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.8.17.1",
+    "release_date": "2026-08-17",
+    "reason": null
+   },
+   "provenance": {
+    "host": "DESKTOP-H143S82",
+    "job": null,
+    "loadavg": 0.351,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "not a reference host class; laptop rows never qualify as trend points"
+   },
+   "evidence": {
+    "path": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
+    "fragment": null
+   }
+  },
+  {
    "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
@@ -1577,6 +1613,42 @@
    },
    "evidence": {
     "path": "results/cluster/image_plane/simple/jax_gpu_na_fp64/hpc_a100/runtime.json",
+    "fragment": null
+   }
+  },
+  {
+   "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:certified_fallback@2026.8.17.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.039986730000237,
+    "vmap_per_call_s": 0.03303921511138065,
+    "single_jit_block_mean_s": 0.04319794200030932
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "cluster/image_plane/simple/certified_fallback",
+    "config": "local_cpu_fp64",
+    "sparse": false,
+    "tier": "local",
+    "device": "cpu",
+    "backend": "cpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.8.17.1",
+    "release_date": "2026-08-17",
+    "reason": null
+   },
+   "provenance": {
+    "host": "DESKTOP-H143S82",
+    "job": null,
+    "loadavg": 2.179,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "not a reference host class; laptop rows never qualify as trend points"
+   },
+   "evidence": {
+    "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
     "fragment": null
    }
   },
@@ -16268,6 +16340,20 @@
  ],
  "comparisons": [
   {
+   "comparison_key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:certified_fallback",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
    "comparison_key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
@@ -16283,6 +16369,20 @@
   },
   {
    "comparison_key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
+   "comparison_key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:certified_fallback",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",

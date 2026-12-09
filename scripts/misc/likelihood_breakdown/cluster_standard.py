@@ -49,6 +49,12 @@ field covers Pandora's +-60" (:data:`PANDORA_SOLVER`). Simple stays the default;
 unchanged. Every row also records the per-family log L (eager NumPy, summing to the headline)
 and the absolute JAX-NumPy difference; certified image-plane rows record each family's solve
 status, and a row with any flagged solve is labelled diagnostic only.
+
+``--certified-settings fallback`` (autolens_profiling#551) runs the image-plane runtime with the
+default certified solver's ``fallback()`` as the primary solver (stop scale / 4, slot rule
+``R7B``, repair off; the same field, scale and threshold), so a family the default solve flags can
+complete inside JIT, where no fallback runs. The row is the ``certified_fallback`` model variant;
+the default certified rows are unchanged. The breakdown and the source-plane likelihood refuse it.
 """
 
 from __future__ import annotations
@@ -150,11 +156,18 @@ def settings_record(settings: dict) -> dict:
     }
 
 
-def build_solver(settings: dict, *, use_jax: bool = True, point_solver: str = "triangle"):
+def build_solver(
+    settings: dict,
+    *,
+    use_jax: bool = True,
+    point_solver: str = "triangle",
+    certified_settings: str = "default",
+):
     """``al.PointSolver.for_grid`` with every setting of ``settings`` passed explicitly, or, for
     ``point_solver="certified"``, ``al.CertifiedPointSolver.for_grid`` on the same grid (field
     box = the grid's extent, the same ``magnification_threshold``, library defaults otherwise;
-    ``likelihood_breakdown/point_solvers.py``)."""
+    ``likelihood_breakdown/point_solvers.py``), or its ``fallback()`` for
+    ``certified_settings="fallback"`` (#551)."""
     import autolens as al
 
     from . import point_solvers
@@ -174,6 +187,7 @@ def build_solver(settings: dict, *, use_jax: bool = True, point_solver: str = "t
         grid,
         triangle_kwargs=kwargs,
         magnification_threshold=settings["magnification_threshold"],
+        certified_settings=certified_settings,
     )
 
 
@@ -186,6 +200,7 @@ def refuse_certified_if_needed(cli, solver, cell: dict) -> None:
         solver,
         cell["tracer"],
         plane_redshifts=tuple(float(d.redshift) for d in cell["dataset_list"]),
+        certified_settings_supported=True,
     )
 
 
@@ -411,6 +426,18 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         # 2026-12-06 (catalogue/solver_changes.json; the triangle solver loses an image).
         cli = point_solvers.resolve(cli, POINT_CELL)
     point_solver = point_solvers.solver_kind(cli)
+    certified_settings = point_solvers.certified_settings(cli)
+    # Non-default certified settings (#551): the image-plane runtime only, certified only.
+    point_solvers.refuse_settings_if_unsupported(cli, supported=likelihood == "image_plane")
+    if (
+        likelihood == "image_plane"
+        and gradient_harness.gradient_requested()
+        and certified_settings != "default"
+    ):
+        raise SystemExit(
+            f"--certified-settings {certified_settings}: a gradient row is the canonical "
+            "solver's default settings only (autolens_profiling#551; no row written)"
+        )
     if (
         likelihood == "image_plane"
         and gradient_harness.gradient_requested()
@@ -422,10 +449,12 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
             f"({point_solvers.canonical(POINT_CELL)}) only (autolens_profiling#545; no row written)"
         )
     if likelihood == "image_plane":
-        point_solvers.refuse_if_needed(cli)
+        point_solvers.refuse_if_needed(cli, certified_settings_supported=True)
         settings = solver_settings(standard, dataset)
         with timer.section("solver_build"):
-            solver = build_solver(settings, point_solver=point_solver)
+            solver = build_solver(
+                settings, point_solver=point_solver, certified_settings=certified_settings
+            )
         refuse_certified_if_needed(cli, solver, cell)
         point_centres = backtraced_centres(cell)
         point_centres_source = (
@@ -609,12 +638,23 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         "instance": instance_text,
         # The settings of the solver that ran (#545: certified rows once carried the triangle's).
         "solver": (
-            point_solvers.settings(point_solver, solver, settings_record(settings))
+            point_solvers.settings(
+                point_solver,
+                solver,
+                settings_record(settings),
+                certified_settings=certified_settings,
+            )
             if settings is not None
             else None
         ),
         "point_solver": (
-            point_solvers.record(point_solver, solver, settings_record(settings), cell=POINT_CELL)
+            point_solvers.record(
+                point_solver,
+                solver,
+                settings_record(settings),
+                cell=POINT_CELL,
+                certified_settings=certified_settings,
+            )
             if settings is not None
             else None
         ),
@@ -699,6 +739,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         canonical_solver=point_solvers.canonical(POINT_CELL)
         if likelihood == "image_plane"
         else None,
+        certified_settings=certified_settings if likelihood == "image_plane" else None,
     )
     dict_path.write_text(json.dumps(summary, indent=2, default=float))
     print(f"\n  Row written: {dict_path}")

@@ -60,6 +60,10 @@ class ProfileCLI:
     #: ``al.CertifiedPointSolver``). ``None`` (the flag not given) runs the cell's canonical
     #: solver (``likelihood_breakdown/point_solvers.canonical``, ``catalogue/solver_changes.json``).
     point_solver: str | None = None
+    #: ``--certified-settings``: the settings of the certified solver, :data:`CERTIFIED_SETTINGS`
+    #: (``default`` = ``CertifiedPointSolver.for_grid``; ``fallback`` = that solver's
+    #: ``fallback()``, autolens_profiling#551). Only a cell that builds them accepts ``fallback``.
+    certified_settings: str = "default"
 
     def parse_cell_args(self, cell_parser: argparse.ArgumentParser, *, argv=None):
         """Finish staged parsing, rejecting flags neither parser understands.
@@ -393,6 +397,21 @@ def _profile_parser() -> argparse.ArgumentParser:
         ),
     )
 
+    parser.add_argument(
+        "--certified-settings",
+        choices=CERTIFIED_SETTINGS,
+        default="default",
+        help=(
+            "The settings of the certified point solver (autolens_profiling#551): ``default`` "
+            "(``CertifiedPointSolver.for_grid``, library defaults except the field box and "
+            "magnification threshold) or ``fallback`` (that solver's ``fallback()`` as the "
+            "primary solver: stop scale / 4, slot rule R7B, repair off; the same field, scale "
+            "and threshold). A ``fallback`` row appends ``_certfallback`` and is placed under "
+            "``<host_class>/certified_fallback/``. Only the cluster image-plane runtime accepts "
+            "``fallback``; any other cell, or a triangle-solver run, refuses it."
+        ),
+    )
+
     return parser
 
 
@@ -401,6 +420,12 @@ POINT_SOLVERS = ("triangle", "certified")
 #: The name token of a row run with a cell's non-canonical solver (its model variant is the
 #: solver name: ``build_migration_map.MODEL_VARIANT_TOKENS``).
 POINT_SOLVER_TOKENS = {"certified": "certsolver", "triangle": "trisolver"}
+#: ``--certified-settings`` choices (autolens_profiling#551).
+CERTIFIED_SETTINGS = ("default", "fallback")
+#: The name token of a certified row run with non-default settings; its model variant is
+#: ``certified_fallback`` (``build_migration_map.MODEL_VARIANT_TOKENS``). It replaces the solver
+#: token, so a canonical-triangle cell's fallback row is not also ``_certsolver``.
+CERTIFIED_SETTINGS_TOKENS = {"fallback": "certfallback"}
 
 
 #: Flags whose value ``--standard-size`` replaces (mesh family, size, over-sampling,
@@ -471,6 +496,7 @@ def parse_profile_cli(default_config_name: str | None = None, *, argv=None) -> P
         fit_png=bool(args.fit_png),
         standard_size=bool(args.standard_size),
         point_solver=args.point_solver,
+        certified_settings=args.certified_settings,
     )
 
 
@@ -1265,6 +1291,7 @@ def resolve_output_paths(
     hints: dict | None = None,
     place: bool = True,
     canonical_solver: str | None = None,
+    certified_settings: str | None = None,
 ) -> tuple[Path, Path]:
     """Resolve (json_path, png_path) for the per-cell write.
 
@@ -1307,6 +1334,11 @@ def resolve_output_paths(
       variant (``build_migration_map.MODEL_VARIANT_TOKENS``), never replacing the canonical row
       (autolens_profiling#545). A cell with no ``canonical_solver`` given ``--point-solver
       certified`` exits instead of writing a row mislabelled as the certified variant.
+    - ``certified_settings`` names the certified-solver settings the cell built
+      (``--certified-settings``, autolens_profiling#551). A ``fallback`` row gets
+      :data:`CERTIFIED_SETTINGS_TOKENS` (``_certfallback``, model variant ``certified_fallback``)
+      in place of a solver token. A cell that does not pass it, given ``--certified-settings
+      fallback``, exits instead of writing a default-settings row under the fallback label.
     - When ``cli.source_pixels`` is set **and no ``--config-name`` was given**,
       ``_n<N>`` is appended, so an ad-hoc local run at a non-fiducial mesh can
       never overwrite the canonical single-config row. A sweep passes its own
@@ -1319,6 +1351,13 @@ def resolve_output_paths(
             "--point-solver certified: this cell has no image-plane point solver, so a row "
             "would be mislabelled as the certified variant; no row written "
             "(autolens_profiling#545)"
+        )
+    requested_settings = getattr(cli, "certified_settings", "default") or "default"
+    if requested_settings != "default" and certified_settings != requested_settings:
+        raise SystemExit(
+            f"--certified-settings {requested_settings}: this cell does not build the certified "
+            "solver with those settings, so a row would be mislabelled; no row written "
+            "(autolens_profiling#551)"
         )
     if getattr(cli, "output_path", None) is not None:
         cli.output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1339,7 +1378,12 @@ def resolve_output_paths(
         basename = f"{basename}_n{int(cli.source_pixels)}"
     if cli.use_sparse_operator:
         basename = f"{basename}_sparse"
-    if canonical_solver is not None and (requested_solver or canonical_solver) != canonical_solver:
+    if requested_settings in CERTIFIED_SETTINGS_TOKENS:
+        # A certified row with non-default settings is its own model variant (#551).
+        basename = f"{basename}_{CERTIFIED_SETTINGS_TOKENS[requested_settings]}"
+    elif (
+        canonical_solver is not None and (requested_solver or canonical_solver) != canonical_solver
+    ):
         # The non-canonical point solver's row is that solver's model variant
         # (build_migration_map.MODEL_VARIANT_TOKENS); the canonical solver keeps the name.
         basename = f"{basename}_{POINT_SOLVER_TOKENS[requested_solver]}"
