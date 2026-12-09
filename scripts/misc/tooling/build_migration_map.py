@@ -67,7 +67,19 @@ ISSUE = "PyAutoLabs/autolens_profiling#442"
 #: Release-dated cut for the "pre-2026-09 series" dead-experiment class.
 PRE_SERIES_CUTOFF = "2026-09-01"
 
-INSTRUMENTS = ("alma_high", "alma", "ao", "euclid", "hst", "jvla", "jwst", "sdp81", "sma", "simple")
+INSTRUMENTS = (
+    "alma_high",
+    "alma",
+    "ao",
+    "euclid",
+    "hst",
+    "jvla",
+    "jwst",
+    "pandora",
+    "sdp81",
+    "sma",
+    "simple",
+)
 
 #: Legacy config-grammar host/tier token -> (host_class, device).
 TIERS = {

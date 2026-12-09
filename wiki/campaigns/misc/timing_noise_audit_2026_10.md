@@ -760,6 +760,9 @@ what-if ratio across two separate processes (no shared rounds to pair; labelled)
 The lister over-reports on purpose. These keys matched its token heuristic but compare
 iteration counts, budgets in iterations, geometry or formatting, not a measured time:
 
+- `scripts/misc/likelihood_breakdown/cluster_standard.py::HEADLINE_N_TIMED`: the number of
+  individually timed calls (200) in the cluster rows' steady median (#549), passed so a slow cell
+  is not cut below 200 by the median budget. It sets a sample size; nothing is compared to it.
 - `scripts/misc/tooling/build_day_zero_pages.py::_duration`: picks the display unit (ms below
   one second, s above) for a recorded per-call time on the day-zero rule pages (#501); it
   formats, it never accepts or rejects a measurement.

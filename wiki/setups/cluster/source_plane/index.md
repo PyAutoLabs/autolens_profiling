@@ -12,6 +12,12 @@ Discovery links are not exact setup/version applicability or evidence that a mod
 
 [Shared and uncategorized findings](../../findings.md)
 
+## pandora
+
+| Exact configuration | Evidence source | Records |
+|---|---|---|
+| [053e2d943fd36c8b1295](24db65a26e402ff197e0.md) | results/cluster/source_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json | 14 |
+
 ## simple
 
 | Exact configuration | Evidence source | Records |

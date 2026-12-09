@@ -1,11 +1,53 @@
 {
  "schema_version": 1,
- "generated": "2026-12-07T09:53:30Z",
+ "generated": "2026-12-09T21:14:43Z",
  "reference_host": "euclid-ral-gpu-2",
  "loadavg_cap": 8.0,
  "drift_ratio": 2.0,
  "drift_floor_s": 0.001,
  "series": [
+  {
+   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
+   "section": "runtime",
+   "cell": "cluster/image_plane/simple",
+   "config": "local_cpu_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "cluster/image_plane",
+    "instrument": "simple",
+    "setup_id": "jax_cpu_na_fp64",
+    "host_class": "local_laptop",
+    "model_variant": "default",
+    "measurement": "runtime"
+   },
+   "points": [
+    {
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.04565826450198074,
+     "vmap_per_call_s": 0.03550964811115086,
+     "host": "DESKTOP-H143S82",
+     "backend": "cpu",
+     "job": null,
+     "loadavg": 3.828,
+     "has_provenance": true,
+     "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
+     "headline_estimator": "steady median",
+     "single_jit_block_mean_s": 0.052973020002051875,
+     "single_jit_median_s": 0.04565826450198074,
+     "qualified": false,
+     "reason": "not a reference host class; laptop rows never qualify as trend points"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   },
+   "notes": [
+    "point_solver_change: 2026-12-06 the canonical image-plane point solver changed from triangle to certified (human 2026-12-06, autolens_profiling#545 (\"do what ensures we dont lose images\")): at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three. Rows of the triangle solver, the trend before that date, are model variant triangle (catalogue/solver_changes.json; wiki/campaigns/cluster/image_plane/certified_solver_profiling_ledger.md)"
+   ]
+  },
   {
    "key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:default",
    "section": "runtime",
@@ -131,6 +173,45 @@
    "notes": [
     "point_solver_variant: the triangle solver's rows, canonical for this cell until 2026-12-06 (replaced by certified: at the canonical settings (100x100 @ 1.0\", decision D1) the triangle PointSolver finds 4 of point_0's 5 images (the missed image at (10.36, 8.15), magnification -0.89, is inside the field and above the 0.1 threshold); CertifiedPointSolver and the independent lens-equation oracle (scripts/cluster/image_plane/_oracle.py) find all 5, at the runtime's solved beta* and the breakdown's back-traced centroid alike; point_1 is 2/2 for all three; catalogue/solver_changes.json)"
    ]
+  },
+  {
+   "key": "runtime:cluster/source_plane:pandora:jax_cpu_na_fp64:local_laptop:default",
+   "section": "runtime",
+   "cell": "cluster/source_plane/pandora",
+   "config": "local_cpu_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "cluster/source_plane",
+    "instrument": "pandora",
+    "setup_id": "jax_cpu_na_fp64",
+    "host_class": "local_laptop",
+    "model_variant": "default",
+    "measurement": "runtime"
+   },
+   "points": [
+    {
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.009755662998941261,
+     "vmap_per_call_s": 0.006172656733300148,
+     "host": "DESKTOP-H143S82",
+     "backend": "cpu",
+     "job": null,
+     "loadavg": 1.146,
+     "has_provenance": true,
+     "source": "results/cluster/source_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
+     "headline_estimator": "steady median",
+     "single_jit_block_mean_s": 0.004247757600387559,
+     "single_jit_median_s": 0.009755662998941261,
+     "qualified": false,
+     "reason": "not a reference host class; laptop rows never qualify as trend points"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   }
   },
   {
    "key": "runtime:cluster/source_plane:simple:jax_cpu_na_fp64:local_laptop:default",
@@ -12531,6 +12612,27 @@
   }
  ],
  "refused": [
+  {
+   "version": "2026.8.17.1",
+   "single_jit_s": 0.378923346499505,
+   "vmap_per_call_s": 0.3425113857778746,
+   "host": "DESKTOP-H143S82",
+   "backend": "cpu",
+   "job": null,
+   "loadavg": 10.84,
+   "has_provenance": true,
+   "source": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
+   "headline_estimator": "steady median",
+   "single_jit_block_mean_s": 0.3833486099999088,
+   "single_jit_median_s": 0.378923346499505,
+   "qualified": false,
+   "reason": "loadavg 10.8 above the cap 8",
+   "key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:default",
+   "section": "runtime",
+   "cell": "cluster/image_plane/pandora",
+   "config": "local_cpu_fp64",
+   "sparse": false
+  },
   {
    "version": "2026.8.17.1",
    "single_jit_s": 0.02927431999705732,
