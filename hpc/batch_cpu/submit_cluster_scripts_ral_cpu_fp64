@@ -19,7 +19,9 @@
 # End-to-end script times, not likelihood costs.
 #
 # REQUIREMENTS (set up on the login node before sbatch; see the PROGRESS commands):
-#   - AUTOLENS_WORKSPACE: an autolens_workspace git checkout at the merged main, with
+#   - AUTOLENS_WORKSPACE (default: ../autolens_workspace_cluster_scripts beside this repo, so
+#     `PROJECT_NAME=<this repo's RAL dir> hpc/sync submit --cpu <this script>` works): an
+#     autolens_workspace git checkout at the merged main, with
 #     dataset/cluster/a2744/data.fits downloaded into it (gitignored there);
 #   - the shared PyAuto install pulled to the merged library mains (HPCPullPyAuto);
 #   - this repo at the feature/cluster-script-timings revision (a worktree; never switch the
@@ -57,7 +59,10 @@ export AP_ROOT="$(cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/../.." && pwd)"
 echo "AP_ROOT=$AP_ROOT"
 source $AP_ROOT/activate.sh
 
-if [ -z "${AUTOLENS_WORKSPACE:-}" ] || [ ! -f "$AUTOLENS_WORKSPACE/scripts/cluster/start_here.py" ]; then
+# `hpc/sync submit` runs a plain remote sbatch and cannot pass AUTOLENS_WORKSPACE, so default
+# to the sibling checkout the setup steps create next to this repo on RAL.
+export AUTOLENS_WORKSPACE="${AUTOLENS_WORKSPACE:-$(cd "$AP_ROOT/.." && pwd)/autolens_workspace_cluster_scripts}"
+if [ ! -f "$AUTOLENS_WORKSPACE/scripts/cluster/start_here.py" ]; then
     echo "REFUSING: AUTOLENS_WORKSPACE must point at an autolens_workspace checkout"; exit 2
 fi
 CUTOUT="$AUTOLENS_WORKSPACE/dataset/cluster/a2744/data.fits"
