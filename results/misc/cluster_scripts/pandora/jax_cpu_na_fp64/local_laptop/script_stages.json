@@ -1,0 +1,584 @@
+{
+  "schema": "script-stages",
+  "version": 1,
+  "script": "scripts/cluster/start_here.py",
+  "dataset": "pandora",
+  "setup_id": "jax_cpu_na_fp64",
+  "runs": {
+    "cold": {
+      "run": "cold",
+      "measured_at": "2026-12-11T12:50:36Z",
+      "wall_s": 1846.0824024100011,
+      "stages_s": {
+        "colab_setup": 1.524881789000574,
+        "imports": 0.1500195660000827,
+        "download": 0.4272123310001916,
+        "image_load": 0.46049967699946137,
+        "point_dataset_load": 0.00033079700006055646,
+        "first_data_figure": 0.22072314000070037,
+        "dataset_info_and_grid_figures": 0.0857741719992191,
+        "model_csv_and_galaxy_table_load": 0.001357081000605831,
+        "solver_setup": 0.0009114790000239736,
+        "model_composition": 1.3093243419998544,
+        "model_figure": 39.291561510000065,
+        "analysis_and_factor_graph": 0.12364035799964768,
+        "search_setup": 0.0007724759998382069,
+        "fit": 1592.135517738
+      },
+      "stage_status": {
+        "colab_setup": "complete",
+        "imports": "complete",
+        "download": "complete",
+        "image_load": "complete",
+        "point_dataset_load": "complete",
+        "first_data_figure": "complete",
+        "dataset_info_and_grid_figures": "complete",
+        "model_csv_and_galaxy_table_load": "complete",
+        "solver_setup": "complete",
+        "model_composition": "complete",
+        "model_figure": "complete",
+        "analysis_and_factor_graph": "complete",
+        "search_setup": "complete",
+        "fit": "complete",
+        "result_figures": "stopped_at_cap"
+      },
+      "complete": false,
+      "untimed_gap_s": 0.0024240140000983956,
+      "cap_s": 1800.0,
+      "stopped_stage": "result_figures",
+      "stopped_stage_partial_s": 210.3474519400006,
+      "stage_boundaries": [
+        {
+          "stage": "colab_setup",
+          "line": 1
+        },
+        {
+          "stage": "imports",
+          "line": 101
+        },
+        {
+          "stage": "download",
+          "line": 152
+        },
+        {
+          "stage": "image_load",
+          "line": 166
+        },
+        {
+          "stage": "point_dataset_load",
+          "line": 184
+        },
+        {
+          "stage": "first_data_figure",
+          "line": 186
+        },
+        {
+          "stage": "dataset_info_and_grid_figures",
+          "line": 189
+        },
+        {
+          "stage": "model_csv_and_galaxy_table_load",
+          "line": 212
+        },
+        {
+          "stage": "solver_setup",
+          "line": 261
+        },
+        {
+          "stage": "model_composition",
+          "line": 326
+        },
+        {
+          "stage": "model_figure",
+          "line": 418
+        },
+        {
+          "stage": "analysis_and_factor_graph",
+          "line": 443
+        },
+        {
+          "stage": "search_setup",
+          "line": 493
+        },
+        {
+          "stage": "fit",
+          "line": 520
+        },
+        {
+          "stage": "result_figures",
+          "line": 522
+        }
+      ],
+      "harness_wrapper_install_s": 0.723572332999538,
+      "workspace_copy_s": 0.18584968699997262,
+      "workspace": {
+        "repo": "autolens_workspace",
+        "revision": "2b969da1b4c9e538bc3e9b85801e77160294fa94",
+        "tracked_changes": false
+      },
+      "cutout_present_at_start": false,
+      "jax_cache": {
+        "state": "empty",
+        "files_at_start": 0
+      },
+      "entry_points": {
+        "download_urlopen": {
+          "calls": 1,
+          "seconds": 0.24453920900032244
+        },
+        "al.list_from_csv": {
+          "calls": 1,
+          "seconds": 0.00031409300027007703
+        },
+        "plot_image_with_points": {
+          "calls": 20,
+          "seconds": 11.904349000001275
+        },
+        "aplt.plot_grid": {
+          "calls": 7,
+          "seconds": 0.08397158699972351
+        },
+        "al.galaxy_models_from_csv": {
+          "calls": 2,
+          "seconds": 0.0007875979999880656
+        },
+        "al.galaxy_table_from_csv": {
+          "calls": 1,
+          "seconds": 0.000530956000147853
+        },
+        "CertifiedPointSolver.for_grid": {
+          "calls": 1,
+          "seconds": 8.332699962920742e-05
+        },
+        "ModelPlotter.figure": {
+          "calls": 1,
+          "seconds": 39.29148489900035
+        },
+        "FactorGraphModel.visualize_before_fit": {
+          "calls": 1,
+          "seconds": 4.696757721000722
+        },
+        "Nautilus.pre_fit_output": {
+          "calls": 1,
+          "seconds": 5.543387906999669
+        },
+        "LensCalc.hessian_from": {
+          "calls": 71,
+          "seconds": 838.7827168739996
+        },
+        "Nautilus._fit": {
+          "calls": 1,
+          "seconds": 606.1096846829996
+        },
+        "FactorGraphModel.visualize": {
+          "calls": 1,
+          "seconds": 412.54258356399987
+        },
+        "FactorGraphModel.visualize_combined": {
+          "calls": 1,
+          "seconds": 147.5036403239992
+        },
+        "Nautilus.plot_results": {
+          "calls": 1,
+          "seconds": 9.825169608999204
+        },
+        "Nautilus.plot_latent_results": {
+          "calls": 1,
+          "seconds": 5.378700006986037e-05
+        },
+        "Nautilus.perform_update": {
+          "calls": 1,
+          "seconds": 853.8056390620004
+        },
+        "AnalysisPoint.make_result": {
+          "calls": 7,
+          "seconds": 9.73350051935995e-05
+        },
+        "AnalysisPoint.save_results": {
+          "calls": 7,
+          "seconds": 2.7573998522711918e-05
+        },
+        "Nautilus._complete_fit": {
+          "calls": 1,
+          "seconds": 0.01186224699995364
+        },
+        "Nautilus.finalize_result": {
+          "calls": 1,
+          "seconds": 12.246322647000852
+        },
+        "Nautilus.post_fit_output": {
+          "calls": 1,
+          "seconds": 0.14260040199951618
+        },
+        "Nautilus.fit": {
+          "calls": 1,
+          "seconds": 1592.1354230369989
+        },
+        "_compute_critical_curve_lines": {
+          "calls": 1,
+          "seconds": 190.19811613899947
+        }
+      },
+      "fit": {
+        "likelihood_batches": 155,
+        "likelihood_calls": 7750,
+        "first_batch_s": 281.1894208369995,
+        "first_batch_ended_at_s": 400.3436708199997,
+        "batches_after_first_s": 235.09914357298476,
+        "bounds_built": 38,
+        "bounds_s": 60.86619948200314,
+        "sampler_converged": true,
+        "sampler_finished_at_s": 723.4129572579996,
+        "n_eff": 1549.886666766634
+      },
+      "error": null,
+      "device": {
+        "backend": "cpu",
+        "device": "cpu:0",
+        "hostname": "DESKTOP-H143S82",
+        "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+        "omp_num_threads": "1",
+        "cpu_count": 12,
+        "jax_compilation_cache_dir": "output/cluster_scripts/jax_cache/local_laptop/start_here",
+        "autotune_cache_entries_at_start": 0,
+        "cache_fresh": true,
+        "provenance": {
+          "provenance_schema": 1,
+          "captured_at": "2026-12-11T12:50:36Z",
+          "host": "DESKTOP-H143S82",
+          "slurm": {
+            "job_id": null,
+            "array_job_id": null,
+            "array_task_id": null
+          },
+          "loadavg_at_import": [
+            3.31,
+            2.602,
+            2.25
+          ],
+          "loadavg_at_write": [
+            2.438,
+            2.691,
+            2.442
+          ],
+          "profiling_revision": "1879c832a88d9a7309d07abf1e687237d0222c13",
+          "library_revisions": {
+            "autolens_profiling": "1879c832a88d9a7309d07abf1e687237d0222c13",
+            "PyAutoNerves": "773da680d4061167c564869d1e3d8ce803b3cd6c",
+            "PyAutoFit": "0cd42f74d9f0f2fa6e09a0d1a690cc50fcfabd39",
+            "PyAutoArray": "d39d1b6e2aa81c89a1a0452024bd2e4abc7f1b5c",
+            "PyAutoGalaxy": "364e952292051d4a6db5c9ab6c860221392a390d",
+            "PyAutoLens": "5ace3a37d036ee4b3d5da477a3293b32f0680a2b"
+          },
+          "library_versions": {
+            "PyAutoNerves": "2026.8.17.1",
+            "PyAutoFit": "2026.8.17.1",
+            "PyAutoArray": "2026.8.17.1",
+            "PyAutoGalaxy": "2026.8.17.1",
+            "PyAutoLens": "2026.8.17.1"
+          },
+          "dependency_versions": {
+            "jax": "0.12.0.1",
+            "jaxlib": "0.12.0.1",
+            "numpy": "2.5.4",
+            "scipy": "1.17.1",
+            "numba": "0.68.1",
+            "nufftax": "0.6.1",
+            "finufft": "2.5.1"
+          }
+        }
+      }
+    },
+    "cached": {
+      "run": "cached",
+      "measured_at": "2026-12-11T13:32:50Z",
+      "wall_s": 1846.432467124001,
+      "stages_s": {
+        "colab_setup": 2.0664839550008764,
+        "imports": 0.2153919529991981,
+        "download": 0.00010618300075293519,
+        "image_load": 0.7401967470013915,
+        "point_dataset_load": 0.000417219998780638,
+        "first_data_figure": 0.291395967000426,
+        "dataset_info_and_grid_figures": 0.11387969799943676,
+        "model_csv_and_galaxy_table_load": 0.001733343000523746,
+        "solver_setup": 0.001408912999977474,
+        "model_composition": 1.7418557000000874,
+        "model_figure": 37.98581160700087,
+        "analysis_and_factor_graph": 0.12302060799993342,
+        "search_setup": 0.0019963670001743594
+      },
+      "stage_status": {
+        "colab_setup": "complete",
+        "imports": "complete",
+        "download": "complete",
+        "image_load": "complete",
+        "point_dataset_load": "complete",
+        "first_data_figure": "complete",
+        "dataset_info_and_grid_figures": "complete",
+        "model_csv_and_galaxy_table_load": "complete",
+        "solver_setup": "complete",
+        "model_composition": "complete",
+        "model_figure": "complete",
+        "analysis_and_factor_graph": "complete",
+        "search_setup": "complete",
+        "fit": "stopped_at_cap",
+        "result_figures": "not_reached"
+      },
+      "complete": false,
+      "untimed_gap_s": 0.0028460809990065172,
+      "cap_s": 1800.0,
+      "stopped_stage": "fit",
+      "stopped_stage_partial_s": 1803.1459227819996,
+      "stage_boundaries": [
+        {
+          "stage": "colab_setup",
+          "line": 1
+        },
+        {
+          "stage": "imports",
+          "line": 101
+        },
+        {
+          "stage": "download",
+          "line": 152
+        },
+        {
+          "stage": "image_load",
+          "line": 166
+        },
+        {
+          "stage": "point_dataset_load",
+          "line": 184
+        },
+        {
+          "stage": "first_data_figure",
+          "line": 186
+        },
+        {
+          "stage": "dataset_info_and_grid_figures",
+          "line": 189
+        },
+        {
+          "stage": "model_csv_and_galaxy_table_load",
+          "line": 212
+        },
+        {
+          "stage": "solver_setup",
+          "line": 261
+        },
+        {
+          "stage": "model_composition",
+          "line": 326
+        },
+        {
+          "stage": "model_figure",
+          "line": 418
+        },
+        {
+          "stage": "analysis_and_factor_graph",
+          "line": 443
+        },
+        {
+          "stage": "search_setup",
+          "line": 493
+        },
+        {
+          "stage": "fit",
+          "line": 520
+        },
+        {
+          "stage": "result_figures",
+          "line": 522
+        }
+      ],
+      "harness_wrapper_install_s": 0.9031485649993556,
+      "workspace_copy_s": 0.2802328050001961,
+      "workspace": {
+        "repo": "autolens_workspace",
+        "revision": "2b969da1b4c9e538bc3e9b85801e77160294fa94",
+        "tracked_changes": false
+      },
+      "cutout_present_at_start": true,
+      "jax_cache": {
+        "state": "filled",
+        "files_at_start": 2
+      },
+      "entry_points": {
+        "al.list_from_csv": {
+          "calls": 1,
+          "seconds": 0.0003941910017601913
+        },
+        "plot_image_with_points": {
+          "calls": 18,
+          "seconds": 15.897620018999078
+        },
+        "aplt.plot_grid": {
+          "calls": 7,
+          "seconds": 0.11163798099914857
+        },
+        "al.galaxy_models_from_csv": {
+          "calls": 2,
+          "seconds": 0.0009720360012579476
+        },
+        "al.galaxy_table_from_csv": {
+          "calls": 1,
+          "seconds": 0.0007049380001262762
+        },
+        "CertifiedPointSolver.for_grid": {
+          "calls": 1,
+          "seconds": 0.0001315259996772511
+        },
+        "ModelPlotter.figure": {
+          "calls": 1,
+          "seconds": 37.985730499000056
+        },
+        "FactorGraphModel.visualize_before_fit": {
+          "calls": 1,
+          "seconds": 4.894898561000446
+        },
+        "Nautilus.pre_fit_output": {
+          "calls": 1,
+          "seconds": 6.4909555629983515
+        },
+        "LensCalc.hessian_from": {
+          "calls": 54,
+          "seconds": 931.1926119410018
+        },
+        "Nautilus._fit": {
+          "calls": 1,
+          "seconds": 766.1362952230011
+        },
+        "FactorGraphModel.visualize": {
+          "calls": 1,
+          "seconds": 761.0613078909992
+        }
+      },
+      "fit": {
+        "likelihood_batches": 154,
+        "likelihood_calls": 7700,
+        "first_batch_s": 162.7999005239999,
+        "first_batch_ended_at_s": 279.9925609539987,
+        "batches_after_first_s": 433.5016550759865,
+        "bounds_built": 38,
+        "bounds_s": 111.0008973760032,
+        "sampler_converged": true,
+        "sampler_finished_at_s": 881.3354871439988,
+        "n_eff": 1599.7517507375323
+      },
+      "error": null,
+      "device": {
+        "backend": "cpu",
+        "device": "cpu:0",
+        "hostname": "DESKTOP-H143S82",
+        "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+        "omp_num_threads": "1",
+        "cpu_count": 12,
+        "jax_compilation_cache_dir": "output/cluster_scripts/jax_cache/local_laptop/start_here",
+        "autotune_cache_entries_at_start": 0,
+        "cache_fresh": true,
+        "provenance": {
+          "provenance_schema": 1,
+          "captured_at": "2026-12-11T13:32:50Z",
+          "host": "DESKTOP-H143S82",
+          "slurm": {
+            "job_id": null,
+            "array_job_id": null,
+            "array_task_id": null
+          },
+          "loadavg_at_import": [
+            2.438,
+            2.691,
+            2.442
+          ],
+          "loadavg_at_write": [
+            6.531,
+            6.311,
+            5.308
+          ],
+          "profiling_revision": "1879c832a88d9a7309d07abf1e687237d0222c13",
+          "library_revisions": {
+            "autolens_profiling": "1879c832a88d9a7309d07abf1e687237d0222c13",
+            "PyAutoNerves": "773da680d4061167c564869d1e3d8ce803b3cd6c",
+            "PyAutoFit": "0cd42f74d9f0f2fa6e09a0d1a690cc50fcfabd39",
+            "PyAutoArray": "d39d1b6e2aa81c89a1a0452024bd2e4abc7f1b5c",
+            "PyAutoGalaxy": "364e952292051d4a6db5c9ab6c860221392a390d",
+            "PyAutoLens": "5ace3a37d036ee4b3d5da477a3293b32f0680a2b"
+          },
+          "library_versions": {
+            "PyAutoNerves": "2026.8.17.1",
+            "PyAutoFit": "2026.8.17.1",
+            "PyAutoArray": "2026.8.17.1",
+            "PyAutoGalaxy": "2026.8.17.1",
+            "PyAutoLens": "2026.8.17.1"
+          },
+          "dependency_versions": {
+            "jax": "0.12.0.1",
+            "jaxlib": "0.12.0.1",
+            "numpy": "2.5.4",
+            "scipy": "1.17.1",
+            "numba": "0.68.1",
+            "nufftax": "0.6.1",
+            "finufft": "2.5.1"
+          }
+        }
+      }
+    }
+  },
+  "device": {
+    "backend": "cpu",
+    "device": "cpu:0",
+    "hostname": "DESKTOP-H143S82",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 12,
+    "jax_compilation_cache_dir": "output/cluster_scripts/jax_cache/local_laptop/start_here",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-11T13:32:50Z",
+      "host": "DESKTOP-H143S82",
+      "slurm": {
+        "job_id": null,
+        "array_job_id": null,
+        "array_task_id": null
+      },
+      "loadavg_at_import": [
+        2.438,
+        2.691,
+        2.442
+      ],
+      "loadavg_at_write": [
+        6.531,
+        6.311,
+        5.308
+      ],
+      "profiling_revision": "1879c832a88d9a7309d07abf1e687237d0222c13",
+      "library_revisions": {
+        "autolens_profiling": "1879c832a88d9a7309d07abf1e687237d0222c13",
+        "PyAutoNerves": "773da680d4061167c564869d1e3d8ce803b3cd6c",
+        "PyAutoFit": "0cd42f74d9f0f2fa6e09a0d1a690cc50fcfabd39",
+        "PyAutoArray": "d39d1b6e2aa81c89a1a0452024bd2e4abc7f1b5c",
+        "PyAutoGalaxy": "364e952292051d4a6db5c9ab6c860221392a390d",
+        "PyAutoLens": "5ace3a37d036ee4b3d5da477a3293b32f0680a2b"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.0.1",
+        "jaxlib": "0.12.0.1",
+        "numpy": "2.5.4",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.5.1"
+      }
+    }
+  }
+}
