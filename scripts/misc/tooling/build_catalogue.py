@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalogue_lifecycle as lc
 import gradient_witness
 import parity_witness
+import script_stages
 from catalogue_adapters import metrics, number, pointer, rows
 
 REGISTRY = "catalogue/registry.json"
@@ -453,8 +454,10 @@ def build(root, generated, revision):
             source["reasons"].append(
                 "Findings retained separately until explicit versioned setup bindings exist."
             )
-        gradient_file = (lc.mirrored(path) or {}).get("file_measurement") == "gradient"
-        for payload, base, context in [] if gradient_file else rows(doc, adapter):
+        witness_file = (lc.mirrored(path) or {}).get("file_measurement")
+        gradient_file = witness_file == "gradient"
+        stages_file = script_stages.cell_of(path) is not None
+        for payload, base, context in [] if gradient_file or stages_file else rows(doc, adapter):
             dataset, model, instrument = route(path, payload, reg)
             dataset, model = override.get("dataset", dataset), override.get("model", model)
             config = settings(payload, context)
@@ -566,6 +569,11 @@ def build(root, generated, revision):
             source["reasons"].append(
                 "Gradient witness: read into the v3 lifecycle catalogue as measurement gradient, "
                 "not a v2 timing."
+            )
+        if stages_file:
+            source["reasons"].append(
+                "Workspace script stage timings: read into the v3 lifecycle catalogue as "
+                "measurement script_stages (end-to-end script time), not a v2 likelihood timing."
             )
         if not source["record_count"] and not source["reasons"]:
             source["reasons"].append(
@@ -1307,6 +1315,93 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
     return [record]
 
 
+def script_stages_candidates(path, doc, releases=None, carries=None):
+    """One v3 ``script_stages`` record per run kind of a ``script_stages.json``."""
+    cell = script_stages.cell_of(path)
+    errors = script_stages.validate(doc, path)
+    if errors:
+        raise ValueError(f"Invalid script stages {path}: " + "; ".join(errors))
+    out = []
+    for run, entry in doc["runs"].items():
+        base = pointer("/runs", run)
+        ident, prov = identity(entry, path, releases, carries=carries)
+        prov = {**prov, "measured_at": entry["measured_at"]}
+        prov["unknowns"] = {k: v for k, v in prov["unknowns"].items() if k != "measured_at"}
+        regime = lc.regime(cell["variant"], None)
+        cls, decision_id, notes = lc.record_class(
+            cell["dataset_type"], cell["variant"], cell["host_class"], cell["setup_id"], regime
+        )
+        notes = list(notes) + [script_stages.LIMITATION]
+        if not entry["complete"]:
+            notes.append(
+                f"stopped: {entry['stopped_stage'] or 'a stage'} was stopped by the "
+                f"{entry['cap_s']:.0f} s cap from the fit's start; later stages not reached; "
+                "wall_s is a lower bound and nothing is extrapolated"
+            )
+        out.append(
+            {
+                "id": "lifecycle/" + digest([path, base, "script_stages"]),
+                "run_id": "script_stages/" + digest([path, run]),
+                "likelihood": {"dataset_type": cell["dataset_type"], "variant": cell["variant"]},
+                "instrument": cell["instrument"],
+                "regime": regime,
+                "setup": {**cell["setup"], "threads": None},
+                "setup_id": cell["setup_id"],
+                "host_class": cell["host_class"],
+                "model_variant": cell["model_variant"],
+                "measurement": "script_stages",
+                "run": run,
+                "metric": "wall_s",
+                "unit": "s",
+                "values": {"wall_s": entry["wall_s"], "stages": entry["stages_s"]},
+                "script": {
+                    "path": doc["script"],
+                    "complete": entry["complete"],
+                    "stage_status": entry["stage_status"],
+                    "untimed_gap_s": entry["untimed_gap_s"],
+                    "cap_s": entry["cap_s"],
+                    "workspace_revision": entry["workspace"]["revision"],
+                },
+                "class": cls,
+                "status": None,
+                "superseded_by": None,
+                "day_zero": None,
+                "figures": [],
+                "decision_id": decision_id,
+                "release_pin": ident["library_version"],
+                **measured_pin(ident),
+                "measured_at": entry["measured_at"],
+                "identity": ident,
+                "method": {
+                    "id": "script-stages-harness",
+                    "statistic": "single run",
+                    "repetitions": 1,
+                    "warmup": "none: one fresh process per run",
+                    "synchronization": "wall clock; stages end where the next starts",
+                    "cache_state": script_stages.CACHE_STATES[run],
+                    "unknowns": {},
+                },
+                "provenance": prov,
+                "validation": {
+                    "status": "unreviewed",
+                    "reason": "One run of a workspace script, stage by stage "
+                    "(scripts/misc/cluster_scripts/); end-to-end script time, not a likelihood "
+                    "cost, and not an accepted baseline.",
+                },
+                "evidence": {"path": path, "fragment": base},
+                "pointers": {
+                    "wall_s": pointer(base, "wall_s"),
+                    "stages": pointer(base, "stages_s"),
+                },
+                "location": cell["location"],
+                "limitations": notes,
+                "_rank": ((0, 0), lc.FILE_ORDER["script_stages"]),
+                "_pixels": None,
+            }
+        )
+    return out
+
+
 def label_lifecycle(records, planned, refs):
     """Assign status/superseded_by by the day-zero rule; return (kept, excluded entries)."""
     by_key = {}
@@ -1323,6 +1418,9 @@ def label_lifecycle(records, planned, refs):
                 (r["likelihood"]["dataset_type"], r["likelihood"]["variant"], r["instrument"])
                 in planned
                 or r["evidence"]["path"] in refs
+                # Script timings are not likelihood cells: the reference-host row of each
+                # (script, dataset, run kind) is current (autolens_profiling#553).
+                or r["measurement"] == "script_stages"
             )
         ]
         if eligible:
@@ -1391,6 +1489,9 @@ def lc_key(record):
     facts = lc.mirrored(record["evidence"]["path"])
     if facts is not None and facts["size_variant"] is not None:
         key["size_variant"] = facts["size_variant"]
+    if "run" in record:
+        # A script_stages record's run kind (cold/cached) is part of its key, as in Pulse.
+        key["run"] = record["run"]
     return json.dumps(key, sort_keys=True)
 
 
@@ -1454,6 +1555,8 @@ def build_lifecycle(root, generated, revision, dates=None):
                 witnesses.append(witness)
             elif cell is not None and cell["file_measurement"] == "gradient":
                 found = gradient_candidate(root, path, doc, releases, carries)
+            elif script_stages.cell_of(path) is not None:
+                found = script_stages_candidates(path, doc, releases, carries)
             else:
                 found, _reasons = lifecycle_candidates(
                     root, reg, path, doc, adapter, dates, undated, releases, nodes, carries

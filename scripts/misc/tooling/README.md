@@ -44,5 +44,9 @@ Repo tooling (not profiling scripts). Its tests, and the repo-wide layout tests
   planned cell's class against `catalogue/pulse_designations.json` (the PyAutoPulse designation
   mirror) and `catalogue/designation_holds.json`. CI runs `--check`; re-run it after
   `build_catalogue.py`.
+- **`script_stages.py`** — the `script_stages.json` convention (workspace script time, stage
+  by stage, written by [`cluster_scripts/`](../cluster_scripts/README.md)) and its validator;
+  `build_catalogue.py` turns each run into a `measurement: script_stages` record, never a
+  likelihood record.
 - **`parity_witness.py`** — the `parity.json` convention and its validator (`--check` over
   `results/**/parity.json`); see [results/README.md](../../../results/README.md#parity-witness).

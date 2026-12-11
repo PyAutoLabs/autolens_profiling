@@ -19,6 +19,14 @@ results/lens/<component>/...                                     # unchanged
 results/misc/<group>/...                                         # no derivable cell
 ```
 
+Workspace script timings are not a likelihood cell, so they sit in their harness's own group,
+`results/misc/cluster_scripts/<simple|pandora>/jax_cpu_na_fp64/<host_class>/script_stages.json`:
+one file per dataset and host class, one entry per run kind (`cold`, `cached`). They are
+end-to-end script times (imports, I/O, compilation, figures, sampling), never likelihood costs.
+The catalogue emits them as `measurement: script_stages` records keyed as likelihood
+`cluster/scripts` with the dataset as the instrument (see
+[`scripts/misc/cluster_scripts/`](../scripts/misc/cluster_scripts/README.md)).
+
 `setup_id` is `<backend>_<device>_<operator>_<precision>[_<transformer>]` (e.g.
 `jax_gpu_sparse_fp64_wtilde`); `host_class` is `hpc_a100`, `hpc_ral_cpu`, `local_laptop` or
 `local_gpu`; `model_variant` appears only for non-default variants (`light_fixed`, `rtu`,

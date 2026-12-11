@@ -111,7 +111,7 @@ HEADLINES["breakdown"] = (
 ) + HEADLINES["runtime"]
 HEADLINES["gradient"] = HEADLINES["runtime"]
 #: For a compile/memory key reached by two files of one cell, the runtime file wins.
-FILE_ORDER = {"runtime": 0, "breakdown": 1, "gradient": 2, "parity": 3}
+FILE_ORDER = {"runtime": 0, "breakdown": 1, "gradient": 2, "parity": 3, "script_stages": 4}
 
 
 #: Released tags and their library SHAs: {tag: {repo: sha}}. A library source checkout reports

@@ -1,0 +1,349 @@
+{
+  "schema": "script-stages",
+  "version": 1,
+  "script": "scripts/cluster/start_here.py",
+  "dataset": "pandora",
+  "setup_id": "jax_cpu_na_fp64",
+  "runs": {
+    "cached": {
+      "run": "cached",
+      "measured_at": "2026-12-11T15:22:10Z",
+      "wall_s": 1835.3372243670747,
+      "stages_s": {
+        "colab_setup": 1.3878046260215342,
+        "imports": 0.07565147615969181,
+        "download": 5.9470999985933304e-05,
+        "image_load": 0.38967010099440813,
+        "point_dataset_load": 0.000322065781801939,
+        "first_data_figure": 0.23856207309290767,
+        "dataset_info_and_grid_figures": 0.07217835495248437,
+        "model_csv_and_galaxy_table_load": 0.0012587117962539196,
+        "solver_setup": 0.0007831044495105743,
+        "model_composition": 1.1085705789737403,
+        "model_figure": 30.264769380912185,
+        "analysis_and_factor_graph": 0.13016166491433978,
+        "search_setup": 0.0037211868911981583,
+        "fit": 1004.8855118080974
+      },
+      "stage_status": {
+        "colab_setup": "complete",
+        "imports": "complete",
+        "download": "complete",
+        "image_load": "complete",
+        "point_dataset_load": "complete",
+        "first_data_figure": "complete",
+        "dataset_info_and_grid_figures": "complete",
+        "model_csv_and_galaxy_table_load": "complete",
+        "solver_setup": "complete",
+        "model_composition": "complete",
+        "model_figure": "complete",
+        "analysis_and_factor_graph": "complete",
+        "search_setup": "complete",
+        "fit": "complete",
+        "result_figures": "stopped_at_cap"
+      },
+      "complete": false,
+      "untimed_gap_s": 0.007317699957638979,
+      "cap_s": 1800.0,
+      "stopped_stage": "result_figures",
+      "stopped_stage_partial_s": 796.7708820630796,
+      "stage_boundaries": [
+        {
+          "stage": "colab_setup",
+          "line": 1
+        },
+        {
+          "stage": "imports",
+          "line": 101
+        },
+        {
+          "stage": "download",
+          "line": 152
+        },
+        {
+          "stage": "image_load",
+          "line": 166
+        },
+        {
+          "stage": "point_dataset_load",
+          "line": 184
+        },
+        {
+          "stage": "first_data_figure",
+          "line": 186
+        },
+        {
+          "stage": "dataset_info_and_grid_figures",
+          "line": 189
+        },
+        {
+          "stage": "model_csv_and_galaxy_table_load",
+          "line": 212
+        },
+        {
+          "stage": "solver_setup",
+          "line": 261
+        },
+        {
+          "stage": "model_composition",
+          "line": 326
+        },
+        {
+          "stage": "model_figure",
+          "line": 418
+        },
+        {
+          "stage": "analysis_and_factor_graph",
+          "line": 443
+        },
+        {
+          "stage": "search_setup",
+          "line": 493
+        },
+        {
+          "stage": "fit",
+          "line": 520
+        },
+        {
+          "stage": "result_figures",
+          "line": 522
+        }
+      ],
+      "harness_wrapper_install_s": 0.504117667209357,
+      "workspace_copy_s": 1.0836503067985177,
+      "workspace": {
+        "repo": "autolens_workspace",
+        "revision": "2b969da1b4c9e538bc3e9b85801e77160294fa94",
+        "tracked_changes": false
+      },
+      "cutout_present_at_start": true,
+      "jax_cache": {
+        "state": "filled",
+        "files_at_start": 2
+      },
+      "entry_points": {
+        "al.list_from_csv": {
+          "calls": 1,
+          "seconds": 0.0003043650649487972
+        },
+        "plot_image_with_points": {
+          "calls": 19,
+          "seconds": 8.717984153423458
+        },
+        "aplt.plot_grid": {
+          "calls": 7,
+          "seconds": 0.07046576449647546
+        },
+        "al.galaxy_models_from_csv": {
+          "calls": 2,
+          "seconds": 0.0007293731905519962
+        },
+        "al.galaxy_table_from_csv": {
+          "calls": 1,
+          "seconds": 0.00045801792293787
+        },
+        "CertifiedPointSolver.for_grid": {
+          "calls": 1,
+          "seconds": 5.075102671980858e-05
+        },
+        "ModelPlotter.figure": {
+          "calls": 1,
+          "seconds": 30.26468593813479
+        },
+        "FactorGraphModel.visualize_before_fit": {
+          "calls": 1,
+          "seconds": 3.8269979949109256
+        },
+        "Nautilus.pre_fit_output": {
+          "calls": 1,
+          "seconds": 4.611112743150443
+        },
+        "LensCalc.hessian_from": {
+          "calls": 75,
+          "seconds": 1190.7926337122917
+        },
+        "Nautilus._fit": {
+          "calls": 1,
+          "seconds": 323.7454000408761
+        },
+        "FactorGraphModel.visualize": {
+          "calls": 1,
+          "seconds": 280.2905898001045
+        },
+        "FactorGraphModel.visualize_combined": {
+          "calls": 1,
+          "seconds": 155.0863839611411
+        },
+        "Nautilus.plot_results": {
+          "calls": 1,
+          "seconds": 6.725793598219752
+        },
+        "Nautilus.plot_latent_results": {
+          "calls": 1,
+          "seconds": 5.75212761759758e-05
+        },
+        "Nautilus.perform_update": {
+          "calls": 1,
+          "seconds": 572.8206353727728
+        },
+        "AnalysisPoint.make_result": {
+          "calls": 7,
+          "seconds": 7.978221401572227e-05
+        },
+        "AnalysisPoint.save_results": {
+          "calls": 7,
+          "seconds": 6.421469151973724e-06
+        },
+        "Nautilus._complete_fit": {
+          "calls": 1,
+          "seconds": 0.021146484185010195
+        },
+        "Nautilus.finalize_result": {
+          "calls": 1,
+          "seconds": 9.95127728395164
+        },
+        "Nautilus.post_fit_output": {
+          "calls": 1,
+          "seconds": 0.1422301698476076
+        },
+        "Nautilus.fit": {
+          "calls": 1,
+          "seconds": 1004.8853525868617
+        },
+        "_compute_critical_curve_lines": {
+          "calls": 6,
+          "seconds": 602.1563705462031
+        },
+        "aplt.subplot_tracer": {
+          "calls": 6,
+          "seconds": 761.3604860305786
+        }
+      },
+      "fit": {
+        "likelihood_batches": 148,
+        "likelihood_calls": 7400,
+        "first_batch_s": 118.47111818008125,
+        "first_batch_ended_at_s": 215.0085908989422,
+        "batches_after_first_s": 152.7713805688545,
+        "bounds_built": 37,
+        "bounds_s": 34.015017826575786,
+        "sampler_converged": true,
+        "sampler_finished_at_s": 418.9213084029034,
+        "n_eff": 1563.893549176148
+      },
+      "error": null,
+      "device": {
+        "backend": "cpu",
+        "device": "cpu:0",
+        "hostname": "euclid-ral-compute-1",
+        "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+        "omp_num_threads": "1",
+        "cpu_count": 252,
+        "jax_compilation_cache_dir": "output/cluster_scripts/job_422050/jax_cache/start_here",
+        "autotune_cache_entries_at_start": 0,
+        "cache_fresh": true,
+        "provenance": {
+          "provenance_schema": 1,
+          "captured_at": "2026-12-11T15:22:10Z",
+          "host": "euclid-ral-compute-1",
+          "slurm": {
+            "job_id": "422050",
+            "array_job_id": null,
+            "array_task_id": null
+          },
+          "loadavg_at_import": [
+            60.68,
+            69.39,
+            77.85
+          ],
+          "loadavg_at_write": [
+            58.5,
+            58.54,
+            61.07
+          ],
+          "profiling_revision": "4de689323b9a6f0cbfac980d0b5971789410df6d",
+          "library_revisions": {
+            "autolens_profiling": "4de689323b9a6f0cbfac980d0b5971789410df6d",
+            "PyAutoNerves": "773da680d4061167c564869d1e3d8ce803b3cd6c",
+            "PyAutoFit": "0cd42f74d9f0f2fa6e09a0d1a690cc50fcfabd39",
+            "PyAutoArray": "d39d1b6e2aa81c89a1a0452024bd2e4abc7f1b5c",
+            "PyAutoGalaxy": "364e952292051d4a6db5c9ab6c860221392a390d",
+            "PyAutoLens": "5ace3a37d036ee4b3d5da477a3293b32f0680a2b"
+          },
+          "library_versions": {
+            "PyAutoNerves": "2026.8.17.1",
+            "PyAutoFit": "2026.8.17.1",
+            "PyAutoArray": "2026.8.17.1",
+            "PyAutoGalaxy": "2026.8.17.1",
+            "PyAutoLens": "2026.8.17.1"
+          },
+          "dependency_versions": {
+            "jax": "0.12.0.1",
+            "jaxlib": "0.12.0.1",
+            "numpy": "2.5.4",
+            "scipy": "1.17.1",
+            "numba": "0.68.1",
+            "nufftax": "0.6.1",
+            "finufft": "2.5.1"
+          }
+        }
+      }
+    }
+  },
+  "device": {
+    "backend": "cpu",
+    "device": "cpu:0",
+    "hostname": "euclid-ral-compute-1",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 252,
+    "jax_compilation_cache_dir": "output/cluster_scripts/job_422050/jax_cache/start_here",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-11T15:22:10Z",
+      "host": "euclid-ral-compute-1",
+      "slurm": {
+        "job_id": "422050",
+        "array_job_id": null,
+        "array_task_id": null
+      },
+      "loadavg_at_import": [
+        60.68,
+        69.39,
+        77.85
+      ],
+      "loadavg_at_write": [
+        58.5,
+        58.54,
+        61.07
+      ],
+      "profiling_revision": "4de689323b9a6f0cbfac980d0b5971789410df6d",
+      "library_revisions": {
+        "autolens_profiling": "4de689323b9a6f0cbfac980d0b5971789410df6d",
+        "PyAutoNerves": "773da680d4061167c564869d1e3d8ce803b3cd6c",
+        "PyAutoFit": "0cd42f74d9f0f2fa6e09a0d1a690cc50fcfabd39",
+        "PyAutoArray": "d39d1b6e2aa81c89a1a0452024bd2e4abc7f1b5c",
+        "PyAutoGalaxy": "364e952292051d4a6db5c9ab6c860221392a390d",
+        "PyAutoLens": "5ace3a37d036ee4b3d5da477a3293b32f0680a2b"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.0.1",
+        "jaxlib": "0.12.0.1",
+        "numpy": "2.5.4",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.5.1"
+      }
+    }
+  }
+}
