@@ -15,7 +15,7 @@ One invocation is one run of one script in a fresh process:
 3. Install the timers from outside the script, then run the script unmodified with
    ``runpy.run_path`` and the copy as the working directory.
 4. Merge the run's summary into the committed result
-   ``results/cluster/scripts/<dataset>/jax_cpu_na_fp64/<host_class>/script_stages.json``
+   ``results/misc/cluster_scripts/<dataset>/jax_cpu_na_fp64/<host_class>/script_stages.json``
    (one entry per run kind) and write the full record, with every library-call time and the
    Nautilus log, to ``output/cluster_scripts/`` (gitignored).
 
@@ -502,8 +502,8 @@ def cache_entries(path: Path) -> int:
 def result_path(results_root: Path, script: str, host_class: str) -> Path:
     return (
         results_root
-        / "cluster"
-        / "scripts"
+        / "misc"
+        / "cluster_scripts"
         / DATASETS[script]
         / SETUP_ID
         / host_class

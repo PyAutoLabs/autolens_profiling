@@ -1,0 +1,151 @@
+#!/bin/bash -l
+#
+# Cluster script timings (cluster-usability phase 4c, autolens_profiling#553): the hpc_ral_cpu
+# reference rows of results/misc/cluster_scripts/<dataset>/jax_cpu_na_fp64/hpc_ral_cpu/script_stages.json.
+#
+# WHAT THIS MEASURES. scripts/misc/cluster_scripts/time_cluster_scripts.py runs the unmodified
+# autolens_workspace cluster scripts in a copy of the workspace, stage by stage (README.md in that
+# folder). Four runs, one after another:
+#   1. simulator.py cold   - a new, empty JAX compilation cache for this job;
+#   2. simulator.py cached - the cache run 1 filled;
+#   3. start_here.py warm-up - an empty job-local JAX cache, the HST cutout staged into the copy
+#      (compute nodes may have no internet, so the cold download is timed on the laptop only).
+#      It fills the cache as the laptop cold run does; its result goes to a job-local results
+#      root and is NOT a committed row (a cold row without the download would supersede the
+#      laptop cold row on the same key);
+#   4. start_here.py cached - that filled cache, the cutout staged.
+#   The tutorial stops 30 min after its fit starts (--fit-cap-s 1800); stopped stages are
+#   recorded as stopped, never extrapolated.
+# End-to-end script times, not likelihood costs.
+#
+# REQUIREMENTS (set up on the login node before sbatch; see the PROGRESS commands):
+#   - AUTOLENS_WORKSPACE: an autolens_workspace git checkout at the merged main, with
+#     dataset/cluster/a2744/data.fits downloaded into it (gitignored there);
+#   - the shared PyAuto install pulled to the merged library mains (HPCPullPyAuto);
+#   - this repo at the feature/cluster-script-timings revision (a worktree; never switch the
+#     shared checkout's branch).
+#
+# THREADS. Like the laptop rows: OMP/MKL/OPENBLAS pinned to 1 and the PyAuto313 venv's XLA_FLAGS;
+# 12 CPUs, the laptop's logical CPU count. Not exclusive: each run records its host and load.
+#
+# PARTITION. `ral` only: CPU work never goes on `gpu`.
+#
+# WALL-BASIS:
+#   simulator.py cold + cached in one job (dataset simple). Laptop 2026-12-11 (i9-10885H): cold
+#   55.1 s, cached 52.9 s, about 110 s with the two workspace copies. Declared 600 s, about 5x the
+#   laptop total, for a slower RAL core and NFS copies.
+#   cell: misc/time_cluster_scripts/simple  device: ral_cpu  precision: fp64
+#   source: measured-wall  wall: 600  headroom: 1.5  ref: laptop_2026_12_11_simulator_cold_cached
+#   start_here.py warm-up + cached (dataset pandora): each run is bounded by its own cap, 1800 s
+#   from the fit's start plus the stages before the fit and the copy (laptop cold 2026-12-11:
+#   1846 s wall, fit started at 43 s). Declared 2400 s per run, 4800 s for the two. Job total
+#   600 + 4800 = 5400 s; --time 2:00:00 (7200 s) leaves 1.33x on the total.
+#   cell: misc/time_cluster_scripts/pandora  device: ral_cpu  precision: fp64
+#   source: measured-wall  wall: 4800  headroom: 1.5  ref: laptop_2026_12_11_start_here_cold_1846s
+
+#SBATCH -J cluster_scripts
+#SBATCH --partition=ral
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=12
+#SBATCH --mem=32gb
+#SBATCH --time=2:00:00
+#SBATCH -o output/output.%A.out
+#SBATCH -e error/error.%A.err
+
+# Submit from hpc/batch_cpu/ (the -o/-e paths are relative).
+export AP_ROOT="$(cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/../.." && pwd)"
+echo "AP_ROOT=$AP_ROOT"
+source $AP_ROOT/activate.sh
+
+if [ -z "${AUTOLENS_WORKSPACE:-}" ] || [ ! -f "$AUTOLENS_WORKSPACE/scripts/cluster/start_here.py" ]; then
+    echo "REFUSING: AUTOLENS_WORKSPACE must point at an autolens_workspace checkout"; exit 2
+fi
+CUTOUT="$AUTOLENS_WORKSPACE/dataset/cluster/a2744/data.fits"
+if [ ! -s "$CUTOUT" ]; then
+    echo "REFUSING: $CUTOUT is missing; download it on the login node first"; exit 2
+fi
+
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export JAX_PLATFORMS=cpu
+export XLA_FLAGS="--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false"
+export MPLBACKEND=Agg
+unset PYAUTO_TEST_MODE PYAUTO_SMALL_DATASETS PYAUTO_SKIP_FIT_OUTPUT PYAUTO_SKIP_VISUALIZATION PYAUTO_SKIP_CHECKS
+
+JOB=${SLURM_JOB_ID:-local}
+WORK=$AP_ROOT/output/cluster_scripts/job_$JOB
+SIM_CACHE=$WORK/jax_cache/simulator
+TUT_CACHE=$WORK/jax_cache/start_here
+mkdir -p "$WORK"
+
+echo "=========================================="
+date
+hostname
+lscpu | grep 'Model name' || true
+echo "partition:      ${SLURM_JOB_PARTITION:-unset}"
+echo "cpus-per-task:  ${SLURM_CPUS_PER_TASK:-unset}"
+echo "sched_affinity: $(python3 -c 'import os; print(len(os.sched_getaffinity(0)))')"
+echo "loadavg:        $(cat /proc/loadavg)"
+echo "XLA_FLAGS:      $XLA_FLAGS"
+echo "workspace:      $AUTOLENS_WORKSPACE @ $(git -C $AUTOLENS_WORKSPACE rev-parse HEAD 2>&1)"
+echo "AP_ROOT rev:    $(git -C $AP_ROOT rev-parse HEAD 2>&1)"
+for r in PyAutoNerves PyAutoFit PyAutoArray PyAutoGalaxy PyAutoLens; do
+    printf '%-14s %s\n' "$r" "$(git -C $BASE/$r rev-parse HEAD 2>&1)"
+done
+echo "persistent JAX cache files: $(find "$PYAUTO_HPC_CACHE/pyauto_jax" -type f 2>/dev/null | wc -l)"
+
+cd $AP_ROOT
+STATUS=0
+leg() {
+    # Exit 0 = complete, 3 = stopped at the tutorial's cap (recorded as stopped): both are results.
+    local name=$1 rc=$2
+    if [ "$rc" = 0 ] || [ "$rc" = 3 ]; then
+        echo "LEG $name: exit $rc (result written)"
+    else
+        echo "LEG $name: FAILED exit $rc"; STATUS=4
+    fi
+}
+
+echo "=========================================="
+echo "RUN 1/4 simulator cold"; date
+rc=0
+python3 scripts/misc/cluster_scripts/time_cluster_scripts.py --host-class hpc_ral_cpu \
+    --workspace "$AUTOLENS_WORKSPACE" --script simulator --run cold \
+    --jax-cache-dir "$SIM_CACHE" --copy-dir "$WORK/copy_simulator_cold" || rc=$?
+leg simulator_cold $rc
+
+echo "RUN 2/4 simulator cached"; date
+rc=0
+python3 scripts/misc/cluster_scripts/time_cluster_scripts.py --host-class hpc_ral_cpu \
+    --workspace "$AUTOLENS_WORKSPACE" --script simulator --run cached \
+    --jax-cache-dir "$SIM_CACHE" --copy-dir "$WORK/copy_simulator_cached" || rc=$?
+leg simulator_cached $rc
+
+echo "RUN 3/4 start_here warm-up (fills the job-local cache; not a committed row)"; date
+rc=0
+python3 scripts/misc/cluster_scripts/time_cluster_scripts.py --host-class hpc_ral_cpu \
+    --workspace "$AUTOLENS_WORKSPACE" --script start_here --run cold \
+    --jax-cache-dir "$TUT_CACHE" --stage-cutout "$CUTOUT" \
+    --results-root "$WORK/warmup_results" --raw-dir "$WORK/warmup_raw" \
+    --copy-dir "$WORK/copy_start_here_warmup" || rc=$?
+leg start_here_warmup $rc
+
+echo "RUN 4/4 start_here cached"; date
+rc=0
+python3 scripts/misc/cluster_scripts/time_cluster_scripts.py --host-class hpc_ral_cpu \
+    --workspace "$AUTOLENS_WORKSPACE" --script start_here --run cached \
+    --jax-cache-dir "$TUT_CACHE" --stage-cutout "$CUTOUT" \
+    --copy-dir "$WORK/copy_start_here_cached" || rc=$?
+leg start_here_cached $rc
+
+echo "=========================================="
+for d in simple pandora; do
+    f=results/misc/cluster_scripts/$d/jax_cpu_na_fp64/hpc_ral_cpu/script_stages.json
+    python3 -c "import json,sys; sys.path.insert(0,'scripts/misc/tooling'); import script_stages as s; e=s.validate(json.load(open('$f')),'$f'); print('$f', 'OK' if not e else e); sys.exit(1 if e else 0)" || STATUS=4
+done
+echo "exit status: $STATUS (0 ok, 4 a leg or its JSON failed)"
+echo "loadavg: $(cat /proc/loadavg)"
+echo "Finished."
+date
+exit $STATUS
