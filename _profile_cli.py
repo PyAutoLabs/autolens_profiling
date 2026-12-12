@@ -64,6 +64,9 @@ class ProfileCLI:
     #: (``default`` = ``CertifiedPointSolver.for_grid``; ``fallback`` = that solver's
     #: ``fallback()``, autolens_profiling#551). Only a cell that builds them accepts ``fallback``.
     certified_settings: str = "default"
+    #: ``--cluster-families``: a cluster cell on MACS J0416 fits only its first N families in the
+    #: fixture's documented order (``macs_j0416_cluster.point_datasets``); ``None`` fits all 88.
+    cluster_families: int | None = None
 
     def parse_cell_args(self, cell_parser: argparse.ArgumentParser, *, argv=None):
         """Finish staged parsing, rejecting flags neither parser understands.
@@ -411,6 +414,16 @@ def _profile_parser() -> argparse.ArgumentParser:
             "``fallback``; any other cell, or a triangle-solver run, refuses it."
         ),
     )
+    parser.add_argument(
+        "--cluster-families",
+        type=int,
+        default=None,
+        help=(
+            "MACS J0416 cluster cells only (``--instrument macs_j0416``): fit the first N of the "
+            "88 families in ``obs_arcs.cat`` order (macs_j0416_cluster/README.md), the family "
+            "scaling pilot (autolens_profiling#555). Omitted: all 88. Any other cell refuses it."
+        ),
+    )
 
     return parser
 
@@ -497,6 +510,7 @@ def parse_profile_cli(default_config_name: str | None = None, *, argv=None) -> P
         standard_size=bool(args.standard_size),
         point_solver=args.point_solver,
         certified_settings=args.certified_settings,
+        cluster_families=args.cluster_families,
     )
 
 
@@ -1818,6 +1832,35 @@ def validate_pandora_cluster(directory: Path) -> dict:
             f"Cannot load the Pandora families from {points}: {exc}. {recovery}"
         ) from exc
     return {"dataset_list": dataset_list, "members": members, "main": main}
+
+
+def validate_macs_j0416_cluster(cache: Path | None = None, n_families: int | None = None) -> dict:
+    """Fetch and check the MACS J0416 fixture (``macs_j0416_cluster/``) before it enters a fit.
+
+    The three catalogue files are downloaded into the gitignored cache when missing and must
+    match their pinned sha256; ``best.par``, ``obs_arcs.cat`` and ``chires.dat`` are then read with
+    the gallery's rules (222 dPIE potentials, 88 families, 237 images, each with a residual). Any
+    failure stops with the offending path and how to recover. Returns the parsed ``components``
+    and ``families``, the normalisation ``source_redshift`` (over all 88 families), the
+    ``dataset_list`` of the first ``n_families`` families (all when None) and the input ``paths``.
+    """
+    import macs_j0416_cluster
+
+    paths = macs_j0416_cluster.fetch(cache)
+    try:
+        parsed = macs_j0416_cluster.parse(paths)
+    except (KeyError, AttributeError, TypeError, ValueError) as exc:
+        raise ValueError(
+            f"Cannot read the MACS J0416 catalogue in {Path(paths['best.par']).parent}: {exc}. "
+            f"{macs_j0416_cluster.recovery()}"
+        ) from exc
+    families = parsed["families"]
+    return {
+        **parsed,
+        "paths": paths,
+        "source_redshift": macs_j0416_cluster.source_redshift(families),
+        "dataset_list": macs_j0416_cluster.point_datasets(families, n_families),
+    }
 
 
 def _validate_simple_cluster(dataset_path: Path) -> None:

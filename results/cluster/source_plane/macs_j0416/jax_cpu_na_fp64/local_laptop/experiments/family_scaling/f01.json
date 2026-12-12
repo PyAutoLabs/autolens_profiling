@@ -1,0 +1,117 @@
+{
+  "experiment": "macs_j0416 family scaling (autolens_profiling#555)",
+  "instrument": "macs_j0416",
+  "likelihood": "source_plane",
+  "fit_positions_cls": "FitPositionsSourceSolved",
+  "arm": "solved only (no plain arm, no vmap)",
+  "n_families": 1,
+  "families": [
+    "point_1"
+  ],
+  "n_images": 3,
+  "n_planes": 3,
+  "n_mass_profiles": 222,
+  "free_parameters": 4,
+  "solver": null,
+  "certified_settings": null,
+  "eager_log_likelihood": -7.879050077278229,
+  "eager_single_call_s": 0.9648400130008667,
+  "log_likelihood_jit": -7.879050075846621,
+  "jax_numpy_abs_diff": 1.4316077212583878e-09,
+  "lower_s": 35.00267884399909,
+  "compile_s": 131.88459251800123,
+  "first_call_s": 0.018491176999305026,
+  "hlo_text_chars": 24058303,
+  "steady": {
+    "n_warm": 5,
+    "n_timed": 200,
+    "median_s": 0.0029016720000072382,
+    "p10_s": 0.002657836498656252,
+    "p90_s": 0.003113269201276125,
+    "mean_s": 0.002902018005042919,
+    "statistic": "median of individually timed calls after warm calls"
+  },
+  "certified_solve_status": null,
+  "gallery_revision": "805d57e4fe45ebf11173b26b34a9ce268bb69b74",
+  "inputs": {
+    "best.par": {
+      "sha256": "16df3edf1ccc5a1edc17205fbdaacd2f36b37f91102124afea2e96b75c98041f",
+      "url": "https://www.fe.infn.it/astro/lensing/M0416_Bergamini22/best.par"
+    },
+    "obs_arcs.cat": {
+      "sha256": "bb70861cd29ab1b768755311375a633891d54cf2164207e54b7ad6d79732b60e",
+      "url": "https://www.fe.infn.it/astro/lensing/M0416_Bergamini22/obs_arcs.cat"
+    },
+    "chires.dat": {
+      "sha256": "0af67a6765ba3af324243886bc32d513cd3d3718e746bcb3728f41f572bb0d53",
+      "url": "https://www.fe.infn.it/astro/lensing/M0416_Bergamini22/chires.dat"
+    }
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "jax",
+    "device": "cpu",
+    "cpus_per_eval": 8,
+    "cpus_per_eval_basis": "jax cpu: NPROC threads in XLA's CPU intra-op pool",
+    "devices_per_eval": 0,
+    "peak_rss_gb": 5.434769,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "device": {
+    "backend": "cpu",
+    "device": "cpu:0",
+    "hostname": "DESKTOP-H143S82",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 12,
+    "jax_compilation_cache_dir": "/home/jammy/.cache/pyauto_jax",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-12T14:25:53Z",
+      "host": "DESKTOP-H143S82",
+      "slurm": {
+        "job_id": null,
+        "array_job_id": null,
+        "array_task_id": null
+      },
+      "loadavg_at_import": [
+        2.185,
+        3.491,
+        2.936
+      ],
+      "loadavg_at_write": [
+        4.135,
+        3.44,
+        2.985
+      ],
+      "profiling_revision": "048d04a2d39fcba770004905455c2fa16e914673",
+      "library_revisions": {
+        "autolens_profiling": "048d04a2d39fcba770004905455c2fa16e914673",
+        "PyAutoNerves": "773da680d4061167c564869d1e3d8ce803b3cd6c",
+        "PyAutoFit": "618619f30247662710c82b62e3c7bbbdfbb9d362",
+        "PyAutoArray": "5cc88cfcb54cc4841d0913be095e704d0872662e",
+        "PyAutoGalaxy": "0f729cf9570cfab21e60b14e6c5cac17f7666209",
+        "PyAutoLens": "8d8a2c0fa6cffb0e197fc68e134507a5fcd95ffa"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.0.1",
+        "jaxlib": "0.12.0.1",
+        "numpy": "2.5.4",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.5.1"
+      }
+    }
+  }
+}

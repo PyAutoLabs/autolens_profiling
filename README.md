@@ -327,6 +327,8 @@ Both cluster likelihoods, timed on the laptop CPU (Intel i9-10885H, 12 threads, 
 
 The rows are under `results/cluster/{source_plane,image_plane}/{simple,pandora}/jax_cpu_na_fp64/local_laptop/`, with PyAutoLens at `2265c25c5` (the Simple source-plane and triangle rows predate it, at `f216a053b`). The fallback-settings rows are in the `certified_fallback/` folder beside them.
 
+**MACS J0416, the complex tier, has no rows yet.** [The fixture](macs_j0416_cluster/README.md) is in place: Bergamini et al. (2022)'s 222-potential model and 88 families, downloaded and checksummed into a gitignored cache, run with `--instrument macs_j0416`. It reproduces the gallery's family 210.4 source-plane χ² (11.70, of which image 210.4c contributes 9.49). Full rows are blocked because every family unrolls all 222 profiles into the JIT program. Each family costs about 140 s of compile and 6–8 GB of peak memory, which comes to about 700 GB at 88 families; the [family-scaling experiment](results/cluster/source_plane/macs_j0416/jax_cpu_na_fp64/local_laptop/experiments/family_scaling/README.md) has the measurements. At the published model, the image plane's certified solve with fallback settings is flagged, giving a NaN log L, for 11 of the 88 families. The full rows follow a library fix that shares one lens evaluation across families.
+
 ## JAX gradients and compile time
 
 Exploratory gradient work continues in

@@ -75,6 +75,7 @@ INSTRUMENTS = (
     "hst",
     "jvla",
     "jwst",
+    "macs_j0416",
     "pandora",
     "sdp81",
     "sma",
