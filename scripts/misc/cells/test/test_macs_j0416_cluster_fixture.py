@@ -91,6 +91,23 @@ def test_family_subset_keeps_file_order_and_the_normalisation(paths):
         validate_macs_j0416_cluster(n_families=89)
 
 
+def test_a_family_subset_traces_as_the_full_model(cell):
+    subset = cluster_standard.load_macs_j0416(n_families=2)
+    assert subset["normalisation_plane"] and not cell["normalisation_plane"]
+    assert len(subset["tracer"].planes) == 4
+    fitted = cluster_standard.model(subset, solved=True, point_centres=[None] * 2)
+    instance = fitted.instance_from_vector(vector=fitted.physical_values_from_prior_medians)
+    model_tracer = al.Tracer(galaxies=list(instance.galaxies), cosmology=subset["cosmology"])
+    for d, positions in zip(subset["dataset_list"], subset["positions_list"], strict=True):
+        grid = al.Grid2DIrregular(positions)
+        traced = []
+        for tracer in (cell["tracer"], subset["tracer"], model_tracer):
+            index = tracer.plane_index_via_redshift_from(redshift=float(d.redshift))
+            traced.append(np.asarray(tracer.traced_grid_2d_list_from(grid=grid)[index]))
+        np.testing.assert_allclose(traced[1], traced[0], atol=1e-9, rtol=0)
+        np.testing.assert_allclose(traced[2], traced[0], atol=1e-9, rtol=0)
+
+
 def test_prior_medians_are_the_published_model_and_reproduce_the_witness(cell):
     fitted = cluster_standard.model(cell, solved=True, point_centres=[None] * 88)
     assert fitted.prior_count == macs_j0416_cluster.N_FREE_SIGMA

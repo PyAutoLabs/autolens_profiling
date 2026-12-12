@@ -29,7 +29,7 @@ For timing, the four largest dispersions (potentials 0, 1, 3 and 6: 615, 466, 70
 
 ## Family subsets
 
-`--cluster-families N` fits the first N families in `obs_arcs.cat` order (families 1, 2.1, 2.2, 3, 4, 5.1, … ). The lens model and its normalisation do not change, so a subset only removes source planes and images. The family-scaling pilot uses this to measure how compile time, memory and per-call time grow with the number of families.
+`--cluster-families N` fits the first N families in `obs_arcs.cat` order (families 1, 2.1, 2.2, 3, 4, 5.1, … ). The lens model and its normalisation do not change. Multi-plane tracing scales each deflection relative to the last plane, so when the subset's highest family lies below z = 6.629, an empty galaxy at z = 6.629 is kept as the last plane. Each fitted family then traces exactly as it does in the full 88-family model. The family-scaling pilot uses this to measure how compile time, memory and per-call time grow with the number of families.
 
 ## Gallery check
 

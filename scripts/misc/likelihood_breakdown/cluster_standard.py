@@ -347,6 +347,11 @@ def load_macs_j0416(cache: Path | None = None, *, n_families: int | None = None)
     sources = [
         al.Galaxy(redshift=d.redshift, **{d.name: al.ps.PointSolved()}) for d in dataset_list
     ]
+    # Multi-plane tracing scales each deflection relative to the last plane, so a subset whose
+    # highest family sits below zmax keeps an empty plane at zmax (the profiles' normalisation).
+    anchor = max(float(d.redshift) for d in dataset_list) < zmax
+    if anchor:
+        sources.append(al.Galaxy(redshift=zmax))
     cosmology = macs_j0416_cluster.cosmology()
     return {
         "dataset": "macs_j0416",
@@ -361,6 +366,7 @@ def load_macs_j0416(cache: Path | None = None, *, n_families: int | None = None)
         "positions_list": [np.asarray(d.positions) for d in dataset_list],
         "n_mass_profiles": len(lenses),
         "n_families": len(dataset_list),
+        "normalisation_plane": anchor,
         "inputs": {
             name: {
                 "sha256": macs_j0416_cluster.SHA256[name],
@@ -403,6 +409,10 @@ def model(cell: dict, *, solved: bool, point_centres):
         import macs_j0416_cluster
 
         model = macs_j0416_cluster.lens_model(cell["components"], cell["source_redshift"])
+        if cell["normalisation_plane"]:
+            model.galaxies["normalisation_plane"] = af.Model(
+                al.Galaxy, redshift=cell["source_redshift"]
+            )
     else:
         model = lens_model(cell["lenses"])
     for i, (d, centre) in enumerate(zip(cell["dataset_list"], point_centres)):
@@ -804,6 +814,11 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
             else f"the first {cell['n_families']} families in obs_arcs.cat order (--cluster-families)"
         )
         configuration["normalisation_redshift"] = cell["source_redshift"]
+        configuration["normalisation_plane"] = (
+            "an empty galaxy at the normalisation redshift keeps it the last plane"
+            if cell["normalisation_plane"]
+            else "the highest fitted family is at the normalisation redshift"
+        )
         configuration["free_sigma_potentials"] = macs_j0416_cluster.free_sigma_indices(
             cell["components"]
         )
