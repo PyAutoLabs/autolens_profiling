@@ -17,6 +17,8 @@ steady median, the vmap per call (the catalogue's JAX headline), the plain fit c
 (``FitPositionsSource``, free ``Point`` centres) as a sub-row, ``resources``, ``parity.json`` (JIT vs eager NumPy) and ``fit.png``. The shared
 driver is ``scripts/misc/likelihood_breakdown/cluster_standard.py`` (``run_runtime``).
 ``--instrument pandora`` runs the same likelihood on Pandora (Abell 2744; ``pandora_cluster/``).
+``--instrument macs_j0416`` runs it on MACS J0416 (``macs_j0416_cluster/``; the catalogue is
+downloaded and checksummed on first use), ``--cluster-families N`` on its first N families.
 
 Output: the mirrored cell named by ``--output-path`` (the campaign submits always pass one),
 else ``results/runtime/cluster/source_plane/...`` placed by ``_profile_cli``.

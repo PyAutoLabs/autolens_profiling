@@ -55,6 +55,16 @@ default certified solver's ``fallback()`` as the primary solver (stop scale / 4,
 ``R7B``, repair off; the same field, scale and threshold), so a family the default solve flags can
 complete inside JIT, where no fallback runs. The row is the ``certified_fallback`` model variant;
 the default certified rows are unchanged. The breakdown and the source-plane likelihood refuse it.
+
+``--instrument macs_j0416`` (autolens_profiling#555) runs both likelihoods on MACS J0416, the
+complex tier: Bergamini et al. (2022)'s published model (222 dPIE potentials, H0 = 70) and its 88
+families of 237 images at 57 source redshifts (58 planes), downloaded and checksummed into a
+gitignored cache by ``macs_j0416_cluster/``. The four largest dispersions are free (tight
+Gaussians), so the prior-median instance is the published model; every factor and tracer uses
+the model's H0 = 70, Om0 = 0.3 cosmology. ``--cluster-families N`` fits the first N families
+(the family-scaling pilot). The image-plane solver field is :data:`MACS_SOLVER`, off-centre to
+cover the gallery field; the image-plane steady median times :data:`HEADLINE_N_TIMED_OVERRIDES`
+calls.
 """
 
 from __future__ import annotations
@@ -69,7 +79,7 @@ LIKELIHOODS = ("image_plane", "source_plane")
 #: The instrument folder every cluster row is keyed by (``catalogue_lifecycle.DEFAULT_INSTRUMENTS``).
 INSTRUMENT = "simple"
 #: The cluster datasets a row can be keyed by (``--instrument``; Simple is the default).
-DATASETS = ("simple", "pandora")
+DATASETS = ("simple", "pandora", "macs_j0416")
 
 #: The standard cell's PointSolver (decision D1): the workspace cluster solver
 #: (``autolens_workspace/scripts/cluster/modeling.py``), kept by the human 2026-10-23 with
@@ -95,6 +105,11 @@ HISTORIC_SOLVER = {
 #: every observed image (|y| <= 51.9", |x| <= 39.0") lies inside it; the refinement settings
 #: are the standard cell's.
 PANDORA_SOLVER = {**STANDARD_SOLVER, "shape_native": (120, 120)}
+#: MACS J0416's solver field: 136 x 136 @ 1.0" centred on (y, x) = (-19.5", 5.5"), the centre
+#: of the gallery field (``macs_j0416_cluster.FIELD``: x -52..63", y -77..38"), so the box spans
+#: y -87.5..48.5", x -62.5..73.5", the field plus a 10.5" margin on every side; the refinement
+#: settings are the standard cell's.
+MACS_SOLVER = {**STANDARD_SOLVER, "shape_native": (136, 136), "origin": (-19.5, 5.5)}
 
 #: The cell whose canonical point solver (``point_solvers.canonical``) the image-plane runtime runs.
 POINT_CELL = "cluster/image_plane"
@@ -116,6 +131,9 @@ N_REPEATS = {"image_plane": 3, "source_plane": 10}
 #: Individually timed calls of the headline steady median (after 5 warm calls), fixed so a slow
 #: cell (Pandora's image plane, ~0.3 s per call) still times 200 rather than the budget's share.
 HEADLINE_N_TIMED = 200
+#: Per (dataset, likelihood), a smaller timed count where 200 calls would take over half an hour
+#: (MACS J0416's image plane re-solves 88 families per call).
+HEADLINE_N_TIMED_OVERRIDES = {("macs_j0416", "image_plane"): 20}
 #: The vmap batch per backend: the A100 table has no cluster entry, and on CPU the batch is
 #: capped at 3 like every other cell (``vram.config._NON_GPU_BATCH_CAP``).
 VMAP_BATCH = {"cpu": 3, "gpu": 16}
@@ -128,9 +146,12 @@ PARITY_QUANTITY = (
 
 def solver_settings(standard: bool, dataset: str = INSTRUMENT) -> dict:
     """The PointSolver settings of the standard cell (``standard``) or the historic breakdown;
-    Pandora has one field (:data:`PANDORA_SOLVER`) either way."""
+    Pandora and MACS J0416 have one field each (:data:`PANDORA_SOLVER`, :data:`MACS_SOLVER`)
+    either way."""
     if dataset == "pandora":
         return dict(PANDORA_SOLVER)
+    if dataset == "macs_j0416":
+        return dict(MACS_SOLVER)
     return dict(STANDARD_SOLVER if standard else HISTORIC_SOLVER)
 
 
@@ -142,9 +163,25 @@ def dataset_of(cli) -> str:
     return dataset
 
 
+def headline_n_timed(dataset: str, likelihood: str) -> int:
+    """The individually timed calls of the headline steady median (:data:`HEADLINE_N_TIMED`)."""
+    return HEADLINE_N_TIMED_OVERRIDES.get((dataset, likelihood), HEADLINE_N_TIMED)
+
+
+def cluster_families_of(cli, dataset: str) -> int | None:
+    """``--cluster-families`` (MACS J0416 only; None = every family)."""
+    n = getattr(cli, "cluster_families", None)
+    if n is not None and dataset != "macs_j0416":
+        raise SystemExit(
+            f"--cluster-families applies to --instrument macs_j0416 only, not {dataset!r} "
+            "(autolens_profiling#555; no row written)"
+        )
+    return n
+
+
 def settings_record(settings: dict) -> dict:
     """The JSON form of :func:`solver_settings` (tuples as lists, the default spelled out)."""
-    return {
+    record = {
         "grid_shape_native": list(settings["shape_native"]),
         "grid_pixel_scales": settings["pixel_scales"],
         "pixel_scale_precision": settings["pixel_scale_precision"],
@@ -154,6 +191,9 @@ def settings_record(settings: dict) -> dict:
             "explicit" if settings["residual_threshold"] is not None else "library default"
         ),
     }
+    if settings.get("origin") is not None:
+        record["grid_origin"] = list(settings["origin"])
+    return record
 
 
 def build_solver(
@@ -173,7 +213,9 @@ def build_solver(
     from . import point_solvers
 
     grid = al.Grid2D.uniform(
-        shape_native=tuple(settings["shape_native"]), pixel_scales=settings["pixel_scales"]
+        shape_native=tuple(settings["shape_native"]),
+        pixel_scales=settings["pixel_scales"],
+        origin=tuple(settings.get("origin") or (0.0, 0.0)),
     )
     kwargs = {
         "pixel_scale_precision": settings["pixel_scale_precision"],
@@ -207,10 +249,15 @@ def refuse_certified_if_needed(cli, solver, cell: dict) -> None:
 # --------------------------------------------------------------------------- the cell
 
 
-def load_cell(profiling_root: Path, dataset: str = INSTRUMENT) -> dict:
-    """The dataset, scaling table and truth tracer of the standard cluster (or Pandora)."""
+def load_cell(
+    profiling_root: Path, dataset: str = INSTRUMENT, *, n_families: int | None = None
+) -> dict:
+    """The dataset, scaling table and truth tracer of the standard cluster (or Pandora, or MACS
+    J0416 with its first ``n_families`` families)."""
     if dataset == "pandora":
         return load_pandora()
+    if dataset == "macs_j0416":
+        return load_macs_j0416(n_families=n_families)
     import autolens as al
     import numpy as np
 
@@ -282,6 +329,48 @@ def load_pandora(directory: Path | None = None) -> dict:
     }
 
 
+def load_macs_j0416(cache: Path | None = None, *, n_families: int | None = None) -> dict:
+    """MACS J0416's first ``n_families`` families (all 88 when None) and the published tracer,
+    from the checksummed catalogue (``_profile_cli.validate_macs_j0416_cluster``). The tracer
+    holds the 222 dPIE potentials, normalised to the highest redshift of all 88 families, and one
+    ``PointSolved`` per fitted family, with the model's H0 = 70 cosmology."""
+    import autolens as al
+    import numpy as np
+
+    import macs_j0416_cluster
+    from _profile_cli import validate_macs_j0416_cluster
+
+    loaded = validate_macs_j0416_cluster(cache, n_families)
+    dataset_list = loaded["dataset_list"]
+    zmax = loaded["source_redshift"]
+    lenses = macs_j0416_cluster.lens_galaxies(loaded["components"], zmax)
+    sources = [
+        al.Galaxy(redshift=d.redshift, **{d.name: al.ps.PointSolved()}) for d in dataset_list
+    ]
+    cosmology = macs_j0416_cluster.cosmology()
+    return {
+        "dataset": "macs_j0416",
+        "dataset_list": dataset_list,
+        "gallery_revision": macs_j0416_cluster.GALLERY_REVISION,
+        "components": loaded["components"],
+        "source_redshift": zmax,
+        "lenses": lenses,
+        "source_centres": None,
+        "cosmology": cosmology,
+        "tracer": al.Tracer(galaxies=lenses + sources, cosmology=cosmology),
+        "positions_list": [np.asarray(d.positions) for d in dataset_list],
+        "n_mass_profiles": len(lenses),
+        "n_families": len(dataset_list),
+        "inputs": {
+            name: {
+                "sha256": macs_j0416_cluster.SHA256[name],
+                "url": macs_j0416_cluster.BASE_URL + name,
+            }
+            for name in macs_j0416_cluster.INPUTS
+        },
+    }
+
+
 def backtraced_centres(cell: dict) -> list[tuple[float, float]]:
     """Per system, the centroid of its observed images traced to its source plane (the image-
     plane breakdown's step 1: what a fit derives from its ``Point`` centre)."""
@@ -310,6 +399,10 @@ def model(cell: dict, *, solved: bool, point_centres):
         import pandora_cluster
 
         model = pandora_cluster.lens_model(cell["main"], cell["members"], cell["source_redshift"])
+    elif cell.get("dataset") == "macs_j0416":
+        import macs_j0416_cluster
+
+        model = macs_j0416_cluster.lens_model(cell["components"], cell["source_redshift"])
     else:
         model = lens_model(cell["lenses"])
     for i, (d, centre) in enumerate(zip(cell["dataset_list"], point_centres)):
@@ -338,7 +431,13 @@ def analyses(cell: dict, likelihood: str, arm: str, solver, *, use_jax: bool) ->
 
     cls = fit_classes(likelihood)[arm]
     return [
-        al.AnalysisPoint(dataset=d, solver=solver, fit_positions_cls=cls, use_jax=use_jax)
+        al.AnalysisPoint(
+            dataset=d,
+            solver=solver,
+            fit_positions_cls=cls,
+            cosmology=cell.get("cosmology"),
+            use_jax=use_jax,
+        )
         for d in cell["dataset_list"]
     ]
 
@@ -419,7 +518,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
     n_repeats = N_REPEATS[likelihood]
 
     with timer.section("cell_load"):
-        cell = load_cell(profiling_root, dataset)
+        cell = load_cell(profiling_root, dataset, n_families=cluster_families_of(cli, dataset))
     standard = bool(cli.standard_size)
     if likelihood == "image_plane":
         # The cell's canonical solver unless --point-solver names one: certified since
@@ -505,7 +604,9 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
                 for d, a in zip(cell["dataset_list"], eager, strict=True)
             }
             eager_fits = [a.fit_from(instance=instance) for a in eager]
-            headline_tracer = al.Tracer(galaxies=list(instance.galaxies))
+            headline_tracer = al.Tracer(
+                galaxies=list(instance.galaxies), cosmology=cell.get("cosmology")
+            )
             # The analytically solved source centre (beta*) of each system, as the fit read it.
             solved_centres = [
                 [float(v) for v in fit.positions.source_plane_coordinate] for fit in eager_fits
@@ -557,7 +658,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         headline_compiled,
         headline_params,
         block_mean_s=full_per_call,
-        n_timed=HEADLINE_N_TIMED,
+        n_timed=headline_n_timed(dataset, likelihood),
     )
     del headline_compiled
     jax.clear_caches()
@@ -615,12 +716,25 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
             f"host, {len(cell['members'].luminosities)} members at sigma_ref "
             f"{pandora_cluster.SIGMA_REF:g} km/s; cluster_standard.model)"
         )
+    elif dataset == "macs_j0416":
+        import macs_j0416_cluster
+
+        instance_text = (
+            "prior medians of tight Gaussians on the published Bergamini et al. (2022) model "
+            f"(best.par, ported from autolens_visualization {macs_j0416_cluster.GALLERY_SCRIPT}: "
+            f"{macs_j0416_cluster.N_LENSES} dPIE potentials, the {macs_j0416_cluster.N_FREE_SIGMA} "
+            "largest dispersions free; cluster_standard.model)"
+        )
     else:
         instance_text = "prior medians of tight Gaussians on the truth (cluster_standard.model)"
     configuration = {
         "gallery_revision": cell["gallery_revision"],
         "n_images_per_family": {d.name: len(d.positions) for d in cell["dataset_list"]},
-        "mass_parameterization": "dPIEMassSph (sigma, r_core, r_cut)",
+        "mass_parameterization": (
+            "dPIEMass (elliptical; sigma, r_core, r_cut)"
+            if dataset == "macs_j0416"
+            else "dPIEMassSph (sigma, r_core, r_cut)"
+        ),
         "likelihood": f"{likelihood} ({headline_cls})",
         "headline_arm": HEADLINE_ARM,
         "sub_row_arm": SUB_ARM,
@@ -673,6 +787,30 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         configuration["source_redshifts"] = {
             d.name: float(d.redshift) for d in cell["dataset_list"]
         }
+    if dataset == "macs_j0416":
+        import macs_j0416_cluster
+
+        configuration["dataset"] = (
+            "macs_j0416 (MACS J0416.1-2403), Bergamini et al. (2022) best.par + obs_arcs.cat, "
+            "downloaded and checksummed (macs_j0416_cluster/)"
+        )
+        configuration["inputs"] = cell["inputs"]
+        configuration["cosmology"] = {"H0": macs_j0416_cluster.H0, "Om0": macs_j0416_cluster.OM0}
+        configuration["n_families"] = cell["n_families"]
+        configuration["n_families_total"] = macs_j0416_cluster.N_FAMILIES
+        configuration["family_subset"] = (
+            "every family"
+            if cell["n_families"] == macs_j0416_cluster.N_FAMILIES
+            else f"the first {cell['n_families']} families in obs_arcs.cat order (--cluster-families)"
+        )
+        configuration["normalisation_redshift"] = cell["source_redshift"]
+        configuration["free_sigma_potentials"] = macs_j0416_cluster.free_sigma_indices(
+            cell["components"]
+        )
+        configuration["source_redshifts"] = {
+            d.name: float(d.redshift) for d in cell["dataset_list"]
+        }
+        configuration["headline_n_timed"] = headline_n_timed(dataset, likelihood)
     if likelihood == "image_plane":
         configuration["n_predicted_images_per_family"] = {
             d.name: int(np.isfinite(np.asarray(fit.positions.model_data)).all(axis=1).sum())
