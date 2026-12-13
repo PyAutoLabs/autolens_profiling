@@ -3,7 +3,7 @@
 
 [Model index](index.md)
 
-Exact setup ID: `cluster/image_plane/pandora/9eb671d5d2b377f1aca9`.
+Exact setup ID: `cluster/image_plane/pandora/c2d3b210918194ceb666`.
 
 Imported support is unreviewed; this page grants no baseline acceptance. Timing axes remain separate; no total fit-time prediction is made.
 
@@ -38,7 +38,7 @@ Identity limitations: Isolated to source row: legacy metadata is insufficient fo
 | oversampling | null | dimensionless | Not recorded in this legacy evidence; no current default substituted. |
 | point_centres | [[-30.396042101982328, 11.15241391316781], [-25.660940445162318, 13.275124530082149], [-32.453496585167855, 9.073718712624123], [-28.219353482181276, 12.943079009688702], [-25.56711229563362, 6.9051565349245], [-28.99778843845405, 12.711495709652018], [-27.836704224108956, 13.422403846418968]] | recorded |  |
 | point_centres_source | "plain sub-row only: back-traced centroid of each system's observed images" | recorded |  |
-| point_solver | {"canonical": "certified", "canonical_source": "catalogue/solver_changes.json", "certified_settings": "fallback", "class": "CertifiedPointSolver", "issue": "PyAutoLabs/autolens_profiling#545", "kind": "certified", "pyautolens_revision": "2265c25c5e1782d173b31597fc3a0060ab97be7a", "settings": {"certified_settings": "fallback", "defaults": "CertifiedPointSolver.for_grid(...).fallback(): the default solver's fallback run as the primary solver (stop_scale / 4, slot_rule R7B, repair off; field box, scale and magnification_threshold unchanged; autolens_profiling#551)", "field_box": {"x_max": 60.0, "x_min": -60.0, "y_max": 60.0, "y_min": -60.0}, "field_box_source": "CertifiedPointSolver.for_grid on the triangle solver's grid", "magnification_threshold": 0.1, "repair": false, "scale": null, "slot_rule": "R7B", "start_scale": 2.0, "stop_scale": 0.0025}} | recorded |  |
+| point_solver | {"canonical": "certified", "canonical_source": "catalogue/solver_changes.json", "certified_settings": "fallback", "class": "CertifiedPointSolver", "issue": "PyAutoLabs/autolens_profiling#545", "kind": "certified", "pyautolens_revision": "16d9ac02043fb73ce9b11088c8d1bbef48334ade", "settings": {"certified_settings": "fallback", "defaults": "CertifiedPointSolver.for_grid(...).fallback(): the default solver's fallback run as the primary solver (stop_scale / 4, slot_rule R7B, repair off; field box, scale and magnification_threshold unchanged; autolens_profiling#551)", "field_box": {"x_max": 60.0, "x_min": -60.0, "y_max": 60.0, "y_min": -60.0}, "field_box_source": "CertifiedPointSolver.for_grid on the triangle solver's grid", "magnification_threshold": 0.1, "repair": false, "scale": null, "slot_rule": "R7B", "start_scale": 2.0, "stop_scale": 0.0025}} | recorded |  |
 | preloads | null | name | Not recorded in this legacy evidence; no current default substituted. |
 | psf_shape | null | pixel | Not recorded in this legacy evidence; no current default substituted. |
 | regularization | null | name | Not recorded in this legacy evidence; no current default substituted. |
@@ -69,9 +69,9 @@ No selected reference for this exact setup; archive evidence is available below.
 
 | Record | Metric | Value | Unit | Device / precision | Selection | Evidence pointer |
 |---|---|---|---|---|---|---|
-| `measurement/694ab6dbf86f53015fb6` | full_pipeline_solved.steady_per_call_s | {"full_pipeline_solved.steady_per_call_s": 0.7138654163330406} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/steady_per_call_s` |
-| `measurement/7981773786d9cf01e3ea` | full_pipeline_plain.steady_per_call_s | {"full_pipeline_plain.steady_per_call_s": 0.7578697789989141} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/steady_per_call_s` |
-| `measurement/f6d6611d4fa2acbee548` | full_pipeline_vmap3.steady_per_call_s | {"full_pipeline_vmap3.steady_per_call_s": 0.6590896808888324} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_vmap3/steady_per_call_s` |
+| `measurement/694ab6dbf86f53015fb6` | full_pipeline_solved.steady_per_call_s | {"full_pipeline_solved.steady_per_call_s": 0.7055683046673948} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/steady_per_call_s` |
+| `measurement/7981773786d9cf01e3ea` | full_pipeline_plain.steady_per_call_s | {"full_pipeline_plain.steady_per_call_s": 0.9734843256665044} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/steady_per_call_s` |
+| `measurement/f6d6611d4fa2acbee548` | full_pipeline_vmap3.steady_per_call_s | {"full_pipeline_vmap3.steady_per_call_s": 0.9093418018888365} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_vmap3/steady_per_call_s` |
 
 </details>
 
@@ -81,13 +81,13 @@ No selected reference for this exact setup; archive evidence is available below.
 
 | Record | Metric | Value | Unit | Device / precision | Selection | Evidence pointer |
 |---|---|---|---|---|---|---|
-| `measurement/3190b78a2a9b8ff76b53` | full_pipeline_plain.lower_s | {"full_pipeline_plain.lower_s": 1.9428134049958317} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/lower_s` |
-| `measurement/342d2e7a63b400f9aa54` | full_pipeline_plain.compile_s | {"full_pipeline_plain.compile_s": 40.95965483600594} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/compile_s` |
-| `measurement/42dea6516d100c7f1f1c` | full_pipeline_solved.compile_s | {"full_pipeline_solved.compile_s": 278.4737974969976} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/compile_s` |
-| `measurement/5d9066302b7756445881` | full_pipeline_solved.first_call_s | {"full_pipeline_solved.first_call_s": 0.9118677650039899} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/first_call_s` |
-| `measurement/6661f9e1781f20754631` | full_pipeline_vmap3.first_call_s | {"full_pipeline_vmap3.first_call_s": 429.73299067899643} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_vmap3/first_call_s` |
-| `measurement/9079c9aee6829138a7af` | full_pipeline_plain.first_call_s | {"full_pipeline_plain.first_call_s": 0.9932238059991505} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/first_call_s` |
-| `measurement/afff8826bfc6a848c272` | full_pipeline_solved.lower_s | {"full_pipeline_solved.lower_s": 76.39922682699398} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/lower_s` |
+| `measurement/3190b78a2a9b8ff76b53` | full_pipeline_plain.lower_s | {"full_pipeline_plain.lower_s": 13.595120422000036} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/lower_s` |
+| `measurement/342d2e7a63b400f9aa54` | full_pipeline_plain.compile_s | {"full_pipeline_plain.compile_s": 13.73350100800235} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/compile_s` |
+| `measurement/42dea6516d100c7f1f1c` | full_pipeline_solved.compile_s | {"full_pipeline_solved.compile_s": 55.280959648000135} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/compile_s` |
+| `measurement/5d9066302b7756445881` | full_pipeline_solved.first_call_s | {"full_pipeline_solved.first_call_s": 0.7287902559983195} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/first_call_s` |
+| `measurement/6661f9e1781f20754631` | full_pipeline_vmap3.first_call_s | {"full_pipeline_vmap3.first_call_s": 111.14710328900037} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_vmap3/first_call_s` |
+| `measurement/9079c9aee6829138a7af` | full_pipeline_plain.first_call_s | {"full_pipeline_plain.first_call_s": 0.8809894529986195} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_plain/first_call_s` |
+| `measurement/afff8826bfc6a848c272` | full_pipeline_solved.lower_s | {"full_pipeline_solved.lower_s": 26.02753419000146} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/jit_phases/full_pipeline_solved/lower_s` |
 
 </details>
 
@@ -97,10 +97,10 @@ No selected reference for this exact setup; archive evidence is available below.
 
 | Record | Metric | Value | Unit | Device / precision | Selection | Evidence pointer |
 |---|---|---|---|---|---|---|
-| `measurement/15434bdddea80e4e9ba0` | vmap.batch_time | {"vmap.batch_time": 1.9772690426664972} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/vmap/batch_time` |
-| `measurement/1a0f70420fdf77791e6a` | single_jit_median | {"single_jit_median": 0.7728451645016321} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/full_pipeline_single_jit_median` |
-| `measurement/231dacccf9b5007a744a` | vmap.per_call | {"vmap.per_call": 0.6590896808888324} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/vmap/per_call` |
-| `measurement/f0acffdaad309836fa2b` | single_jit_block | {"single_jit_block": 0.7138654163330406} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/full_pipeline_single_jit` |
+| `measurement/15434bdddea80e4e9ba0` | vmap.batch_time | {"vmap.batch_time": 2.7280254056665094} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/vmap/batch_time` |
+| `measurement/1a0f70420fdf77791e6a` | single_jit_median | {"single_jit_median": 0.8356146744990838} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/full_pipeline_single_jit_median` |
+| `measurement/231dacccf9b5007a744a` | vmap.per_call | {"vmap.per_call": 0.9093418018888365} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/vmap/per_call` |
+| `measurement/f0acffdaad309836fa2b` | single_jit_block | {"single_jit_block": 0.7055683046673948} | s | cpu / float64 | archive support; unreviewed | [artifact](../../../../results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json) `/full_pipeline_single_jit` |
 
 </details>
 
@@ -124,18 +124,18 @@ No selected reference for this exact setup; archive evidence is available below.
     "library_version": "2026.8.17.1",
     "precision": "float64",
     "software": {
-      "PyAutoArray.library_revisions": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
+      "PyAutoArray.library_revisions": "2d1a4db394bd19eaf769d910e82d587fc21348f3",
       "PyAutoArray.library_versions": "2026.8.17.1",
-      "PyAutoFit.library_revisions": "0c52ec05202c7e2063caf8c6aab367d2b07f0f66",
+      "PyAutoFit.library_revisions": "618619f30247662710c82b62e3c7bbbdfbb9d362",
       "PyAutoFit.library_versions": "2026.8.17.1",
-      "PyAutoGalaxy.library_revisions": "51a700fd982f41c532ee6b5c3749b2c7dc29ad53",
+      "PyAutoGalaxy.library_revisions": "e546a3f0679f4e8585b7fc2847cb13e0b032bc71",
       "PyAutoGalaxy.library_versions": "2026.8.17.1",
       "PyAutoLens": "2026.8.17.1",
-      "PyAutoLens.library_revisions": "2265c25c5e1782d173b31597fc3a0060ab97be7a",
+      "PyAutoLens.library_revisions": "16d9ac02043fb73ce9b11088c8d1bbef48334ade",
       "PyAutoLens.library_versions": "2026.8.17.1",
-      "PyAutoNerves.library_revisions": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
+      "PyAutoNerves.library_revisions": "05530bac8ee31c606489a9db1e100c5e1033ff42",
       "PyAutoNerves.library_versions": "2026.8.17.1",
-      "autolens_profiling.library_revisions": "069a5e2fd0f2d97aa034dbc18930d64fb2c6a04a",
+      "autolens_profiling.library_revisions": "111d76cc29511be2824b3b11a92efbe8e4edd93e",
       "finufft.dependency_versions": "2.5.1",
       "jax.dependency_versions": "0.12.0.1",
       "jaxlib.dependency_versions": "0.12.0.1",
@@ -162,7 +162,7 @@ No selected reference for this exact setup; archive evidence is available below.
   "provenance": {
     "has_provenance": true,
     "host": "DESKTOP-H143S82",
-    "measured_at": "2026-12-09T23:05:00Z",
+    "measured_at": "2026-12-13T15:40:26Z",
     "qualified": false,
     "unknowns": {}
   },
@@ -195,18 +195,18 @@ No selected reference for this exact setup; archive evidence is available below.
     "library_version": "2026.8.17.1",
     "precision": "float64",
     "software": {
-      "PyAutoArray.library_revisions": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
+      "PyAutoArray.library_revisions": "2d1a4db394bd19eaf769d910e82d587fc21348f3",
       "PyAutoArray.library_versions": "2026.8.17.1",
-      "PyAutoFit.library_revisions": "0c52ec05202c7e2063caf8c6aab367d2b07f0f66",
+      "PyAutoFit.library_revisions": "618619f30247662710c82b62e3c7bbbdfbb9d362",
       "PyAutoFit.library_versions": "2026.8.17.1",
-      "PyAutoGalaxy.library_revisions": "51a700fd982f41c532ee6b5c3749b2c7dc29ad53",
+      "PyAutoGalaxy.library_revisions": "e546a3f0679f4e8585b7fc2847cb13e0b032bc71",
       "PyAutoGalaxy.library_versions": "2026.8.17.1",
       "PyAutoLens": "2026.8.17.1",
-      "PyAutoLens.library_revisions": "2265c25c5e1782d173b31597fc3a0060ab97be7a",
+      "PyAutoLens.library_revisions": "16d9ac02043fb73ce9b11088c8d1bbef48334ade",
       "PyAutoLens.library_versions": "2026.8.17.1",
-      "PyAutoNerves.library_revisions": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
+      "PyAutoNerves.library_revisions": "05530bac8ee31c606489a9db1e100c5e1033ff42",
       "PyAutoNerves.library_versions": "2026.8.17.1",
-      "autolens_profiling.library_revisions": "069a5e2fd0f2d97aa034dbc18930d64fb2c6a04a",
+      "autolens_profiling.library_revisions": "111d76cc29511be2824b3b11a92efbe8e4edd93e",
       "finufft.dependency_versions": "2.5.1",
       "jax.dependency_versions": "0.12.0.1",
       "jaxlib.dependency_versions": "0.12.0.1",
@@ -234,7 +234,7 @@ No selected reference for this exact setup; archive evidence is available below.
   "provenance": {
     "has_provenance": true,
     "host": "DESKTOP-H143S82",
-    "measured_at": "2026-12-09T23:05:00Z",
+    "measured_at": "2026-12-13T15:40:26Z",
     "qualified": false,
     "unknowns": {}
   },

@@ -12,7 +12,7 @@
     "cache_fresh": true,
     "provenance": {
       "provenance_schema": 1,
-      "captured_at": "2026-12-09T23:05:00Z",
+      "captured_at": "2026-12-13T15:40:26Z",
       "host": "DESKTOP-H143S82",
       "slurm": {
         "job_id": null,
@@ -20,23 +20,23 @@
         "array_task_id": null
       },
       "loadavg_at_import": [
-        0.351,
-        0.55,
-        0.899
+        8.624,
+        6.537,
+        6.067
       ],
       "loadavg_at_write": [
-        2.228,
-        2.48,
-        2.093
+        10.229,
+        9.384,
+        7.574
       ],
-      "profiling_revision": "069a5e2fd0f2d97aa034dbc18930d64fb2c6a04a",
+      "profiling_revision": "111d76cc29511be2824b3b11a92efbe8e4edd93e",
       "library_revisions": {
-        "autolens_profiling": "069a5e2fd0f2d97aa034dbc18930d64fb2c6a04a",
-        "PyAutoNerves": "3af6de8d6f9262289bd5e9dd2d78e191403332f1",
-        "PyAutoFit": "0c52ec05202c7e2063caf8c6aab367d2b07f0f66",
-        "PyAutoArray": "8d0e5bf17e13641f7b9a0652e253b76907c6d36c",
-        "PyAutoGalaxy": "51a700fd982f41c532ee6b5c3749b2c7dc29ad53",
-        "PyAutoLens": "2265c25c5e1782d173b31597fc3a0060ab97be7a"
+        "autolens_profiling": "111d76cc29511be2824b3b11a92efbe8e4edd93e",
+        "PyAutoNerves": "05530bac8ee31c606489a9db1e100c5e1033ff42",
+        "PyAutoFit": "618619f30247662710c82b62e3c7bbbdfbb9d362",
+        "PyAutoArray": "2d1a4db394bd19eaf769d910e82d587fc21348f3",
+        "PyAutoGalaxy": "e546a3f0679f4e8585b7fc2847cb13e0b032bc71",
+        "PyAutoLens": "16d9ac02043fb73ce9b11088c8d1bbef48334ade"
       },
       "library_versions": {
         "PyAutoNerves": "2026.8.17.1",
@@ -63,7 +63,7 @@
     "cpus_per_eval": 8,
     "cpus_per_eval_basis": "jax cpu: NPROC threads in XLA's CPU intra-op pool",
     "devices_per_eval": 0,
-    "peak_rss_gb": 11.354989,
+    "peak_rss_gb": 2.03683,
     "peak_rss_basis": "in_process_ru_maxrss",
     "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
   },
@@ -181,7 +181,7 @@
       "kind": "certified",
       "class": "CertifiedPointSolver",
       "issue": "PyAutoLabs/autolens_profiling#545",
-      "pyautolens_revision": "2265c25c5e1782d173b31597fc3a0060ab97be7a",
+      "pyautolens_revision": "16d9ac02043fb73ce9b11088c8d1bbef48334ade",
       "canonical": "certified",
       "canonical_source": "catalogue/solver_changes.json",
       "settings": {
@@ -293,8 +293,8 @@
     "solve_complete": true
   },
   "eager_log_likelihood": -21389.295293793046,
-  "log_likelihood_jit": -21389.29529381738,
-  "jax_numpy_abs_diff": 2.4334440240636468e-08,
+  "log_likelihood_jit": -21389.2952938174,
+  "jax_numpy_abs_diff": 2.4352630134671926e-08,
   "per_family_log_likelihood": {
     "values": {
       "point_0": -150.26578486190058,
@@ -306,13 +306,21 @@
       "point_6": -2771.7604699292706
     },
     "sum": -21389.295293793046,
-    "source": "eager NumPy AnalysisPoint per family (the headline class); sums to eager_log_likelihood"
+    "source": "eager NumPy AnalysisPoint per family (the headline class); sums to eager_log_likelihood",
+    "non_finite_families": [],
+    "finite_sum": -21389.295293793046,
+    "n_finite_families": 7
   },
-  "full_pipeline_single_jit": 0.7138654163330406,
-  "full_pipeline_single_jit_median": 0.7728451645016321,
-  "full_pipeline_single_jit_median_ms": 772.8451645016321,
-  "full_pipeline_single_jit_p10_ms": 642.9280986980302,
-  "full_pipeline_single_jit_p90_ms": 943.341146302555,
+  "family_tracing": {
+    "mode": "shared",
+    "shared_state_used": true,
+    "note": "the timed JAX likelihood is built with AnalysisPoint.list_from and summed through the lead factor's shared_state_from, as FactorGraphModel does; the eager NumPy reference is built per family"
+  },
+  "full_pipeline_single_jit": 0.7055683046673948,
+  "full_pipeline_single_jit_median": 0.8356146744990838,
+  "full_pipeline_single_jit_median_ms": 835.6146744990838,
+  "full_pipeline_single_jit_p10_ms": 734.0346126005898,
+  "full_pipeline_single_jit_p90_ms": 978.1098129991733,
   "full_pipeline_single_jit_median_protocol": {
     "n_warm": 5,
     "n_timed": 200,
@@ -324,29 +332,29 @@
     "batch_size": 3,
     "batch_size_resolved": 3,
     "batch_size_source": "declared (cluster_standard.VMAP_BATCH)",
-    "batch_time": 1.9772690426664972,
-    "per_call": 0.6590896808888324,
-    "speedup_vs_single_jit": 1.08,
+    "batch_time": 2.7280254056665094,
+    "per_call": 0.9093418018888365,
+    "speedup_vs_single_jit": 0.78,
     "instances": "the prior-median instance broadcast to the batch",
     "attempts": []
   },
   "jit_phases": {
     "full_pipeline_solved": {
-      "lower_s": 76.39922682699398,
-      "compile_s": 278.4737974969976,
-      "first_call_s": 0.9118677650039899,
-      "steady_per_call_s": 0.7138654163330406
+      "lower_s": 26.02753419000146,
+      "compile_s": 55.280959648000135,
+      "first_call_s": 0.7287902559983195,
+      "steady_per_call_s": 0.7055683046673948
     },
     "full_pipeline_plain": {
-      "lower_s": 1.9428134049958317,
-      "compile_s": 40.95965483600594,
-      "first_call_s": 0.9932238059991505,
-      "steady_per_call_s": 0.7578697789989141
+      "lower_s": 13.595120422000036,
+      "compile_s": 13.73350100800235,
+      "first_call_s": 0.8809894529986195,
+      "steady_per_call_s": 0.9734843256665044
     },
     "full_pipeline_vmap3": {
-      "first_call_s": 429.73299067899643,
-      "batch_per_call_s": 1.977269042666497,
-      "steady_per_call_s": 0.6590896808888324
+      "first_call_s": 111.14710328900037,
+      "batch_per_call_s": 2.7280254056665094,
+      "steady_per_call_s": 0.9093418018888365
     }
   },
   "headline_arm": "solved",
@@ -354,28 +362,30 @@
     "fit_positions_cls": "FitPositionsImagePairRepeatSolved",
     "free_parameters": 11,
     "eager_log_likelihood": -21389.295293793046,
-    "eager_single_call_s": 2.0204180739965523,
-    "log_likelihood_jit": -21389.29529381738,
-    "single_jit_block_s": 0.7138654163330406,
+    "eager_single_call_s": 2.096507484999165,
+    "log_likelihood_jit": -21389.2952938174,
+    "single_jit_block_s": 0.7055683046673948,
     "jit_phases": {
-      "lower_s": 76.39922682699398,
-      "compile_s": 278.4737974969976,
-      "first_call_s": 0.9118677650039899,
-      "steady_per_call_s": 0.7138654163330406
-    }
+      "lower_s": 26.02753419000146,
+      "compile_s": 55.280959648000135,
+      "first_call_s": 0.7287902559983195,
+      "steady_per_call_s": 0.7055683046673948
+    },
+    "shared_state_used": true
   },
   "plain": {
     "fit_positions_cls": "FitPositionsImagePairRepeat",
     "free_parameters": 25,
     "eager_log_likelihood": -27824.220175722323,
-    "eager_single_call_s": 1.12514000399824,
+    "eager_single_call_s": 1.4807742780030821,
     "log_likelihood_jit": -27824.220175722323,
-    "single_jit_block_s": 0.7578697789989141,
+    "single_jit_block_s": 0.9734843256665044,
     "jit_phases": {
-      "lower_s": 1.9428134049958317,
-      "compile_s": 40.95965483600594,
-      "first_call_s": 0.9932238059991505,
-      "steady_per_call_s": 0.7578697789989141
-    }
+      "lower_s": 13.595120422000036,
+      "compile_s": 13.73350100800235,
+      "first_call_s": 0.8809894529986195,
+      "steady_per_call_s": 0.9734843256665044
+    },
+    "shared_state_used": true
   }
 }
