@@ -778,7 +778,7 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # --- PSF convolution: the image, and the mapping-matrix cube -------------
     # The FFT body (convolver.py 616-666) is shared; the caller says which of the
     # two convolutions it is, exactly as the log dets do.
-    # ``Convolver.convolved_mapping_matrix_from`` (1153-1330) convolves the
+    # ``Convolver.convolved_mapping_matrix_from`` (1161-1338) convolves the
     # mapping-matrix CUBE; ``convolved_image_from`` / the over-sampled image
     # helpers (583-729, 1006-1151) convolve the 2D image. Both reach the same
     # rfft2/irfft2, so which one it is comes from the caller, exactly as the two
@@ -790,13 +790,13 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # convolver.py (``real_space_direct``, ``mp_cube_c64``) has its innermost frame
     # in convolver.py and resolves there through the ``requires`` rules below.
     StageRule("psf_convolution_mapping_matrix", _PSF_CUBE_HARNESS),
-    StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (1153, 1330)),
+    StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (1161, 1338)),
     StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (693, 702)),
     StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (731, 750)),
     StageRule(
         "psf_convolution_mapping_matrix",
         _ARRAY + _CONVOLVER,
-        requires=(_ARRAY + _CONVOLVER, (1153, 1330)),
+        requires=(_ARRAY + _CONVOLVER, (1161, 1338)),
     ),
     StageRule(
         "psf_convolution_mapping_matrix",
@@ -1625,7 +1625,7 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
         return (
             _called_from(i, _ARRAY + _IMAGING_ABSTRACT, (119, 150))
             or _called_from(i, _ARRAY + _CONVOLVER, (731, 750))
-            or _called_from(i, _ARRAY + _CONVOLVER, (1153, 1330))
+            or _called_from(i, _ARRAY + _CONVOLVER, (1161, 1338))
             or _called_from(i, _PSF_CUBE_HARNESS, (1, 10**6))
         )
 
@@ -1774,7 +1774,7 @@ _PSF_CENSUS_ROWS = (
 #: rows phase 3 reads; the ``abstract.py`` anchors back the phase-1 curvature and
 #: gather rows (which is why phase 2 excluded the whole census when they moved).
 CENSUS_ANCHORS: tuple[CensusAnchor, ...] = (
-    CensusAnchor(_PSF_CENSUS_ROWS, _CONVOLVER, "convolved_mapping_matrix_from", (1153, 1330)),
+    CensusAnchor(_PSF_CENSUS_ROWS, _CONVOLVER, "convolved_mapping_matrix_from", (1161, 1338)),
     CensusAnchor(
         _PSF_CENSUS_ROWS, _CONVOLVER, "_convolved_mapping_matrix_over_sampled_jax_from", (731, 750)
     ),
