@@ -1,20 +1,20 @@
 {
  "schema_version": 1,
- "generated": "2026-12-12T15:24:18Z",
+ "generated": "2026-12-13T15:43:26Z",
  "reference_host": "euclid-ral-gpu-2",
  "loadavg_cap": 8.0,
  "drift_ratio": 2.0,
  "drift_floor_s": 0.001,
  "series": [
   {
-   "key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:certified_fallback",
+   "key": "runtime:cluster/image_plane:macs_j0416:jax_cpu_na_fp64:local_laptop:certified_fallback",
    "section": "runtime",
-   "cell": "cluster/image_plane/pandora/certified_fallback",
+   "cell": "cluster/image_plane/macs_j0416/certified_fallback",
    "config": "local_cpu_fp64",
    "sparse": false,
    "identity": {
     "likelihood": "cluster/image_plane",
-    "instrument": "pandora",
+    "instrument": "macs_j0416",
     "setup_id": "jax_cpu_na_fp64",
     "host_class": "local_laptop",
     "model_variant": "certified_fallback",
@@ -23,17 +23,17 @@
    "points": [
     {
      "version": "2026.8.17.1",
-     "single_jit_s": 0.7728451645016321,
-     "vmap_per_call_s": 0.6590896808888324,
+     "single_jit_s": 65.22873042749961,
+     "vmap_per_call_s": 67.59279218722217,
      "host": "DESKTOP-H143S82",
      "backend": "cpu",
      "job": null,
-     "loadavg": 0.351,
+     "loadavg": 5.155,
      "has_provenance": true,
-     "source": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
+     "source": "results/cluster/image_plane/macs_j0416/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
      "headline_estimator": "steady median",
-     "single_jit_block_mean_s": 0.7138654163330406,
-     "single_jit_median_s": 0.7728451645016321,
+     "single_jit_block_mean_s": 91.84690111966665,
+     "single_jit_median_s": 65.22873042749961,
      "qualified": false,
      "reason": "not a reference host class; laptop rows never qualify as trend points"
     }
@@ -46,14 +46,14 @@
    }
   },
   {
-   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
+   "key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:default",
    "section": "runtime",
-   "cell": "cluster/image_plane/simple",
+   "cell": "cluster/image_plane/pandora",
    "config": "local_cpu_fp64",
    "sparse": false,
    "identity": {
     "likelihood": "cluster/image_plane",
-    "instrument": "simple",
+    "instrument": "pandora",
     "setup_id": "jax_cpu_na_fp64",
     "host_class": "local_laptop",
     "model_variant": "default",
@@ -62,17 +62,17 @@
    "points": [
     {
      "version": "2026.8.17.1",
-     "single_jit_s": 0.04565826450198074,
-     "vmap_per_call_s": 0.03550964811115086,
+     "single_jit_s": 0.36609142099950986,
+     "vmap_per_call_s": 0.4317491913332358,
      "host": "DESKTOP-H143S82",
      "backend": "cpu",
      "job": null,
-     "loadavg": 3.828,
+     "loadavg": 3.247,
      "has_provenance": true,
-     "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
+     "source": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
      "headline_estimator": "steady median",
-     "single_jit_block_mean_s": 0.052973020002051875,
-     "single_jit_median_s": 0.04565826450198074,
+     "single_jit_block_mean_s": 0.29166152133317763,
+     "single_jit_median_s": 0.36609142099950986,
      "qualified": false,
      "reason": "not a reference host class; laptop rows never qualify as trend points"
     }
@@ -253,6 +253,45 @@
    ]
   },
   {
+   "key": "runtime:cluster/source_plane:macs_j0416:jax_cpu_na_fp64:local_laptop:default",
+   "section": "runtime",
+   "cell": "cluster/source_plane/macs_j0416",
+   "config": "local_cpu_fp64",
+   "sparse": false,
+   "identity": {
+    "likelihood": "cluster/source_plane",
+    "instrument": "macs_j0416",
+    "setup_id": "jax_cpu_na_fp64",
+    "host_class": "local_laptop",
+    "model_variant": "default",
+    "measurement": "runtime"
+   },
+   "points": [
+    {
+     "version": "2026.8.17.1",
+     "single_jit_s": 0.02460724350021337,
+     "vmap_per_call_s": 0.007795666200036066,
+     "host": "DESKTOP-H143S82",
+     "backend": "cpu",
+     "job": null,
+     "loadavg": 2.395,
+     "has_provenance": true,
+     "source": "results/cluster/source_plane/macs_j0416/jax_cpu_na_fp64/local_laptop/runtime.json",
+     "headline_estimator": "steady median",
+     "single_jit_block_mean_s": 0.026801129600062267,
+     "single_jit_median_s": 0.02460724350021337,
+     "qualified": false,
+     "reason": "not a reference host class; laptop rows never qualify as trend points"
+    }
+   ],
+   "drift": {
+    "status": "single-release",
+    "ratio": null,
+    "from": null,
+    "to": null
+   }
+  },
+  {
    "key": "runtime:cluster/source_plane:pandora:jax_cpu_na_fp64:local_laptop:default",
    "section": "runtime",
    "cell": "cluster/source_plane/pandora",
@@ -269,17 +308,17 @@
    "points": [
     {
      "version": "2026.8.17.1",
-     "single_jit_s": 0.009755662998941261,
-     "vmap_per_call_s": 0.006172656733300148,
+     "single_jit_s": 0.0020673940007327474,
+     "vmap_per_call_s": 0.0006853083999885712,
      "host": "DESKTOP-H143S82",
      "backend": "cpu",
      "job": null,
-     "loadavg": 1.146,
+     "loadavg": 2.518,
      "has_provenance": true,
      "source": "results/cluster/source_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
      "headline_estimator": "steady median",
-     "single_jit_block_mean_s": 0.004247757600387559,
-     "single_jit_median_s": 0.009755662998941261,
+     "single_jit_block_mean_s": 0.002046316900123202,
+     "single_jit_median_s": 0.0020673940007327474,
      "qualified": false,
      "reason": "not a reference host class; laptop rows never qualify as trend points"
     }
@@ -308,17 +347,17 @@
    "points": [
     {
      "version": "2026.8.17.1",
-     "single_jit_s": 0.0005178004994377261,
-     "vmap_per_call_s": 0.0002628887332927358,
+     "single_jit_s": 0.0006305265005721594,
+     "vmap_per_call_s": 0.0003167402333322874,
      "host": "DESKTOP-H143S82",
      "backend": "cpu",
      "job": null,
-     "loadavg": 3.608,
+     "loadavg": 1.359,
      "has_provenance": true,
      "source": "results/cluster/source_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
      "headline_estimator": "steady median",
-     "single_jit_block_mean_s": 0.0007913117999123643,
-     "single_jit_median_s": 0.0005178004994377261,
+     "single_jit_block_mean_s": 0.000649892399997043,
+     "single_jit_median_s": 0.0006305265005721594,
      "qualified": false,
      "reason": "not a reference host class; laptop rows never qualify as trend points"
     }
@@ -12692,22 +12731,43 @@
  "refused": [
   {
    "version": "2026.8.17.1",
-   "single_jit_s": 0.378923346499505,
-   "vmap_per_call_s": 0.3425113857778746,
+   "single_jit_s": 0.8356146744990838,
+   "vmap_per_call_s": 0.9093418018888365,
    "host": "DESKTOP-H143S82",
    "backend": "cpu",
    "job": null,
-   "loadavg": 10.84,
+   "loadavg": 8.624,
    "has_provenance": true,
-   "source": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
+   "source": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
    "headline_estimator": "steady median",
-   "single_jit_block_mean_s": 0.3833486099999088,
-   "single_jit_median_s": 0.378923346499505,
+   "single_jit_block_mean_s": 0.7055683046673948,
+   "single_jit_median_s": 0.8356146744990838,
    "qualified": false,
-   "reason": "loadavg 10.8 above the cap 8",
-   "key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:default",
+   "reason": "loadavg 8.6 above the cap 8",
+   "key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:certified_fallback",
    "section": "runtime",
-   "cell": "cluster/image_plane/pandora",
+   "cell": "cluster/image_plane/pandora/certified_fallback",
+   "config": "local_cpu_fp64",
+   "sparse": false
+  },
+  {
+   "version": "2026.8.17.1",
+   "single_jit_s": 0.035588646000178414,
+   "vmap_per_call_s": 0.024891464666628355,
+   "host": "DESKTOP-H143S82",
+   "backend": "cpu",
+   "job": null,
+   "loadavg": 8.547,
+   "has_provenance": true,
+   "source": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
+   "headline_estimator": "steady median",
+   "single_jit_block_mean_s": 0.04033681399960187,
+   "single_jit_median_s": 0.035588646000178414,
+   "qualified": false,
+   "reason": "loadavg 8.5 above the cap 8",
+   "key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
+   "section": "runtime",
+   "cell": "cluster/image_plane/simple",
    "config": "local_cpu_fp64",
    "sparse": false
   },

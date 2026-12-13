@@ -435,19 +435,28 @@ def fit_classes(likelihood: str) -> dict:
     return {arm: getattr(al, name) for arm, name in FIT_CLASS_NAMES[likelihood].items()}
 
 
-def analyses(cell: dict, likelihood: str, arm: str, solver, *, use_jax: bool) -> list:
-    """One ``AnalysisPoint`` per system (the factors a cluster fit sums)."""
+#: How the timed JAX likelihood builds its factors (cluster usability 3.10): ``shared`` through
+#: ``AnalysisPoint.list_from`` (PyAutoLens#922), which traces the lens model once for every family,
+#: as the workspace cluster scripts do. The eager NumPy reference is always built per family:
+#: ``list_from`` falls back to per-family fitting on NumPy anyway.
+FAMILY_TRACING = "shared"
+
+
+def analyses(
+    cell: dict, likelihood: str, arm: str, solver, *, use_jax: bool, shared: bool = False
+) -> list:
+    """One ``AnalysisPoint`` per system (the factors a cluster fit sums); with ``shared``, built by
+    ``AnalysisPoint.list_from`` so they share one trace of the lens model."""
     import autolens as al
 
     cls = fit_classes(likelihood)[arm]
-    return [
-        al.AnalysisPoint(
-            dataset=d,
-            solver=solver,
-            fit_positions_cls=cls,
-            cosmology=cell.get("cosmology"),
-            use_jax=use_jax,
+    kwargs = {"cosmology": cell.get("cosmology"), "use_jax": use_jax}
+    if shared:
+        return al.AnalysisPoint.list_from(
+            dataset_list=cell["dataset_list"], solver=solver, fit_positions_cls=cls, **kwargs
         )
+    return [
+        al.AnalysisPoint(dataset=d, solver=solver, fit_positions_cls=cls, **kwargs)
         for d in cell["dataset_list"]
     ]
 
@@ -484,13 +493,27 @@ def certified_solve_status(cell: dict, solver, tracer, solved_centres) -> dict:
 
 
 def summed_likelihood(model, analysis_list):
-    """Rebuild the physical model from its free parameters inside the timed JIT."""
+    """Rebuild the physical model from its free parameters inside the timed JIT and sum the
+    factors as ``FactorGraphModel.log_likelihood_function`` does: the first analysis whose
+    ``shared_state_from`` returns state (the lead factor) computes it once, and every factor
+    receives it. ``full.shared_state_used`` records, at trace time, whether one did."""
     import jax.numpy as jnp
 
     def full(params):
         instance = model.instance_from_vector(vector=params, xp=jnp)
-        return sum(a.log_likelihood_function(instance=instance) for a in analysis_list)
+        shared = None
+        for a in analysis_list:
+            shared = a.shared_state_from(instance)
+            if shared is not None:
+                break
+        full.shared_state_used = shared is not None
+        if shared is None:
+            return sum(a.log_likelihood_function(instance=instance) for a in analysis_list)
+        return sum(
+            a.log_likelihood_function(instance=instance, shared=shared) for a in analysis_list
+        )
 
+    full.shared_state_used = None
     return full
 
 
@@ -622,7 +645,12 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
                 [float(v) for v in fit.positions.source_plane_coordinate] for fit in eager_fits
             ]
 
-        full = summed_likelihood(m, analyses(cell, likelihood, arm, solver, use_jax=True))
+        full = summed_likelihood(
+            m,
+            analyses(
+                cell, likelihood, arm, solver, use_jax=True, shared=FAMILY_TRACING == "shared"
+            ),
+        )
         if arm == HEADLINE_ARM and gradient_harness.gradient_requested():
             # Phase 6 (#507): the headline (solved) class's own fused likelihood.
             device = "gpu" if jax.default_backend() == "gpu" else "cpu"
@@ -655,6 +683,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
             "log_likelihood_jit": jit_value,
             "single_jit_block_s": jit_records[f"full_pipeline_{arm}"]["steady_per_call_s"],
             "jit_phases": jit_records[f"full_pipeline_{arm}"],
+            "shared_state_used": full.shared_state_used,
         }
         if arm == HEADLINE_ARM:
             headline_compiled, headline_params, full_headline = compiled, params, full
@@ -871,6 +900,18 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
             "sum": float(sum(per_family.values())),
             "source": "eager NumPy AnalysisPoint per family (the headline class); sums to "
             "eager_log_likelihood",
+            # A flagged certified solve makes its family NaN, and the sum with it (the headline
+            # stays that full sum, human 2026-12-13); the families that solve, summed alongside.
+            "non_finite_families": sorted(k for k, v in per_family.items() if not np.isfinite(v)),
+            "finite_sum": float(sum(v for v in per_family.values() if np.isfinite(v))),
+            "n_finite_families": sum(1 for v in per_family.values() if np.isfinite(v)),
+        },
+        "family_tracing": {
+            "mode": FAMILY_TRACING,
+            "shared_state_used": arms[HEADLINE_ARM]["shared_state_used"],
+            "note": "the timed JAX likelihood is built with AnalysisPoint.list_from and summed "
+            "through the lead factor's shared_state_from, as FactorGraphModel does; the eager "
+            "NumPy reference is built per family",
         },
         "full_pipeline_single_jit": full_per_call,
         **full_median,

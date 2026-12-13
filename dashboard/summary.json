@@ -3,11 +3,11 @@
  "version": 1,
  "project": "autolens_profiling",
  "scope": "release-runtime",
- "generated_at": "2026-12-12T15:24:18Z",
+ "generated_at": "2026-12-13T15:43:26Z",
  "evidence_updated_at": "2026-12-01T00:00:00Z",
  "evidence_updated_at_reason": null,
  "valid_until": null,
- "producer_revision": "55b5c0f7ddf66fe9a8d67e5fe27f6d026e7c24ee",
+ "producer_revision": "111d76cc29511be2824b3b11a92efbe8e4edd93e",
  "comparison_policy": {
   "id": "runtime-drift-2x-1ms",
   "ratio": 2.0,
@@ -27,17 +27,25 @@
    "reason": "no declared cell matrix; the results/ scan is the inventory"
   },
   "observed": {
-   "series": 310,
-   "points": 420,
+   "series": 311,
+   "points": 421,
    "releases": 8,
-   "cells": 76
+   "cells": 78
   },
   "excluded": [
    {
-    "id": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
-    "reason": "loadavg 10.8 above the cap 8",
+    "id": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:certified_fallback@2026.8.17.1",
+    "reason": "loadavg 8.6 above the cap 8",
     "evidence": {
-     "path": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
+     "path": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
+     "fragment": null
+    }
+   },
+   {
+    "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
+    "reason": "loadavg 8.5 above the cap 8",
+    "evidence": {
+     "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
      "fragment": null
     }
    },
@@ -1509,17 +1517,17 @@
  },
  "records": [
   {
-   "id": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:certified_fallback@2026.8.17.1",
+   "id": "runtime:cluster/image_plane:macs_j0416:jax_cpu_na_fp64:local_laptop:certified_fallback@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
    "measurement": {
-    "single_jit_s": 0.7728451645016321,
-    "vmap_per_call_s": 0.6590896808888324,
-    "single_jit_block_mean_s": 0.7138654163330406
+    "single_jit_s": 65.22873042749961,
+    "vmap_per_call_s": 67.59279218722217,
+    "single_jit_block_mean_s": 91.84690111966665
    },
    "identity": {
     "section": "runtime",
-    "cell": "cluster/image_plane/pandora/certified_fallback",
+    "cell": "cluster/image_plane/macs_j0416/certified_fallback",
     "config": "local_cpu_fp64",
     "sparse": false,
     "tier": "local",
@@ -1534,28 +1542,28 @@
    "provenance": {
     "host": "DESKTOP-H143S82",
     "job": null,
-    "loadavg": 0.351,
+    "loadavg": 5.155,
     "has_provenance": true,
     "qualified": false,
     "reason": "not a reference host class; laptop rows never qualify as trend points"
    },
    "evidence": {
-    "path": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
+    "path": "results/cluster/image_plane/macs_j0416/jax_cpu_na_fp64/local_laptop/certified_fallback/runtime.json",
     "fragment": null
    }
   },
   {
-   "id": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
+   "id": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
    "measurement": {
-    "single_jit_s": 0.04565826450198074,
-    "vmap_per_call_s": 0.03550964811115086,
-    "single_jit_block_mean_s": 0.052973020002051875
+    "single_jit_s": 0.36609142099950986,
+    "vmap_per_call_s": 0.4317491913332358,
+    "single_jit_block_mean_s": 0.29166152133317763
    },
    "identity": {
     "section": "runtime",
-    "cell": "cluster/image_plane/simple",
+    "cell": "cluster/image_plane/pandora",
     "config": "local_cpu_fp64",
     "sparse": false,
     "tier": "local",
@@ -1570,13 +1578,13 @@
    "provenance": {
     "host": "DESKTOP-H143S82",
     "job": null,
-    "loadavg": 3.828,
+    "loadavg": 3.247,
     "has_provenance": true,
     "qualified": false,
     "reason": "not a reference host class; laptop rows never qualify as trend points"
    },
    "evidence": {
-    "path": "results/cluster/image_plane/simple/jax_cpu_na_fp64/local_laptop/runtime.json",
+    "path": "results/cluster/image_plane/pandora/jax_cpu_na_fp64/local_laptop/runtime.json",
     "fragment": null
    }
   },
@@ -1725,13 +1733,49 @@
    }
   },
   {
+   "id": "runtime:cluster/source_plane:macs_j0416:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
+   "axis": "runtime",
+   "unit": "s",
+   "measurement": {
+    "single_jit_s": 0.02460724350021337,
+    "vmap_per_call_s": 0.007795666200036066,
+    "single_jit_block_mean_s": 0.026801129600062267
+   },
+   "identity": {
+    "section": "runtime",
+    "cell": "cluster/source_plane/macs_j0416",
+    "config": "local_cpu_fp64",
+    "sparse": false,
+    "tier": "local",
+    "device": "cpu",
+    "backend": "cpu",
+    "precision": "float64",
+    "library": "PyAutoLens",
+    "library_version": "2026.8.17.1",
+    "release_date": "2026-08-17",
+    "reason": null
+   },
+   "provenance": {
+    "host": "DESKTOP-H143S82",
+    "job": null,
+    "loadavg": 2.395,
+    "has_provenance": true,
+    "qualified": false,
+    "reason": "not a reference host class; laptop rows never qualify as trend points"
+   },
+   "evidence": {
+    "path": "results/cluster/source_plane/macs_j0416/jax_cpu_na_fp64/local_laptop/runtime.json",
+    "fragment": null
+   }
+  },
+  {
    "id": "runtime:cluster/source_plane:pandora:jax_cpu_na_fp64:local_laptop:default@2026.8.17.1",
    "axis": "runtime",
    "unit": "s",
    "measurement": {
-    "single_jit_s": 0.009755662998941261,
-    "vmap_per_call_s": 0.006172656733300148,
-    "single_jit_block_mean_s": 0.004247757600387559
+    "single_jit_s": 0.0020673940007327474,
+    "vmap_per_call_s": 0.0006853083999885712,
+    "single_jit_block_mean_s": 0.002046316900123202
    },
    "identity": {
     "section": "runtime",
@@ -1750,7 +1794,7 @@
    "provenance": {
     "host": "DESKTOP-H143S82",
     "job": null,
-    "loadavg": 1.146,
+    "loadavg": 2.518,
     "has_provenance": true,
     "qualified": false,
     "reason": "not a reference host class; laptop rows never qualify as trend points"
@@ -1765,9 +1809,9 @@
    "axis": "runtime",
    "unit": "s",
    "measurement": {
-    "single_jit_s": 0.0005178004994377261,
-    "vmap_per_call_s": 0.0002628887332927358,
-    "single_jit_block_mean_s": 0.0007913117999123643
+    "single_jit_s": 0.0006305265005721594,
+    "vmap_per_call_s": 0.0003167402333322874,
+    "single_jit_block_mean_s": 0.000649892399997043
    },
    "identity": {
     "section": "runtime",
@@ -1786,7 +1830,7 @@
    "provenance": {
     "host": "DESKTOP-H143S82",
     "job": null,
-    "loadavg": 3.608,
+    "loadavg": 1.359,
     "has_provenance": true,
     "qualified": false,
     "reason": "not a reference host class; laptop rows never qualify as trend points"
@@ -16340,7 +16384,7 @@
  ],
  "comparisons": [
   {
-   "comparison_key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:certified_fallback",
+   "comparison_key": "runtime:cluster/image_plane:macs_j0416:jax_cpu_na_fp64:local_laptop:certified_fallback",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",
@@ -16354,7 +16398,7 @@
    ]
   },
   {
-   "comparison_key": "runtime:cluster/image_plane:simple:jax_cpu_na_fp64:local_laptop:default",
+   "comparison_key": "runtime:cluster/image_plane:pandora:jax_cpu_na_fp64:local_laptop:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",
@@ -16411,6 +16455,20 @@
   },
   {
    "comparison_key": "runtime:cluster/image_plane:simple:jax_gpu_na_fp64:hpc_a100:triangle",
+   "policy": "runtime-drift-2x-1ms",
+   "axis": "runtime",
+   "metric": "single_jit_s",
+   "baseline": null,
+   "candidate": null,
+   "ratio": null,
+   "status": "insufficient",
+   "qualified": false,
+   "reasons": [
+    "one release only"
+   ]
+  },
+  {
+   "comparison_key": "runtime:cluster/source_plane:macs_j0416:jax_cpu_na_fp64:local_laptop:default",
    "policy": "runtime-drift-2x-1ms",
    "axis": "runtime",
    "metric": "single_jit_s",
@@ -20861,6 +20919,6 @@
   "single_jit_s is the steady median (>= 5 warm calls, median of individually timed calls) where a record also carries single_jit_block_mean_s, else the legacy headline; a comparison whose endpoints use different estimators is insufficient",
   "rows without a device.provenance block (pre-autolens_profiling#342) are unqualified",
   "HPC rows measured off the reference host euclid-ral-gpu-2 are unqualified",
-  "184 row(s) above the load-average cap 8 are listed under coverage.excluded and never enter records"
+  "185 row(s) above the load-average cap 8 are listed under coverage.excluded and never enter records"
  ]
 }
