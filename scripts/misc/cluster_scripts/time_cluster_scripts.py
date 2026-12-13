@@ -101,7 +101,7 @@ STAGES = {
         ("solver_setup", "grid = al.Grid2D.uniform("),
         ("model_composition", "redshift_lens = 0.308"),
         ("model_figure", "af.ModelPlotter(model).figure()"),
-        ("analysis_and_factor_graph", "analysis_list = ["),
+        ("analysis_and_factor_graph", "analysis_list = "),
         ("search_setup", "search = af.Nautilus("),
         ("fit", "result_list = search.fit("),
         ("result_figures", 'print("The search has finished'),
