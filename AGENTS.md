@@ -92,6 +92,12 @@ checkout: `output/` is gitignored and `results/` holds committed rows, so pulls 
 `hpc/batch_gpu/{output,error}` become `logs/{output,error}`. `search_internal/` is excluded:
 sampler state is large and stays on RAL. Full detail in `hpc/README.md`.
 
+**Campaign submits** go through `hpc/sync act submit <campaign.yaml> [--stage S] [--indices SPEC]
+[--dry-run]` (schema in `hpc/campaign.yaml.example`). Every `act`, a dry run included, appends one
+line to `campaign/<name>/actions.log` on RAL, and a CPU stage (no `gres`) on `gpu`, `ral,gpu` or
+`gpu,ral` is refused before anything runs or is logged. A session runs it only after the human's
+per-packet `/go` (PyAutoBrain `AUTONOMY.md`).
+
 A worker may commit results on a branch and open a PR; the human's merge of that PR at `/prm` counts
 as the human reading and committing them. A job on RAL never commits results.
 
