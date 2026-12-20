@@ -92,6 +92,9 @@ checkout: `output/` is gitignored and `results/` holds committed rows, so pulls 
 `hpc/batch_gpu/{output,error}` become `logs/{output,error}`. `search_internal/` is excluded:
 sampler state is large and stays on RAL. Full detail in `hpc/README.md`.
 
+A worker may commit results on a branch and open a PR; the human's merge of that PR at `/prm` counts
+as the human reading and committing them. A job on RAL never commits results.
+
 JAX convention (mirrors `autolens_workspace_developer`): pass `xp=jnp` through PyAuto* functions to
 select the JAX backend, and extract `.array` from autoarray types before crossing the `jax.jit`
 boundary **as inputs**. See the PyAutoArray deep dive
