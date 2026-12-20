@@ -620,14 +620,18 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: and eight lines in ``data_subtracted_dict`` at old 880 (+9 below it); re-pinned
 #: 2026-10-16 after PyAutoArray#634 inserted 81 lines at 763/770/1022/1094 (+12, +68, +70, +81));
 #: re-pinned 2026-11-09 after PyAutoArray#682 (pseudo-determinant ``ln det H``) grew
-#: ``log_det_regularization_matrix_term`` by 19 lines (end 1258 -> 1277); nothing above 1253 moved.
-LIBRARY_ANCHOR_REVISION = "PyAutoArray main a589c35b (2026-11-09)"
+#: ``log_det_regularization_matrix_term`` by 19 lines (end 1258 -> 1277); nothing above 1253 moved;
+#: re-pinned 2026-12-20 after PyAutoArray dd06e7de (``aa.JointInversion``) replaced the 3-line
+#: ``mapped_reconstructed_operated_data_dict`` at 900 with four ``*_dict_from`` / ``*_dict``
+#: methods (+48 below 900; ``mapped_reconstruction`` 900-970 -> 900-1018). Spans re-derived from
+#: the AST of both revisions; nothing above 900 moved.
+LIBRARY_ANCHOR_REVISION = "PyAutoArray main 1d14ed4f (2026-12-20)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
-_ABSTRACT_LOG_DET_BODY = (1037, 1081)
+_ABSTRACT_LOG_DET_BODY = (1085, 1129)
 #: ``log_det_curvature_reg_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1083, 1177)
+_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1131, 1225)
 #: ``log_det_regularization_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1197, 1277)
+_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1245, 1325)
 #: ``curvature_reg_matrix``'s single-line ``self._xp.add(F, H)``.
 _ABSTRACT_CURVATURE_ADD_LINE = 399
 #: ``curvature_reg_matrix_reduced`` (the ``mapper_indices`` gathers).
@@ -674,9 +678,9 @@ _ABSTRACT_EDGE_SUBSET = (706, 713)
 #: ``LIBRARY_ANCHOR_REVISION`` names that revision in the provenance.
 STAGE_MAP: tuple[StageRule, ...] = (
     # --- the two log determinants: same lines, told apart by their caller ----
-    # ``_log_det_symmetric_from`` 1037-1081; its callers
-    # ``log_det_curvature_reg_matrix_term`` 1083-1177 and
-    # ``log_det_regularization_matrix_term`` 1197-1258.
+    # ``_log_det_symmetric_from`` 1085-1129; its callers
+    # ``log_det_curvature_reg_matrix_term`` 1131-1225 and
+    # ``log_det_regularization_matrix_term`` 1245-1325.
     StageRule(
         "log_det_curvature_reg",
         _ARRAY + _INVERSION_ABSTRACT,
@@ -715,8 +719,8 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # 714-898 runs on through ``_curvature_reg_matrix_cho_factor`` (NumPy-only) /
     # ``reconstruction_reduced`` / ``_dict`` / ``source_quantity_dict_from``, as the 2026-09-16 map's 615-721 did.
     StageRule("edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_EDGE_SUBSET),
-    StageRule("regularization_term", _ARRAY + _INVERSION_ABSTRACT, (971, 1035)),
-    StageRule("mapped_reconstruction", _ARRAY + _INVERSION_ABSTRACT, (900, 970)),
+    StageRule("regularization_term", _ARRAY + _INVERSION_ABSTRACT, (1019, 1083)),
+    StageRule("mapped_reconstruction", _ARRAY + _INVERSION_ABSTRACT, (900, 1018)),
     StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (669, 705)),
     StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (714, 898)),
     # --- the PDIP / active-set solve ----------------------------------------
@@ -778,7 +782,7 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # --- PSF convolution: the image, and the mapping-matrix cube -------------
     # The FFT body (convolver.py 616-666) is shared; the caller says which of the
     # two convolutions it is, exactly as the log dets do.
-    # ``Convolver.convolved_mapping_matrix_from`` (1161-1338) convolves the
+    # ``Convolver.convolved_mapping_matrix_from`` (1170-1347) convolves the
     # mapping-matrix CUBE; ``convolved_image_from`` / the over-sampled image
     # helpers (583-729, 1006-1151) convolve the 2D image. Both reach the same
     # rfft2/irfft2, so which one it is comes from the caller, exactly as the two
@@ -790,13 +794,13 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # convolver.py (``real_space_direct``, ``mp_cube_c64``) has its innermost frame
     # in convolver.py and resolves there through the ``requires`` rules below.
     StageRule("psf_convolution_mapping_matrix", _PSF_CUBE_HARNESS),
-    StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (1161, 1338)),
+    StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (1170, 1347)),
     StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (693, 702)),
     StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (731, 750)),
     StageRule(
         "psf_convolution_mapping_matrix",
         _ARRAY + _CONVOLVER,
-        requires=(_ARRAY + _CONVOLVER, (1161, 1338)),
+        requires=(_ARRAY + _CONVOLVER, (1170, 1347)),
     ),
     StageRule(
         "psf_convolution_mapping_matrix",
@@ -1625,7 +1629,7 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
         return (
             _called_from(i, _ARRAY + _IMAGING_ABSTRACT, (119, 150))
             or _called_from(i, _ARRAY + _CONVOLVER, (731, 750))
-            or _called_from(i, _ARRAY + _CONVOLVER, (1161, 1338))
+            or _called_from(i, _ARRAY + _CONVOLVER, (1170, 1347))
             or _called_from(i, _PSF_CUBE_HARNESS, (1, 10**6))
         )
 
@@ -1774,7 +1778,7 @@ _PSF_CENSUS_ROWS = (
 #: rows phase 3 reads; the ``abstract.py`` anchors back the phase-1 curvature and
 #: gather rows (which is why phase 2 excluded the whole census when they moved).
 CENSUS_ANCHORS: tuple[CensusAnchor, ...] = (
-    CensusAnchor(_PSF_CENSUS_ROWS, _CONVOLVER, "convolved_mapping_matrix_from", (1161, 1338)),
+    CensusAnchor(_PSF_CENSUS_ROWS, _CONVOLVER, "convolved_mapping_matrix_from", (1170, 1347)),
     CensusAnchor(
         _PSF_CENSUS_ROWS, _CONVOLVER, "_convolved_mapping_matrix_over_sampled_jax_from", (731, 750)
     ),
