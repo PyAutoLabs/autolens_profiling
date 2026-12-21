@@ -588,6 +588,10 @@ transient memory pressure, not structural.
    perfectly is the control. Cost: ~40–65 s of trace+compile per process,
    forever, on the mesh family where it can least be amortized. Follow-up
    filed: `PyAutoMind draft/research/autoarray/delaunay_callback_persistent_cache_miss.md`.
+   **Resolved by jax 0.12 (2026-12-21, #564):** the suspect was right but the
+   mechanism was not. The key was the same in every process; jax 0.10 refused
+   to *write* any executable with host callbacks. See "Delaunay persistent-cache
+   miss — mechanism and resolution" below.
 3. **Rect kernel-CDF batched gradients are memory-bound, not compile-bound:
    ~9.2 GB per start in the jvp** (sparse-operator config, fp64, 15361 px):
    width 4 → 37 GB (`RESOURCE_EXHAUSTED` on this host, fits RAL 128 GB CPU /
@@ -658,3 +662,74 @@ found is the **delaunay-family persistent-cache miss** (finding 2) — filed as
 `batch_size=4` is load-bearing for memory on all pix meshes (finding 3), and
 mesh multi-start throughput (not compile) is the open cost axis, on the A100
 follow-up list from wsdev#117.
+
+## Delaunay persistent-cache miss — mechanism and resolution (issue #564, 2026-12-21)
+
+Finding 2 of the #93 census: every Delaunay transform recompiled at cold cost in
+every process, while the pure-JAX meshes warmed from the persistent cache. The
+suspect was the qhull `jax.pure_callback` that builds the Delaunay tables
+(`autoarray/inversion/mesh/interpolator/delaunay.py`, `_jax_delaunay_tables`).
+
+**Mechanism (confirmed).** The suspect was right; the guessed mechanism (a
+process-specific callback descriptor in the cache key) was not.
+
+- The cache key is the same in every process. The lowered StableHLO of the real
+  Delaunay likelihood is byte-identical across two fresh processes (jit and
+  `value_and_grad`). The callback is a `custom_call @xla_ffi_python_cpu_callback`
+  whose only attribute is `mhlo.backend_config = {index = 0 : ui64}`, an index
+  into the executable's host-callback list, with no pointer in it.
+- jax 0.10.x never stored such an executable. With debug logging on, a minimal
+  `pure_callback` function under jax 0.10.2 logs the same key in both processes,
+  then `Not writing persistent cache entry for 'jit_f' because it uses host
+  callbacks (e.g. from jax.debug.print or breakpoint)` every time. So every
+  process compiled cold. A module-level function and a closure behave the same,
+  so changing how the callback is registered would not have helped.
+- jax 0.12 writes these executables and deserializes them with their host
+  callbacks attached (`compilation_cache.get_executable_and_time`). The
+  `jax>=0.12,<0.13` pin (PyAuto release 2026.11.12.1) therefore fixed the miss.
+  No autoarray change and no autonerves `jax_wrapper` default is needed. The
+  `jax_remove_custom_partitioning_ptr_from_cache_key` family only strips
+  `custom_partitioning` pointers and does not apply here.
+
+**Measured on jax 0.12.0.1.** Two fresh processes share one new cache directory;
+the HST Delaunay (Matérn) likelihood from `scripts/imaging/delaunay/likelihood_runtime.py`
+runs at its default setup, fp64. Hits and misses are counted with `jax.monitoring`
+(`/jax/compilation_cache/cache_hits|cache_misses`). Host: the 12-core laptop
+while other shift workers were running (load average 6–11), so the absolute
+numbers are noisy. The hit/miss counts and the matching control are what decide
+the result.
+
+| cell | process A trace + compile | process B trace + compile | persistent hits in B |
+|---|---|---|---|
+| Delaunay `jit` | 5.4 + 11.3 s | 7.0 + 1.2 s | 1 |
+| Delaunay `value_and_grad` | 20.3 + 44.6 s | 36.7 + 14.1 s (three more warm runs: 20.7, 18.6, 15.9 s) | 1 |
+| Rectangular `value_and_grad` (pure-JAX control) | 22.2 + 37.2 s | 23.8 + 11.6 s | 1 |
+
+The Delaunay `jit` warm compile (1.2 s) is now inside the 0.2–4 s band the
+pure-JAX meshes reached in #93.
+
+**What is left: warm deserialization of gradient executables.** The warm
+`value_and_grad` "compile" is a cache hit, but it still takes 11–20 s, almost
+all of it in `backend.deserialize_executable` (cProfile: 15.4 of 15.9 s). The
+pure-JAX rectangular control pays the same, 11.2 s. This cost applies to every
+mesh, not to Delaunay alone, and it is above the 1–4 s warm `vag` figures #93
+measured on jax 0.10. Two things remain open: whether it is a jax 0.12 CPU
+deserialization regression or the result of machine load, and how it behaves
+on an idle node. It is follow-up work, not part of this miss.
+
+**Regression probe.** `callback_cache_probe.py` runs a minimal `pure_callback`
+function and a pure-JAX control in two fresh processes, needs no dataset, and
+finishes in about 5 s. It exits 0 when the callback function hits in process 2.
+Under jax 0.12.0.1 it prints PASS; under jax 0.10.2 it prints FAIL (exit 1). jax records
+the miss event when it writes an entry, so under jax 0.10.2 the callback
+function shows `hits=0 misses=0`: it was never written, not looked up and missed.
+`test/test_callback_cache_probe.py` runs it as a test, so a jax upgrade that
+brings the miss back fails there.
+
+```bash
+python scripts/misc/jax_compile/callback_cache_probe.py
+```
+
+`probe.py` currently runs only the HST/MGE cell, so it cannot reproduce the
+`delaunay_matern` census cell directly. The measurements above used the
+Delaunay runtime script's own setup, driven from outside the repository.
