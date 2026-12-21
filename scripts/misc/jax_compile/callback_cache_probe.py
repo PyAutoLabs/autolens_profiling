@@ -35,7 +35,7 @@ def _child(cache_dir: str) -> dict:
     import jax
     import jax.numpy as jnp
     import numpy as np
-    from jax._src import monitoring
+    from jax import monitoring
 
     jax.config.update("jax_compilation_cache_dir", cache_dir)
     jax.config.update("jax_persistent_cache_min_compile_time_secs", 0)
@@ -81,13 +81,15 @@ def run_probe() -> list[dict]:
         env = dict(os.environ)
         env.pop("JAX_COMPILATION_CACHE_DIR", None)
         for _ in range(2):
-            out = subprocess.run(
+            proc = subprocess.run(
                 [sys.executable, __file__, "--child", cache_dir],
                 capture_output=True,
                 text=True,
-                check=True,
                 env=env,
-            ).stdout
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(f"probe child failed (exit {proc.returncode}):\n{proc.stderr}")
+            out = proc.stdout
             reports.append(json.loads(out.strip().splitlines()[-1]))
     return reports
 

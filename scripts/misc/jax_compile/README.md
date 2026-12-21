@@ -720,7 +720,9 @@ on an idle node. It is follow-up work, not part of this miss.
 **Regression probe.** `callback_cache_probe.py` runs a minimal `pure_callback`
 function and a pure-JAX control in two fresh processes, needs no dataset, and
 finishes in about 5 s. It exits 0 when the callback function hits in process 2.
-Under jax 0.12.0.1 it prints PASS; under jax 0.10.2 it prints FAIL (exit 1).
+Under jax 0.12.0.1 it prints PASS; under jax 0.10.2 it prints FAIL (exit 1). jax records
+the miss event when it writes an entry, so under jax 0.10.2 the callback
+function shows `hits=0 misses=0`: it was never written, not looked up and missed.
 `test/test_callback_cache_probe.py` runs it as a test, so a jax upgrade that
 brings the miss back fails there.
 
