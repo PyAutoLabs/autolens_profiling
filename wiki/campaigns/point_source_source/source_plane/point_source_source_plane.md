@@ -11,6 +11,21 @@
 **Mind contract:** epic `point-source-cpu-speed`; PyAutoPulse task [point_source_source_plane_chi_squared_speed](https://github.com/PyAutoLabs/PyAutoPulse/blob/main/tasks/point_source_source_plane_chi_squared_speed.md) (migrated from Mind 2026-10-03); records `complete/2026/09/point-source-source-plane-{breakdown,p2a,p2b,p2c,p2e}.md`, `point-source-gradient-mode.md`.
 **Next:** parked — human decision on the gradient-sampler admission evidence (2026-10-17, autolens_inference#25 / #428): `af.MultiStartAdam` (forward mode) converges to the Nautilus log-L range in 259–1432 steps on 2026.10.17.1. The likelihood+gradient is ≤ 3.7% (RAL CPU) / ≤ 2.3% (A100) of search wall, so a gradient speed-up caps at ~4% of these fits. BlackJAX NUTS/SMC not run (do not honour `gradient_mode`).
 
+> **Note (2026-12-21): the plain-lane values predate the `jacobian` default.**
+> [PyAutoLens#792](https://github.com/PyAutoLabs/PyAutoLens/pull/792) (issue #791, commit
+> `bdb44a87c`, in every tag from 2026.10.22.1) changed the `al.FitPositionsSource` default
+> weighting from the scalar `"magnification"` to the tensor `"jacobian"`. It also made the
+> `"magnification"` normalisation model-independent: Σ log((2π)²σ⁴). Every plain-lane
+> (`PointFlux` + `FitPositionsSource`) timing and log L on this page and in the ledger, from SP-1
+> through the 2026-10-17 refresh, was recorded under the old scalar default. The solved lane
+> (`FitPositionsSourceSolved`, the headline lane) always used `jacobian` weighting, so its values
+> stand. The plain-lane literal moved from -33788.355 to 12.752810 and was re-pinned in
+> likelihood-lifecycle 2c ([#472](https://github.com/PyAutoLabs/autolens_profiling/issues/472),
+> [notes](likelihood_lifecycle_p2c.md)). **No rerun:** both weightings evaluate the same lens
+> Jacobian at every image, so the plain lane's cost is essentially unchanged, and it is only a
+> control. Details and the parity re-check:
+> [ledger, 2026-12-21](point_source_source_plane_campaign.md#2026-12-21--plain-lane-values-predate-the-jacobian-default-pyautolens792).
+
 ## Why this campaign
 
 Filed on 2026-09-26 from the user's request to "continue on going work to speed up the JAX source

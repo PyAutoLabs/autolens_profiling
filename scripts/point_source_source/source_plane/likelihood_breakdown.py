@@ -7,8 +7,9 @@ PyAutoLens default ``FitPositionsSourceSolved`` (Lombardi 2024 §5.1: solved
 source-plane centre, tensor ``jacobian`` weighting, analytic marginalisation) —
 into its ray trace, precision tensor, solved centre, chi-squared and
 marginalisation term, with a fused end-to-end likelihood control. A separately
-labelled free-centre ``PointFlux`` / ``FitPositionsSource`` (scalar
-``magnification`` weighting) lane is decomposed the same way, so the
+labelled free-centre ``PointFlux`` / ``FitPositionsSource`` lane (the class
+default weighting: tensor ``jacobian`` since PyAutoLens#792, scalar
+``magnification`` before) is decomposed the same way, so the
 instrument never silently conflates the two likelihood variants. The same
 script runs on CPU or GPU; every result records the actual JAX device and
 configuration label, because timings are never comparable across devices.

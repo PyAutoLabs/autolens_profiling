@@ -6,6 +6,11 @@ Instrument commit: `44c43d9` (branch `feature/point-source-source-plane-breakdow
 Scope: single-source only (`simple` point-source dataset). Cluster cells, rows
 and levers are out of scope; see "Carried to cluster epic".
 
+> **Note (2026-12-21).** Every plain-lane (`FitPositionsSource`) timing and log L below was
+> recorded under the old scalar `magnification` default, which PyAutoLens#792 replaced with
+> `jacobian`. The solved-lane values stand. See
+> [the 2026-12-21 section](#2026-12-21--plain-lane-values-predate-the-jacobian-default-pyautolens792).
+
 ## What landed
 
 - `scripts/point_source_source/likelihood_breakdown/source_plane.py`: the shared
@@ -16,7 +21,9 @@ and levers are out of scope; see "Carried to cluster epic".
   - Primary lane: `PointSolved` + `FitPositionsSourceSolved` (the adopted
     default; `weighting="jacobian"`, analytic marginalisation over the solved
     centre). Plain control lane: `PointFlux` + `FitPositionsSource`
-    (`weighting="magnification"`). The two lanes are labelled separately.
+    (`weighting="magnification"`, the default until PyAutoLens#792; see
+    [2026-12-21](#2026-12-21--plain-lane-values-predate-the-jacobian-default-pyautolens792)).
+    The two lanes are labelled separately.
   - `AnalysisPoint(solver=None)`: the source-plane fit types `solver` as
     `Optional` and never calls it, so no solver is built.
   - Cumulative JIT prefixes are cut at the fit object's own boundaries.
@@ -1410,3 +1417,51 @@ Log-likelihood 0.59865045555 on both (pinned 0.5986504555530896, rtol 1e-4).
 - **A100 (#371).** `single_jit` sits 1.49× above the steady median and above its p90 again (0.347 vs 0.233 ms; it was 0.642 vs a 0.267 ms diagnostic median on 2026.9.27.2). The first-block-after-compile label stays correct, and the median field is the A100 single-call number to quote. The steady median is 0.233 ms, against the 2026-09-28 diagnostic's 0.267 ms on the same node. Release, jax version (0.11.2 vs 0.10.2) and statistic window all differ, so the change is not attributed.
 - **CPU.** The `ral` 8490H row is a different host class from the 2026-09-28 EPYC gpu-node row (0.258 ms). Compare it with phase 2a's 8490H fused solved 0.1465 ms: 0.147 ms here, on a shared node at load ~10. `single_jit` is again above p90 (0.177 ms).
 - **Not a release sweep.** These two rows replace the cell's committed rows (same config names). The release sweep's other legs were not run.
+
+## 2026-12-21 — plain-lane values predate the jacobian default (PyAutoLens#792)
+
+Issue: [autolens_profiling #566](https://github.com/PyAutoLabs/autolens_profiling/issues/566).
+[PyAutoLens#792](https://github.com/PyAutoLabs/PyAutoLens/pull/792) (issue #791, commit
+`bdb44a87c`, in every tag from 2026.10.22.1) changed the `al.FitPositionsSource` default
+weighting from the scalar `"magnification"` to the tensor `"jacobian"`. It also made the
+`"magnification"` normalisation model-independent: Σ log((2π)²σ⁴).
+
+**What this dates.** Every plain-lane (`PointFlux` + `FitPositionsSource`) timing and log L in
+this ledger, from phase 1 through the 2026-10-17 refresh, was recorded under the old scalar
+default. That includes the plain rows of 2a, 2b and 2c, the plain `fit()` lane of 2e and the
+-33788.35531560625 control value. The solved lane (`FitPositionsSourceSolved`, the headline
+lane) always used `jacobian` weighting, so its timings and its 0.5986504555536349 literal stand.
+
+**Literals.** No re-pin needed here. Likelihood-lifecycle 2c
+([#472](https://github.com/PyAutoLabs/autolens_profiling/issues/472),
+[notes](likelihood_lifecycle_p2c.md)) already re-captured the plain-lane literal in
+`likelihood_breakdown.py` (12.752810039006214) and the pinned value in `likelihood_runtime.py`
+(12.752810040089676) on tag 2026.10.25.1.
+
+**Parity re-check (laptop, live source stack, 2026-12-21).** Each script ran end to end from
+this branch with `--no-fit-png`; outputs were not committed.
+
+| Script | Check | Result |
+|---|---|---|
+| `point_source_source/source_plane/likelihood_breakdown.py` | eager vs JIT rtol 1e-4 both lanes; literals rtol 1e-8 | pass (plain eager 12.752810040090, JIT 12.752810039006) |
+| `point_source_source/source_plane/likelihood_runtime.py` | eager vs JIT vs vmap; pinned value rtol 1e-4 | pass |
+| `point_source_source/source_plane/likelihood_runtime_solved.py` | pinned value rtol 1e-4 | pass |
+| `cluster/source_plane/likelihood_breakdown.py` | decomposition vs production fit rtol 1e-4, both classes | pass |
+| `point_source_source/source_plane/backward_pass_ab.py` (`--quick --gate-keys 4`) | every route vs `rev` and eager vs JIT, solved and plain rows | pass (16/16 gates) |
+| `point_source_source/source_plane/gradient_mode_crossover.py` (`--quick --gate-keys 4`) | `fwd` vs `rev`, batched vs single, eager vs JIT, L5–L24 | pass (56/56 gates) |
+
+The two gradient A/B scripts compare routes of one likelihood with each other and with their own
+eager evaluation. They carry no absolute literal, so the default change cannot move their gates.
+They ran with fewer gate draws and timing rounds than a recorded row (laptop load average 25–35
+from other jobs); their timings were not kept.
+
+**Rerun decision: none.** Both weightings evaluate the same lens Jacobian at every observed
+image: `"magnification"` takes its determinant, `"jacobian"` builds the 2×2 precision tensor
+from it. So the plain lane costs about the same either way. A one-off laptop A/B on the
+`simple` dataset (same `PointFlux` model as the breakdown, JIT log L, 20 interleaved blocks of
+200 calls, load average ~5) measured `jacobian` 0.412 ms and `magnification` 0.408 ms per call
+(median), a ratio of 1.01, inside the block-to-block spread (p10–p90 0.37–0.50 ms). The plain
+lane is a control: no verdict in this campaign rests on its absolute log L, and its timings
+remain valid to within that noise. Under `magnification`, the plain log L on the live stack is
+now -33795.2203 (it was -33788.355 before the normalisation fix), which is why a value read
+from an older row will not reproduce.
