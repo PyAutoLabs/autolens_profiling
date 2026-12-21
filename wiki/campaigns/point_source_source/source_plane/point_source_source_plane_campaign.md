@@ -1447,7 +1447,7 @@ this branch with `--no-fit-png`; outputs were not committed.
 | `point_source_source/source_plane/likelihood_runtime.py` | eager vs JIT vs vmap; pinned value rtol 1e-4 | pass |
 | `point_source_source/source_plane/likelihood_runtime_solved.py` | pinned value rtol 1e-4 | pass |
 | `cluster/source_plane/likelihood_breakdown.py` | decomposition vs production fit rtol 1e-4, both classes | pass |
-| `point_source_source/source_plane/backward_pass_ab.py` (`--quick --gate-keys 4`) | every route vs `rev` and eager vs JIT, solved and plain rows | pass (16/16 gates) |
+| `point_source_source/source_plane/backward_pass_ab.py` (`--quick --gate-keys 4`) | every route vs `rev` and eager vs JIT, solved and plain rows | pass (16/16 route gates, plus the Hessian gates) |
 | `point_source_source/source_plane/gradient_mode_crossover.py` (`--quick --gate-keys 4`) | `fwd` vs `rev`, batched vs single, eager vs JIT, L5–L24 | pass (56/56 gates) |
 
 The two gradient A/B scripts compare routes of one likelihood with each other and with their own
@@ -1461,7 +1461,10 @@ from it. So the plain lane costs about the same either way. A one-off laptop A/B
 `simple` dataset (same `PointFlux` model as the breakdown, JIT log L, 20 interleaved blocks of
 200 calls, load average ~5) measured `jacobian` 0.412 ms and `magnification` 0.408 ms per call
 (median), a ratio of 1.01, inside the block-to-block spread (p10–p90 0.37–0.50 ms). The plain
-lane is a control: no verdict in this campaign rests on its absolute log L, and its timings
-remain valid to within that noise. Under `magnification`, the plain log L on the live stack is
+lane is a control: no verdict in this campaign rests on its absolute log L, and its fused
+per-call timings remain valid to within that noise. Its prefix and step rows, the
+"magnifications ×2" CSE probe and the repeated-evaluation reading below describe the old
+code path: under `jacobian` the chi-squared map builds the precision tensor and the noise
+normalisation no longer evaluates magnifications. Read them as historical. Under `magnification`, the plain log L on the live stack is
 now -33795.2203 (it was -33788.355 before the normalisation fix), which is why a value read
 from an older row will not reproduce.

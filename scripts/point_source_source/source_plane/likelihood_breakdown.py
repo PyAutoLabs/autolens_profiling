@@ -28,9 +28,13 @@ last prefix. XLA may fuse or common-subexpression-eliminate work across a
 prefix boundary, so a small (or negative) row is measurement evidence, not an
 error; the fused end-to-end likelihood is the authoritative runtime.
 
-The fit properties are uncached: the plain lane evaluates
-``magnifications_at_positions`` (a ``jacfwd`` Hessian) twice per likelihood
-(chi-squared map and noise normalisation), and the solved lane rebuilds the
+The fit properties are uncached. Under the old ``magnification`` default the
+plain lane evaluated ``magnifications_at_positions`` (a ``jacfwd`` Hessian)
+twice per likelihood (chi-squared map and noise normalisation). Under the
+``jacobian`` default (PyAutoLens#792) its chi-squared map builds the precision
+tensor instead and its noise normalisation is model-independent, so the
+``magnifications_at_positions`` prefix is no longer on the likelihood's path.
+The solved lane rebuilds the
 precision tensor three times (solved centre, chi-squared map, marginalisation
 term) and ``_beta_hat`` twice. A ``cse_probe`` block times each once versus
 repeated inside one JIT; whether XLA merges them is recorded, not assumed.
@@ -246,6 +250,9 @@ def _plain_stages(fit, stop: str):
     return total + fit.log_likelihood
 
 
+# The labels name the old ``magnification``-default path and are kept as recorded row names.
+# Under the ``jacobian`` default (PyAutoLens#792) the chi-squared map uses the precision
+# tensor and the noise normalisation no longer evaluates magnifications.
 PLAIN_PREFIXES = (
     ("model_data", "Ray trace: model_data (deflections at observed positions)"),
     ("magnifications_at_positions", "Magnifications (jacfwd Hessian)"),
