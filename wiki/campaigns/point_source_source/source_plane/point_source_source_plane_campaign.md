@@ -1463,7 +1463,7 @@ from it. So the plain lane costs about the same either way. A one-off laptop A/B
 (median), a ratio of 1.01, inside the block-to-block spread (p10–p90 0.37–0.50 ms). The plain
 lane is a control: no verdict in this campaign rests on its absolute log L, and its fused
 per-call timings remain valid to within that noise. Its prefix and step rows, the
-"magnifications ×2" CSE probe and the repeated-evaluation reading below describe the old
+"magnifications ×2" CSE probe and the [repeated-evaluation reading](#evidence-on-the-repeated-evaluations-phase-2-hypothesis-1) above describe the old
 code path: under `jacobian` the chi-squared map builds the precision tensor and the noise
 normalisation no longer evaluates magnifications. Read them as historical. Under `magnification`, the plain log L on the live stack is
 now -33795.2203 (it was -33788.355 before the normalisation fix), which is why a value read
