@@ -85,6 +85,20 @@ no value, so it yields no record; the catalogue's `parity_witnesses` list names 
 `coverage_matrix.py` reports per planned setup cell whether a witness is `match`, `diverged`,
 `not_assessed` or missing ([`dashboard/coverage.md`](../dashboard/coverage.md)).
 
+## Properties witness
+
+A cell's `properties.json` holds six checks of its likelihood: does it repeat, is it finite, is it
+smooth, and does it agree with mock data. `scripts/misc/hazards/property_cell.py` writes it; the
+checks are described in the [hazards README](../scripts/misc/hazards/README.md#property-checks-of-a-likelihood).
+It sits beside `runtime.json` in the cell folder and nowhere else, which
+`check_results_layout.py --check` enforces.
+
+`python scripts/misc/tooling/property_witness.py --check` validates every one, and repeats each
+verdict from the recorded numbers. `build_catalogue.py` turns each into a `profiling-summary@3`
+record with `measurement: properties`. It is not a timing: it never carries `day_zero`, never
+changes a runtime baseline, and may be current on a laptop host. None is committed yet, because
+the tolerances are not agreed.
+
 ## Day-zero move (redirects)
 
 | Old prefix | New location | Files |

@@ -154,3 +154,13 @@ def test_real_tree_is_consistent():
     """The committed tree passes: the gate is green at the policy's birth."""
     root = _TOOL.parents[3]
     assert crl.check(root) == []
+
+
+def test_a_properties_witness_belongs_in_a_cell_folder(tmp_path):
+    root = _tree(tmp_path)
+    cell = root / "results/weak/isothermal/simple/jax_cpu_dense_fp64/hpc_ral_cpu"
+    for folder in (cell, root / "results/weak/isothermal/simple"):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "properties.json").write_text("{}")
+    [failure] = crl.check(root)
+    assert failure.startswith("(d) results/weak/isothermal/simple/properties.json")

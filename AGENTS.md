@@ -13,7 +13,9 @@ Scripts use **dataset → model → measurement** (`scripts/<dataset>/<model>/<m
 The route registry in `catalogue/script_routes.json` retains legacy aliases for lookup
 and historical output names; compatibility files have been retired. Execute canonical paths.
 Model-specific hazard guides live beside `imaging/mge/` and `imaging/rectangular/`;
-shared detectors and dataset-free probes remain under `misc/hazards/`.
+shared detectors and dataset-free probes remain under `misc/hazards/`. A runtime script's
+`--properties` flag runs the six standard likelihood checks (`misc/hazards/README.md`) and writes
+the cell's `properties.json` instead of its timing row.
 
 ```
 scripts/

@@ -50,7 +50,7 @@ The rules live in [`catalogue_lifecycle.py`](../scripts/misc/tooling/catalogue_l
   the held datacube/delaunay A100 group included). `validate_lifecycle` refuses a stamp off the
   rule. PyAutoPulse freezes the stamped records as `snapshots/day_zero/lens.json`.
   A phase-6 gradient record never decides a cell's stamp but carries it when measured on the tag
-  with a passing finite-difference check (#506).
+  with a passing finite-difference check (#506). A `properties` record (#570) does neither.
 - **Parity**: a cell's `parity.json` witness becomes a `measurement: parity` record; see
   [results/README.md](../results/README.md#parity-witness).
 - **Coverage**: `coverage_matrix.py` renders [`dashboard/coverage.md`](../dashboard/coverage.md)

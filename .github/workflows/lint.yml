@@ -115,6 +115,10 @@ jobs:
         working-directory: autolens_profiling
         run: python scripts/misc/tooling/gradient_witness.py --check
 
+      - name: property_witness.py --check (properties.json convention)
+        working-directory: autolens_profiling
+        run: python scripts/misc/tooling/property_witness.py --check
+
       - name: coverage_matrix.py --check (lifecycle coverage drift)
         working-directory: autolens_profiling
         run: |
