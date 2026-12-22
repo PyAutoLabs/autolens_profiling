@@ -235,7 +235,13 @@ def run_properties(
     parameters = parameters_from(model)
     likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
     probes = properties.run_checks(
-        likelihood, parameters, theta, point=point, backend=backend, mock=mock
+        likelihood,
+        parameters,
+        theta,
+        point=point,
+        backend=backend,
+        mock=mock,
+        family=dataset_type,
     )
     device = device_info_dict()
     host = Path(path).parent.name if path is not None else harness.host_class(device)

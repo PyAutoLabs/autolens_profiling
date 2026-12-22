@@ -13,11 +13,10 @@ file. ``build_catalogue.py`` turns each witness into a ``profiling-summary@3`` r
 
 The rules live here so the writer and the validator share one copy:
 
-- :data:`TOLERANCES` is the only table of tolerances. A check that needs a tolerance with
-  ``agreed: False`` is ``inconclusive``, says so, and still reports its value. Setting ``agreed``
-  to ``True`` is the only change needed once a human agrees one.
-- The method also has fixed constants, which are not tolerances but which a human accepts with
-  them:
+- :data:`TOLERANCES` is the only table of tolerances. A human agrees each one, for every likelihood
+  family (``dataset_type``) or for those in its ``agreed_for``. A check that needs a tolerance not
+  agreed for its likelihood is ``inconclusive``, says so, and still reports its value.
+- The method also has fixed constants, which are not tolerances. No human has ruled on them:
 
   - the first look at a slice: ``MAX_BREAKS`` (3), ``_MIN_POINTS`` (9), ``_MIN_SIDE`` (5) and
     ``_MEET`` (2, how many limits apart two curves may be and still meet at a kink);
@@ -65,7 +64,13 @@ NOT_RUN = ("unsupported", "not_measured")
 EXPECTATIONS = (None, "expected", "unexpected")
 EPS = sys.float_info.epsilon
 
-#: Every tolerance the verdicts read. None is agreed yet: a human agrees each one. A witness keeps
+#: The likelihood families (``dataset_type``) of a scoped agreement.
+WEAK = ["weak"]
+POINT_SOURCE = ["point_source_image", "point_source_source"]
+#: The human's ruling, in their words. The reviewer's opinions set the scope of each agreement.
+_RULING = {"agreed_on": "2026-12-22", "ruling": "agree the limits the reviewer agrees with"}
+#: Every tolerance the verdicts read, and the likelihood families it is agreed for (``"all"``, or a
+#: list; a family added later is not in a list). A witness keeps
 #: the table it was judged with, and needs only the ids in :data:`NEEDS` of the checks it ran, so a
 #: new id here does not invalidate old witnesses.
 TOLERANCES = {
@@ -74,8 +79,11 @@ TOLERANCES = {
         "unit": "log_likelihood",
         "reason": "Far below any log-likelihood difference that changes a fit (about 0.5), and far "
         "above the 2e-13 of the weak-lensing pilot. Smoothness uses it too: an irregularity "
-        "smaller than this may be the rounding of large terms that cancel, so it is not judged.",
-        "agreed": False,
+        "smaller than this may be the rounding of large terms that cancel, so it is not judged. A "
+        "pixelised likelihood must be checked before it is agreed there.",
+        "agreed": True,
+        "agreed_for": [*WEAK, *POINT_SOURCE],
+        **_RULING,
     },
     "irregularity_v1": {
         "value": 1.0e-3,
@@ -83,14 +91,18 @@ TOLERANCES = {
         "reason": "A jump of 0.2% of the slice's range reaches it. Smooth pilot slices stay below "
         "1e-6. A smooth feature 2 to 4 samples wide exceeds it, so an excess only starts the "
         "finer sampling that decides.",
-        "agreed": False,
+        "agreed": True,
+        "agreed_for": "all",
+        **_RULING,
     },
     "rounding_floor_v1": {
         "value": 64.0,
         "unit": "fp64 rounding units of the largest |log L| in the slice",
         "reason": "Smaller changes are rounding: the narrow weak-lensing slices show 12 to 18 "
         "units. It cannot see larger terms that cancel inside the likelihood.",
-        "agreed": False,
+        "agreed": True,
+        "agreed_for": "all",
+        **_RULING,
     },
     "mock_bias_se_v1": {
         "value": 3.0,
@@ -100,14 +112,18 @@ TOLERANCES = {
         "assumes an exact chi-squared. The point source at sigma 0.05 is only approximately one "
         "and exceeds it in about 1 run in 22 (9 of 200, all low; its true bias is -0.023 +/- 0.011 "
         "over 6400 mocks).",
-        "agreed": False,
+        "agreed": True,
+        "agreed_for": WEAK,
+        **_RULING,
     },
     "hessian_asymmetry_v1": {
         "value": 1.0e-3,
         "unit": "fraction of the largest Hessian entry",
         "reason": "An exact Hessian is symmetric, so asymmetry measures the error of this one. The "
         "weak-lensing pilot gives 8e-12.",
-        "agreed": False,
+        "agreed": True,
+        "agreed_for": "all",
+        **_RULING,
     },
 }
 #: The tolerances each check reads, the headline one first.
@@ -789,15 +805,27 @@ def measured(name: str, details: dict, tolerances=None) -> dict:
 # ---- verdicts -------------------------------------------------------------------------------
 
 
-def _compare(table, ids, passes: bool, finding: str) -> dict:
+def agreed_for(row: dict, family: str | None) -> bool:
+    """Whether a tolerance is agreed for a likelihood family; None is a family no list names."""
+    scope = row.get("agreed_for")
+    return row["agreed"] and (scope == "all" or (isinstance(scope, list) and family in scope))
+
+
+def _compare(table, ids, passes: bool, finding: str, family: str | None) -> dict:
     """The verdict of a comparison that needs the tolerances ``ids`` (the first is the headline)."""
     out = {"tolerance": table[ids[0]]["value"], "threshold_id": ids[0]}
-    open_ids = [i for i in ids if not table[i]["agreed"]]
+    open_ids = [i for i in ids if not agreed_for(table[i], family)]
     if open_ids:
-        listed = ", ".join(f"{i} = {table[i]['value']:g}" for i in open_ids)
+        scoped = any(table[i]["agreed"] for i in open_ids)
+        listed = ", ".join(
+            f"{i} = {table[i]['value']:g}"
+            + (f" (only for {', '.join(table[i]['agreed_for'])})" if table[i]["agreed"] else "")
+            for i in open_ids
+        )
         return {
             "status": "inconclusive",
-            "reason": f"{finding}. Not yet agreed: {listed}. At the proposed values it would "
+            "reason": f"{finding}. Not {'agreed for this likelihood' if scoped else 'yet agreed'}: "
+            f"{listed}. At the proposed values it would "
             f"{'pass' if passes else 'fail'}",
             **out,
         }
@@ -828,7 +856,7 @@ def _rejected_note(counts) -> str:
     return f" ({n} rejected model(s), not counted as failures)" if n else ""
 
 
-def _judge_smoothness(details, counts, table) -> dict:
+def _judge_smoothness(details, counts, table, family) -> dict:
     slices, absent = details["slices"], details.get("absent_slices", [])
     classes = [s["class"] for s in slices]
     found = [f"{c} in {classes.count(c)}" for c in SLICE_CLASSES if c in classes and c != "smooth"]
@@ -854,10 +882,10 @@ def _judge_smoothness(details, counts, table) -> dict:
     failed = any(c in NOT_SMOOTH for c in classes)
     if not failed and (absent or set(UNJUDGED) & set(classes)):
         return {"status": "inconclusive", "reason": finding}
-    return _compare(table, NEEDS["smoothness"], not failed, finding)
+    return _compare(table, NEEDS["smoothness"], not failed, finding, family)
 
 
-def _judge_mocks(probe, table) -> dict:
+def _judge_mocks(probe, table, family) -> dict:
     counts, details, value = probe["counts"], probe["details"], probe["value"]
     lost = details["simulator_failures"]
     note = f". The simulator failed for {lost} more mock(s)" if lost else ""
@@ -876,10 +904,10 @@ def _judge_mocks(probe, table) -> dict:
     if not error:
         return {"status": "inconclusive", "reason": f"{finding}. No scatter between mocks"}
     ok = abs(value) <= table["mock_bias_se_v1"]["value"] * error
-    return _compare(table, NEEDS["mock_truth"], ok, finding)
+    return _compare(table, NEEDS["mock_truth"], ok, finding, family)
 
 
-def _judge_shape(details, value, table) -> dict:
+def _judge_shape(details, value, table, family) -> dict:
     """Never a pass or a fail: no limit on the condition number is defined."""
     if value is None:
         upward = details["upward_directions"]
@@ -893,7 +921,7 @@ def _judge_shape(details, value, table) -> dict:
         f"Condition number {'at least ' if details['lower_bound'] else ''}{value:.3g}; least "
         f"constrained: {details['softest_parameter']}; Hessian asymmetry "
         f"{details['asymmetry']:.2g} (hessian_asymmetry_v1 = {row['value']:g}"
-        f"{'' if row['agreed'] else ', not yet agreed'})"
+        f"{'' if agreed_for(row, family) else ', not yet agreed'})"
     )
     if details["asymmetry"] > row["value"]:
         return {"status": "inconclusive", "reason": f"{finding}. Too inexact to rely on"}
@@ -903,8 +931,11 @@ def _judge_shape(details, value, table) -> dict:
     }
 
 
-def judge(name: str, probe: dict, tolerances=None) -> dict:
-    """``{status, reason[, tolerance, threshold_id]}`` of a check from what it measured."""
+def judge(name: str, probe: dict, tolerances=None, family: str | None = None) -> dict:
+    """``{status, reason[, tolerance, threshold_id]}`` of a check from what it measured.
+
+    ``family`` is the likelihood's ``dataset_type``, which decides the tolerances agreed for it.
+    """
     table = TOLERANCES if tolerances is None else tolerances
     counts, details, value = probe["counts"], probe["details"], probe.get("value")
     if name == "repeatability":
@@ -924,7 +955,9 @@ def judge(name: str, probe: dict, tolerances=None) -> dict:
             finding += f"; {counts['failures']} evaluations failed the same way every time"
         if value == 0.0:  # passes at any tolerance
             return {"status": "passed", "reason": finding}
-        return _compare(table, NEEDS[name], value <= table["repeat_abs_v1"]["value"], finding)
+        return _compare(
+            table, NEEDS[name], value <= table["repeat_abs_v1"]["value"], finding, family
+        )
     numerical = _numerical(counts)
     if numerical:
         return numerical
@@ -937,11 +970,11 @@ def judge(name: str, probe: dict, tolerances=None) -> dict:
             f"evaluations returned a finite value{_rejected_note(counts)}{note}",
         }
     if name == "smoothness":
-        return _judge_smoothness(details, counts, table)
+        return _judge_smoothness(details, counts, table, family)
     if name == "mock_truth":
-        return _judge_mocks(probe, table)
+        return _judge_mocks(probe, table, family)
     if name == "local_shape":
-        return _judge_shape(details, value, table)
+        return _judge_shape(details, value, table, family)
     raise ValueError(f"unknown check {name!r}")
 
 
@@ -1014,8 +1047,18 @@ def _validate_tolerances(table, needed) -> list[str]:
             and isinstance(row.get("agreed"), bool)
         ):
             errors.append(f"tolerances.{tid} must be {{value, unit, reason, agreed}}")
-        elif row["agreed"] and not (known["agreed"] and known["value"] == row["value"]):
-            errors.append(f"tolerances.{tid} is not agreed at {row['value']:g} in TOLERANCES")
+        elif row["agreed"]:
+            scope, allowed = row.get("agreed_for"), known.get("agreed_for")
+            if not (known["agreed"] and known["value"] == row["value"]):
+                errors.append(f"tolerances.{tid} is not agreed at {row['value']:g} in TOLERANCES")
+            elif not (
+                scope == "all" or (isinstance(scope, list) and scope and all(map(_text, scope)))
+            ):
+                errors.append(f"tolerances.{tid}.agreed_for must be 'all' or a list of families")
+            elif allowed != "all" and (scope == "all" or not set(scope) <= set(allowed)):
+                errors.append(f"tolerances.{tid} is not agreed for {scope}, only for {allowed}")
+            elif not (_text(row.get("agreed_on")) and _text(row.get("ruling"))):
+                errors.append(f"tolerances.{tid} must say when it was agreed and in what words")
     return errors
 
 
@@ -1057,7 +1100,7 @@ def _validate_measured(name, probe, table) -> list[str]:
     return errors
 
 
-def _validate_probe(name, probe, points, table) -> list[str]:
+def _validate_probe(name, probe, points, table, family) -> list[str]:
     where = f"probes.{name}"
     if not isinstance(probe, dict) or probe.get("status") not in STATUSES:
         return [f"{where}.status must be one of {STATUSES}"]
@@ -1096,7 +1139,7 @@ def _validate_probe(name, probe, points, table) -> list[str]:
         errors += _validate_measured(name, probe, table)
         if errors:
             return errors
-        verdict = judge(name, probe, table)
+        verdict = judge(name, probe, table, family)
     except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as exc:
         return errors + [f"{where}: details are incomplete ({type(exc).__name__}: {exc})"]
     recorded = {
@@ -1182,7 +1225,9 @@ def _validate(doc, cell) -> list[str]:
             errors.append("probes.prior_finite: a JAX record must list declined_but_finite")
     ids = [p["id"] for p in points]
     for name in CHECKS:
-        errors += _validate_probe(name, probes[name], ids, doc["tolerances"])
+        errors += _validate_probe(
+            name, probes[name], ids, doc["tolerances"], likelihood.get("dataset_type")
+        )
     return errors
 
 

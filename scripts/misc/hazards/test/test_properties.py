@@ -86,9 +86,24 @@ def classes(probe):
 
 @pytest.fixture
 def agreed(monkeypatch):
-    """Every tolerance agreed: the only change a human makes."""
+    """Every tolerance agreed for every likelihood: the only change a human makes."""
+    agree_all(monkeypatch)
+
+
+def agree_all(monkeypatch):
     for row in pw.TOLERANCES.values():
         monkeypatch.setitem(row, "agreed", True)
+        monkeypatch.setitem(row, "agreed_for", "all")
+        monkeypatch.setitem(row, "agreed_on", "2026-12-22")
+        monkeypatch.setitem(row, "ruling", "a test")
+
+
+@pytest.fixture
+def unagreed(monkeypatch):
+    """The table before any ruling."""
+    for tid, row in pw.TOLERANCES.items():
+        old = {k: row[k] for k in ("value", "unit", "reason")}
+        monkeypatch.setitem(pw.TOLERANCES, tid, {**old, "agreed": False})
 
 
 # ---- each toy told apart --------------------------------------------------------------------
@@ -136,7 +151,7 @@ def test_verdicts_once_the_tolerances_are_agreed(agreed, f, smoothness, prior):
 
 
 @pytest.mark.parametrize("f", [quadratic, jumping, kinked, noisy, flat])
-def test_an_unagreed_tolerance_is_inconclusive_and_still_reports_the_value(f):
+def test_an_unagreed_tolerance_is_inconclusive_and_still_reports_the_value(unagreed, f):
     probe = smooth_of(f)
     assert probe["status"] == "inconclusive"
     assert "Not yet agreed: irregularity_v1" in probe["reason"]
@@ -145,7 +160,7 @@ def test_an_unagreed_tolerance_is_inconclusive_and_still_reports_the_value(f):
 
 
 @pytest.mark.parametrize("f, kind", [(nan_region, "nan"), (raising, "exceptions")])
-def test_a_numerical_failure_decides_without_any_tolerance(f, kind):
+def test_a_numerical_failure_decides_without_any_tolerance(unagreed, f, kind):
     assert not any(row["agreed"] for row in pw.TOLERANCES.values())
     for probe in (smooth_of(f), pr.prior_finite(likelihood(f), PARAMETERS)):
         assert probe["status"] == "failed" and "tolerance" not in probe
@@ -460,17 +475,16 @@ def test_the_witness_says_which_backend_and_which_rejection_rule():
     assert any("match setup_id" in e for e in pw.validate(doc))
 
 
-def test_no_tolerance_is_agreed_yet_and_a_witness_cannot_claim_one_is():
+def test_a_witness_cannot_claim_a_tolerance_is_agreed_when_it_is_not(unagreed):
     assert not any(row["agreed"] for row in pw.TOLERANCES.values())
     doc = witness()
     doc["tolerances"]["irregularity_v1"]["agreed"] = True
     assert any("is not agreed" in e for e in pw.validate(doc))
 
 
-def test_agreeing_the_tolerances_is_the_only_change_a_verdict_needs(monkeypatch):
+def test_agreeing_the_tolerances_is_the_only_change_a_verdict_needs(unagreed, monkeypatch):
     before = witness()["probes"]
-    for row in pw.TOLERANCES.values():
-        monkeypatch.setitem(row, "agreed", True)
+    agree_all(monkeypatch)
     after = witness()["probes"]
     open_checks = {n for n, p in before.items() if p["status"] == "inconclusive"}
     assert open_checks == {"smoothness", "mock_truth", "local_shape"}
@@ -1078,3 +1092,111 @@ def test_every_fixed_constant_is_listed_with_its_value():
     names += " _SMOOTH_FALL _KINK_FALL _ROUGH_LEVEL _BESIDE_LEVEL _STEP_MATCH _CLEARLY_ABOVE"
     for name in names.split():
         assert f"``{name}`` ({getattr(pw, name):g}" in " ".join(pw.__doc__.split()), name
+
+
+# ---- the ruling of 2026-12-22: what is agreed, and for which likelihoods ------------------------
+
+SCOPES = {
+    "irregularity_v1": "all",
+    "rounding_floor_v1": "all",
+    "hessian_asymmetry_v1": "all",
+    "repeat_abs_v1": ["weak", "point_source_image", "point_source_source"],
+    "mock_bias_se_v1": ["weak"],
+}
+
+
+def test_the_ruling_is_recorded_with_its_scope_and_changes_no_value():
+    assert {t: row["agreed_for"] for t, row in pw.TOLERANCES.items()} == SCOPES
+    values = {t: row["value"] for t, row in pw.TOLERANCES.items()}
+    assert values == {
+        "repeat_abs_v1": 1e-6,
+        "irregularity_v1": 1e-3,
+        "rounding_floor_v1": 64.0,
+        "mock_bias_se_v1": 3.0,
+        "hessian_asymmetry_v1": 1e-3,
+    }
+    for row in pw.TOLERANCES.values():
+        assert row["agreed"] and row["agreed_on"] == "2026-12-22"
+        assert row["ruling"] == "agree the limits the reviewer agrees with"
+
+
+@pytest.mark.parametrize("tid", SCOPES)
+@pytest.mark.parametrize("family", ["weak", "point_source_source", "imaging", "a_new_family", None])
+def test_each_tolerance_is_agreed_only_inside_its_scope(tid, family):
+    expected = SCOPES[tid] == "all" or family in SCOPES[tid]
+    assert pw.agreed_for(pw.TOLERANCES[tid], family) == expected
+
+
+def family_witness(family, f=quadratic):
+    """A toy witness of one family, whose batch differs a little from its calls."""
+    toy = likelihood(f, batch=batch_of(lambda x: f(x) + 1e-9), gradient=curved(0.1, 0.1, 0.1))
+    probes = pr.run_checks(
+        toy, PARAMETERS, THETA, point="toy", backend="jax", mock=gaussian_mock(), family=family
+    )
+    doc = witness()
+    doc["likelihood"]["dataset_type"] = family
+    doc["probes"] = probes
+    assert pw.validate(doc) == [], pw.validate(doc)
+    return doc
+
+
+@pytest.mark.parametrize(
+    "family, repeat, smooth, mocks",
+    [
+        ("weak", "passed", "passed", "passed"),
+        ("point_source_source", "passed", "passed", "inconclusive"),
+        ("imaging", "inconclusive", "inconclusive", "inconclusive"),
+        ("a_new_family", "inconclusive", "inconclusive", "inconclusive"),
+    ],
+)
+def test_the_verdicts_follow_the_likelihoods_family(family, repeat, smooth, mocks):
+    probes = family_witness(family)["probes"]
+    found = [probes[n]["status"] for n in ("repeatability", "smoothness", "mock_truth")]
+    assert found == [repeat, smooth, mocks]
+    if mocks == "inconclusive":
+        reason = probes["mock_truth"]["reason"]
+        assert "Not agreed for this likelihood: mock_bias_se_v1 = 3 (only for weak)" in reason
+        assert "would pass" in reason
+    assert "not yet agreed" not in probes["local_shape"]["reason"]
+
+
+def test_a_rough_likelihood_fails_only_where_its_tolerances_are_agreed():
+    assert family_witness("weak", jumping)["probes"]["smoothness"]["status"] == "failed"
+    other = family_witness("imaging", jumping)["probes"]["smoothness"]
+    assert other["status"] == "inconclusive" and "would fail" in other["reason"]
+
+
+def test_a_witness_from_before_the_ruling_stays_valid(monkeypatch):
+    with monkeypatch.context() as before:
+        for tid, row in pw.TOLERANCES.items():
+            old = {k: row[k] for k in ("value", "unit", "reason")}
+            before.setitem(pw.TOLERANCES, tid, {**old, "agreed": False})
+        doc = family_witness("weak")
+    assert doc["probes"]["smoothness"]["status"] == "inconclusive"
+    assert "Not yet agreed: irregularity_v1" in doc["probes"]["smoothness"]["reason"]
+    assert pw.TOLERANCES["irregularity_v1"]["agreed"] and pw.validate(doc) == []
+
+
+@pytest.mark.parametrize(
+    "tid, change, message",
+    [
+        ("mock_bias_se_v1", {"agreed_for": ["weak", "imaging"]}, "is not agreed for"),
+        ("mock_bias_se_v1", {"agreed_for": "all"}, "is not agreed for"),
+        ("repeat_abs_v1", {"agreed_for": ["imaging"]}, "is not agreed for"),
+        ("repeat_abs_v1", {"agreed_for": None}, "must be 'all' or a list"),
+        ("repeat_abs_v1", {"agreed_for": []}, "must be 'all' or a list"),
+        ("repeat_abs_v1", {"value": 1.0}, "is not agreed at 1"),
+        ("irregularity_v1", {"ruling": ""}, "in what words"),
+        ("irregularity_v1", {"agreed_for": ["weak"]}, "verdict disagrees"),
+    ],
+)
+def test_a_witness_cannot_change_the_scope_of_an_agreement(tid, change, message):
+    doc = family_witness("point_source_source")
+    doc["tolerances"][tid].update(change)
+    assert any(message in e for e in pw.validate(doc)), pw.validate(doc)
+
+
+def test_a_witness_cannot_borrow_another_familys_verdict():
+    doc = family_witness("weak")
+    doc["likelihood"]["dataset_type"] = "imaging"
+    assert sum("verdict disagrees" in e for e in pw.validate(doc)) == 3

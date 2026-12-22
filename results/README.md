@@ -96,8 +96,7 @@ It sits beside `runtime.json` in the cell folder and nowhere else, which
 `python scripts/misc/tooling/property_witness.py --check` validates every one, and repeats each
 verdict from the recorded numbers. `build_catalogue.py` turns each into a `profiling-summary@3`
 record with `measurement: properties`. It is not a timing: it never carries `day_zero`, never
-changes a runtime baseline, and may be current on a laptop host. None is committed yet, because
-the tolerances are not agreed.
+changes a runtime baseline, and may be current on a laptop host. None is committed yet.
 
 ## Day-zero move (redirects)
 

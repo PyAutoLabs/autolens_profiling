@@ -1329,7 +1329,7 @@ PROPERTIES_LIMITATION = (
     "likelihood from its properties.json witness, with no grade of the whole. They are not timings, "
     "never carry day_zero, and may be current on a local_* host. Each describes the backend its "
     "setup names: a numba result says nothing about the JAX likelihood. A check whose tolerance no "
-    "human has agreed reads inconclusive."
+    "human has agreed for that likelihood reads inconclusive."
 )
 
 

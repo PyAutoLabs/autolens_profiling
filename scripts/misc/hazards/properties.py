@@ -508,14 +508,20 @@ def run_checks(
     point: str,
     backend: str,
     mock: Mock | None = None,
+    family: str | None = None,
 ) -> dict:
-    """Every check of one likelihood at one point: ``{name: probe}``, with each one's wall time."""
+    """Every check of one likelihood at one point: ``{name: probe}``, with each one's wall time.
+
+    ``family`` is the likelihood's ``dataset_type``, for the tolerances agreed for it only.
+    """
     probes = {}
 
     def timed(name, check, *args, **kwargs):
         start = time.perf_counter()
         try:
             probes[name] = check(*args, **kwargs)
+            if "details" in probes[name]:
+                probes[name].update(pw.judge(name, probes[name], family=family))
         except Exception as exc:  # one check must not lose the others
             reason = f"The check stopped: {type(exc).__name__}: {exc}"[:300]
             probes[name] = not_run("not_measured", reason)

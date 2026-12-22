@@ -67,9 +67,18 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
 `--output-path`. The catalogue reads the ones committed in a cell's results folder.
 
 - **Tolerances** are in one table, `TOLERANCES` in
-  [`tooling/property_witness.py`](../tooling/property_witness.py). None is agreed yet, so a check
-  that needs one is `inconclusive` and still reports its value. Setting `agreed` to `True` is the
-  only change needed once a human agrees it.
+  [`tooling/property_witness.py`](../tooling/property_witness.py). A human agrees each one, for every
+  likelihood or for some families (`agreed_for`, by `dataset_type`). A check that needs a tolerance
+  not agreed for its likelihood is `inconclusive`, and still reports its value and what the
+  tolerance would say. Agreed on 2026-12-22:
+
+  | Tolerance | Agreed for |
+  |---|---|
+  | `irregularity_v1`, `rounding_floor_v1`, `hessian_asymmetry_v1` | every likelihood |
+  | `repeat_abs_v1` | weak lensing and point sources. A pixelised likelihood must be checked first |
+  | `mock_bias_se_v1` | weak lensing |
+
+  `smoothness` also needs `repeat_abs_v1`, so for now it is `inconclusive` for other likelihoods.
 - **Rejected models are not failures.** A model is rejected when it breaks one of the model's
   assertions, when NumPy declines to build it (an ellipticity of 1 or more, for example), or when
   the NumPy or numba likelihood raises `FitException`. A `FitException` raised from another error,
@@ -93,8 +102,8 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
   of a smooth feature falls fast and that of a jump does not, so only one that outlasts all three
   is called a break. Anything still undecided is `unresolved`, never failed. That includes some
   sharp dips and cusps, depending on where the samples fall. `extra_evaluations` counts these
-  samples. The constants of this rule are fixed, and listed at the top of `property_witness.py`: a
-  human accepts them together with the tolerances.
+  samples. The constants of this rule are fixed, and listed at the top of `property_witness.py`. No
+  human has ruled on them.
 - **What `smoothness` cannot see.** Structure narrower than the sample spacing (1/40 of each window)
   that falls between samples, or smaller than `irregularity_v1` times the slice's range. A jump must
   be about 0.2% of the slice's range to be seen, and one of 0.2% on a sloping background is missed.
