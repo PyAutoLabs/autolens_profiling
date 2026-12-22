@@ -778,6 +778,9 @@ def numpy_dense_twin(dataset):
 
     twin = copy.copy(dataset)
     twin.sparse_operator = None
+    # The library otherwise builds the numba operator on the first NumPy fit (its
+    # ``lazy_sparse_operator: auto`` default), and the reference would not be dense.
+    twin.sparse_operator_for = lambda *args, **kwargs: None
     return twin
 
 

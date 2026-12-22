@@ -77,7 +77,12 @@ DEFAULT_INSTRUMENTS = {
     "multi_dataset": "hst",
 }
 #: The human's standard source-pixel counts (2026-10-23), by likelihood variant.
-STANDARD_SOURCE_PIXELS = {"delaunay": 1250, "delaunay_nn": 1250, "rectangular": 35 * 35}
+STANDARD_SOURCE_PIXELS = {
+    "delaunay": 1250,
+    "delaunay_joint": 1250,
+    "delaunay_nn": 1250,
+    "rectangular": 35 * 35,
+}
 #: Headline metric per measurement, in preference order (the adapter's metric names).
 HEADLINES = {
     "runtime": (
