@@ -48,7 +48,7 @@ of any likelihood in the catalogue (autolens_profiling#570):
 
 | Check | Evaluations | Question | Verdict |
 |---|---:|---|---|
-| `repeatability` | 30 | Does the same model give the same answer again, freshly compiled and in a batch? | Fails if one route gives a value and another none; a batch that raises, or has the wrong shape, gives none. An exact repeat passes. Any other change needs `repeat_abs_v1` |
+| `repeatability` | 30, or 24 when nothing is compiled (numba) | Does the same model give the same answer again, freshly compiled and in a batch? | Fails if one route gives a value and another none; a batch that raises, or has the wrong shape, gives none. An exact repeat passes. Any other change needs `repeat_abs_v1` |
 | `prior_finite` | 256 | Do models drawn from the prior give a finite value? | Any numerical failure fails |
 | `parameter_limits` | 2 per limit | Does each parameter give a finite value at, and just inside, its prior limits? | Any numerical failure fails |
 | `smoothness` | 246, plus up to 489 for a slice with an irregularity | Is it smooth along three directions, at two window sizes? | Any numerical failure fails. The rest needs `irregularity_v1`, `rounding_floor_v1` and `repeat_abs_v1` |
@@ -75,21 +75,29 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
   the NumPy or numba likelihood raises `FitException`. A `FitException` raised from another error,
   or while handling one, such as a failed matrix decomposition, is a failure. JAX code cannot
   raise, so there a model that the NumPy likelihood would decline only while it is evaluated may be
-  a NaN, which counts as a failure, or a finite value, which is not noticed.
+  a NaN, which counts as a failure, or a finite value, which is not noticed. An exception from the
+  JAX likelihood itself is always a failure. `declined_but_finite` in `prior_finite` counts the
+  models NumPy declined to build to which JAX gives a finite value.
 - **Shapes of a slice.** `smooth` at the sampled scale; `jump`, a step in value; `kink`, a sudden
   change of slope; `spike`, a sharp dip or peak; `rough`, noise at every spacing; `flat`; `broken`,
   a numerical failure. `unresolved` and `interrupted` (a rejected model) mean the slice could not be
-  judged. `below_rounding` is a slice with no change above rounding when the direction's other slice
-  does change; it does not count against the likelihood. The gradient check's `no_plateau`
+  judged. `below_rounding` is a narrow slice with no change above rounding where the wide slice's
+  curve predicts none; it does not count against the likelihood. If a change was predicted the slice
+  is `flat`, and if the wide slice is not smooth, or the prediction is within twice the rounding
+  floor, it is `unresolved`. The gradient check's `no_plateau`
   directions are usually `jump`, `kink` or `rough` here, and its `zero` directions are `flat`.
 - **Finer sampling.** A smooth feature 2 to 4 samples wide looks irregular at first. Up to three
   irregular places in a slice are sampled again, 5, 25 and 125 times more finely. The irregularity
   of a smooth feature falls fast and that of a jump does not, so only one that outlasts all three
-  is called a break. Anything still undecided is `unresolved`, never failed. `extra_evaluations`
-  counts these samples.
+  is called a break. Anything still undecided is `unresolved`, never failed. That includes some
+  sharp dips and cusps, depending on where the samples fall. `extra_evaluations` counts these
+  samples. The constants of this rule are fixed, and listed at the top of `property_witness.py`: a
+  human accepts them together with the tolerances.
 - **What `smoothness` cannot see.** Structure narrower than the sample spacing (1/40 of each window)
-  that falls between samples, or smaller than `irregularity_v1` times the slice's range. A smooth
-  step narrower than about 1/125 of the spacing looks like a jump.
+  that falls between samples, or smaller than `irregularity_v1` times the slice's range. A jump must
+  be about 0.2% of the slice's range to be seen, and one of 0.2% on a sloping background is missed.
+  A smooth step narrower than about 1/50 to 1/100 of a spacing can read as a spike, and one narrower
+  still as a jump.
 - **Rounding.** The floor is 64 rounding units of the largest log-likelihood in the slice. Larger
   terms that cancel inside a likelihood, as in `(1e6 - x) - 1e6`, round more coarsely, and that
   cannot be known from outside. An irregularity below `repeat_abs_v1` is therefore `unresolved`.
@@ -99,8 +107,8 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
   other slice shows a jump or roughness, so the four counts add up to the directions assessed.
 - **A result describes one backend.** A numba result says nothing about the JAX likelihood.
 - **Mock data** have the noise level of the dataset the cell fits, and the witness records it. They
-  can show a problem, but not that a full fit is calibrated. The witness gives the smallest bias
-  the run would find 9 times in 10.
+  can show a problem, but not that a full fit is calibrated. The witness gives a detectable bias: one
+  the run finds about 9 times in 10 with many degrees of freedom, and as few as half at 6.
 
 These checks only measure. Causes and fixes of gradient problems belong to the
 [gradient correctness sweep](../../../wiki/research/gradient_correctness_sweep.md).

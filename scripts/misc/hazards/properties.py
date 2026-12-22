@@ -3,7 +3,8 @@
 ========================  ===========  =====================================================
 Check                     Evaluations  Question
 ========================  ===========  =====================================================
-``repeatability``         30           Same answer again, freshly compiled and in a batch?
+``repeatability``         30, or 24    Same answer again, freshly compiled and in a batch? 24
+                                       when nothing is compiled (numba).
 ``prior_finite``          256          A finite value for models drawn from the prior?
 ``parameter_limits``      4 per limit  A finite value at and just inside each prior limit?
                           pair
@@ -58,6 +59,7 @@ LIMIT_INSET = 1.0e-6
 HESSIAN_STEP = 1.0e-3
 
 VALUE, REJECTED, NAN, INFINITE, EXCEPTION = "value", "rejected", "nan", "infinite", "exceptions"
+BROKEN_ASSERTION = "a model assertion is broken"
 #: A gradient with a non-finite entry.
 BAD_GRADIENT = "gradients"
 
@@ -97,22 +99,32 @@ class Likelihood:
     fresh: Callable | None = None
     gradient: Callable | None = None
     accepts: Callable | None = None
+    #: Exceptions of ``call`` that decline a model. Empty on JAX: its Python runs only while it is
+    #: traced, so an exception there condemns the route, not one model.
     rejection_types: tuple = ()
+    #: Exceptions of ``accepts`` that decline a model, besides ``rejection_types``.
+    accepts_types: tuple = ()
+    #: The likelihood raises only while it is traced (JAX), so an error is never one model's.
+    traced: bool = False
 
-    def _raised(self, exc: Exception) -> Outcome:
+    @staticmethod
+    def _raised(exc: Exception, types: tuple = ()) -> Outcome:
         chain = [exc]
         while (earlier := _earlier(chain[-1])) is not None and earlier not in chain:
             chain.append(earlier)
-        declined = all(isinstance(e, self.rejection_types) for e in chain)
+        declined = all(isinstance(e, types) for e in chain)
         message = " from ".join(f"{type(e).__name__}: {e}" for e in chain)
         return Outcome(REJECTED if declined else EXCEPTION, message=message[:300])
 
     def attempt(self, operation) -> Outcome:
-        """The outcome of ``operation()``, which returns a log-likelihood."""
+        """The outcome of ``operation()``, which returns a log-likelihood of one model."""
+        return self._attempt(operation, self.rejection_types)
+
+    def _attempt(self, operation, types: tuple = ()) -> Outcome:
         try:
             value = _scalar(operation())
         except Exception as exc:  # the exception is what is being measured
-            return self._raised(exc)
+            return self._raised(exc, types)
         if np.isnan(value):
             return Outcome(NAN)
         return Outcome(VALUE, value) if np.isfinite(value) else Outcome(INFINITE)
@@ -122,9 +134,9 @@ class Likelihood:
         if self.accepts is None:
             return None
         try:
-            return None if self.accepts(theta) else Outcome(REJECTED, message="assertion failed")
+            return None if self.accepts(theta) else Outcome(REJECTED, message=BROKEN_ASSERTION)
         except Exception as exc:
-            return self._raised(exc)
+            return self._raised(exc, self.rejection_types + self.accepts_types)
 
     def evaluate(self, theta, call: Callable | None = None) -> Outcome:
         call = self.call if call is None else call
@@ -141,15 +153,17 @@ class Likelihood:
         """The batch route's outcomes. It is never replaced by the one-at-a-time route.
 
         When a batch raises, each model gets a batch of its own, to find the ones responsible. If
-        none is, the batch route failed for all of them.
+        none is, or the likelihood is ``traced``, the batch route failed for all of them. A batch
+        that raises never declines a model.
         """
         try:
-            return [self.attempt(lambda v=v: v) for v in self._batch(chunk)]
+            return [self._attempt(lambda v=v: v) for v in self._batch(chunk)]
         except Exception as exc:
-            alone = [self.attempt(lambda t=t: self._batch(t[None])[0]) for t in chunk]
-            if len(chunk) > 1 and any(o.kind in (EXCEPTION, REJECTED) for o in alone):
-                return alone
-            return [Outcome(EXCEPTION, message=self._raised(exc).message)] * len(chunk)
+            failed = [Outcome(EXCEPTION, message=self._raised(exc).message)] * len(chunk)
+            if self.traced:
+                return failed
+            alone = [self._attempt(lambda t=t: self._batch(t[None])[0]) for t in chunk]
+            return alone if any(o.kind == EXCEPTION for o in alone) else failed
 
     def evaluate_many(self, thetas) -> list[Outcome]:
         """Outcomes of many models, in batches of one size when there is a batch route."""
@@ -163,6 +177,25 @@ class Likelihood:
             for i, outcome in zip(chosen, self._batched(thetas[chosen])):
                 out[i] = outcome
         return out
+
+    def declined_but_finite(self, thetas, outcomes) -> list[int] | None:
+        """The models ``accepts`` declined by raising that the batch route gives a finite value.
+
+        None unless ``accepts`` is other code than the likelihood (``accepts_types``).
+        """
+        if self.batch is None or not self.accepts_types:
+            return None
+        raised = [
+            i
+            for i, o in enumerate(outcomes)
+            if o.kind == REJECTED and o.message != BROKEN_ASSERTION
+        ]
+        found = []
+        for start in range(0, len(raised), BATCH):
+            chosen = raised[start : start + BATCH]
+            answers = self._batched(np.asarray(thetas)[chosen])
+            found += [i for i, o in zip(chosen, answers) if o.kind == VALUE]
+        return found
 
     def fresh_call(self) -> Callable:
         """``fresh()``, or a call that raises its error, so that route's evaluations fail."""
@@ -282,7 +315,8 @@ def repeatability(likelihood, parameters, theta, *, point, seed=SEED) -> dict:
 
 def prior_finite(likelihood, parameters, *, draws=PRIOR_DRAWS, seed=SEED) -> dict:
     """Models drawn from the prior: how many fail numerically, and how many are rejected?"""
-    outcomes = likelihood.evaluate_many(parameters.draws(draws, np.random.default_rng(seed)))
+    models = parameters.draws(draws, np.random.default_rng(seed))
+    outcomes = likelihood.evaluate_many(models)
     return _probe(
         "prior_finite",
         point=None,
@@ -296,6 +330,8 @@ def prior_finite(likelihood, parameters, *, draws=PRIOR_DRAWS, seed=SEED) -> dic
                 "parameters": list(parameters.names),
             },
             "sample": _sample(outcomes),
+            # Not among the evaluations: how often the backend would miss a declined model.
+            "declined_but_finite": likelihood.declined_but_finite(models, outcomes),
         },
     )
 

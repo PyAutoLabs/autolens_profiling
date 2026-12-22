@@ -108,7 +108,8 @@ def jax_likelihood(model, analysis) -> Likelihood:
         fresh=lambda: (lambda again: lambda t: again(jnp.asarray(t)))(jax.jit(lambda v: f(v))),
         gradient=lambda theta: gradient(jnp.asarray(theta)),
         accepts=_accepts(model, build=True),
-        rejection_types=(FitException,),
+        accepts_types=(FitException,),
+        traced=True,
     )
 
 

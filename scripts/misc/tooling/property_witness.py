@@ -16,6 +16,11 @@ The rules live here so the writer and the validator share one copy:
 - :data:`TOLERANCES` is the only table of tolerances. A check that needs a tolerance with
   ``agreed: False`` is ``inconclusive``, says so, and still reports its value. Setting ``agreed``
   to ``True`` is the only change needed once a human agrees one.
+- The method also has fixed constants, which are not tolerances but which a human accepts with
+  them: ``_SMOOTH_FALL`` (0.07) and ``_KINK_FALL`` (0.5) decide how fast an irregularity must fall
+  as the spacing shrinks; ``_ROUGH_LEVEL`` (0.1), ``_BESIDE_LEVEL`` (0.05) and ``_STEP_MATCH``
+  (0.2) tell noise, a spike and a jump apart at the finest spacing; ``_CLEARLY_ABOVE`` (2) says
+  when a missing change is ``flat``.
 - :func:`measured` gives a check's value and counts from the outcomes it recorded, and
   :func:`judge` its verdict. The writer calls both, and the validator repeats both.
 - :func:`examine` says what a likelihood slice looks like, and where to sample it more finely.
@@ -84,7 +89,10 @@ TOLERANCES = {
         "value": 3.0,
         "unit": "standard errors of the mean",
         "reason": "With 32 mocks an unbiased likelihood exceeds it in about 1 run in 180 at 3000 "
-        "degrees of freedom, 1 in 97 at 6 and 1 in 51 at 2, where chi-squared is skewed.",
+        "degrees of freedom, 1 in 97 at 6 and 1 in 51 at 2, where chi-squared is skewed. That "
+        "assumes an exact chi-squared. The point source at sigma 0.05 is only approximately one "
+        "and exceeds it in about 1 run in 22 (9 of 200, all low; its true bias is -0.023 +/- 0.011 "
+        "over 6400 mocks).",
         "agreed": False,
     },
     "hessian_asymmetry_v1": {
@@ -128,9 +136,10 @@ SLICE_MEANINGS = {
     "spike": "a dip or peak that stays sharp at every spacing",
     "kink": "continuous, with a sudden change of slope",
     "flat": "no change above rounding (piecewise constant, or insensitive to this direction)",
-    "unresolved": "an irregularity that finer sampling did not settle, or one below repeat_abs_v1",
+    "unresolved": "an irregularity that finer sampling did not settle, or one below repeat_abs_v1; "
+    "or no change above rounding, when the direction's other slice cannot say if one was due",
     "interrupted": "rejected models inside the slice, so its shape was not judged",
-    "below_rounding": "no change above rounding, while the direction's other slice does change",
+    "below_rounding": "no change above rounding, and the wide slice predicts none in this window",
     "smooth": "smooth at the sampled scale",
 }
 NOT_SMOOTH = ("jump", "rough", "spike", "kink", "flat")
@@ -202,6 +211,10 @@ def _fourth_differences(values) -> dict:
     }
 
 
+def _rounding_floor(values, table) -> float:
+    return table["rounding_floor_v1"]["value"] * EPS * max(1.0, *(abs(v) for v in values))
+
+
 def slice_class(values, failures: int, rejected: int, tolerances=None) -> dict:
     """What an evenly spaced slice of log-likelihoods looks like at first, before finer sampling.
 
@@ -223,7 +236,7 @@ def slice_class(values, failures: int, rejected: int, tolerances=None) -> dict:
     n = len(values)
     if n < _MIN_POINTS:
         raise ValueError(f"a slice needs at least {_MIN_POINTS} points, got {n}")
-    floor = table["rounding_floor_v1"]["value"] * EPS * max(1.0, *(abs(v) for v in values))
+    floor = _rounding_floor(values, table)
     span = max(values) - min(values)
     if span <= floor:
         return {"class": "flat", "irregularity": 0.0, "breaks": []}
@@ -283,6 +296,13 @@ MAX_EXTRA = MAX_SUSPECTS * (_FIRST_WIDTH * ZOOM + 1 + (LEVELS - 1) * (_WIDTH * Z
 #: jump and near 1/5 at a kink (0.1 to 0.4 with alignment). At a resolved smooth feature it is
 #: about 1/125.
 _SMOOTH_FALL, _KINK_FALL = 0.07, 0.5
+#: At the finest level: noise fills half the stretch above this fraction of the largest residual;
+#: a spike leaves more than this fraction beside its worst interval; and a jump matches the
+#: residuals 1 : 3 : 3 : 1 of a step to this fraction. Some sharp dips and cusps pass none of these
+#: at every alignment with the samples, and stay ``unresolved``.
+_ROUGH_LEVEL, _BESIDE_LEVEL, _STEP_MATCH = 0.1, 0.05, 0.2
+#: A change predicted to be this many times the rounding floor, and absent, is ``flat``.
+_CLEARLY_ABOVE = 2.0
 
 
 def _suspects(residuals, bad):
@@ -305,7 +325,7 @@ def _suspects(residuals, bad):
 def _shape_at_finest(values, residuals, falls) -> tuple:
     """``(kind, size)`` of an irregularity that outlasted every level."""
     largest = max(residuals.values())
-    if sum(r > 0.1 * largest for r in residuals.values()) >= len(residuals) / 2:
+    if sum(r > _ROUGH_LEVEL * largest for r in residuals.values()) >= len(residuals) / 2:
         return "rough", None
     near = {
         i: math.fsum(residuals.get(c, 0.0) for c in range(i - 1, i + 3))
@@ -313,13 +333,13 @@ def _shape_at_finest(values, residuals, falls) -> tuple:
     }
     i = max(near, key=near.get)
     beside = max((r for c, r in residuals.items() if not i - 1 <= c <= i + 2), default=0.0)
-    if beside > 0.05 * largest:  # sharp on both sides of a point, not one step or corner
+    if beside > _BESIDE_LEVEL * largest:  # sharp on both sides of a point, not one step or corner
         return ("spike", None) if min(falls) > _SMOOTH_FALL else ("unresolved", None)
     if min(falls) >= _KINK_FALL:
         # One step leaves the pattern 1 : 3 : 3 : 1 around it.
         middle = (residuals.get(i, 0.0) + residuals.get(i + 1, 0.0)) / 2
         step = all(
-            abs(residuals.get(c, 0.0) * weight - middle) <= 0.2 * middle
+            abs(residuals.get(c, 0.0) * weight - middle) <= _STEP_MATCH * middle
             for c, weight in ((i - 1, 3), (i, 1), (i + 1, 1), (i + 2, 3))
         )
         return ("jump", abs(values[i + 1] - values[i])) if step else ("spike", None)
@@ -352,7 +372,7 @@ def examine(row: dict, tolerances=None) -> tuple:
     if first["class"] in ("broken", "interrupted", "flat", "smooth"):
         return settled()
     span = max(values) - min(values)
-    floor = table["rounding_floor_v1"]["value"] * EPS * max(1.0, *(abs(v) for v in values))
+    floor = _rounding_floor(values, table)
     limit = max(floor, table["irregularity_v1"]["value"] * span)
     coarse = {float(c): abs(d) / 6.0 for c, d in _fourth_differences(values).items()}
     if max(coarse.values()) <= table["repeat_abs_v1"]["value"]:
@@ -413,20 +433,46 @@ def examine(row: dict, tolerances=None) -> tuple:
     )
 
 
-def pair_slices(slices) -> list[str]:
+def _predicted_change(wide: dict, half_width: float) -> float:
+    """The change a smooth ``wide`` slice implies within ``half_width`` of its middle.
+
+    It is the range of the quartic through the slice's five middle samples.
+    """
+    values = wide["values"]
+    middle = len(values) // 2
+    reach = half_width * middle / wide["half_width"]
+    five = values[middle - 2 : middle + 3]
+    curve = [_extrapolate(five, -2, 1, reach * k / 4) for k in range(-4, 5)]
+    return max(curve) - min(curve)
+
+
+def _flat_class(flat: dict, other: dict, table) -> str:
+    """What a slice without a change above rounding means, given its direction's other slice."""
+    if other["class"] == "flat":
+        return "flat"
+    if other["class"] != "smooth" or other["half_width"] <= flat["half_width"]:
+        return "unresolved"
+    predicted = _predicted_change(other, flat["half_width"])
+    floor = _rounding_floor(flat["values"], table)
+    if predicted < floor:
+        return "below_rounding"
+    return "flat" if predicted > _CLEARLY_ABOVE * floor else "unresolved"
+
+
+def pair_slices(slices, tolerances=None) -> list[str]:
     """Each slice's class once its direction's other slice is known.
 
-    A window too narrow for any change to rise above rounding says nothing when the other window
-    does show a change: ``below_rounding``, not ``flat``.
+    A window too narrow for the change its wide slice predicts to rise above rounding says nothing:
+    ``below_rounding``. If the wide slice predicts a change that is not there, it is ``flat``. If
+    the wide slice was not judged smooth it predicts nothing, so the narrow one is ``unresolved``.
     """
-    seen = {}
+    table = TOLERANCES if tolerances is None else tolerances
+    kinds = []
     for s in slices:
-        seen.setdefault(s["direction"], set()).add(s["class"])
-    changes = {d: bool(found - {"flat", "broken", "interrupted"}) for d, found in seen.items()}
-    return [
-        "below_rounding" if s["class"] == "flat" and changes[s["direction"]] else s["class"]
-        for s in slices
-    ]
+        others = [o for o in slices if o["direction"] == s["direction"] and o is not s]
+        paired = s["class"] == "flat" and others
+        kinds.append(_flat_class(s, others[0], table) if paired else s["class"])
+    return kinds
 
 
 #: The four classes of a direction, most serious first, each with the slice classes it covers.
@@ -562,6 +608,12 @@ def _measured_repeatability(details, table):
 
 def _measured_prior(details, table):
     counts = counts_of(details["sample"])
+    finite = details.get("declined_but_finite")
+    if finite is not None:
+        kinds = outcome_kinds(details["sample"])
+        if len(set(finite)) != len(finite) or any(kinds[i] != "rejected" for i in finite):
+            raise ValueError("declined_but_finite must list rejected models")
+        counts["declined_but_finite"] = len(finite)
     low, high = _wilson(counts["failures"], counts["evaluations"])
     return {
         "value": counts["failures"] / counts["evaluations"],
@@ -581,14 +633,29 @@ def _measured_limits(details, table):
     return {"value": counts["failures"] / counts["evaluations"], "counts": counts, "derived": {}}
 
 
+#: The slices of ``smoothness``: three directions, two windows.
+SLICES = tuple((d, w) for d in range(3) for w in ("wide", "narrow"))
+
+
+def _check_slices(details) -> None:
+    """Every slice is present once, or listed in ``absent_slices`` with a reason."""
+    absent = details.get("absent_slices", [])
+    if not all(_text(a["reason"]) for a in absent):
+        raise ValueError("an absent slice needs a reason")
+    named = [(s["direction"], s["window"]) for s in (*details["slices"], *absent)]
+    if len(named) != len(SLICES) or set(named) != set(SLICES):
+        raise ValueError(f"the slices must be {SLICES}, each present once or absent with a reason")
+
+
 def _measured_smoothness(details, table):
+    _check_slices(details)
     slices = []
     for row in details["slices"]:
         result, zoom = examine(row, table)
         if zoom is not None:
             raise ValueError("a slice lacks the finer sampling the rule asks for")
         slices.append({**row, **result})
-    slices = [{**s, "class": kind} for s, kind in zip(slices, pair_slices(slices))]
+    slices = [{**s, "class": kind} for s, kind in zip(slices, pair_slices(slices, table))]
     zooms = [z for s in slices for z in s["zooms"]]
     judged = [s["irregularity"] for s in slices if s["irregularity"] is not None]
     return {
@@ -631,7 +698,8 @@ def _measured_mocks(details, table):
                 (n - 1) / n * math.fsum((s - centre) ** 2 for s in left_out)
             ),
             "gaussian_noise_scatter": math.sqrt(2.0 / details["expected"]),
-            # A bias this large exceeds the tolerance in 9 runs of 10.
+            # A bias this large exceeds the tolerance in about 9 runs of 10 with many degrees of
+            # freedom, and in as few as half at 6, where chi-squared is skewed.
             "detectable_bias": (table["mock_bias_se_v1"]["value"] + _NINE_IN_TEN) * error,
         },
     }
@@ -744,7 +812,8 @@ def _rejected_note(counts) -> str:
     return f" ({n} rejected model(s), not counted as failures)" if n else ""
 
 
-def _judge_smoothness(slices, counts, table) -> dict:
+def _judge_smoothness(details, counts, table) -> dict:
+    slices, absent = details["slices"], details.get("absent_slices", [])
     classes = [s["class"] for s in slices]
     found = [f"{c} in {classes.count(c)}" for c in SLICE_CLASSES if c in classes and c != "smooth"]
     finding = f"Of {len(classes)} slices at the sampled scale: " + (
@@ -761,10 +830,13 @@ def _judge_smoothness(slices, counts, table) -> dict:
     spacings = sorted({2 * s["half_width"] / (len(s["values"]) - 1) for s in slices}, reverse=True)
     finding += (
         f". Not seen: structure narrower than the spacing ({' and '.join(f'{x:g}' for x in spacings)}"
-        f"), or below {table['irregularity_v1']['value']:g} of a slice's range"
+        f"), or below {table['irregularity_v1']['value']:g} of a slice's range (a jump must be about "
+        f"{2 * table['irregularity_v1']['value']:g} of it, and more on a slope)"
     )
+    if absent:
+        finding += f". {len(absent)} slice(s) absent: {absent[0]['reason']}"
     failed = any(c in NOT_SMOOTH for c in classes)
-    if not failed and set(UNJUDGED) & set(classes):
+    if not failed and (absent or set(UNJUDGED) & set(classes)):
         return {"status": "inconclusive", "reason": finding}
     return _compare(table, NEEDS["smoothness"], not failed, finding)
 
@@ -780,7 +852,8 @@ def _judge_mocks(probe, table) -> dict:
         f"Mean chi-squared is {value:+.3g} from the expected {details['expected']:g} (as a "
         f"fraction), +/- {error:.2g}; scatter {details['scatter']:.3g} +/- "
         f"{details['scatter_uncertainty']:.2g}{_rejected_note(counts)}. A bias of "
-        f"{details['detectable_bias']:.2g} would be found in 9 runs of 10{note}"
+        f"{details['detectable_bias']:.2g} would be found in about 9 runs of 10 with many degrees "
+        f"of freedom, as few as half at 6{note}"
     )
     if lost:
         return {"status": "inconclusive", "reason": finding}
@@ -846,7 +919,7 @@ def judge(name: str, probe: dict, tolerances=None) -> dict:
             f"evaluations returned a finite value{_rejected_note(counts)}",
         }
     if name == "smoothness":
-        return _judge_smoothness(details["slices"], counts, table)
+        return _judge_smoothness(details, counts, table)
     if name == "mock_truth":
         return _judge_mocks(probe, table)
     if name == "local_shape":

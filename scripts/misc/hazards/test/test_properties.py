@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 
 import numpy as np
@@ -850,3 +851,127 @@ def test_the_stdlib_copies_agree_with_numpy():
     assert [p[0] for p in pairs] == pytest.approx(np.linalg.eigvalsh(a).tolist())
     for value, vector in pairs:
         assert a @ np.array(vector) == pytest.approx(value * np.array(vector), abs=1e-10)
+
+
+# ---- the phase-5 recheck ------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("n", [33, 256])
+def test_n1_a_fit_exception_of_the_jax_likelihood_is_a_failure(model, n):
+    """JAX runs Python only while tracing, so it cannot be about one model."""
+    pytest.importorskip("jax").config.update("jax_enable_x64", True)
+    from autofit.exc import FitException
+
+    built = property_cell.jax_likelihood(model, Analysis(FitException("always")))
+    built = dataclasses.replace(built, accepts=None)
+    probe = pr.prior_finite(built, property_cell.parameters_from(model), draws=n)
+    assert probe["status"] == "failed"
+    assert (probe["counts"]["exceptions"], probe["counts"]["rejected"]) == (n, 0)
+    assert built.evaluate([0.5, 2.0, 2.0]).kind == pr.EXCEPTION
+
+
+def along(profile, declined=lambda t: False):
+    """A likelihood of the distance from THETA, over which every slice looks the same."""
+
+    def f(x):
+        t = float(np.linalg.norm(np.asarray(x) - THETA))
+        if declined(t):
+            raise Rejected("outside")
+        return profile(t)
+
+    return f
+
+
+def by_window(probe):
+    return {(s["window"], s["class"]) for s in probe["details"]["slices"]}
+
+
+def test_n2_a_flat_narrow_slice_beside_an_unjudged_wide_one_is_unjudged(agreed):
+    probe = smooth_of(along(lambda t: -1e6 - 0.05 * t**2, declined=lambda t: t > 0.01))
+    assert by_window(probe) == {("wide", "interrupted"), ("narrow", "unresolved")}
+    assert probe["status"] == "inconclusive" and "3 of 3" in probe["reason"]
+
+
+def test_n3_a_plateau_the_wide_slice_does_not_predict_is_flat(agreed):
+    probe = smooth_of(along(lambda t: -1e4 * max(0.0, t - 3e-4) ** 2))
+    assert by_window(probe) == {("wide", "smooth"), ("narrow", "flat")}
+    assert probe["status"] == "failed" and probe["counts"]["directions_flat"] == 3
+
+
+@pytest.mark.parametrize(
+    "floors, expected", [(0.5, "below_rounding"), (1.5, "unresolved"), (4.0, "flat")]
+)
+def test_n3_the_predicted_change_decides(floors, expected):
+    """The narrow slice is constant; the wide one predicts ``floors`` rounding floors of change."""
+    floor = pw._rounding_floor([1.0], pw.TOLERANCES)
+    wide = [-floors * floor * (i / 0.2) ** 2 for i in range(-20, 21)]
+    slices = [
+        {"direction": 0, "class": "smooth", "half_width": 2e-2, "values": wide},
+        {"direction": 0, "class": "flat", "half_width": 2e-4, "values": [0.0] * 41},
+    ]
+    assert pw.pair_slices(slices) == ["smooth", expected]
+
+
+def test_n4_and_n5_the_wording_gives_the_real_limits():
+    probe = pr.mock_truth(likelihood(quadratic), gaussian_mock(), point="p")
+    assert "about 9 runs of 10 with many degrees of freedom, as few as half at 6" in probe["reason"]
+    assert "a jump must be about 0.002 of it, and more on a slope" in smooth_of(quadratic)["reason"]
+    assert "1 run in 22" in pw.TOLERANCES["mock_bias_se_v1"]["reason"]
+
+
+def test_n4_underestimated_noise_is_found_less_often_at_few_degrees_of_freedom():
+    """A likelihood whose chi-squared is too large by its own detectable bias."""
+    rng, found = np.random.default_rng(4), {}
+    for dof in (6, 3000):
+        error = np.sqrt(2.0 / dof / 32)
+        x = (1 + 4.28155 * error) * rng.chisquare(dof, (20000, 32)) / dof
+        found[dof] = np.mean(x.mean(1) - 1 > 3 * x.std(1, ddof=1) / np.sqrt(32))
+    assert found[3000] == pytest.approx(0.88, abs=0.04) and 0.4 < found[6] < 0.6
+
+
+def test_n5_the_size_of_a_jump_that_is_seen():
+    def jump(fraction):
+        return examined(lambda i: -(((i - 20) / 20) ** 2) + fraction * (i > 20.5))["class"]
+
+    assert jump(0.004) == "jump" and jump(0.001) == "smooth"
+
+
+def test_n5_repeatability_is_24_evaluations_without_a_fresh_compile():
+    probe = pr.repeatability(likelihood(quadratic), PARAMETERS, THETA, point="p")
+    assert probe["counts"]["evaluations"] == 24
+
+
+def without_a_slice(doc, **absent):
+    probe = doc["probes"]["smoothness"]
+    probe["details"]["slices"].pop()
+    if absent:
+        probe["details"]["absent_slices"] = [{"direction": 2, "window": "narrow", **absent}]
+    try:
+        found = pw.measured("smoothness", probe["details"], doc["tolerances"])
+    except ValueError:
+        return pw.validate(doc)
+    probe.update(value=found["value"], counts=found["counts"])
+    for key in ("tolerance", "threshold_id"):
+        probe.pop(key, None)
+    probe.update(pw.judge("smoothness", probe, doc["tolerances"]))
+    return pw.validate(doc)
+
+
+def test_n6_every_slice_is_present_or_its_absence_is_explained():
+    assert any("the slices must be" in e for e in without_a_slice(witness()))
+    assert any("needs a reason" in e for e in without_a_slice(witness(), reason=""))
+    doc = witness()
+    assert without_a_slice(doc, reason="out of time") == []
+    assert doc["probes"]["smoothness"]["status"] == "inconclusive"
+    assert "1 slice(s) absent: out of time" in doc["probes"]["smoothness"]["reason"]
+    twice = witness()
+    twice["probes"]["smoothness"]["details"]["slices"][1]["window"] = "wide"
+    assert any("the slices must be" in e for e in pw.validate(twice))
+
+
+def test_models_numpy_declines_but_jax_values_are_counted(weak_cell):
+    model, analysis = weak_cell
+    built = property_cell.jax_likelihood(model, analysis)
+    counts = pr.prior_finite(built, property_cell.parameters_from(model), draws=64)["counts"]
+    assert counts["declined_but_finite"] == counts["rejected"] > 20
+    assert counts["evaluations"] == 64 and counts["failures"] == 0
