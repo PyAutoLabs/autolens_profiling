@@ -113,7 +113,7 @@ def _encode_stack_frame_index(
 #:
 #: Ids are 1-based. The two log-determinant stacks (7 and 8) are the point of
 #: the fixture: identical innermost frames (``_log_det_symmetric_from``, line
-#: 872) and different callers, which is the only thing that tells them apart.
+#: 1560) and different callers, which is the only thing that tells them apart.
 _FILES = [_ABSTRACT, _CONVOLVER, _DELAUNAY, _IMAGING_ABSTRACT]
 _FUNCTIONS = [
     "curvature_reg_matrix",  # 1
@@ -123,19 +123,19 @@ _FUNCTIONS = [
     "_convolved_over_sampled_jax_from",  # 5
     "operated_mapping_matrix_list",  # 6
     "_walk_from_seed",  # 7
-    "reconstruction",  # 8
+    "_reconstruction_positive_only_from",  # 8
     "_convolved_image_over_sampled_jax_from",  # 9
     "pixel_weights_delaunay_from",  # 10
 ]
 _LOCATIONS = [
-    (1, 1, 399, 15),  # 1  abstract.py:399   curvature_reg_matrix (F + lambda*H)
-    (1, 2, 1093, 20),  # 2  abstract.py:1093  _log_det_symmetric_from (the cholesky)
-    (1, 3, 1187, 15),  # 3  abstract.py:1187  log_det_curvature_reg_matrix_term
-    (1, 4, 1277, 15),  # 4  abstract.py:1277  log_det_regularization_matrix_term
+    (1, 1, 409, 15),  # 1  abstract.py:409   curvature_reg_matrix (F + lambda*H)
+    (1, 2, 1560, 20),  # 2  abstract.py:1560  _log_det_symmetric_from (the cholesky)
+    (1, 3, 1616, 15),  # 3  abstract.py:1616  log_det_curvature_reg_matrix_term
+    (1, 4, 1810, 15),  # 4  abstract.py:1810  log_det_regularization_matrix_term
     (2, 5, 586, 21),  # 5  convolver.py:586  the shared rfft2
     (4, 6, 136, 20),  # 6  imaging/abstract.py:136 operated_mapping_matrix_list
     (3, 7, 295, 12),  # 7  delaunay.py:295   the visibility walk while_loop
-    (1, 8, 710, 40),  # 8  abstract.py:710   the edge-subset gather
+    (1, 8, 938, 40),  # 8  abstract.py:938   the edge-subset gather
     (2, 9, 660, 15),  # 9  convolver.py:660  _convolved_image_over_sampled_jax_from
     (3, 10, 659, 18),  # 10 delaunay.py:659  pixel_weights_delaunay_from
 ]
@@ -225,9 +225,9 @@ def test_frames_are_innermost_first_and_walk_the_parent_chain(stack_index):
     """Frame 4 is the Cholesky *called by* log_det_curvature_reg_matrix_term."""
     frames = stack_index.frames_for(4)
     assert len(frames) == 2
-    assert frames[0].line == 1093
+    assert frames[0].line == 1560
     assert frames[0].function == "_log_det_symmetric_from"
-    assert frames[1].line == 1187
+    assert frames[1].line == 1616
     assert frames[1].function == "log_det_curvature_reg_matrix_term"
 
 
@@ -270,7 +270,7 @@ def test_opcode_shape_and_metadata_are_read_off_each_instruction(index):
     assert add.dims == (1500, 1500)
     assert add.op_name == "jit(fn)/add"
     assert add.stack_frame_id == 1
-    assert add.source == f"{_ABSTRACT}:399"
+    assert add.source == f"{_ABSTRACT}:409"
 
     fft = index["fft.0"]
     assert fft.opcode == "fft"
@@ -382,7 +382,7 @@ def test_the_two_log_dets_are_told_apart_by_their_caller_alone(index):
     """The whole reason :class:`StageRule` has ``requires``.
 
     Both Choleskys have the *same* innermost frame (``_log_det_symmetric_from``,
-    abstract.py:872). Nothing but the caller distinguishes them, so if this
+    abstract.py:1560). Nothing but the caller distinguishes them, so if this
     passes the map is reading the stack and not the innermost line.
     """
     curvature, _ = xa.stages_of_instruction(index["cholesky.0"], index)
@@ -470,7 +470,7 @@ def test_the_harness_logdet_candidate_splits_into_solver_and_log_det_rows():
     dense_body = xa.Frame(
         file=_LIB + "inversion/inversion/abstract.py",
         function="_log_det_symmetric_from",
-        line=1093,
+        line=1560,
     )
     patched = xa.Frame(file=_HARNESS_LOGDET, function="patched_log_det", line=400)
     assert xa.stage_for_frames((dense_body, patched)) == "log_det_curvature_reg"
@@ -494,8 +494,158 @@ def test_the_log_det_anchors_enclose_the_installed_library_functions():
     assert spans["_log_det_symmetric_from"] == xa._ABSTRACT_LOG_DET_BODY
     assert spans["log_det_curvature_reg_matrix_term"] == xa._ABSTRACT_LOG_DET_CURVATURE_CALLER
     assert spans["log_det_regularization_matrix_term"] == xa._ABSTRACT_LOG_DET_REGULARIZATION_CALLER
-    first, last = spans["reconstruction"]
-    assert first <= xa._ABSTRACT_EDGE_SUBSET[0] <= xa._ABSTRACT_EDGE_SUBSET[1] <= last
+    assert spans["_log_det_constant_mode"] == xa._ABSTRACT_LOG_DET_CONSTANT_MODE
+    assert spans["_constant_mode_cho_factor"] == xa._ABSTRACT_SHARED_CHO_FACTOR
+    assert spans["regularization_term"] == xa._ABSTRACT_REGULARIZATION_TERM
+    assert xa._ABSTRACT_CONSTANT_MODE_HELPERS == (
+        spans["_constant_mode_levels"][0],
+        spans["_cho_solve_from"][1],
+    )
+    assert xa._ABSTRACT_CONSTANT_MODE_SOLVE == (
+        spans["_constant_mode_kept_from"][0],
+        spans["_reconstruction_positive_only_constant_mode_from"][1],
+    )
+    # The ranges written as literals in the stage map.
+    ranges = {
+        (rule.label, rule.lines)
+        for rule in xa.STAGE_MAP
+        if rule.path == xa._ARRAY + xa._INVERSION_ABSTRACT and rule.requires is None
+    }
+    scatter = "reconstruction_scatter"
+    assert {
+        ("curvature_reg_add", spans["curvature_reg_matrix"]),
+        ("curvature_reg_reduce_gather", spans["curvature_reg_matrix_reduced"]),
+        ("regularization_H", spans["regularization_row_sums"]),
+        (scatter, spans["_reconstruction_positive_only_from"]),
+        (scatter, spans["_reconstruction_positive_only_solver_from"]),
+        (scatter, (spans["reconstruction"][0], spans["source_quantity_dict_from"][1])),
+        (
+            "mapped_reconstruction",
+            (spans["mapped_reconstructed_data_dict_from"][0], spans["data_subtracted_dict"][1]),
+        ),
+    } <= ranges
+    # The census anchors carry the same check for the lines inside a function.
+    assert xa.census_anchor_status()["rows_excluded"] == []
+
+
+_CONSTANT_MODE = _LIB + "inversion/inversion/constant_mode.py"
+_INVERSION = _LIB + "inversion/inversion/abstract.py"
+
+
+def _stack(*frames) -> tuple[xa.Frame, ...]:
+    """``(file, function, line)`` triples, innermost first, as a stack of frames."""
+    return tuple(
+        xa.Frame(file=file, function=function, line=line) for file, function, line in frames
+    )
+
+
+#: ``reconstruction`` reaching the separated positive-only solve.
+_SOLVE = (
+    (_INVERSION, "_reconstruction_positive_only_constant_mode_from", 978),
+    (_INVERSION, "_reconstruction_positive_only_from", 964),
+    (_INVERSION, "reconstruction", 1165),
+)
+_CURVATURE_TERM = (
+    (_INVERSION, "_log_det_constant_mode", 1681),
+    (_INVERSION, "log_det_curvature_reg_matrix_term", 1616),
+)
+_FACTOR = (
+    (_INVERSION, "_cho_factor_from", 816),
+    (_INVERSION, "_constant_mode_cho_factor", 806),
+)
+
+
+@pytest.mark.parametrize(
+    "frames, label",
+    [
+        # The shared factor is in the row of whichever stage built it ...
+        (
+            (*_FACTOR, (_INVERSION, "_constant_mode_system_from", 900), *_SOLVE),
+            "constant_mode_solve",
+        ),
+        ((*_FACTOR, *_CURVATURE_TERM), "log_det_curvature_reg"),
+        # ... and is still the solve's when an evidence term is what evaluated the solve.
+        (
+            (
+                *_FACTOR,
+                (_INVERSION, "_constant_mode_system_from", 900),
+                *_SOLVE,
+                (_INVERSION, "regularization_term", 1510),
+            ),
+            "constant_mode_solve",
+        ),
+        # The dense body, called through ``_log_det_constant_mode``.
+        (
+            (
+                (_INVERSION, "_log_det_symmetric_from", 1560),
+                (_INVERSION, "_log_det_constant_mode", 1692),
+                _CURVATURE_TERM[1],
+            ),
+            "log_det_curvature_reg",
+        ),
+        (
+            ((_INVERSION, "_log_det_constant_mode", 1683), _CURVATURE_TERM[1]),
+            "log_det_curvature_reg",
+        ),
+        # ``constant_mode.py`` is named by its caller.
+        (((_CONSTANT_MODE, "positive_only_refined_from", 553), *_SOLVE), "constant_mode_solve"),
+        (
+            (
+                (_CONSTANT_MODE, "separated_matrix_from", 189),
+                (_INVERSION, "_constant_mode_matrix_from", 791),
+                (_INVERSION, "_constant_mode_matrix", 780),
+                *_CURVATURE_TERM,
+            ),
+            "log_det_curvature_reg",
+        ),
+        (
+            (
+                (_CONSTANT_MODE, "grounded_matrix_from", 235),
+                (_INVERSION, "log_det_regularization_matrix_term", 1811),
+            ),
+            "log_det_regularization",
+        ),
+        (
+            (
+                (_CONSTANT_MODE, "regularization_term_from", 340),
+                (_INVERSION, "regularization_term", 1509),
+            ),
+            "regularization_term",
+        ),
+        # The solver the refinement starts from keeps its own row.
+        (
+            (
+                (_LIB + "util/jax_nnls.py", "solve_nnls", 98),
+                (_UTIL, "reconstruction_positive_only_from", 511),
+                (_INVERSION, "_reconstruction_positive_only_solver_from", 1118),
+                *_SOLVE,
+            ),
+            "pdip_solve",
+        ),
+        # The edge subsets, of ``F + H`` and of the separated system.
+        (
+            ((_INVERSION, "_reconstruction_positive_only_from", 938), _SOLVE[2]),
+            "edge_subset_gather",
+        ),
+        (
+            (
+                (_INVERSION, "_constant_mode_kept_from", 874),
+                (_INVERSION, "_constant_mode_system_from", 902),
+                *_SOLVE,
+            ),
+            "edge_subset_gather",
+        ),
+        (((_INVERSION, "_constant_mode_system_from", 905), *_SOLVE), "edge_subset_gather"),
+        (
+            ((_INVERSION, "_log_det_constant_mode", 1693), _CURVATURE_TERM[1]),
+            "curvature_reg_reduce_gather",
+        ),
+        (((_INVERSION, "regularization_row_sums", 698), *_CURVATURE_TERM), "regularization_H"),
+    ],
+)
+def test_the_constant_mode_code_is_told_apart_by_its_caller(frames, label):
+    """PyAutoArray#770's helpers serve the solve and three evidence terms."""
+    assert xa.stage_for_frames(_stack(*frames)) == label
 
 
 def test_a_fusion_whose_constituents_share_one_stage_is_that_stage(index):
@@ -745,7 +895,7 @@ def test_an_add_merely_CALLED_from_line_371_is_not_counted_as_the_sum(index):
     """
     assert index["add.11"].frames[0].file.endswith("delaunay.py")
     assert index["add.11"].frames[0].line == 659
-    assert any(f.line == 399 for f in index["add.11"].frames), "fixture lost the outer frame"
+    assert any(f.line == 409 for f in index["add.11"].frames), "fixture lost the outer frame"
 
     counted = {i["name"] for i in xa.hlo_census(index)["curvature_reg_add_nn"]["instructions"]}
     assert "add.11" not in counted
@@ -1025,6 +1175,71 @@ def test_the_real_hlo_and_proto_of_a_toy_jit_parse_and_resolve(tmp_path):
         "no instruction resolved to the innermost helper: "
         + str(sorted({i.frames[0].function for i in resolved}))
     )
+
+
+@pytest.mark.parametrize("edge_zeroed", [True, False])
+def test_a_real_likelihood_leaves_no_constant_mode_kernel_unlabelled(edge_zeroed):
+    """The rules above, on the frames XLA emits for a small pixelized ``FitImaging``.
+
+    It also pins where the shared Cholesky goes: with edge zeroing the solve factorizes
+    its subset and the log determinant the full matrix; without, there is one factor and
+    the solve builds it.
+    """
+    import jax.numpy as jnp
+
+    al = pytest.importorskip("autolens")
+    jax.config.update("jax_enable_x64", True)
+
+    mask = al.Mask2D.circular(shape_native=(20, 20), pixel_scales=0.2, radius=1.6)
+    shape = (20, 20)
+    dataset = al.Imaging(
+        data=al.Array2D.ones(shape_native=shape, pixel_scales=0.2),
+        noise_map=al.Array2D.ones(shape_native=shape, pixel_scales=0.2),
+        psf=al.Convolver.from_gaussian(shape_native=(3, 3), sigma=0.2, pixel_scales=0.2),
+    ).apply_mask(mask=mask)
+
+    def _likelihood(params):
+        lens = al.Galaxy(redshift=0.5, mass=al.mp.Isothermal(einstein_radius=params[0]))
+        source = al.Galaxy(
+            redshift=1.0,
+            pixelization=al.Pixelization(
+                mesh=al.mesh.RectangularUniform(shape=(6, 6)),
+                regularization=al.reg.Constant(coefficient=params[1]),
+            ),
+        )
+        return al.FitImaging(
+            dataset=dataset,
+            tracer=al.Tracer(galaxies=[lens, source]),
+            settings=al.Settings(use_positive_only_solver=True, use_edge_zeroed_pixels=edge_zeroed),
+            xp=jnp,
+        ).figure_of_merit
+
+    compiled = jax.jit(_likelihood).lower(jnp.array([1.0, 1.0])).compile()
+    index = xa.hlo_index(
+        compiled.as_text(),
+        xa.StackFrameIndex.from_module_proto(
+            compiled.runtime_executable().hlo_modules()[0].as_serialized_hlo_module_proto()
+        ),
+    )
+
+    separated = [
+        i
+        for i in index.values()
+        if any(f.file.endswith("inversion/inversion/constant_mode.py") for f in i.frames)
+    ]
+    assert separated, "the likelihood no longer separates the constant mode"
+    labels = {xa.stage_for_frames(i.frames) for i in separated}
+    assert not labels & {"inversion_other", xa.OTHER}, labels
+
+    factorizations = {
+        xa.stage_for_frames(index[i["name"]].frames): i["shape"]
+        for i in xa.hlo_census(index)["cholesky"]["instructions"]
+    }
+    assert {"constant_mode_solve", "pdip_solve", "log_det_regularization"} <= set(factorizations)
+    assert ("log_det_curvature_reg" in factorizations) == edge_zeroed
+
+    gathers = xa.hlo_census(index)["edge_subset_gathers_613"]["count"]
+    assert (gathers > 0) == edge_zeroed
 
 
 @pytest.mark.skipif(

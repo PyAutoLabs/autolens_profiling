@@ -1,5 +1,9 @@
 # HST GPU residue phase 4 — reusing the certified solve's factor for log det(F + λH)
 
+> **To rerun:** use PyAutoArray from before #770 (2026-12-22), or a regularization that does not
+> separate the constant mode. Otherwise the `schur_*` candidates stop with "never taken". The
+> results below were measured before that change and still stand.
+
 ## Verdict
 
 **No lever.** Phase 4 tested reusing the certified solve's Cholesky factor for

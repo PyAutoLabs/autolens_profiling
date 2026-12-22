@@ -144,15 +144,25 @@ def grounding_from(inversion):
     """The pseudo-determinant grounding of ``H`` that PyAutoArray uses since #682.
 
     Returns ``(keep, sum_log_P)``: the indices of ``regularization_matrix_reduced``
-    left after deleting the first row/column of every regularized block whose
-    ``H`` has an exact constant null mode, and ``sum log P_b`` over those blocks.
+    left after deleting one row/column of every regularized block whose ``H`` has an
+    exact constant null mode (the most strongly regularized pixel's since #770, the
+    first before it), and ``sum log P_b`` over those blocks.
     ``keep`` is computed here, eagerly, so a jitted step only gathers with it.
     ``None`` (an older library, or no such block) means the plain ``ln det(H)``.
     """
     blocks = getattr(inversion, "_intrinsic_regularization_blocks", None)
-    if blocks is None:
+    if blocks is None or len(blocks) == 0:
         return None
-    grounded, log_block_sizes = blocks
+    if len(blocks) == 2 and np.ndim(blocks[1]) == 0:
+        # PyAutoArray #682 up to #770: ``(grounded indices, sum log P_b)``.
+        grounded, log_block_sizes = blocks
+    else:
+        # Since #770: ``((offset, params), ...)``, grounding the most regularized pixel.
+        diagonal = np.diagonal(np.asarray(inversion.regularization_matrix_reduced))
+        grounded = [
+            offset + int(np.argmax(diagonal[offset : offset + params])) for offset, params in blocks
+        ]
+        log_block_sizes = sum(np.log(params) for _, params in blocks)
     if len(grounded) == 0:
         return None
     n = int(np.asarray(inversion.regularization_matrix_reduced).shape[0])
