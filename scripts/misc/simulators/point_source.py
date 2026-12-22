@@ -124,6 +124,57 @@ def _source_centre_near_caustic(al, lens_galaxy, grid, fraction: float) -> tuple
     return (float(fraction * caustic_point[0]), float(fraction * caustic_point[1]))
 
 
+#: Mock ``i`` of :func:`mock_datasets` uses noise seed ``MOCK_SEED + i``, never the dataset's.
+MOCK_SEED = 1000
+#: The mocks solve the true image positions to this precision (arcsec), so the solver's error is
+#: negligible beside the position noise.
+MOCK_PRECISION = 1.0e-6
+
+
+def mock_datasets(instrument: str = "simple"):
+    """``i -> PointDataset``: the true lens's image positions with new position noise each time."""
+    import autolens as al
+    import numpy as np
+
+    config = INSTRUMENTS[instrument]
+    if "variant" in config or "source_centre" not in config:
+        raise ValueError(f"'{instrument}' has no mocks: its positions are not plain true + noise")
+    axis, angle = config["lens_ell_comps_axis_angle"]
+    lens = al.Galaxy(
+        redshift=0.5,
+        mass=al.mp.Isothermal(
+            centre=config["lens_centre"],
+            einstein_radius=config["lens_einstein_radius"],
+            ell_comps=al.convert.ell_comps_from(axis_ratio=axis, angle=angle),
+        ),
+    )
+    source = al.Galaxy(redshift=1.0, point_0=al.ps.Point(centre=config["source_centre"]))
+    solver = al.PointSolver.for_grid(
+        grid=al.Grid2D.uniform(
+            shape_native=config["grid_shape"], pixel_scales=config["pixel_scale"]
+        ),
+        pixel_scale_precision=MOCK_PRECISION,
+        magnification_threshold=config["magnification_threshold"],
+    )
+    positions = np.asarray(
+        solver.solve(
+            tracer=al.Tracer(galaxies=[lens, source]),
+            source_plane_coordinate=config["source_centre"],
+        )
+    )
+    sigma = config["position_noise_sigma"]
+
+    def realise(i: int):
+        noise = np.random.default_rng(MOCK_SEED + i).normal(scale=sigma, size=positions.shape)
+        return al.PointDataset(
+            name="point_0",
+            positions=al.Grid2DIrregular(values=positions + noise),
+            positions_noise_map=sigma,
+        )
+
+    return realise
+
+
 def simulate(instrument: str = "simple", output_root: Path | None = None) -> Path:
     """Simulate + profile the named point-source instrument. Returns the dataset dir."""
     import json

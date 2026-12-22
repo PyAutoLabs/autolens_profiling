@@ -154,6 +154,24 @@ def simulate(instrument: str = "simple", output_root: Path | None = None) -> Pat
     return out
 
 
+#: Mock ``i`` of :func:`mock_datasets` uses noise seed ``MOCK_SEED + i``, never the catalogue's.
+MOCK_SEED = 1000
+
+
+def mock_datasets(instrument: str = "simple"):
+    """``i -> dataset``: the preset's catalogue with a new shape-noise realisation each time."""
+    import autolens as al
+
+    tracer, grid = true_tracer(instrument), positions(instrument)
+    sigma = INSTRUMENTS[instrument]["noise_sigma"]
+
+    def realise(i: int):
+        simulator = al.SimulatorShearYX(noise_sigma=sigma, seed=MOCK_SEED + i)
+        return simulator.via_tracer_from(tracer=tracer, grid=grid, name=instrument)
+
+    return realise
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--instrument", default="simple", choices=sorted(INSTRUMENTS))

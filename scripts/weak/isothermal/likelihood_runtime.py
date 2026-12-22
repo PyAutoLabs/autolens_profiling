@@ -138,6 +138,44 @@ if _gradient_harness.gradient_requested():
     )
     sys.exit(0)
 
+# #570: ``--properties`` runs the six likelihood checks on the same likelihood and writes
+# ``properties.json`` instead of the row.
+from hazards import property_cell as _property_cell  # noqa: E402
+
+if _property_cell.properties_requested():
+    from simulators import weak as _weak_sim
+
+    _mock_dataset = _weak_sim.mock_datasets(instrument)
+
+    def _realise(i):
+        # Not jitted: each mock is new data, so a jitted call would compile once per mock.
+        mock = al.AnalysisWeak(dataset=_mock_dataset(i), use_jax=True)
+        return (
+            lambda: mock.log_likelihood_function(instance=instance),
+            lambda: mock.fit_from(instance=instance).chi_squared,
+        )
+
+    _property_cell.run_properties(
+        model,
+        analysis_jax,
+        _weak_sim.truth_vector(instrument),
+        point="simulator_truth",
+        point_description="The true model of the simulated catalogue",
+        dataset_type="weak",
+        variant=ws.VARIANT,
+        instrument=instrument,
+        setup_id=ws.setup_id(jax.default_backend(), _cli.use_mixed_precision),
+        mock=_property_cell.Mock(
+            realise=_realise,
+            expected=configuration["shear_components"],
+            description="The same galaxies and true lens with new shape noise; expected "
+            "chi-squared is the number of shear components",
+        ),
+        path=_cli.output_path,
+        configuration=configuration,
+    )
+    sys.exit(0)
+
 full_compiled, full_result = jit_profile(
     full_pipeline_from_params, "full_pipeline", params_tree, timer=timer, jit_records=jit_records
 )

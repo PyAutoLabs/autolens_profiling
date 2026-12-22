@@ -354,6 +354,49 @@ if _gradient_harness.gradient_requested():
     )
     sys.exit(0)
 
+# #570: ``--properties`` runs the six likelihood checks on the same likelihood and writes
+# ``properties.json`` instead of the row.
+from hazards import property_cell as _property_cell  # noqa: E402
+
+if _property_cell.properties_requested():
+    from simulators.point_source import mock_datasets as _mock_datasets
+
+    _mock_dataset = _mock_datasets(instrument)
+
+    def _realise(i):
+        # Not jitted: each mock is new data, so a jitted call would compile once per mock.
+        mock = al.AnalysisPoint(
+            dataset=_mock_dataset(i),
+            solver=solver,
+            fit_positions_cls=al.FitPositionsSourceSolved,
+            use_jax=True,
+        )
+        return (
+            lambda: mock.log_likelihood_function(instance=instance),
+            lambda: mock.fit_from(instance=instance).positions.chi_squared,
+        )
+
+    _property_cell.run_properties(
+        model,
+        analysis_jax,
+        param_vector,
+        point="prior_median",
+        point_description="Median of every free prior, which is the true lens of the simulation",
+        dataset_type="point_source_source",
+        variant="source_plane",
+        instrument=instrument,
+        setup_id=f"jax_{'gpu' if jax.default_backend() in ('gpu', 'cuda') else 'cpu'}_na_fp64",
+        mock=_property_cell.Mock(
+            realise=_realise,
+            # Two coordinates per image, less the two of the source centre it solves for.
+            expected=2 * len(_mock_dataset(0).positions) - 2,
+            description="The true lens and source with new position noise; expected chi-squared is "
+            "the number of coordinates less the two solved for the source centre",
+        ),
+        path=getattr(_cli, "output_path", None),
+    )
+    sys.exit(0)
+
 full_compiled, full_result = jit_profile(full_pipeline_from_params, "full_pipeline", params_tree)
 # ``full_pipeline_single_jit`` (kept byte-for-byte for continuity with every committed row) is the
 # mean of the one 10-call block right after the first call. On the A100 that block lands in the
