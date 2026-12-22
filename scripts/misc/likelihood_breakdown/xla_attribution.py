@@ -630,6 +630,9 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: down to ``zeroed_ids_to_keep``, +3 to 670, then 464 lines of new methods before ``reconstruction``
 #: (669-780 -> 1135-1209), whose positive-only branch moved into ``_reconstruction_positive_only_from``.
 #: No other pinned PyAutoArray file changed.
+#: **Do not compare** a ``log_det_curvature_reg`` row from before #770 with one from after it: with no
+#: edge zeroing its Cholesky is now in ``constant_mode_solve``, so the old row falls to about zero
+#: without any speed-up. Compare the sum of the solver rows, ``constant_mode_solve`` and this row.
 LIBRARY_ANCHOR_REVISION = "PyAutoArray main 73fe33df (2026-12-22)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
 _ABSTRACT_LOG_DET_BODY = (1525, 1569)
@@ -1615,7 +1618,8 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
 
     The line numbers in this docstring and in the row KEYS (``..._613``,
     ``..._397``, ``opcodes_at_line_371``) are the 2026-09-16 names, kept so every
-    earlier JSON stays comparable key-for-key. The ranges actually matched are
+    earlier JSON stays comparable key-for-key (the keys, not every time: see the
+    ``log_det_curvature_reg`` warning at ``LIBRARY_ANCHOR_REVISION``). The ranges actually matched are
     the re-anchored ``_ABSTRACT_*`` constants (``LIBRARY_ANCHOR_REVISION``):
     the add is now line 409, the reduced gathers 412-435 and 1693, the edge
     subset 936-940, 869-874 and 905 (the last two for the separated system).

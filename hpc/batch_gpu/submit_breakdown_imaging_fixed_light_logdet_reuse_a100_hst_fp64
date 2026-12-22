@@ -3,6 +3,10 @@
 # 2026-09 hst-gpu-non-solver-residue PHASE 4 — reuse the certified solve's Cholesky factor
 # for log det(F + lambda*H) on the A100 (autolens_profiling#303).
 #
+# NEEDS PyAutoArray from before #770 (2026-12-22), or a regularization that does not
+# separate the constant mode. Otherwise the schur_* tasks stop with "never taken": the
+# library may hand the solver a different matrix, whose factor gives the wrong log det.
+#
 # Phase 1 (#268, job 343350) traced the fused single-call program on the a100: the
 # evidence term log_det_curvature_reg_matrix_term runs its OWN cuSOLVER Cholesky of
 # F + lambda*H, 0.89 ms (2.8 %) of the HST Delaunay N=1500 fp64 call, right after the
