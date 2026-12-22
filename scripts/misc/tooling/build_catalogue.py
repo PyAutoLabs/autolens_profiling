@@ -1668,6 +1668,8 @@ def validate_lifecycle(root, doc):
         elif record["status"] != "superseded" or record["superseded_by"] not in ids:
             raise ValueError(f"Superseded record without a target: {record['id']}")
         if record["day_zero"] is not None:
+            if record["measurement"] == "properties":
+                raise ValueError(f"{record['id']}: a properties record never carries day_zero")
             tag = lc.DAY_ZERO["tag"]
             if (
                 record["day_zero"] != tag

@@ -491,7 +491,9 @@ def day_zero_cell(record: dict) -> tuple:
 #: measured after the freeze, so a gradient row on another release never un-stamps the baseline.
 #: A gradient record still carries the stamp when it qualifies itself (human ruling 2026-11-01,
 #: autolens_profiling#506): see :func:`day_zero_follower`.
-DAY_ZERO_EXCLUDED = ("gradient",)
+#: A likelihood-properties record (autolens_profiling#570) is not a timing: it never decides a
+#: cell and never carries a stamp.
+DAY_ZERO_EXCLUDED = ("gradient", "properties")
 
 
 def day_zero_follower(record: dict, cells: set, day_zero: dict = DAY_ZERO) -> bool:
@@ -499,7 +501,7 @@ def day_zero_follower(record: dict, cells: set, day_zero: dict = DAY_ZERO) -> bo
     record is current, measured on the day-zero tag, and its FD check passed (the gradient's
     correctness witness, as the parity match is the forward call's)."""
     return (
-        record["measurement"] in DAY_ZERO_EXCLUDED
+        record["measurement"] == "gradient"
         and record["status"] == "current"
         and day_zero_cell(record) in cells
         and record["release_pin"] == day_zero["tag"]

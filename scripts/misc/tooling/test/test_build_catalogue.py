@@ -1318,3 +1318,27 @@ def test_a_gradient_on_the_tag_with_an_fd_pass_carries_the_day_zero_stamp(tree, 
     assert records["gradient"]["day_zero"] == (tag if stamped else None)
     if stamped:
         assert records["gradient"]["validation"]["reason"].startswith(f"Day-zero gradient {tag}")
+
+
+def test_a_properties_record_neither_decides_nor_carries_the_day_zero_stamp(tree):
+    """autolens_profiling#570: not a timing, so it leaves the runtime baseline alone on any release,
+    and is never stamped, not even with a gradient record's qualifications."""
+    lc, tag = cat.lc, cat.lc.DAY_ZERO["tag"]
+    records = list(_day_zero_cell(tree).values())
+    stamped = lc.day_zero_cells(records)
+    assert len(stamped) == 1
+    for release in ("2027.1.1.1", tag, None):
+        extra = {
+            **records[0],
+            "id": "lifecycle/properties",
+            "measurement": "properties",
+            "release_pin": release,
+            "class": "experimental",
+            "day_zero": None,
+            "gradient": {"fd_status": "pass"},
+        }
+        assert lc.day_zero_cells([*records, extra]) == stamped
+        assert not lc.day_zero_follower(extra, stamped)
+    extra.update(release_pin=tag, day_zero=tag)
+    with pytest.raises(ValueError, match="properties record never carries day_zero"):
+        cat.validate_lifecycle(tree, {"records": [*records, extra]})
