@@ -123,3 +123,47 @@ def test_grounded_log_det_runs_under_jit(inversion):
         reg_reduced
     )
     assert float(jitted) == pytest.approx(float(eager), rel=1e-12)
+
+
+class _StubInversion:
+    """Only what the two helpers read: the blocks (either format) and the reduced ``H``."""
+
+    def __init__(self, blocks, diagonal):
+        self._intrinsic_regularization_blocks = blocks
+        self.regularization_matrix_reduced = np.diag(np.asarray(diagonal, dtype=float))
+
+
+#: Two blocks of 3 and 2 pixels after one of 1 without a null mode. The largest entry of
+#: each block is not its first; the second block's is tied, and the first of a tie counts.
+_DIAGONAL = [9.0, 1.0, 5.0, 2.0, 7.0, 7.0]
+
+
+@pytest.mark.parametrize(
+    "blocks, deleted, sizes",
+    [
+        # PyAutoArray #682 up to #770: (grounded indices, sum log P_b).
+        (((1,), float(np.log(3))), [1], [3]),
+        ((np.array([1, 4]), float(np.log(3) + np.log(2))), [1, 4], [3, 2]),
+        # Since #770: ((offset, params), ...).
+        (((1, 3),), [2], [3]),
+        (((1, 3), (4, 2)), [2, 4], [3, 2]),
+        # No block has a null mode, in either format.
+        (((), 0.0), None, None),
+        ((), None, None),
+        # An older library has no such property value.
+        (None, None, None),
+    ],
+)
+@pytest.mark.parametrize(
+    "grounding_from",
+    [reconstruction_steps.grounding_from, fixed_light_system._grounding_from],
+    ids=["shared", "jax_free"],
+)
+def test_both_block_formats_are_read(grounding_from, blocks, deleted, sizes):
+    grounding = grounding_from(_StubInversion(blocks, _DIAGONAL))
+    if deleted is None:
+        assert grounding is None
+        return
+    keep, log_block_sizes = grounding
+    assert sorted(set(range(6)) - set(keep.tolist())) == deleted
+    assert log_block_sizes == pytest.approx(sum(np.log(size) for size in sizes), rel=1e-15)

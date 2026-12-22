@@ -62,9 +62,9 @@ strictly *more* information: resolving a ``stack_frame_id`` and walking its
 
 This matters because the stages are not separable by the innermost frame alone.
 Both Bayesian-evidence log determinants are the *same* three lines of
-``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``, 1037-1081 at 02aa2e48) and are
-told apart only by their caller — ``log_det_curvature_reg_matrix_term`` (1177) or
-``log_det_regularization_matrix_term`` (1256). So a :class:`StageRule` may declare
+``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``, 1525-1569 at 73fe33df) and are
+told apart only by their caller — ``log_det_curvature_reg_matrix_term`` (1571-1668) or
+``log_det_regularization_matrix_term`` (1714-1815). So a :class:`StageRule` may declare
 a ``requires`` frame that must also appear somewhere in the same stack.
 
 Fusions carry their constituents
@@ -605,6 +605,7 @@ _GALAXY = "PyAutoGalaxy/autogalaxy/"
 _INVERSION_ABSTRACT = "inversion/inversion/abstract.py"
 _DELAUNAY_INTERP = "inversion/mesh/interpolator/delaunay.py"
 _CONVOLVER = "operators/convolver.py"
+_CONSTANT_MODE = "inversion/inversion/constant_mode.py"
 _IMAGING_ABSTRACT = "inversion/inversion/imaging/abstract.py"
 _IMAGING_MAPPING = "inversion/inversion/imaging/mapping.py"
 #: The phase-3 candidate convolutions (autolens_profiling#295) — harness code.
@@ -624,20 +625,43 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: re-pinned 2026-12-20 after PyAutoArray dd06e7de (``aa.JointInversion``) replaced the 3-line
 #: ``mapped_reconstructed_operated_data_dict`` at 900 with four ``*_dict_from`` / ``*_dict``
 #: methods (+48 below 900; ``mapped_reconstruction`` 900-970 -> 900-1018). Spans re-derived from
-#: the AST of both revisions; nothing above 900 moved.
-LIBRARY_ANCHOR_REVISION = "PyAutoArray main 1d14ed4f (2026-12-20)"
+#: the AST of both revisions; nothing above 900 moved;
+#: re-pinned 2026-12-22 after PyAutoArray#770 (constant mode of ``F + H`` separated) and #774: +10
+#: down to ``zeroed_ids_to_keep``, +3 to 670, then 464 lines of new methods before ``reconstruction``
+#: (669-780 -> 1135-1209), whose positive-only branch moved into ``_reconstruction_positive_only_from``.
+#: No other pinned PyAutoArray file changed.
+LIBRARY_ANCHOR_REVISION = "PyAutoArray main 73fe33df (2026-12-22)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
-_ABSTRACT_LOG_DET_BODY = (1085, 1129)
+_ABSTRACT_LOG_DET_BODY = (1525, 1569)
 #: ``log_det_curvature_reg_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1131, 1225)
+_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1571, 1668)
 #: ``log_det_regularization_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1245, 1325)
+_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1714, 1815)
 #: ``curvature_reg_matrix``'s single-line ``self._xp.add(F, H)``.
-_ABSTRACT_CURVATURE_ADD_LINE = 399
+_ABSTRACT_CURVATURE_ADD_LINE = 409
 #: ``curvature_reg_matrix_reduced`` (the ``mapper_indices`` gathers).
-_ABSTRACT_REDUCED_GATHER = (402, 425)
-#: ``reconstruction``'s edge-zeroed branch: the two ``[ids_to_keep]`` subsets.
-_ABSTRACT_EDGE_SUBSET = (706, 713)
+_ABSTRACT_REDUCED_GATHER = (412, 435)
+#: ``_log_det_constant_mode``'s ``[ids][:, ids]``: the same gather, on the separated matrix.
+_ABSTRACT_SEPARATED_REDUCED_GATHER = (1693, 1693)
+#: ``_reconstruction_positive_only_from``'s edge-zeroed branch: the ``[ids_to_keep]``
+#: subsets of ``D`` and ``F + H``.
+_ABSTRACT_EDGE_SUBSET = (936, 940)
+#: The same subsets taken again for the separated system: ``H``, its row sums and ``F``
+#: (``_constant_mode_kept_from``), and ``D`` (``_constant_mode_system_from``).
+_ABSTRACT_SEPARATED_EDGE_SUBSET = (869, 874)
+_ABSTRACT_SEPARATED_EDGE_SUBSET_DATA = (905, 905)
+#: ``regularization_term`` (decorator to last line).
+_ABSTRACT_REGULARIZATION_TERM = (1449, 1523)
+#: ``_log_det_constant_mode`` (decorator to last line), called by the curvature log det.
+_ABSTRACT_LOG_DET_CONSTANT_MODE = (1670, 1694)
+#: ``_constant_mode_levels`` to ``_cho_solve_from``: helpers which the solve and the evidence
+#: terms share (levels, separated matrix, Cholesky factor), so only the caller names the stage.
+_ABSTRACT_CONSTANT_MODE_HELPERS = (762, 826)
+#: ``_constant_mode_cho_factor`` (decorator to last line): the factor the solve and the
+#: curvature log det share.
+_ABSTRACT_SHARED_CHO_FACTOR = (800, 806)
+#: ``_constant_mode_kept_from`` to ``_reconstruction_positive_only_constant_mode_from``: the solve.
+_ABSTRACT_CONSTANT_MODE_SOLVE = (828, 1104)
 
 #: Ordered rules. **Order is the contract**: a stack is walked innermost frame
 #: first, and at each frame the rules are tried in this order, so the earliest
@@ -675,12 +699,13 @@ _ABSTRACT_EDGE_SUBSET = (706, 713)
 #: JAX), so they land inside the spans that enclose them (``reconstruction_scatter``
 #: 714-830 -> 714-898, the curvature caller 1015-1096 -> 1083-1177) and never trace.
 #: Every span re-derived from the AST of both revisions; anchored lines identical.
-#: ``LIBRARY_ANCHOR_REVISION`` names that revision in the provenance.
+#: RE-PINNED 2026-12-22 against PyAutoArray ``main`` 73fe33df: see ``LIBRARY_ANCHOR_REVISION``,
+#: which names the revision in the provenance.
 STAGE_MAP: tuple[StageRule, ...] = (
     # --- the two log determinants: same lines, told apart by their caller ----
-    # ``_log_det_symmetric_from`` 1085-1129; its callers
-    # ``log_det_curvature_reg_matrix_term`` 1131-1225 and
-    # ``log_det_regularization_matrix_term`` 1245-1325.
+    # ``_log_det_symmetric_from`` 1525-1569; its callers
+    # ``log_det_curvature_reg_matrix_term`` 1571-1668 (directly or through
+    # ``_log_det_constant_mode``) and ``log_det_regularization_matrix_term`` 1714-1815.
     StageRule(
         "log_det_curvature_reg",
         _ARRAY + _INVERSION_ABSTRACT,
@@ -710,19 +735,65 @@ STAGE_MAP: tuple[StageRule, ...] = (
     StageRule("certified_active_set_solve", _LOGDET_HARNESS, function="solve_certified_stashing"),
     StageRule("log_det_curvature_reg", _LOGDET_HARNESS),
     # --- the F + lambda*H add, and the two [ids][:, ids] gathers -------------
-    StageRule("curvature_reg_add", _ARRAY + _INVERSION_ABSTRACT, (378, 399)),
-    StageRule("curvature_reg_reduce_gather", _ARRAY + _INVERSION_ABSTRACT, (401, 425)),
-    # ``reconstruction`` spans 669-780. 706-713 is the edge-zeroed branch
-    # (``ids_to_keep is not None``): the two ``[ids_to_keep]`` subsets. 714-744
-    # is the partial solve plus the scatter back to full shape; 746-762 is the
-    # else branch, which is what the Delaunay family runs (no edge zeroing).
-    # 714-898 runs on through ``_curvature_reg_matrix_cho_factor`` (NumPy-only) /
-    # ``reconstruction_reduced`` / ``_dict`` / ``source_quantity_dict_from``, as the 2026-09-16 map's 615-721 did.
+    StageRule("curvature_reg_add", _ARRAY + _INVERSION_ABSTRACT, (388, 409)),
+    StageRule("curvature_reg_reduce_gather", _ARRAY + _INVERSION_ABSTRACT, (411, 435)),
+    StageRule(
+        "curvature_reg_reduce_gather",
+        _ARRAY + _INVERSION_ABSTRACT,
+        _ABSTRACT_SEPARATED_REDUCED_GATHER,
+    ),
     StageRule("edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_EDGE_SUBSET),
-    StageRule("regularization_term", _ARRAY + _INVERSION_ABSTRACT, (1019, 1083)),
-    StageRule("mapped_reconstruction", _ARRAY + _INVERSION_ABSTRACT, (900, 1018)),
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (669, 705)),
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (714, 898)),
+    StageRule("edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_SEPARATED_EDGE_SUBSET),
+    StageRule(
+        "edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA
+    ),
+    # --- the constant mode of F + H (PyAutoArray#770) ------------------------
+    # ``constant_mode.py`` and the helpers in ``abstract.py`` serve four stages, so the
+    # caller names the stage. The solve comes first: ``regularization_term`` and
+    # ``log_det_curvature_reg_matrix_term`` may be what first evaluates the
+    # reconstruction, and are then outer frames of the solve.
+    #
+    # One Cholesky factor (``_constant_mode_cho_factor``) can serve both the solve and
+    # ``log det(F + H)``. It is one kernel, in the row of whichever built it: with no edge
+    # zeroing that is ``constant_mode_solve``, and ``log_det_curvature_reg`` then holds only
+    # the sum over its diagonal. With edge zeroing the solve factorizes its own subset, and
+    # the full factor is built by, and used only for, the log determinant.
+    *(
+        StageRule(label, _ARRAY + path, lines, requires=(_ARRAY + _INVERSION_ABSTRACT, caller))
+        for path, lines in (
+            (_CONSTANT_MODE, None),
+            (_INVERSION_ABSTRACT, _ABSTRACT_CONSTANT_MODE_HELPERS),
+        )
+        for label, caller in (
+            ("constant_mode_solve", _ABSTRACT_CONSTANT_MODE_SOLVE),
+            ("log_det_curvature_reg", _ABSTRACT_LOG_DET_CURVATURE_CALLER),
+            ("log_det_regularization", _ABSTRACT_LOG_DET_REGULARIZATION_CALLER),
+            ("regularization_term", _ABSTRACT_REGULARIZATION_TERM),
+        )
+    ),
+    StageRule(
+        "log_det_curvature_reg", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_LOG_DET_CONSTANT_MODE
+    ),
+    StageRule(
+        "log_det_regularization",
+        _ARRAY + _INVERSION_ABSTRACT,
+        _ABSTRACT_LOG_DET_REGULARIZATION_CALLER,
+    ),
+    # ``regularization_row_sums``: the analytic row sums of ``H``.
+    StageRule("regularization_H", _ARRAY + _INVERSION_ABSTRACT, (672, 698)),
+    # ``_reconstruction_positive_only_from`` 919-968 (its gathers matched above) dispatches,
+    # and 1106-1133 calls the positive-only solver, whose kernels have deeper frames and
+    # resolve to the solver's own row. Everything else in the solve's span is the exact solve
+    # and the refinement of its zeros.
+    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (919, 968)),
+    StageRule("constant_mode_solve", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_CONSTANT_MODE_SOLVE),
+    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1106, 1133)),
+    # ``reconstruction`` 1135-1209 scatters the partial solution back to full shape. 1327 runs on
+    # through ``_curvature_reg_matrix_cho_factor`` (NumPy-only) / ``reconstruction_reduced`` /
+    # ``_dict`` / ``source_quantity_dict_from``, as the 2026-09-16 map's 615-721 did.
+    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1135, 1327)),
+    StageRule("mapped_reconstruction", _ARRAY + _INVERSION_ABSTRACT, (1329, 1447)),
+    StageRule("regularization_term", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_REGULARIZATION_TERM),
     # --- the PDIP / active-set solve ----------------------------------------
     # ``inversion_util.py`` ranges (re-anchored 2026-09-24, 681938ae; re-pinned
     # 2026-09-25, 5f8a8dee, after #571): 12-93
@@ -881,6 +952,7 @@ STAGE_ORDER: tuple[str, ...] = (
     "nnls_jacobi_preconditioning",
     "pdip_solve",
     "certified_active_set_solve",
+    "constant_mode_solve",
     "log_det_curvature_reg",
     "log_det_regularization",
     "reconstruction_scatter",
@@ -1396,7 +1468,7 @@ def _where_the_sum_lives(index: Mapping[str, Instruction], written_at, abstract:
     matrix cannot be found by looking for the sum. It can be found by looking for
     the two things that consume it — the edge subset
     (``_ABSTRACT_EDGE_SUBSET``) and the log-determinant Cholesky
-    (``_log_det_symmetric_from`` called from ``log_det_curvature_reg_matrix_term``)
+    (called from ``log_det_curvature_reg_matrix_term``, or the factor it shares with the solve)
     — and walking one operand back. That names the fusion that actually
     materialises ``F + lambda*H``, and whether the two consumers share it.
     """
@@ -1414,10 +1486,12 @@ def _where_the_sum_lives(index: Mapping[str, Instruction], written_at, abstract:
             and instruction.name.split(".")[0] == "cholesky"
             and any(
                 "inversion/inversion/abstract.py" in f.file.replace("\\", "/")
-                and _ABSTRACT_LOG_DET_CURVATURE_CALLER[0]
-                <= f.line
-                <= _ABSTRACT_LOG_DET_CURVATURE_CALLER[1]
+                and first <= f.line <= last
                 for f in instruction.frames
+                for first, last in (
+                    _ABSTRACT_LOG_DET_CURVATURE_CALLER,
+                    _ABSTRACT_SHARED_CHO_FACTOR,
+                )
             )
         ):
             consumers.append(instruction)
@@ -1475,7 +1549,8 @@ def _curvature_verdict(adds: Sequence[Instruction], opcodes_at_line: Mapping[str
     Three different situations produce "no add", and only one of them is a bug:
 
     - **Nothing at all resolves to the line.** The line number has moved in
-      PyAutoArray and the census is measuring nothing. Say so.
+      PyAutoArray and the census is measuring nothing, or XLA kept the identical
+      sum of ``constant_mode.separated_matrix_from`` instead. Say so.
     - **The line resolves but no ``add`` survives.** XLA fused the sum into its
       consumers; no standalone ``F + lambda*H`` matrix is ever materialised. On
       the RTX leg ``abstract.py:371`` carried exactly one instruction — a
@@ -1488,9 +1563,11 @@ def _curvature_verdict(adds: Sequence[Instruction], opcodes_at_line: Mapping[str
     """
     if not adds and not opcodes_at_line:
         return (
-            "NO instruction of any opcode resolves to abstract.py:371 — the line number has "
-            "moved in the installed PyAutoArray and this census is measuring nothing. Fix the "
-            "line before reading anything into it."
+            "NO instruction of any opcode resolves to abstract.py:371 — either the line number has "
+            "moved in the installed PyAutoArray and this census is measuring nothing "
+            "(census_anchor_status says so), or XLA merged the sum with the identical one in "
+            "constant_mode.separated_matrix_from, as it does with no edge zeroing since "
+            "PyAutoArray#770. Rule out the first before reading anything into it."
         )
     if not adds:
         seen = ", ".join(f"{op} x{n}" for op, n in sorted(opcodes_at_line.items()))
@@ -1540,8 +1617,8 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
     ``..._397``, ``opcodes_at_line_371``) are the 2026-09-16 names, kept so every
     earlier JSON stays comparable key-for-key. The ranges actually matched are
     the re-anchored ``_ABSTRACT_*`` constants (``LIBRARY_ANCHOR_REVISION``):
-    the add is now line 399, the reduced gathers 402-425, the edge subset
-    706-713.
+    the add is now line 409, the reduced gathers 412-435 and 1693, the edge
+    subset 936-940, 869-874 and 905 (the last two for the separated system).
     """
 
     def _hits(predicate) -> list[Instruction]:
@@ -1607,13 +1684,23 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
     edge_gathers = _hits(
         lambda i: (
             i.opcode in ("gather", "dynamic-slice", "slice", "concatenate")
-            and _written_at(i, abstract, _ABSTRACT_EDGE_SUBSET)
+            and any(
+                _written_at(i, abstract, lines)
+                for lines in (
+                    _ABSTRACT_EDGE_SUBSET,
+                    _ABSTRACT_SEPARATED_EDGE_SUBSET,
+                    _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA,
+                )
+            )
         )
     )
     reduced_gathers = _hits(
         lambda i: (
             i.opcode in ("gather", "dynamic-slice", "slice", "concatenate")
-            and _written_at(i, abstract, _ABSTRACT_REDUCED_GATHER)
+            and any(
+                _written_at(i, abstract, lines)
+                for lines in (_ABSTRACT_REDUCED_GATHER, _ABSTRACT_SEPARATED_REDUCED_GATHER)
+            )
         )
     )
 
@@ -1799,10 +1886,34 @@ CENSUS_ANCHORS: tuple[CensusAnchor, ...] = (
         mode="inside",
     ),
     CensusAnchor(
+        ("curvature_reg_reduced_gathers_397",),
+        _INVERSION_ABSTRACT,
+        "_log_det_constant_mode",
+        _ABSTRACT_SEPARATED_REDUCED_GATHER,
+        mode="inside",
+        contains="ids_to_keep]",
+    ),
+    CensusAnchor(
         ("edge_subset_gathers_613",),
         _INVERSION_ABSTRACT,
-        "reconstruction",
+        "_reconstruction_positive_only_from",
         _ABSTRACT_EDGE_SUBSET,
+        mode="inside",
+        contains="ids_to_keep]",
+    ),
+    CensusAnchor(
+        ("edge_subset_gathers_613",),
+        _INVERSION_ABSTRACT,
+        "_constant_mode_kept_from",
+        _ABSTRACT_SEPARATED_EDGE_SUBSET,
+        mode="inside",
+        contains="ids_to_keep]",
+    ),
+    CensusAnchor(
+        ("edge_subset_gathers_613",),
+        _INVERSION_ABSTRACT,
+        "_constant_mode_system_from",
+        _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA,
         mode="inside",
         contains="ids_to_keep]",
     ),
