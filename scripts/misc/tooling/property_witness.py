@@ -66,7 +66,7 @@ EPS = sys.float_info.epsilon
 
 #: The likelihood families (``dataset_type``) of a scoped agreement.
 WEAK = ["weak"]
-POINT_SOURCE = ["point_source_image", "point_source_source"]
+POINT_SOURCE = ["point_source_source"]
 #: The human's ruling, in their words. The reviewer's opinions set the scope of each agreement.
 _RULING = {"agreed_on": "2026-12-22", "ruling": "agree the limits the reviewer agrees with"}
 #: Every tolerance the verdicts read, and the likelihood families it is agreed for (``"all"``, or a
@@ -79,8 +79,9 @@ TOLERANCES = {
         "unit": "log_likelihood",
         "reason": "Far below any log-likelihood difference that changes a fit (about 0.5), and far "
         "above the 2e-13 of the weak-lensing pilot. Smoothness uses it too: an irregularity "
-        "smaller than this may be the rounding of large terms that cancel, so it is not judged. A "
-        "pixelised likelihood must be checked before it is agreed there.",
+        "smaller than this may be the rounding of large terms that cancel, so it is not judged. "
+        "Measured for weak lensing and source-plane point sources only; a pixelised likelihood must "
+        "be checked before it is agreed there.",
         "agreed": True,
         "agreed_for": [*WEAK, *POINT_SOURCE],
         **_RULING,

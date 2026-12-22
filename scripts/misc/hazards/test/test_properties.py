@@ -1100,7 +1100,7 @@ SCOPES = {
     "irregularity_v1": "all",
     "rounding_floor_v1": "all",
     "hessian_asymmetry_v1": "all",
-    "repeat_abs_v1": ["weak", "point_source_image", "point_source_source"],
+    "repeat_abs_v1": ["weak", "point_source_source"],
     "mock_bias_se_v1": ["weak"],
 }
 
@@ -1121,7 +1121,18 @@ def test_the_ruling_is_recorded_with_its_scope_and_changes_no_value():
 
 
 @pytest.mark.parametrize("tid", SCOPES)
-@pytest.mark.parametrize("family", ["weak", "point_source_source", "imaging", "a_new_family", None])
+@pytest.mark.parametrize(
+    "family",
+    [
+        "weak",
+        "point_source_source",
+        "point_source_image",
+        "cluster",
+        "imaging",
+        "a_new_family",
+        None,
+    ],
+)
 def test_each_tolerance_is_agreed_only_inside_its_scope(tid, family):
     expected = SCOPES[tid] == "all" or family in SCOPES[tid]
     assert pw.agreed_for(pw.TOLERANCES[tid], family) == expected
@@ -1145,6 +1156,8 @@ def family_witness(family, f=quadratic):
     [
         ("weak", "passed", "passed", "passed"),
         ("point_source_source", "passed", "passed", "inconclusive"),
+        ("point_source_image", "inconclusive", "inconclusive", "inconclusive"),
+        ("cluster", "inconclusive", "inconclusive", "inconclusive"),
         ("imaging", "inconclusive", "inconclusive", "inconclusive"),
         ("a_new_family", "inconclusive", "inconclusive", "inconclusive"),
     ],
@@ -1183,6 +1196,7 @@ def test_a_witness_from_before_the_ruling_stays_valid(monkeypatch):
         ("mock_bias_se_v1", {"agreed_for": ["weak", "imaging"]}, "is not agreed for"),
         ("mock_bias_se_v1", {"agreed_for": "all"}, "is not agreed for"),
         ("repeat_abs_v1", {"agreed_for": ["imaging"]}, "is not agreed for"),
+        ("repeat_abs_v1", {"agreed_for": ["weak", "point_source_image"]}, "is not agreed for"),
         ("repeat_abs_v1", {"agreed_for": None}, "must be 'all' or a list"),
         ("repeat_abs_v1", {"agreed_for": []}, "must be 'all' or a list"),
         ("repeat_abs_v1", {"value": 1.0}, "is not agreed at 1"),

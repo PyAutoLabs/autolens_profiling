@@ -75,10 +75,11 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
   | Tolerance | Agreed for |
   |---|---|
   | `irregularity_v1`, `rounding_floor_v1`, `hessian_asymmetry_v1` | every likelihood |
-  | `repeat_abs_v1` | weak lensing and point sources. A pixelised likelihood must be checked first |
+  | `repeat_abs_v1` | weak lensing and source-plane point sources, the two measured so far |
   | `mock_bias_se_v1` | weak lensing |
 
   `smoothness` also needs `repeat_abs_v1`, so for now it is `inconclusive` for other likelihoods.
+  A pixelised cell filed under an agreed family must be checked before its verdicts are relied on.
 - **Rejected models are not failures.** A model is rejected when it breaks one of the model's
   assertions, when NumPy declines to build it (an ellipticity of 1 or more, for example), or when
   the NumPy or numba likelihood raises `FitException`. A `FitException` raised from another error,
