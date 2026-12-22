@@ -1,0 +1,244 @@
+"""Run the six property checks on a real cell and write its ``properties.json``.
+
+A runtime script's ``--properties`` branch builds the cell's likelihood exactly as its timing row
+does, then calls :func:`run_properties` and exits, as ``--gradient`` does with
+``gradient/harness.py``. The checks are in ``properties.py`` and the file format, tolerances and
+verdicts in ``tooling/property_witness.py``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+import numpy as np
+
+from . import properties
+from .properties import Likelihood, Mock, Parameters, harness, pw
+
+#: How each kind of likelihood shows that it declined a model (recorded in the witness).
+REJECTION_RULES = {
+    "jax": "A model that breaks one of the model's assertions. JAX code cannot raise, so a model "
+    "the NumPy likelihood would decline by raising is a NaN here, and is counted as a failure.",
+    "numba": "A model that breaks one of the model's assertions, or for which the likelihood "
+    "raised FitException. A FitException raised from another error is counted as a failure.",
+}
+
+
+def properties_requested(argv=None) -> bool:
+    """Whether the run was asked for the property checks instead of its timing row."""
+    return "--properties" in (sys.argv if argv is None else argv)
+
+
+def parameters_from(model) -> Parameters:
+    """The free parameters of a PyAutoFit model, in the order of its parameter vector."""
+    n = model.total_free_parameters
+    low, middle, high = (
+        np.asarray(model.vector_from_unit_vector([u] * n), dtype=float)
+        for u in (0.1587, 0.5, 0.8413)
+    )
+    if not np.isfinite([low, middle, high]).all():
+        raise ValueError("a prior has no finite width")
+    return Parameters(
+        names=tuple(".".join(path) for path in model.paths),
+        limits=tuple(tuple(map(float, p.limits)) for p in model.priors_ordered_by_id),
+        widths=tuple(((high - low) / 2.0).tolist()),
+        from_unit=model.vector_from_unit_vector,
+    )
+
+
+def _accepts(model):
+    """The model's own assertions, which ``Fitness`` applies outside the likelihood on JAX."""
+    assertions = model.gathered_assertions()
+    if not assertions:
+        return None
+    return lambda theta: bool(
+        model.assertions_satisfied_from_vector(vector=theta, assertions=assertions)
+    )
+
+
+def jax_likelihood(model, analysis) -> Likelihood:
+    """The jitted ``analysis.log_likelihood_function`` of the free-parameter vector."""
+    import jax
+    import jax.numpy as jnp
+
+    def f(vector):
+        return analysis.log_likelihood_function(
+            instance=model.instance_from_vector(vector=vector, ignore_assertions=True, xp=jnp)
+        )
+
+    gradient = jax.jit(jax.grad(f))
+    batch = jax.jit(jax.vmap(f))
+    call = jax.jit(f)
+    return Likelihood(
+        call=lambda theta: call(jnp.asarray(theta)),
+        batch=lambda thetas: batch(jnp.asarray(thetas)),
+        # A new function object, so JAX traces and compiles it again.
+        fresh=lambda: (lambda again: lambda t: again(jnp.asarray(t)))(jax.jit(lambda v: f(v))),
+        gradient=lambda theta: gradient(jnp.asarray(theta)),
+        accepts=_accepts(model),
+    )
+
+
+def host_likelihood(model, analysis) -> Likelihood:
+    """The NumPy or numba ``analysis.log_likelihood_function``, one model at a time."""
+    from autofit.exc import FitException
+
+    return Likelihood(
+        call=lambda theta: analysis.log_likelihood_function(
+            instance=model.instance_from_vector(vector=list(theta), ignore_assertions=True)
+        ),
+        accepts=_accepts(model),
+        rejection_types=(FitException,),
+    )
+
+
+def witness(
+    probes: dict,
+    *,
+    parameters: Parameters,
+    theta,
+    point: str,
+    point_description: str,
+    backend: str,
+    dataset_type: str,
+    variant: str,
+    instrument: str,
+    setup_id: str,
+    host: str,
+    autolens_version: str,
+    device: dict,
+    resources: dict | None = None,
+    configuration: dict | None = None,
+) -> dict:
+    """The ``properties.json`` document, checked against its own rules."""
+    doc = {
+        "schema": pw.SCHEMA,
+        "version": pw.VERSION,
+        "likelihood": {"dataset_type": dataset_type, "variant": variant},
+        "instrument": instrument,
+        "setup_id": setup_id,
+        "host_class": host,
+        "backend": backend,
+        "autolens_version": autolens_version,
+        "measured_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "hostname": socket.gethostname(),
+        "device": device,
+        "resources": resources,
+        "configuration": configuration or {},
+        "rejection_rule": REJECTION_RULES[backend],
+        "tolerances": pw.tolerance_snapshot(),
+        "points": [
+            {
+                "id": point,
+                "description": point_description,
+                "values": dict(zip(parameters.names, map(float, theta))),
+            }
+        ],
+        "parameterisation": {
+            "id": "free_parameters",
+            "description": "The model's free parameters, in physical units",
+            "n_parameters": len(parameters.names),
+        },
+        "probes": probes,
+    }
+    errors = pw.validate(doc)
+    if errors:
+        raise ValueError("invalid properties witness: " + "; ".join(errors))
+    return doc
+
+
+def summary(doc: dict) -> str:
+    return "\n".join(
+        f"  {name:<17} {probe['status']:<13} {probe['reason']} [{probe['elapsed_s']:.1f} s]"
+        for name, probe in doc["probes"].items()
+    )
+
+
+def run_properties(
+    model,
+    analysis,
+    theta,
+    *,
+    point: str,
+    point_description: str,
+    dataset_type: str,
+    variant: str,
+    instrument: str,
+    setup_id: str,
+    mock: Mock | None = None,
+    path: Path | None = None,
+    configuration: dict | None = None,
+) -> Path | None:
+    """Check ``analysis``'s likelihood of ``model`` at ``theta`` and write ``properties.json``.
+
+    The backend is the one ``setup_id`` names, and a numba result describes the numba likelihood
+    only. ``path`` is the file to write (``--output-path``). Without it the file goes under the
+    gitignored ``output/properties_local/``, never over ``results/``.
+    """
+    import autolens as al
+
+    root = Path(__file__).resolve().parents[3]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from _profile_cli import device_info_dict, resources_dict
+
+    backend = setup_id.split("_")[0]
+    if backend not in pw.BACKENDS:
+        raise SystemExit(f"--properties: {setup_id} names no backend in {pw.BACKENDS}")
+    if "_mixed" in setup_id:
+        raise SystemExit("--properties measures fp64 only; drop --use-mixed-precision")
+    if backend == "jax":
+        import jax
+
+        if not jax.config.x64_enabled:
+            raise SystemExit("--properties measures fp64 only: export JAX_ENABLE_X64=True")
+    print(f"\n--- Likelihood properties [{dataset_type}/{variant}, {instrument}, {backend}] ---")
+    parameters = parameters_from(model)
+    likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
+    probes = properties.run_checks(
+        likelihood, parameters, theta, point=point, backend=backend, mock=mock
+    )
+    device = device_info_dict()
+    host = Path(path).parent.name if path is not None else harness.host_class(device)
+    cell = (
+        Path(path).parent
+        if path is not None
+        else harness.cell_dir(
+            root / "output" / "properties_local",
+            dataset_type=dataset_type,
+            variant=variant,
+            instrument=instrument,
+            setup_id=setup_id,
+            host=host,
+        )
+    )
+    doc = witness(
+        probes,
+        parameters=parameters,
+        theta=theta,
+        point=point,
+        point_description=point_description,
+        backend=backend,
+        dataset_type=dataset_type,
+        variant=variant,
+        instrument=instrument,
+        setup_id=setup_id,
+        host=host,
+        autolens_version=al.__version__,
+        device=device,
+        resources=resources_dict(backend),
+        configuration=configuration,
+    )
+    print(summary(doc))
+    if os.environ.get("AUTOLENS_PROFILING_SMOKE") == "1":
+        return None
+    cell.mkdir(parents=True, exist_ok=True)
+    target = cell / pw.FILENAME
+    target.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
+    print(f"  {pw.FILENAME}: {target}")
+    return target

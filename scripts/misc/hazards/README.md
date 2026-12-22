@@ -41,6 +41,57 @@ returns non-zero when a new semantic finding ID appears. A moved source anchor
 does not create a new finding; persistence comes from the reproducer, while the
 token fingerprint helps relocate the implementation.
 
+## Property checks of a likelihood
+
+The findings below each describe one known problem. The property checks ask the same six questions
+of any likelihood in the catalogue (autolens_profiling#570):
+
+| Check | Evaluations | Question | Verdict |
+|---|---:|---|---|
+| `repeatability` | 30 | Does the same model give the same answer again, freshly compiled and in a batch? | Fails if one route gives a value and another none. An exact repeat passes. Any other change needs `repeat_abs_v1` |
+| `prior_finite` | 256 | Do models drawn from the prior give a finite value? | Any numerical failure fails |
+| `parameter_limits` | 2 per limit | Does each parameter give a finite value at, and just inside, its prior limits? | Any numerical failure fails |
+| `smoothness` | 246 | Is it smooth along three directions, at two window sizes? | Any numerical failure fails. The rest needs `irregularity_v1` and `rounding_floor_v1` |
+| `mock_truth` | 32 | At the true model, is chi-squared what the noise implies? | Any numerical failure fails. The bias needs `mock_bias_se_v1` |
+| `local_shape` | 2 gradients per parameter | Which parameters does the likelihood constrain least? | Any numerical failure fails. The rest needs `condition_v1` and `hessian_asymmetry_v1` |
+
+Run them with a runtime script's `--properties` flag. Two scripts have it so far:
+
+```bash
+export JAX_ENABLE_X64=True
+python scripts/weak/isothermal/likelihood_runtime.py --properties
+python scripts/point_source_source/source_plane/likelihood_runtime_solved.py --properties
+```
+
+Each writes a `properties.json` under the gitignored `output/properties_local/`, or to
+`--output-path`. The catalogue reads the ones committed in a cell's results folder.
+
+- **Tolerances** are in one table, `TOLERANCES` in
+  [`tooling/property_witness.py`](../tooling/property_witness.py). None is agreed yet, so a check
+  that needs one is `inconclusive` and still reports its value. Setting `agreed` to `True` is the
+  only change needed once a human agrees it.
+- **Rejected models are not failures.** A model is rejected when it breaks one of the model's
+  assertions, or when the NumPy or numba likelihood raises `FitException`. A `FitException` raised
+  from another error, such as a failed matrix decomposition, is a failure. JAX code cannot raise,
+  so there a model the NumPy likelihood would reject by raising is a NaN and counts as a failure.
+- **Shapes of a slice.** `smooth`; `jump`, a step in value; `kink`, a sudden change of slope;
+  `spike`, a narrow dip or peak with too few points to tell a jump from a kink; `rough`, noise or
+  many breaks; `flat`; `broken`, a numerical failure. `unresolved` and `interrupted` (a rejected
+  model) mean the slice could not be judged. The gradient check's `no_plateau` directions
+  are usually `jump`, `kink` or `rough` here, and its `zero` directions are `flat`.
+- **Shapes of a direction.** The counts put each of the three directions in one class, the most
+  serious its two slices show: `jump`, then `rough` (which includes `kink` and `spike`), then
+  `flat`, then `smooth`. A direction with a slice that could not be judged is left out, unless its
+  other slice shows a jump or roughness, so the four counts add up to the directions assessed.
+- **A result describes one backend.** A numba result says nothing about the JAX likelihood.
+- **Small mocks can show a problem.** They cannot show that a full fit is calibrated.
+
+These checks only measure. Causes and fixes of gradient problems belong to the
+[gradient correctness sweep](../../../wiki/research/gradient_correctness_sweep.md).
+
+The checks are in `properties.py`, on plain callables. `property_cell.py` connects them to a real
+model and analysis. To add a likelihood, give its runtime script the same `--properties` branch.
+
 ## Findings
 
 <!-- BEGIN auto-table:hazards -->
