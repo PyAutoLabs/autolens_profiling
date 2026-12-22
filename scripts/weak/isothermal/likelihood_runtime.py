@@ -145,7 +145,8 @@ from hazards import property_cell as _property_cell  # noqa: E402
 if _property_cell.properties_requested():
     from simulators import weak as _weak_sim
 
-    _mock_dataset = _weak_sim.mock_datasets(instrument)
+    _noise = _property_cell.dataset_noise(dataset.noise_map, "shear")
+    _mock_dataset = _weak_sim.mock_datasets(instrument, _noise["sigma"])
 
     def _realise(i):
         # Not jitted: each mock is new data, so a jitted call would compile once per mock.
@@ -170,6 +171,7 @@ if _property_cell.properties_requested():
             expected=configuration["shear_components"],
             description="The same galaxies and true lens with new shape noise; expected "
             "chi-squared is the number of shear components",
+            noise=_noise,
         ),
         path=_cli.output_path,
         configuration=configuration,

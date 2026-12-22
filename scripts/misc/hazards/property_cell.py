@@ -22,11 +22,20 @@ from .properties import Likelihood, Mock, Parameters, harness, pw
 
 #: How each kind of likelihood shows that it declined a model (recorded in the witness).
 REJECTION_RULES = {
-    "jax": "A model that breaks one of the model's assertions. JAX code cannot raise, so a model "
-    "the NumPy likelihood would decline by raising is a NaN here, and is counted as a failure.",
-    "numba": "A model that breaks one of the model's assertions, or for which the likelihood "
-    "raised FitException. A FitException raised from another error is counted as a failure.",
+    "jax": "A model that breaks one of the model's assertions, or that NumPy declines to build. JAX "
+    "code cannot raise, so a model the NumPy likelihood would decline only while it is evaluated "
+    "may be NaN here, and counted as a failure, or finite, and not noticed.",
+    "numba": "A model that breaks one of the model's assertions, or for which the model or the "
+    "likelihood raised FitException. One raised from another error is counted as a failure.",
 }
+
+
+def dataset_noise(noise_map, unit: str) -> dict:
+    """The one noise level of the dataset a cell fits, for its mocks (``Mock.noise``)."""
+    sigmas = np.unique(np.asarray(noise_map, dtype=float))
+    if len(sigmas) != 1:
+        raise ValueError(f"the mocks need one noise level, but the dataset has {len(sigmas)}")
+    return {"sigma": float(sigmas[0]), "unit": unit, "source": "the dataset the cell fits"}
 
 
 def properties_requested(argv=None) -> bool:
@@ -51,20 +60,38 @@ def parameters_from(model) -> Parameters:
     )
 
 
-def _accepts(model):
-    """The model's own assertions, which ``Fitness`` applies outside the likelihood on JAX."""
+def _accepts(model, build: bool = False):
+    """The model's own assertions, which ``Fitness`` applies outside the likelihood on JAX.
+
+    ``build`` also builds the instance on NumPy, whose profiles decline bad parameters (such as
+    elliptical components of 1 or more) by raising ``FitException``. JAX gives those a value.
+    """
+    from autofit.exc import FitException
+
     assertions = model.gathered_assertions()
-    if not assertions:
-        return None
-    return lambda theta: bool(
-        model.assertions_satisfied_from_vector(vector=theta, assertions=assertions)
-    )
+
+    def accepts(theta) -> bool:
+        if assertions and not model.assertions_satisfied_from_vector(
+            vector=theta, assertions=assertions
+        ):
+            return False
+        if build:
+            try:
+                model.instance_from_vector(vector=list(theta), ignore_assertions=True)
+            except FitException:
+                raise
+            except Exception:  # NumPy cannot say, so ask the likelihood itself
+                pass
+        return True
+
+    return accepts
 
 
 def jax_likelihood(model, analysis) -> Likelihood:
     """The jitted ``analysis.log_likelihood_function`` of the free-parameter vector."""
     import jax
     import jax.numpy as jnp
+    from autofit.exc import FitException
 
     def f(vector):
         return analysis.log_likelihood_function(
@@ -80,7 +107,8 @@ def jax_likelihood(model, analysis) -> Likelihood:
         # A new function object, so JAX traces and compiles it again.
         fresh=lambda: (lambda again: lambda t: again(jnp.asarray(t)))(jax.jit(lambda v: f(v))),
         gradient=lambda theta: gradient(jnp.asarray(theta)),
-        accepts=_accepts(model),
+        accepts=_accepts(model, build=True),
+        rejection_types=(FitException,),
     )
 
 

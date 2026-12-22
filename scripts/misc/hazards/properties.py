@@ -7,7 +7,8 @@ Check                     Evaluations  Question
 ``prior_finite``          256          A finite value for models drawn from the prior?
 ``parameter_limits``      4 per limit  A finite value at and just inside each prior limit?
                           pair
-``smoothness``            246          Smooth along three directions, at two window sizes?
+``smoothness``            246, plus    Smooth along three directions, at two window sizes?
+                          any finer
 ``mock_truth``            32           Expected chi-squared at the true model, over noise?
 ``local_shape``           2 gradients  Which parameters does the likelihood constrain least?
                           a parameter
@@ -21,9 +22,10 @@ which returns one value for a rejected model, a NaN and an infinity. Every evalu
 
 - **a value**: a finite log-likelihood;
 - **rejected**: the likelihood declined the model. Either ``Likelihood.accepts`` says so (the
-  model's assertions), or the call raised one of ``Likelihood.rejection_types``. An exception of
-  those types raised *from* another kind of error is a failure: the NumPy analyses wrap every
-  error, a ``LinAlgError`` included, in ``FitException``;
+  model's assertions, and whether NumPy can build it), or the call raised one of
+  ``Likelihood.rejection_types``. An exception of those types raised from, or while handling,
+  another kind of error is a failure: the NumPy analyses wrap every error, a ``LinAlgError``
+  included, in ``FitException``;
 - **a failure**: NaN, an infinity, or any other exception.
 """
 
@@ -36,8 +38,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-
-from ._measure import error_curve_measurement, prior_mass_measurement, wilson_interval
 
 _MISC = Path(__file__).resolve().parents[1]
 for _path in (_MISC, _MISC / "tooling"):
@@ -71,6 +71,19 @@ class Outcome:
     message: str | None = None
 
 
+def _earlier(exc):
+    """The error ``exc`` was raised from, or while handling (unless ``from None`` hid it)."""
+    if exc.__cause__ is not None:
+        return exc.__cause__
+    return None if exc.__suppress_context__ else exc.__context__
+
+
+def _scalar(value) -> float:
+    if np.shape(value) != ():
+        raise ValueError(f"a log-likelihood of shape {np.shape(value)}, not one number")
+    return float(value)
+
+
 @dataclass(frozen=True)
 class Likelihood:
     """A log-likelihood of a parameter vector, and the other ways to call it.
@@ -88,8 +101,8 @@ class Likelihood:
 
     def _raised(self, exc: Exception) -> Outcome:
         chain = [exc]
-        while chain[-1].__cause__ is not None:
-            chain.append(chain[-1].__cause__)
+        while (earlier := _earlier(chain[-1])) is not None and earlier not in chain:
+            chain.append(earlier)
         declined = all(isinstance(e, self.rejection_types) for e in chain)
         message = " from ".join(f"{type(e).__name__}: {e}" for e in chain)
         return Outcome(REJECTED if declined else EXCEPTION, message=message[:300])
@@ -97,7 +110,7 @@ class Likelihood:
     def attempt(self, operation) -> Outcome:
         """The outcome of ``operation()``, which returns a log-likelihood."""
         try:
-            value = float(operation())
+            value = _scalar(operation())
         except Exception as exc:  # the exception is what is being measured
             return self._raised(exc)
         if np.isnan(value):
@@ -117,22 +130,51 @@ class Likelihood:
         call = self.call if call is None else call
         return self._declined(theta) or self.attempt(lambda: call(theta))
 
+    def _batch(self, chunk) -> np.ndarray:
+        padded = np.concatenate([chunk, np.repeat(chunk[-1:], BATCH - len(chunk), axis=0)])
+        values = np.asarray(self.batch(padded), dtype=np.float64)
+        if values.shape != (BATCH,):
+            raise ValueError(f"a batch of {BATCH} gave shape {values.shape}")
+        return values[: len(chunk)]
+
+    def _batched(self, chunk) -> list[Outcome]:
+        """The batch route's outcomes. It is never replaced by the one-at-a-time route.
+
+        When a batch raises, each model gets a batch of its own, to find the ones responsible. If
+        none is, the batch route failed for all of them.
+        """
+        try:
+            return [self.attempt(lambda v=v: v) for v in self._batch(chunk)]
+        except Exception as exc:
+            alone = [self.attempt(lambda t=t: self._batch(t[None])[0]) for t in chunk]
+            if len(chunk) > 1 and any(o.kind in (EXCEPTION, REJECTED) for o in alone):
+                return alone
+            return [Outcome(EXCEPTION, message=self._raised(exc).message)] * len(chunk)
+
     def evaluate_many(self, thetas) -> list[Outcome]:
         """Outcomes of many models, in batches of one size when there is a batch route."""
         thetas = np.asarray(thetas, dtype=np.float64)
         if self.batch is None:
             return [self.evaluate(t) for t in thetas]
-        out = []
-        for start in range(0, len(thetas), BATCH):
-            chunk = thetas[start : start + BATCH]
-            padded = np.concatenate([chunk, np.repeat(chunk[-1:], BATCH - len(chunk), axis=0)])
-            try:
-                values = np.asarray(self.batch(padded), dtype=np.float64)[: len(chunk)]
-            except Exception:  # one bad model can stop a batch, so ask one at a time
-                out += [self.evaluate(t) for t in chunk]
-                continue
-            out += [self._declined(t) or self.attempt(lambda v=v: v) for t, v in zip(chunk, values)]
+        out = [self._declined(t) for t in thetas]
+        accepted = [i for i, o in enumerate(out) if o is None]
+        for start in range(0, len(accepted), BATCH):
+            chosen = accepted[start : start + BATCH]
+            for i, outcome in zip(chosen, self._batched(thetas[chosen])):
+                out[i] = outcome
         return out
+
+    def fresh_call(self) -> Callable:
+        """``fresh()``, or a call that raises its error, so that route's evaluations fail."""
+        try:
+            return self.fresh()
+        except Exception as exc:
+            message = f"could not be built: {self._raised(exc).message}"
+
+        def failed(theta):
+            raise RuntimeError(message)
+
+        return failed
 
 
 @dataclass(frozen=True)
@@ -161,22 +203,22 @@ class Mock:
 
     ``realise(i)`` makes noise realisation ``i`` and returns two callables: the log-likelihood of
     the true model, and its chi-squared. ``expected`` is the mean chi-squared the noise implies.
+    ``noise`` records the noise level and where it came from.
     """
 
     realise: Callable
     expected: float
     description: str
+    noise: dict | None = None
 
 
-def _counts(outcomes) -> dict:
-    kinds = [o.kind for o in outcomes]
-    split = {k: kinds.count(k) for k in (NAN, INFINITE, EXCEPTION, BAD_GRADIENT)}
-    return {
-        "evaluations": len(kinds),
-        "failures": sum(split.values()),
-        "rejected": kinds.count(REJECTED),
-        **split,
-    }
+def _sample(outcomes) -> dict:
+    """The outcomes as the witness records them (``property_witness.outcome_kinds``)."""
+    not_values = {}
+    for i, o in enumerate(outcomes):
+        if o.kind != VALUE:
+            not_values.setdefault(o.kind, []).append(i)
+    return {"values": [o.value for o in outcomes], "not_values": not_values}
 
 
 def _messages(outcomes) -> list[str]:
@@ -184,23 +226,25 @@ def _messages(outcomes) -> list[str]:
     return list(dict.fromkeys(o.message for o in outcomes if o.message))[:3]
 
 
-def _probe(name, *, point, metric, unit, value, outcomes, details, uncertainty=None, **extra):
-    counts = {**_counts(outcomes), **extra.pop("more_counts", {})}
+def _probe(name, *, point, metric, unit, outcomes, details, unknown="No evaluation gave a value"):
+    """The probe of a check: its value, counts and verdict all follow from ``details``."""
+    found = pw.measured(name, details)
     probe = {
         "status": None,
         "expectation": None,
         "point": point,
         "reason": None,
         "metric": metric,
-        "value": value,
+        "value": found["value"],
         "unit": unit,
-        "counts": counts,
-        "details": {**details, "messages": _messages(outcomes)},
+        "counts": found["counts"],
+        "details": {**details, **found["derived"], "messages": _messages(outcomes)},
     }
-    if uncertainty is not None:
-        probe["uncertainty"] = uncertainty
-    if value is None:
-        probe["unknowns"] = {"value": extra.pop("unknown", "No evaluation gave a value")}
+    if "uncertainty" in found:
+        probe["uncertainty"] = found["uncertainty"]
+    unknowns = {k: unknown for k in ("value", "uncertainty") if probe.get(k, 0) is None}
+    if unknowns:
+        probe["unknowns"] = unknowns
     probe.update(pw.judge(name, probe))
     return probe
 
@@ -218,63 +262,40 @@ def repeatability(likelihood, parameters, theta, *, point, seed=SEED) -> dict:
     first = [likelihood.evaluate(t) for t in models]
     routes = {"a second call": [likelihood.evaluate(t) for t in models]}
     if likelihood.fresh is not None:
-        fresh = likelihood.fresh()
+        fresh = likelihood.fresh_call()
         routes["a fresh compile"] = [likelihood.evaluate(t, fresh) for t in models]
     # The order changes too: a likelihood that remembers its last model shows up here.
     routes["a batch" if likelihood.batch else "another order"] = likelihood.evaluate_many(models)
     routes["a reversed batch" if likelihood.batch else "the reverse order"] = (
         likelihood.evaluate_many(models[::-1])[::-1]
     )
-    largest, disagreements, curves = None, 0, []
-    for route, again in routes.items():
-        disagreements += sum(a.kind != b.kind for a, b in zip(first, again))
-        both = [i for i, (a, b) in enumerate(zip(first, again)) if a.kind == b.kind == VALUE]
-        if not both:
-            continue
-        a = np.array([first[i].value for i in both])
-        b = np.array([again[i].value for i in both])
-        largest = max(largest or 0.0, float(np.max(np.abs(b - a))))
-        curve = error_curve_measurement(np.array(both), a, b, parameter_name="model").to_dict()
-        curves.append({"route": route, **curve})
+    outcomes = [first, *routes.values()]
     return _probe(
         "repeatability",
         point=point,
         metric="largest_change",
         unit="log_likelihood",
-        value=largest,
-        outcomes=first + [o for again in routes.values() for o in again],
-        details={
-            "routes": list(routes),
-            "disagreements": disagreements,
-            "log_likelihoods": [o.value for o in first],
-            "measurements": curves,
-        },
+        outcomes=[o for route in outcomes for o in route],
+        details={"seed": seed, "routes": list(routes), "samples": list(map(_sample, outcomes))},
     )
 
 
 def prior_finite(likelihood, parameters, *, draws=PRIOR_DRAWS, seed=SEED) -> dict:
     """Models drawn from the prior: how many fail numerically, and how many are rejected?"""
     outcomes = likelihood.evaluate_many(parameters.draws(draws, np.random.default_rng(seed)))
-    prior = {"distribution": "the model's own priors", "parameters": list(parameters.names)}
-    failed = np.array([o.kind not in (VALUE, REJECTED) for o in outcomes])
-    declined = np.array([o.kind == REJECTED for o in outcomes])
-    low, high = wilson_interval(int(failed.sum()), draws)
     return _probe(
         "prior_finite",
         point=None,
         metric="failure_fraction",
         unit="fraction of the prior",
-        value=float(failed.mean()),
-        uncertainty=(high - low) / 2,
         outcomes=outcomes,
         details={
             "seed": seed,
-            "failures": prior_mass_measurement(
-                failed, sample_count=draws, seed=seed, prior=prior
-            ).to_dict(),
-            "rejections": prior_mass_measurement(
-                declined, sample_count=draws, seed=seed, prior=prior
-            ).to_dict(),
+            "prior": {
+                "distribution": "the model's own priors",
+                "parameters": list(parameters.names),
+            },
+            "sample": _sample(outcomes),
         },
     )
 
@@ -297,55 +318,59 @@ def parameter_limits(likelihood, parameters, theta, *, point) -> dict:
     outcomes = likelihood.evaluate_many(models)
     for row, outcome in zip(rows, outcomes):
         row.update(outcome=outcome.kind, log_likelihood=outcome.value)
-    bad = [o.kind not in (VALUE, REJECTED) for o in outcomes]
     return _probe(
         "parameter_limits",
         point=point,
         metric="failure_fraction",
         unit="fraction of the limits tried",
-        value=float(np.mean(bad)),
         outcomes=outcomes,
         details={"inset": LIMIT_INSET, "limits": rows},
     )
 
 
 def smoothness(likelihood, parameters, theta, *, point) -> dict:
-    """The likelihood along the gradient check's three directions, over a wide and a narrow window."""
+    """The likelihood along the gradient check's three directions, over a wide and a narrow window.
+
+    ``property_witness.examine`` asks for finer samples around an irregularity, at most
+    ``property_witness.MAX_EXTRA`` a slice, to tell a narrow smooth feature from a break.
+    """
     theta = np.asarray(theta, dtype=np.float64)
     slices, everything = [], []
     for d, v in enumerate(harness.unit_directions(theta, harness.gw.FD_SEED)):
         for window in fd_sweep.SLICE_WINDOWS:
             ts = fd_sweep.slice_ts(window)
-            outcomes = likelihood.evaluate_many([theta + t * v for t in ts])
-            everything += outcomes
-            counts = _counts(outcomes)
+
+            def sample(steps, v=v):
+                outcomes = likelihood.evaluate_many([theta + t * v for t in steps])
+                everything.extend(outcomes)
+                return _sample(outcomes)
+
             row = {
                 "direction": d,
                 "window": window,
                 "half_width": float(ts[-1]),
                 # How far the slice reaches, in the prior width of the parameter it moves most.
                 "reach_in_prior_widths": float(np.max(np.abs(ts[-1] * v) / parameters.widths)),
-                "failures": counts["failures"],
-                "rejected": counts["rejected"],
-                "values": [o.value for o in outcomes],
+                **sample(ts),
+                "zooms": [],
             }
-            row.update(pw.slice_class(row["values"], row["failures"], row["rejected"]))
+            while (zoom := pw.examine(row)[1]) is not None:
+                places = zoom["start"] + zoom["step"] * np.arange(zoom["points"])
+                finer = sample(ts[0] + places * (ts[1] - ts[0]))
+                row["zooms"].append({"start": zoom["start"], "step": zoom["step"], **finer})
             slices.append(row)
-    judged = [s["irregularity"] for s in slices if s["irregularity"] is not None]
     return _probe(
         "smoothness",
         point=point,
         metric="largest_irregularity",
         unit="fraction of the slice's range",
-        value=max(judged) if judged else None,
         unknown="Every slice has a failed or rejected model",
         outcomes=everything,
-        more_counts=pw.direction_counts(slices),
         details={"seed": harness.gw.FD_SEED, "slices": slices},
     )
 
 
-def mock_truth(likelihood, mock: Mock | None, *, point, mocks=MOCKS, seed=SEED) -> dict:
+def mock_truth(likelihood, mock: Mock | None, *, point, mocks=MOCKS) -> dict:
     """Chi-squared of the true model over noise realisations: its mean and its scatter.
 
     It asks nothing of the best fit, and takes its errors from the measured scatter, so it does
@@ -353,37 +378,39 @@ def mock_truth(likelihood, mock: Mock | None, *, point, mocks=MOCKS, seed=SEED) 
     """
     if mock is None:
         return not_run("unsupported", "This cell has no simulator of its true model", point)
-    outcomes, chi_squareds = [], []
+    outcomes, chi_squareds, lost = [], [], []
     for i in range(mocks):
         try:
             log_likelihood, chi_squared = mock.realise(i)
         except Exception as exc:  # the simulator failed, not the likelihood
-            return not_run("not_measured", f"The simulator failed: {type(exc).__name__}: {exc}")
-        outcomes.append(likelihood.attempt(log_likelihood))
-        if outcomes[-1].kind == VALUE:
-            chi_squareds.append(float(chi_squared()))
-    details = {"expected": float(mock.expected), "description": mock.description}
-    bias = error = None
-    if len(chi_squareds) > 1:
-        x = np.array(chi_squareds) / mock.expected
-        bias, error = float(x.mean() - 1.0), float(x.std(ddof=1) / np.sqrt(len(x)))
-        again = np.random.default_rng(seed).choice(x, size=(2000, len(x)))
-        details.update(
-            scatter=float(x.std(ddof=1)),
-            scatter_uncertainty=float(again.std(axis=1, ddof=1).std()),
-            bootstrap_seed=seed,
-            gaussian_noise_scatter=float(np.sqrt(2.0 / mock.expected)),
-            chi_squareds=chi_squareds,
-        )
+            lost.append(f"{type(exc).__name__}: {exc}")
+            continue
+        outcome = likelihood.attempt(log_likelihood)
+        if outcome.kind == VALUE:
+            again = likelihood.attempt(chi_squared)
+            if again.kind == VALUE:
+                chi_squareds.append(again.value)
+            else:
+                outcome = again
+        outcomes.append(outcome)
+    if not outcomes:
+        return not_run("not_measured", f"The simulator failed: {lost[0] if lost else 'no mocks'}")
     return _probe(
         "mock_truth",
         point=point,
         metric="chi_squared_bias",
         unit="fraction of the expected chi-squared",
-        value=bias,
-        uncertainty=error,
+        unknown="Fewer than three mocks gave a value",
         outcomes=outcomes,
-        details=details,
+        details={
+            "expected": float(mock.expected),
+            "description": mock.description,
+            "noise": mock.noise,
+            "simulator_failures": len(lost),
+            "simulator_messages": list(dict.fromkeys(lost))[:3],
+            "sample": _sample(outcomes),
+            "chi_squareds": chi_squareds,
+        },
     )
 
 
@@ -393,59 +420,42 @@ def local_shape(likelihood, parameters, theta, *, point, smooth: dict, backend: 
         return not_run(
             "unsupported", f"Needs JAX gradients; this is the {backend} likelihood", point
         )
-    classes = {s["class"] for s in smooth["details"]["slices"]}
+    if len(parameters.names) < 2:
+        return not_run("unsupported", "Needs two or more free parameters to compare", point)
+    if "details" not in smooth:
+        return not_run("unsupported", "Needs the smoothness check, which was not measured", point)
+    classes = {s["class"] for s in smooth["details"]["slices"]} - {"below_rounding"}
     if classes != {"smooth"}:
         found = ", ".join(c for c in pw.SLICE_CLASSES if c in classes - {"smooth"})
         return not_run(
             "unsupported", f"Only for a smooth likelihood; smoothness found: {found}", point
         )
     theta = np.asarray(theta, dtype=np.float64)
-    widths = np.asarray(parameters.widths, dtype=np.float64)
-    n, outcomes, rows = len(theta), [], []
+    n, outcomes = len(theta), []
     for i in range(n):
-        ends = []
         for sign in (1.0, -1.0):
             x = theta.copy()
-            x[i] += sign * HESSIAN_STEP * widths[i]
+            x[i] += sign * HESSIAN_STEP * parameters.widths[i]
             try:
                 g = np.asarray(likelihood.gradient(x), dtype=np.float64)
             except Exception as exc:  # the exception is what is being measured
                 outcomes.append(likelihood._raised(exc))
                 continue
             good = g.shape == (n,) and bool(np.isfinite(g).all())
-            outcomes.append(Outcome(VALUE if good else BAD_GRADIENT))
-            ends.append(g)
-        if len(ends) == 2:
-            rows.append((ends[0] - ends[1]) * widths / (2.0 * HESSIAN_STEP))
-    details, value, unknown = {"step": HESSIAN_STEP}, None, "A gradient failed"
-    if all(o.kind == VALUE for o in outcomes):
-        hessian = np.array(rows)
-        scale = float(np.abs(hessian).max()) or 1.0
-        asymmetry = float(np.abs(hessian - hessian.T).max() / scale)
-        curvature, vectors = np.linalg.eigh(-(hessian + hessian.T) / 2.0)
-        noise = max(asymmetry, 1.0e-12) * float(np.abs(curvature).max())
-        upward = int((curvature < -noise).sum())
-        details.update(
-            asymmetry=asymmetry,
-            curvatures=curvature.tolist(),
-            upward_directions=upward,
-            lower_bound=bool(curvature[0] <= noise),
-            softest_parameter=parameters.names[int(np.abs(vectors[:, 0]).argmax())],
-            softest_direction=dict(zip(parameters.names, vectors[:, 0].tolist())),
-            hessian=hessian.tolist(),
-        )
-        unknown = "The likelihood curves upwards here, so it has no width"
-        if not upward and curvature[-1] > 0:
-            value = float(curvature[-1] / max(curvature[0], noise))
+            outcomes.append(Outcome(VALUE, g.tolist()) if good else Outcome(BAD_GRADIENT))
     return _probe(
         "local_shape",
         point=point,
         metric="condition_number",
         unit="dimensionless",
-        value=value,
-        unknown=unknown,
+        unknown="A gradient failed, or this point is not inside a peak",
         outcomes=outcomes,
-        details=details,
+        details={
+            "step": HESSIAN_STEP,
+            "parameters": list(parameters.names),
+            "widths": list(map(float, parameters.widths)),
+            "gradients": _sample(outcomes),
+        },
     )
 
 
@@ -463,7 +473,11 @@ def run_checks(
 
     def timed(name, check, *args, **kwargs):
         start = time.perf_counter()
-        probes[name] = check(*args, **kwargs)
+        try:
+            probes[name] = check(*args, **kwargs)
+        except Exception as exc:  # one check must not lose the others
+            reason = f"The check stopped: {type(exc).__name__}: {exc}"[:300]
+            probes[name] = not_run("not_measured", reason)
         probes[name]["elapsed_s"] = round(time.perf_counter() - start, 3)
 
     timed("repeatability", repeatability, likelihood, parameters, theta, point=point)

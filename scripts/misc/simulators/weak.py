@@ -158,12 +158,14 @@ def simulate(instrument: str = "simple", output_root: Path | None = None) -> Pat
 MOCK_SEED = 1000
 
 
-def mock_datasets(instrument: str = "simple"):
-    """``i -> dataset``: the preset's catalogue with a new shape-noise realisation each time."""
+def mock_datasets(instrument: str, sigma: float):
+    """``i -> dataset``: the preset's catalogue with a new shape-noise realisation each time.
+
+    ``sigma`` is the shape noise of the dataset the cell fits.
+    """
     import autolens as al
 
     tracer, grid = true_tracer(instrument), positions(instrument)
-    sigma = INSTRUMENTS[instrument]["noise_sigma"]
 
     def realise(i: int):
         simulator = al.SimulatorShearYX(noise_sigma=sigma, seed=MOCK_SEED + i)

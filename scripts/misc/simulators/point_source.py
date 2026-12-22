@@ -131,8 +131,12 @@ MOCK_SEED = 1000
 MOCK_PRECISION = 1.0e-6
 
 
-def mock_datasets(instrument: str = "simple"):
-    """``i -> PointDataset``: the true lens's image positions with new position noise each time."""
+def mock_datasets(instrument: str, sigma: float):
+    """``i -> PointDataset``: the true lens's image positions with new position noise each time.
+
+    ``sigma`` is the position noise of the dataset the cell fits. The preset's own
+    ``position_noise_sigma`` is not used: the committed ``simple`` dataset was made with 0.05.
+    """
     import autolens as al
     import numpy as np
 
@@ -162,7 +166,6 @@ def mock_datasets(instrument: str = "simple"):
             source_plane_coordinate=config["source_centre"],
         )
     )
-    sigma = config["position_noise_sigma"]
 
     def realise(i: int):
         noise = np.random.default_rng(MOCK_SEED + i).normal(scale=sigma, size=positions.shape)

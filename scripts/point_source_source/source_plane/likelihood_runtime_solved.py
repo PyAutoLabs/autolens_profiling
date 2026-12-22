@@ -361,7 +361,8 @@ from hazards import property_cell as _property_cell  # noqa: E402
 if _property_cell.properties_requested():
     from simulators.point_source import mock_datasets as _mock_datasets
 
-    _mock_dataset = _mock_datasets(instrument)
+    _noise = _property_cell.dataset_noise(dataset.positions_noise_map, "arcsec")
+    _mock_dataset = _mock_datasets(instrument, _noise["sigma"])
 
     def _realise(i):
         # Not jitted: each mock is new data, so a jitted call would compile once per mock.
@@ -392,6 +393,7 @@ if _property_cell.properties_requested():
             expected=2 * len(_mock_dataset(0).positions) - 2,
             description="The true lens and source with new position noise; expected chi-squared is "
             "the number of coordinates less the two solved for the source centre",
+            noise=_noise,
         ),
         path=getattr(_cli, "output_path", None),
     )

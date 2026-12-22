@@ -1350,7 +1350,6 @@ PROPERTIES = CELL.replace("jax_cpu_dense_fp64", "{setup}").replace("hpc_ral_cpu"
 def properties_doc(setup="jax_gpu_dense_fp64", host="hpc_a100", version="2026.10.25.1"):
     """A synthetic properties.json witness: a parabola whose narrow slices hold a step."""
     pw = cat.property_witness
-    none = dict.fromkeys(("nan", "infinite", "exceptions", "gradients"), 0)
     slices = []
     for direction in range(3):
         for window in ("wide", "narrow"):
@@ -1359,55 +1358,58 @@ def properties_doc(setup="jax_gpu_dense_fp64", host="hpc_a100", version="2026.10
                 {
                     "direction": direction,
                     "window": window,
-                    "failures": 0,
-                    "rejected": 0,
+                    "half_width": 20.0,
                     "values": values,
-                    **pw.slice_class(values, 0, 0),
+                    "not_values": {},
+                    "zooms": [],
                 }
             )
+            while (zoom := pw.examine(slices[-1])[1]) is not None:
+                ts = [zoom["start"] + zoom["step"] * i - 20 for i in range(zoom["points"])]
+                finer = [-((t / 20) ** 2) + (window == "narrow" and t > 0) for t in ts]
+                slices[-1]["zooms"].append(
+                    {
+                        "start": zoom["start"],
+                        "step": zoom["step"],
+                        "values": finer,
+                        "not_values": {},
+                    }
+                )
 
-    def ran(metric, unit, value, evaluations, details=None, rejected=0, point="median", **more):
-        return {
+    def ran(name, metric, unit, details, point="median"):
+        found = pw.measured(name, details)
+        probe = {
             "expectation": None,
             "point": point,
             "metric": metric,
-            "value": value,
             "unit": unit,
-            "counts": {"evaluations": evaluations, "failures": 0, "rejected": rejected, **none},
-            "details": details or {},
-            **more,
+            **{k: found[k] for k in ("value", "uncertainty", "counts") if k in found},
+            "details": {**details, **found["derived"]},
         }
+        return {**probe, **pw.judge(name, probe)}
 
-    probes = {
-        "repeatability": ran(
-            "largest_change",
-            "log_likelihood",
-            2e-10,
-            30,
-            {"disagreements": 0, "routes": ["a second call"]},
-        ),
-        "prior_finite": ran(
-            "failure_fraction", "fraction", 0.0, 256, rejected=10, point=None, uncertainty=0.007
-        ),
-        "smoothness": ran(
-            "largest_irregularity",
-            "fraction",
-            max(s["irregularity"] for s in slices),
-            246,
-            {"slices": slices},
-        ),
-        "mock_truth": ran(
-            "chi_squared_bias",
-            "fraction",
-            0.01,
-            32,
-            {"expected": 100, "scatter": 0.14, "scatter_uncertainty": 0.02},
-            uncertainty=0.02,
-        ),
+    def sample(*values, **not_values):
+        return {"values": list(values), "not_values": not_values}
+
+    once, again = [-1.0] * 15, [-1.0] * 14 + [-1.0 + 2e-10]
+    prior = sample(*[None] * 10, *[-1.0] * 246, rejected=list(range(10)))
+    chi_squareds = [100.0 + (-1) ** i * 14 for i in range(32)]
+    mocks = {
+        "expected": 99,
+        "simulator_failures": 0,
+        "sample": sample(*[-0.5 * x for x in chi_squareds]),
+        "chi_squareds": chi_squareds,
     }
-    probes["smoothness"]["counts"].update(pw.direction_counts(slices))
-    for name, probe in probes.items():
-        probe.update(pw.judge(name, probe))
+    repeats = {"routes": ["a second call"], "samples": [sample(*once), sample(*again)]}
+    fraction = "fraction"
+    probes = {
+        "repeatability": ran("repeatability", "largest_change", "log_likelihood", repeats),
+        "prior_finite": ran(
+            "prior_finite", "failure_fraction", fraction, {"sample": prior}, point=None
+        ),
+        "smoothness": ran("smoothness", "largest_irregularity", fraction, {"slices": slices}),
+        "mock_truth": ran("mock_truth", "chi_squared_bias", fraction, mocks),
+    }
     for name in ("parameter_limits", "local_shape"):
         probes[name] = {
             "status": "unsupported",

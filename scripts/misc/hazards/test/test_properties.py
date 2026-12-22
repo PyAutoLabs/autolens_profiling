@@ -384,10 +384,17 @@ def curved(*widths):
 
 def test_local_shape_finds_the_least_constrained_parameter(agreed):
     probe = shape_of(quadratic, gradient=curved(0.1, 1.0, 0.1))
-    assert probe["status"] == "passed" and probe["value"] == pytest.approx(100.0, rel=1e-6)
+    assert probe["value"] == pytest.approx(100.0, rel=1e-6)
     assert probe["details"]["softest_parameter"] == "b"
     assert probe["counts"]["evaluations"] == 6
-    assert shape_of(quadratic, gradient=curved(1e-3, 10.0, 0.1))["status"] == "failed"
+
+
+@pytest.mark.parametrize("widths, ratio", [((0.1, 1.0, 0.1), 1e2), ((1e-3, 10.0, 0.1), 1e8)])
+def test_local_shape_reports_the_ratio_and_never_passes_or_fails_on_it(agreed, widths, ratio):
+    probe = shape_of(quadratic, gradient=curved(*widths))
+    assert probe["value"] == pytest.approx(ratio, rel=1e-3) and "condition_v1" not in pw.TOLERANCES
+    assert probe["status"] == "inconclusive" and "tolerance" not in probe
+    assert "neither passes nor fails" in probe["reason"] and "b" in probe["reason"]
 
 
 def test_local_shape_off_a_peak_or_with_a_bad_gradient(agreed):
@@ -467,7 +474,9 @@ def test_agreeing_the_tolerances_is_the_only_change_a_verdict_needs(monkeypatch)
     open_checks = {n for n, p in before.items() if p["status"] == "inconclusive"}
     assert open_checks == {"smoothness", "mock_truth", "local_shape"}
     for name in open_checks:
-        assert after[name]["status"] == "passed" and after[name]["value"] == before[name]["value"]
+        # local_shape has no limit, so it only ever reports.
+        expected = "inconclusive" if name == "local_shape" else "passed"
+        assert after[name]["status"] == expected and after[name]["value"] == before[name]["value"]
 
 
 @pytest.mark.parametrize(
@@ -546,3 +555,298 @@ def test_a_fit_exception_is_a_rejection_unless_it_wraps_another_error(model):
     wrapped.__cause__ = np.linalg.LinAlgError("singular")
     dressed = property_cell.host_likelihood(model, Analysis(wrapped))
     assert dressed.evaluate(theta).kind == pr.EXCEPTION
+
+
+# ---- the phase-5 review (each with the reviewer's input) --------------------------------------
+
+
+@pytest.fixture
+def weak_cell():
+    """The committed weak dataset, with an Isothermal whose ell_comps reach +-1.5."""
+    al = pytest.importorskip("autolens")
+    af = pytest.importorskip("autofit")
+    pytest.importorskip("jax").config.update("jax_enable_x64", True)
+    from autofit.jax import register_model
+    from simulators import weak
+
+    dataset = al.from_json(file_path=weak.dataset_path("simple") / "dataset.json")
+    model = weak.standard_model("simple")
+    ell_comps = model.galaxies.lens.mass.ell_comps
+    ell_comps.ell_comps_0 = af.UniformPrior(-1.5, 1.5)
+    ell_comps.ell_comps_1 = af.UniformPrior(-1.5, 1.5)
+    register_model(model)
+    return model, al.AnalysisWeak(dataset=dataset, use_jax=True)
+
+
+def test_h1_a_model_numpy_declines_to_build_is_rejected_on_jax(weak_cell):
+    model, analysis = weak_cell
+    built = property_cell.jax_likelihood(model, analysis)
+    parameters = property_cell.parameters_from(model)
+    draws = parameters.draws(64, np.random.default_rng(pr.SEED))
+    ell = [i for i, name in enumerate(parameters.names) if "ell_comps" in name]
+    assert np.abs(draws[:, ell]).max() < 1.5  # the names follow the vector's order
+    outside = [float(np.hypot(*x[ell])) >= 1.0 for x in draws]
+    assert 20 < sum(outside) < 60
+    assert [o.kind == pr.REJECTED for o in built.evaluate_many(draws)] == outside
+    theta = draws[outside.index(True)]
+    assert built.evaluate(theta).kind == pr.REJECTED
+    assert np.isfinite(float(built.call(theta)))  # what JAX says on its own
+    assert "not noticed" in property_cell.REJECTION_RULES["jax"]
+
+
+def raising_batch(xs):
+    raise RuntimeError("no batch")
+
+
+@pytest.mark.parametrize(
+    "batch",
+    [
+        raising_batch,
+        lambda xs: np.zeros(len(xs) + 1),
+        lambda xs: np.zeros((len(xs), 1)),
+        lambda xs: 0.0,
+    ],
+)
+def test_h2_a_batch_that_raises_or_has_the_wrong_shape_fails(batch):
+    f = likelihood(quadratic, batch=batch)
+    repeat = pr.repeatability(f, PARAMETERS, THETA, point="p")
+    assert repeat["status"] == "failed" and repeat["details"]["disagreements"] == 12
+    assert repeat["counts"]["exceptions"] == 12
+    prior = pr.prior_finite(f, PARAMETERS)
+    assert prior["status"] == "failed" and prior["counts"]["exceptions"] == 256
+
+
+def test_h2_a_batch_that_only_raises_on_mixed_models_fails():
+    def batch(xs):
+        if len({tuple(x) for x in xs}) > 1:
+            raise RuntimeError("mixed")
+        return np.array([quadratic(x) for x in xs])
+
+    probe = pr.prior_finite(likelihood(quadratic, batch=batch), PARAMETERS)
+    assert probe["counts"]["exceptions"] == 256
+
+
+def test_h3_the_mocks_use_the_noise_of_the_dataset_the_cell_fits():
+    al = pytest.importorskip("autolens")
+    from simulators import point_source, weak
+
+    root = point_source._REPO_ROOT / "dataset" / "point_source" / "simple"
+    point = al.from_json(file_path=root / "point_dataset_positions_only.json")
+    noise = property_cell.dataset_noise(point.positions_noise_map, "arcsec")
+    assert noise["sigma"] == 0.05 != point_source.INSTRUMENTS["simple"]["position_noise_sigma"]
+    realise = point_source.mock_datasets("simple", noise["sigma"])
+    assert set(np.asarray(realise(0).positions_noise_map, dtype=float)) == {0.05}
+    moved = np.array([np.asarray(realise(i).positions) for i in range(40)])
+    assert moved.std(axis=0).mean() == pytest.approx(0.05, rel=0.15)
+    shears = al.from_json(file_path=weak.dataset_path("simple") / "dataset.json")
+    assert property_cell.dataset_noise(shears.noise_map, "shear")["sigma"] == 0.25
+    with pytest.raises(ValueError, match="one noise level"):
+        property_cell.dataset_noise([0.1, 0.2], "arcsec")
+
+
+def test_h3_the_noise_level_is_in_the_witness():
+    noise = {"sigma": 0.05, "unit": "arcsec", "source": "the dataset the cell fits"}
+    mock = Mock(gaussian_mock().realise, 50, "toy", noise)
+    assert pr.mock_truth(likelihood(quadratic), mock, point="p")["details"]["noise"] == noise
+
+
+def examined(f, n=41):
+    """The settled slice of ``f``, a function of the sample number."""
+    row = {"values": [float(f(float(i))) for i in range(n)], "not_values": {}, "zooms": []}
+    while (zoom := pw.examine(row)[1]) is not None:
+        xs = [zoom["start"] + zoom["step"] * k for k in range(zoom["points"])]
+        finer = {"values": [float(f(x)) for x in xs], "not_values": {}}
+        row["zooms"].append({"start": zoom["start"], "step": zoom["step"], **finer})
+    extra = sum(len(z["values"]) for z in row["zooms"])
+    assert extra <= pw.MAX_EXTRA
+    return {**pw.examine(row)[0], "extra": extra}
+
+
+@pytest.mark.parametrize("centre", [9.0, 20.3, 20.5, 31.8])
+@pytest.mark.parametrize("width", [1.0, 1.5, 2.0, 3.0, 4.0])
+@pytest.mark.parametrize("shape", [lambda u: np.exp(-0.5 * u**2), np.tanh])
+def test_m1_a_smooth_feature_a_few_samples_wide_is_smooth(shape, width, centre):
+    found = examined(lambda x: -(((x - 18) / 20) ** 2) + 0.5 * shape((x - centre) / width))
+    assert found["class"] == "smooth"
+    assert found["irregularity"] <= pw.TOLERANCES["irregularity_v1"]["value"]
+
+
+@pytest.mark.parametrize("centre", [9.0, 20.3, 20.5, 31.8])
+@pytest.mark.parametrize(
+    "feature, kinds",
+    [
+        (lambda u: 0.2 * (u > 0), {"jump"}),
+        (lambda u: 0.1 * abs(u), {"kink"}),
+        (lambda u: 0.2 * np.log(abs(u) + 1e-12), {"spike"}),
+        (lambda u: 0.3 * np.sin(2 * np.pi * u / 2.3), {"unresolved"}),
+    ],
+)
+def test_m1_a_break_outlasts_finer_sampling_and_the_undecided_is_unresolved(feature, kinds, centre):
+    assert {examined(lambda x: -((x / 20) ** 2) + feature(x - centre))["class"]} <= kinds
+
+
+def test_m1_the_extra_evaluations_are_counted():
+    probe = smooth_of(kinked)
+    extra = probe["counts"]["extra_evaluations"]
+    assert probe["counts"]["evaluations"] == 246 + extra and 0 < extra <= 6 * pw.MAX_EXTRA
+    assert f"{extra} extra evaluations" in probe["reason"]
+    assert smooth_of(quadratic)["counts"]["extra_evaluations"] == 0
+
+
+def test_m2_a_narrow_slice_below_rounding_is_not_flat(agreed):
+    """A large constant hides the change of the narrow window, not of the wide one."""
+    probe = smooth_of(lambda x: 1e7 - 0.5 * float(np.sum((np.asarray(x) - THETA) ** 2)))
+    by_window = {(s["window"], s["class"]) for s in probe["details"]["slices"]}
+    assert by_window == {("wide", "smooth"), ("narrow", "below_rounding")}
+    assert probe["status"] == "passed" and "below_rounding in 3" in probe["reason"]
+    assert probe["counts"]["directions_smooth"] == 3 and probe["counts"]["directions_flat"] == 0
+
+
+def test_m2_the_rounding_of_large_terms_that_cancel_is_not_roughness(agreed):
+    probe = smooth_of(lambda x: (1e6 - 0.5 * float(np.sum((np.asarray(x) - THETA) ** 2))) - 1e6)
+    assert not set(pw.NOT_SMOOTH) & classes(probe)
+    assert "unresolved" in classes(probe) and probe["status"] == "inconclusive"
+
+
+def test_m3_the_reason_says_what_cannot_be_seen():
+    reason = smooth_of(quadratic)["reason"]
+    assert "at the sampled scale" in reason
+    assert "narrower than the spacing (0.001 and 1e-05), or below 0.001 of a slice" in reason
+
+
+@pytest.mark.parametrize("dof", [2, 6, 3000])
+def test_m4_the_scatter_error_is_not_low_and_the_detectable_bias_is_recorded(dof):
+    rng = np.random.default_rng(dof)
+    runs = []
+    for _ in range(300):
+        x = rng.chisquare(dof, 32).tolist()
+        sample = {"values": x, "not_values": {}}
+        details = {"expected": dof, "simulator_failures": 0, "sample": sample, "chi_squareds": x}
+        runs.append(pw.measured("mock_truth", details))
+    scatters = [r["derived"]["scatter"] for r in runs]
+    errors = np.array([r["derived"]["scatter_uncertainty"] for r in runs])
+    assert np.sqrt(np.mean(errors**2)) == pytest.approx(np.std(scatters), rel=0.15)
+    assert runs[0]["derived"]["detectable_bias"] == pytest.approx(4.28155 * runs[0]["uncertainty"])
+    assert "1 in 97 at 6 and 1 in 51 at 2" in pw.TOLERANCES["mock_bias_se_v1"]["reason"]
+
+
+@pytest.mark.parametrize("bad", [lambda: 1 / 0, lambda: float("nan")])
+def test_m5_a_chi_squared_that_fails_is_a_recorded_failure(bad):
+    good = gaussian_mock()
+
+    def realise(i):
+        log_likelihood, chi_squared = good.realise(i)
+        return log_likelihood, bad if i == 3 else chi_squared
+
+    probe = pr.mock_truth(likelihood(quadratic), Mock(realise, 50, "toy"), point="p")
+    assert probe["status"] == "failed" and probe["counts"]["failures"] == 1
+    assert len(probe["details"]["chi_squareds"]) == 31
+
+
+def test_m5_a_simulator_that_fails_later_keeps_the_failures_before_it():
+    def realise(i):
+        if i >= 5:
+            raise OSError("no data")
+        return lambda: float("nan"), lambda: 1.0
+
+    probe = pr.mock_truth(likelihood(quadratic), Mock(realise, 1.0, "toy"), point="p")
+    assert probe["status"] == "failed" and probe["counts"]["nan"] == 5
+    assert probe["details"]["simulator_failures"] == 27
+
+
+def test_m5_a_fresh_compile_that_fails_is_a_failure_and_keeps_the_other_checks():
+    f = likelihood(quadratic, batch=batch_of(quadratic), fresh=lambda: 1 / 0)
+    probes = pr.run_checks(f, PARAMETERS, THETA, point="p", backend="numba")
+    assert tuple(probes) == pw.CHECKS and probes["prior_finite"]["status"] == "passed"
+    assert probes["repeatability"]["status"] == "failed"
+    assert probes["repeatability"]["counts"]["exceptions"] == 6
+
+
+def test_m5_a_check_that_stops_does_not_lose_the_others(monkeypatch):
+    monkeypatch.setattr(pr, "smoothness", lambda *a, **k: 1 / 0)
+    f = likelihood(quadratic, gradient=curved(1, 1, 1))
+    probes = pr.run_checks(f, PARAMETERS, THETA, point="p", backend="jax")
+    assert probes["smoothness"]["status"] == "not_measured"
+    assert probes["local_shape"]["status"] == "unsupported"
+
+
+@pytest.mark.parametrize("name", pw.CHECKS)
+@pytest.mark.parametrize("key", ["value", "evaluations"])
+def test_m6_the_validator_recomputes_every_value_and_count(name, key):
+    doc = witness()
+    probe = doc["probes"][name]
+    if key == "value":
+        probe["value"] += 1e-3
+    else:
+        probe["counts"]["evaluations"] += 1
+    probe.update(pw.judge(name, probe, doc["tolerances"]))
+    assert any("recorded outcomes" in e for e in pw.validate(doc))
+
+
+@pytest.mark.parametrize(
+    "edit, message",
+    [
+        (lambda d: d["likelihood"].pop("variant"), "likelihood must be"),
+        (lambda d: d.update(likelihood=None), "likelihood must be"),
+        (lambda d: d["parameterisation"].update(n_parameters=0), "at least 1"),
+        (lambda d: d["probes"]["prior_finite"].update(uncertainty=-0.1), "not be negative"),
+        (lambda d: d["probes"]["mock_truth"].update(value=10**400), "must be finite"),
+        (lambda d: d["points"][0]["values"].update(a=10**400), "points must list"),
+        (lambda d: d["probes"]["smoothness"].update(details="none"), "incomplete"),
+        (lambda d: d["probes"]["smoothness"].update(unknowns="x", value=None), "malformed"),
+        (lambda d: d["probes"]["smoothness"]["details"]["slices"][0].update(values=3), "incompl"),
+        (lambda d: d["tolerances"].update(repeat_abs_v1=3), "must be {value"),
+        (lambda d: d.update(tolerances=[]), "tolerances must hold"),
+        (lambda d: d.update(probes=[]), "probes must hold"),
+    ],
+)
+def test_m6_wrong_types_are_reported_and_never_crash(edit, message):
+    doc = witness()
+    edit(doc)
+    assert any(message in e for e in pw.validate(doc)), pw.validate(doc)
+
+
+def test_m7_a_new_tolerance_does_not_invalidate_an_old_witness(monkeypatch):
+    doc = witness()
+    new = {"value": 1.0, "unit": "x", "reason": "y", "agreed": True}
+    monkeypatch.setitem(pw.TOLERANCES, "later_v1", new)
+    assert pw.validate(doc) == []
+    retired = copy.deepcopy(doc)
+    retired["tolerances"]["retired_v1"] = {**new, "agreed": False}
+    assert pw.validate(retired) == []
+    del doc["tolerances"]["mock_bias_se_v1"]
+    assert any("must hold" in e for e in pw.validate(doc))
+
+
+def test_low_an_error_met_while_handling_another_is_a_failure():
+    def handling(x):
+        try:
+            return raising(x)
+        except np.linalg.LinAlgError:
+            raise Rejected("declined")  # noqa: B904
+
+    outcome = likelihood(handling).evaluate(THETA + 0.1)
+    assert outcome.kind == pr.EXCEPTION and "LinAlgError" in outcome.message
+
+
+def test_low_a_zero_hessian_does_not_curve_and_one_parameter_is_unsupported():
+    zero = shape_of(quadratic, gradient=lambda x: np.zeros(3))
+    assert zero["status"] == "inconclusive" and "does not curve at all" in zero["reason"]
+    one = Parameters(("a",), ((0.0, 1.0),), (0.3,), PARAMETERS.from_unit)
+    smooth = {"details": {"slices": [{"class": "smooth"}]}}
+    f = likelihood(quadratic, gradient=lambda x: -x)
+    probe = pr.local_shape(f, one, [0.5], point="p", smooth=smooth, backend="jax")
+    assert probe["status"] == "unsupported" and "two or more" in probe["reason"]
+
+
+def test_the_stdlib_copies_agree_with_numpy():
+    from hazards._measure import wilson_interval
+
+    for k, n in ((0, 256), (3, 256), (256, 256)):
+        assert pw._wilson(k, n) == pytest.approx(wilson_interval(k, n))
+    a = np.random.default_rng(0).normal(size=(7, 7))
+    a = a + a.T
+    pairs = pw._eigen(a.tolist())
+    assert [p[0] for p in pairs] == pytest.approx(np.linalg.eigvalsh(a).tolist())
+    for value, vector in pairs:
+        assert a @ np.array(vector) == pytest.approx(value * np.array(vector), abs=1e-10)

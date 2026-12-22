@@ -16,8 +16,9 @@ The rules live here so the writer and the validator share one copy:
 - :data:`TOLERANCES` is the only table of tolerances. A check that needs a tolerance with
   ``agreed: False`` is ``inconclusive``, says so, and still reports its value. Setting ``agreed``
   to ``True`` is the only change needed once a human agrees one.
-- :func:`judge` gives a check's verdict from what it measured. The validator repeats it.
-- :func:`slice_class` says what a likelihood slice looks like. The validator repeats it too.
+- :func:`measured` gives a check's value and counts from the outcomes it recorded, and
+  :func:`judge` its verdict. The writer calls both, and the validator repeats both.
+- :func:`examine` says what a likelihood slice looks like, and where to sample it more finely.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ import re
 import sys
 from itertools import combinations
 from pathlib import Path
+from statistics import NormalDist
 
 SCHEMA = "properties-witness"
 VERSION = 1
@@ -51,45 +53,56 @@ NOT_RUN = ("unsupported", "not_measured")
 EXPECTATIONS = (None, "expected", "unexpected")
 EPS = sys.float_info.epsilon
 
-#: Every tolerance the verdicts read. None is agreed yet: a human agrees each one.
+#: Every tolerance the verdicts read. None is agreed yet: a human agrees each one. A witness keeps
+#: the table it was judged with, and needs only the ids in :data:`NEEDS` of the checks it ran, so a
+#: new id here does not invalidate old witnesses.
 TOLERANCES = {
     "repeat_abs_v1": {
         "value": 1.0e-6,
         "unit": "log_likelihood",
-        "reason": "Far below any log-likelihood difference that changes a fit (about 0.5).",
+        "reason": "Far below any log-likelihood difference that changes a fit (about 0.5), and far "
+        "above the 2e-13 of the weak-lensing pilot. Smoothness uses it too: an irregularity "
+        "smaller than this may be the rounding of large terms that cancel, so it is not judged.",
         "agreed": False,
     },
     "irregularity_v1": {
         "value": 1.0e-3,
         "unit": "fraction of the slice's range",
-        "reason": "A jump of 0.2% of the slice's range reaches it; a smooth curve sampled at 41 "
-        "points stays well below it.",
+        "reason": "A jump of 0.2% of the slice's range reaches it. Smooth pilot slices stay below "
+        "1e-6. A smooth feature 2 to 4 samples wide exceeds it, so an excess only starts the "
+        "finer sampling that decides.",
         "agreed": False,
     },
     "rounding_floor_v1": {
         "value": 64.0,
         "unit": "fp64 rounding units of the largest |log L| in the slice",
-        "reason": "Changes below this are summation rounding, not the shape of the likelihood.",
+        "reason": "Smaller changes are rounding: the narrow weak-lensing slices show 12 to 18 "
+        "units. It cannot see larger terms that cancel inside the likelihood.",
         "agreed": False,
     },
     "mock_bias_se_v1": {
         "value": 3.0,
         "unit": "standard errors of the mean",
-        "reason": "An unbiased likelihood exceeds it in about 1 run in 200 with 32 mocks.",
+        "reason": "With 32 mocks an unbiased likelihood exceeds it in about 1 run in 180 at 3000 "
+        "degrees of freedom, 1 in 97 at 6 and 1 in 51 at 2, where chi-squared is skewed.",
         "agreed": False,
     },
     "hessian_asymmetry_v1": {
         "value": 1.0e-3,
         "unit": "fraction of the largest Hessian entry",
-        "reason": "An exact Hessian is symmetric, so asymmetry measures the error of this one.",
+        "reason": "An exact Hessian is symmetric, so asymmetry measures the error of this one. The "
+        "weak-lensing pilot gives 8e-12.",
         "agreed": False,
     },
-    "condition_v1": {
-        "value": 1.0e6,
-        "unit": "dimensionless, parameters in units of their prior width",
-        "reason": "Above it the best and worst measured directions differ in width by over 1000.",
-        "agreed": False,
-    },
+}
+#: The tolerances each check reads, the headline one first.
+NEEDS = {
+    "repeatability": ("repeat_abs_v1",),
+    "prior_finite": (),
+    "parameter_limits": (),
+    "smoothness": ("irregularity_v1", "rounding_floor_v1", "repeat_abs_v1"),
+    "mock_truth": ("mock_bias_se_v1",),
+    "local_shape": ("hessian_asymmetry_v1",),
 }
 
 # ---- slices ---------------------------------------------------------------------------------
@@ -105,19 +118,20 @@ SLICE_CLASSES = (
     "flat",
     "unresolved",
     "interrupted",
+    "below_rounding",
     "smooth",
 )
 SLICE_MEANINGS = {
     "broken": "a numerical failure inside the slice",
     "jump": "a step in value",
-    "rough": "noise, or more than three breaks",
-    "spike": "a narrow dip or peak, or a break near the end of the slice, with too few points "
-    "beside it to tell a jump from a kink",
+    "rough": "noise at every spacing",
+    "spike": "a dip or peak that stays sharp at every spacing",
     "kink": "continuous, with a sudden change of slope",
     "flat": "no change above rounding (piecewise constant, or insensitive to this direction)",
-    "unresolved": "smooth-looking structure too fine for the sample spacing",
+    "unresolved": "an irregularity that finer sampling did not settle, or one below repeat_abs_v1",
     "interrupted": "rejected models inside the slice, so its shape was not judged",
-    "smooth": "smooth at this spacing",
+    "below_rounding": "no change above rounding, while the direction's other slice does change",
+    "smooth": "smooth at the sampled scale",
 }
 NOT_SMOOTH = ("jump", "rough", "spike", "kink", "flat")
 #: More breaks than this in one slice is ``rough``.
@@ -129,7 +143,12 @@ _MIN_SIDE = 5
 
 
 def _finite(value) -> bool:
-    return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:  # an integer too large for a float
+        return False
 
 
 def _text(value) -> bool:
@@ -176,8 +195,18 @@ def _find_breaks(residuals, bad, n):
     return None
 
 
+def _fourth_differences(values) -> dict:
+    return {
+        c: values[c - 2] - 4 * values[c - 1] + 6 * values[c] - 4 * values[c + 1] + values[c + 2]
+        for c in range(2, len(values) - 2)
+    }
+
+
 def slice_class(values, failures: int, rejected: int, tolerances=None) -> dict:
-    """What an evenly spaced slice of log-likelihoods looks like.
+    """What an evenly spaced slice of log-likelihoods looks like at first, before finer sampling.
+
+    A smooth feature only a few samples wide can look like any of the irregular classes here, so
+    :func:`examine` samples around an irregularity before it gives the slice its class.
 
     Each point is compared with the cubic through its four neighbours. ``irregularity`` is the
     largest difference over the slice's range (0 when it is below rounding). A local excess is a
@@ -198,10 +227,7 @@ def slice_class(values, failures: int, rejected: int, tolerances=None) -> dict:
     span = max(values) - min(values)
     if span <= floor:
         return {"class": "flat", "irregularity": 0.0, "breaks": []}
-    fourth = {
-        c: values[c - 2] - 4 * values[c - 1] + 6 * values[c] - 4 * values[c + 1] + values[c + 2]
-        for c in range(2, n - 2)
-    }
+    fourth = _fourth_differences(values)
     residuals = {c: abs(d) / 6.0 for c, d in fourth.items()}
     largest = max(residuals.values())
     irregularity = 0.0 if largest <= floor else largest / span
@@ -241,6 +267,168 @@ def slice_class(values, failures: int, rejected: int, tolerances=None) -> dict:
     return {"class": kind, "irregularity": irregularity, "breaks": breaks}
 
 
+# ---- finer sampling around an irregularity ---------------------------------------------------
+
+#: Each level samples this many times more finely than the one before.
+ZOOM = 5
+#: At most this many levels, so the finest spacing is 1/125 of the slice's.
+LEVELS = 3
+#: At most this many irregular places of one slice are sampled.
+MAX_SUSPECTS = 3
+#: Width of the first level in slice spacings, and of the later ones in the last level's spacings.
+_FIRST_WIDTH, _WIDTH = 16, 8
+#: The most evaluations finer sampling can add to one slice.
+MAX_EXTRA = MAX_SUSPECTS * (_FIRST_WIDTH * ZOOM + 1 + (LEVELS - 1) * (_WIDTH * ZOOM + 1))
+#: A level's summed irregularity over the last level's, for the same stretch. It stays near 1 at a
+#: jump and near 1/5 at a kink (0.1 to 0.4 with alignment). At a resolved smooth feature it is
+#: about 1/125.
+_SMOOTH_FALL, _KINK_FALL = 0.07, 0.5
+
+
+def _suspects(residuals, bad):
+    """``([(centre, [bad points])], complete)``: where to sample, the most irregular first.
+
+    Not ``complete`` when the irregular points are too many or too spread out to sample them all.
+    """
+    groups = []
+    for c in sorted(bad):
+        if groups and c - groups[-1][-1] <= 4:
+            groups[-1].append(c)
+        else:
+            groups.append([c])
+    if len(groups) <= MAX_SUSPECTS and all(g[-1] - g[0] <= _FIRST_WIDTH - 4 for g in groups):
+        groups.sort(key=lambda g: -max(residuals[c] for c in g))
+        return [(g[0] + g[-1]) / 2 for g in groups], True
+    return [float(max(bad, key=lambda c: residuals[c]))], False
+
+
+def _shape_at_finest(values, residuals, falls) -> tuple:
+    """``(kind, size)`` of an irregularity that outlasted every level."""
+    largest = max(residuals.values())
+    if sum(r > 0.1 * largest for r in residuals.values()) >= len(residuals) / 2:
+        return "rough", None
+    near = {
+        i: math.fsum(residuals.get(c, 0.0) for c in range(i - 1, i + 3))
+        for i in range(len(values) - 1)
+    }
+    i = max(near, key=near.get)
+    beside = max((r for c, r in residuals.items() if not i - 1 <= c <= i + 2), default=0.0)
+    if beside > 0.05 * largest:  # sharp on both sides of a point, not one step or corner
+        return ("spike", None) if min(falls) > _SMOOTH_FALL else ("unresolved", None)
+    if min(falls) >= _KINK_FALL:
+        # One step leaves the pattern 1 : 3 : 3 : 1 around it.
+        middle = (residuals.get(i, 0.0) + residuals.get(i + 1, 0.0)) / 2
+        step = all(
+            abs(residuals.get(c, 0.0) * weight - middle) <= 0.2 * middle
+            for c, weight in ((i - 1, 3), (i, 1), (i + 1, 1), (i + 2, 3))
+        )
+        return ("jump", abs(values[i + 1] - values[i])) if step else ("spike", None)
+    if _SMOOTH_FALL < min(falls) and max(falls) < _KINK_FALL:
+        return "kink", 0.0
+    return "unresolved", None
+
+
+def examine(row: dict, tolerances=None) -> tuple:
+    """``(result, None)`` once a slice's class is settled, else ``(None, zoom)``.
+
+    ``row`` holds the slice's ``values`` and the ``zooms`` sampled so far. ``zoom`` is the next
+    stretch to sample: ``{start, step, points}`` in units of the slice's spacing, from its first
+    point. A smooth feature's irregularity falls fast as the spacing shrinks and a jump's does
+    not, so only one that outlasts every level is a ``jump``, ``kink``, ``spike`` or ``rough``.
+    """
+    table = TOLERANCES if tolerances is None else tolerances
+    values = row["values"]
+    kinds = outcome_kinds(row)
+    rejected = kinds.count("rejected")
+    failures = len(kinds) - rejected - kinds.count("value")
+    first = slice_class(values, failures, rejected, table)
+    recorded = list(row["zooms"])
+
+    def settled(**changes):
+        if recorded:
+            raise ValueError("more finer sampling is recorded than the rule asks for")
+        return {**first, "first_look": first["class"], "breaks": [], **changes}, None
+
+    if first["class"] in ("broken", "interrupted", "flat", "smooth"):
+        return settled()
+    span = max(values) - min(values)
+    floor = table["rounding_floor_v1"]["value"] * EPS * max(1.0, *(abs(v) for v in values))
+    limit = max(floor, table["irregularity_v1"]["value"] * span)
+    coarse = {float(c): abs(d) / 6.0 for c, d in _fourth_differences(values).items()}
+    if max(coarse.values()) <= table["repeat_abs_v1"]["value"]:
+        return settled(**{"class": "unresolved"})
+    bad = [c for c, r in coarse.items() if r > limit]
+    centres, complete = _suspects(coarse, bad)
+    found, left = [], [r for r in coarse.values() if r <= limit]
+    for centre in centres:
+        before, step, width, falls = coarse, 1.0, _FIRST_WIDTH, []
+        kind, size = "unresolved", None
+        for _ in range(LEVELS):
+            width = min(width, (len(values) - 1) / step)
+            start = min(max(0.0, centre - width * step / 2), len(values) - 1 - width * step)
+            step, points = step / ZOOM, round(width * ZOOM) + 1
+            if not recorded:
+                return None, {"start": start, "step": step, "points": points}
+            zoom = recorded.pop(0)
+            if not (
+                len(zoom["values"]) == points
+                and math.isclose(zoom["start"], start, abs_tol=1e-9)
+                and math.isclose(zoom["step"], step)
+            ):
+                raise ValueError("a finer sample is not where the rule asks for it")
+            zoom_kinds = set(outcome_kinds(zoom)) - {"value"}
+            if zoom_kinds:
+                kind = "interrupted" if zoom_kinds == {"rejected"} else "broken"
+                break
+            now = {
+                start + c * step: abs(d) / 6.0
+                for c, d in _fourth_differences(zoom["values"]).items()
+            }
+            end = start + (points - 1) * step
+            whole = math.fsum(r for x, r in before.items() if start - 1e-9 <= x <= end + 1e-9)
+            falls.append(math.fsum(now.values()) / whole if whole else math.inf)
+            largest = max(now.values())
+            if falls[-1] <= _SMOOTH_FALL and largest <= limit:
+                kind = "smooth"
+                left.append(largest)
+                break
+            if largest <= floor:
+                break
+            before, centre, width = now, max(now, key=now.get), _WIDTH
+        else:
+            residuals = {i: r for i, r in enumerate(now.values(), start=2)}
+            kind, size = _shape_at_finest(zoom["values"], residuals, falls[-2:])
+        found.append({"near_point": centre, "kind": kind, "size": size})
+    kinds_found = {b["kind"] for b in found}
+    if kinds_found == {"smooth"} and not complete:
+        return settled(**{"class": "unresolved"})
+    kind = next(k for k in SLICE_CLASSES if k in kinds_found)
+    if kind in ("broken", "interrupted"):
+        return settled(**{"class": kind, "irregularity": None})
+    if kind != "smooth":
+        return settled(**{"class": kind, "breaks": [b for b in found if b["kind"] != "smooth"]})
+    largest = max(left)
+    return settled(
+        **{"class": "smooth", "irregularity": 0.0 if largest <= floor else largest / span}
+    )
+
+
+def pair_slices(slices) -> list[str]:
+    """Each slice's class once its direction's other slice is known.
+
+    A window too narrow for any change to rise above rounding says nothing when the other window
+    does show a change: ``below_rounding``, not ``flat``.
+    """
+    seen = {}
+    for s in slices:
+        seen.setdefault(s["direction"], set()).add(s["class"])
+    changes = {d: bool(found - {"flat", "broken", "interrupted"}) for d, found in seen.items()}
+    return [
+        "below_rounding" if s["class"] == "flat" and changes[s["direction"]] else s["class"]
+        for s in slices
+    ]
+
+
 #: The four classes of a direction, most serious first, each with the slice classes it covers.
 DIRECTION_CLASSES = {
     "jump": ("jump",),
@@ -271,6 +459,247 @@ def direction_counts(slices) -> dict:
         by_direction.setdefault(s["direction"], []).append(s["class"])
     found = [direction_class(classes) for classes in by_direction.values()]
     return {f"directions_{d}": found.count(d) for d in ("smooth", "jump", "rough", "flat")}
+
+
+# ---- measurements ---------------------------------------------------------------------------
+
+_FAILURES = ("nan", "infinite", "exceptions", "gradients")
+
+
+def outcome_kinds(sample: dict) -> list[str]:
+    """What each evaluation of a recorded sample gave: ``value``, ``rejected`` or a failure.
+
+    A sample is ``{values: [number, or null], not_values: {kind: [index]}}``. A gradient's value is
+    a list of numbers.
+    """
+    values, others = sample["values"], sample["not_values"]
+    kinds = ["value"] * len(values)
+    for kind, indices in others.items():
+        if kind not in (*_FAILURES, "rejected"):
+            raise ValueError(f"unknown outcome {kind!r}")
+        for i in indices:
+            if not _count(i) or kinds[i] != "value":
+                raise ValueError("an evaluation has two outcomes")
+            kinds[i] = kind
+    for value, kind in zip(values, kinds):
+        numbers = value if isinstance(value, list) else [value]
+        good = value is not None and bool(numbers) and all(map(_finite, numbers))
+        if good != (kind == "value") or not (good or value is None):
+            raise ValueError("an evaluation without a finite value must name its outcome")
+    return kinds
+
+
+def counts_of(*samples) -> dict:
+    kinds = [k for s in samples for k in outcome_kinds(s)]
+    split = {k: kinds.count(k) for k in _FAILURES}
+    return {
+        "evaluations": len(kinds),
+        "failures": sum(split.values()),
+        "rejected": kinds.count("rejected"),
+        **split,
+    }
+
+
+def _wilson(k: int, n: int) -> tuple[float, float]:
+    """The 95% Wilson interval of ``k`` in ``n``, as ``hazards/_measure.py`` (which needs NumPy)."""
+    z, p = NormalDist().inv_cdf(0.975), k / n
+    scale = 1.0 + z * z / n
+    centre = (p + z * z / (2.0 * n)) / scale
+    half = z * math.sqrt(p * (1.0 - p) / n + z * z / (4.0 * n * n)) / scale
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def _spread(x) -> tuple[float, float]:
+    """The mean and sample standard deviation."""
+    mean = math.fsum(x) / len(x)
+    return mean, math.sqrt(math.fsum((v - mean) ** 2 for v in x) / (len(x) - 1))
+
+
+def _eigen(matrix) -> list[tuple]:
+    """``(eigenvalue, eigenvector)`` of a symmetric matrix, smallest first (Jacobi rotations)."""
+    n = len(matrix)
+    a = [list(map(float, row)) for row in matrix]
+    v = [[float(i == j) for j in range(n)] for i in range(n)]
+    size = math.sqrt(math.fsum(x * x for row in a for x in row))
+    for _ in range(60):
+        if max((abs(a[i][j]) for i in range(n) for j in range(i)), default=0.0) <= 1e-17 * size:
+            break
+        for p, q in combinations(range(n), 2):
+            if a[p][q] == 0.0:
+                continue
+            angle = 0.5 * math.atan2(2.0 * a[p][q], a[q][q] - a[p][p])
+            c, s = math.cos(angle), math.sin(angle)
+            for row in (*a, *v):  # columns p and q
+                row[p], row[q] = c * row[p] - s * row[q], s * row[p] + c * row[q]
+            a[p], a[q] = (
+                [c * x - s * y for x, y in zip(a[p], a[q])],
+                [s * x + c * y for x, y in zip(a[p], a[q])],
+            )
+    return sorted((a[i][i], [row[i] for row in v]) for i in range(n))
+
+
+def _measured_repeatability(details, table):
+    first, *again = details["samples"]
+    if len(again) != len(details["routes"]):
+        raise ValueError("one sample for each route is required")
+    kinds, changes, disagreements = outcome_kinds(first), [], 0
+    for sample in again:
+        others = outcome_kinds(sample)
+        if len(others) != len(kinds):
+            raise ValueError("every route must evaluate the same models")
+        disagreements += sum(a != b for a, b in zip(kinds, others))
+        changes += [
+            abs(b - a)
+            for a, b, k, o in zip(first["values"], sample["values"], kinds, others)
+            if k == o == "value"
+        ]
+    return {
+        "value": max(changes, default=None),
+        "counts": counts_of(*details["samples"]),
+        "derived": {"disagreements": disagreements},
+    }
+
+
+def _measured_prior(details, table):
+    counts = counts_of(details["sample"])
+    low, high = _wilson(counts["failures"], counts["evaluations"])
+    return {
+        "value": counts["failures"] / counts["evaluations"],
+        "uncertainty": (high - low) / 2,
+        "counts": counts,
+        "derived": {"failure_interval_95": [low, high]},
+    }
+
+
+def _measured_limits(details, table):
+    not_values = {}
+    for i, row in enumerate(details["limits"]):
+        if row["outcome"] != "value":
+            not_values.setdefault(row["outcome"], []).append(i)
+    values = [row["log_likelihood"] for row in details["limits"]]
+    counts = counts_of({"values": values, "not_values": not_values})
+    return {"value": counts["failures"] / counts["evaluations"], "counts": counts, "derived": {}}
+
+
+def _measured_smoothness(details, table):
+    slices = []
+    for row in details["slices"]:
+        result, zoom = examine(row, table)
+        if zoom is not None:
+            raise ValueError("a slice lacks the finer sampling the rule asks for")
+        slices.append({**row, **result})
+    slices = [{**s, "class": kind} for s, kind in zip(slices, pair_slices(slices))]
+    zooms = [z for s in slices for z in s["zooms"]]
+    judged = [s["irregularity"] for s in slices if s["irregularity"] is not None]
+    return {
+        "value": max(judged, default=None),
+        "counts": {
+            **counts_of(*slices, *zooms),
+            "extra_evaluations": sum(len(z["values"]) for z in zooms),
+            **direction_counts(slices),
+        },
+        "derived": {"slices": slices},
+    }
+
+
+def _measured_mocks(details, table):
+    """The bias of chi-squared and its error, both from the measured scatter.
+
+    The error of the scatter is a jackknife: a bootstrap of 32 skewed values is 5 to 15% low.
+    """
+    counts, x = counts_of(details["sample"]), details["chi_squareds"]
+    if len(x) != outcome_kinds(details["sample"]).count("value") or not all(map(_finite, x)):
+        raise ValueError("one finite chi-squared for each mock with a value is required")
+    if not (_finite(details["expected"]) and details["expected"] > 0):
+        raise ValueError("expected must be positive")
+    if not _count(details["simulator_failures"]):
+        raise ValueError("simulator_failures must be a count")
+    if len(x) < 3:
+        return {"value": None, "uncertainty": None, "counts": counts, "derived": {}}
+    x, n = [v / details["expected"] for v in x], len(x)
+    mean, scatter = _spread(x)
+    left_out = [_spread(x[:i] + x[i + 1 :])[1] for i in range(n)]
+    centre = math.fsum(left_out) / n
+    error = scatter / math.sqrt(n)
+    return {
+        "value": mean - 1.0,
+        "uncertainty": error,
+        "counts": counts,
+        "derived": {
+            "scatter": scatter,
+            "scatter_uncertainty": math.sqrt(
+                (n - 1) / n * math.fsum((s - centre) ** 2 for s in left_out)
+            ),
+            "gaussian_noise_scatter": math.sqrt(2.0 / details["expected"]),
+            # A bias this large exceeds the tolerance in 9 runs of 10.
+            "detectable_bias": (table["mock_bias_se_v1"]["value"] + _NINE_IN_TEN) * error,
+        },
+    }
+
+
+_NINE_IN_TEN = NormalDist().inv_cdf(0.9)
+
+
+def _measured_shape(details, table):
+    """The curvature of the peak in units of the prior widths, from gradients each side of it.
+
+    ``gradients`` holds, for each parameter, the gradient one step above and one step below.
+    """
+    counts, gradients = counts_of(details["gradients"]), details["gradients"]["values"]
+    widths, names, step = details["widths"], details["parameters"], details["step"]
+    n = len(widths)
+    if len(names) != n or len(gradients) != 2 * n:
+        raise ValueError("two gradients, a width and a name for each parameter are required")
+    if counts["failures"] or counts["rejected"]:
+        return {"value": None, "counts": counts, "derived": {}}
+    if any(len(g) != n for g in gradients):
+        raise ValueError("a gradient has the wrong length")
+    hessian = [
+        [
+            (up - down) * widths[j] / (2.0 * step)
+            for j, (up, down) in enumerate(zip(gradients[2 * i], gradients[2 * i + 1]))
+        ]
+        for i in range(n)
+    ]
+    scale = max(abs(x) for row in hessian for x in row)
+    asymmetry = max(abs(hessian[i][j] - hessian[j][i]) for i in range(n) for j in range(n))
+    asymmetry = asymmetry / scale if scale else 0.0
+    pairs = _eigen([[-(hessian[i][j] + hessian[j][i]) / 2.0 for j in range(n)] for i in range(n)])
+    curvatures = [c for c, _ in pairs]
+    noise = max(asymmetry, 1.0e-12) * max(map(abs, curvatures))
+    upward = sum(c < -noise for c in curvatures)
+    softest = pairs[0][1]
+    return {
+        "value": curvatures[-1] / max(curvatures[0], noise) if scale and not upward else None,
+        "counts": counts,
+        "derived": {
+            "hessian": hessian,
+            "asymmetry": asymmetry,
+            "curvatures": curvatures,
+            "upward_directions": upward,
+            "lower_bound": curvatures[0] <= noise,
+            "softest_parameter": names[max(range(n), key=lambda i: abs(softest[i]))],
+            "softest_direction": dict(zip(names, softest)),
+        },
+    }
+
+
+_MEASURED = {
+    "repeatability": _measured_repeatability,
+    "prior_finite": _measured_prior,
+    "parameter_limits": _measured_limits,
+    "smoothness": _measured_smoothness,
+    "mock_truth": _measured_mocks,
+    "local_shape": _measured_shape,
+}
+
+
+def measured(name: str, details: dict, tolerances=None) -> dict:
+    """``{value, counts, derived[, uncertainty]}`` of a check from the outcomes in ``details``.
+
+    ``derived`` holds the entries of ``details`` that follow from the others.
+    """
+    return _MEASURED[name](details, TOLERANCES if tolerances is None else tolerances)
 
 
 # ---- verdicts -------------------------------------------------------------------------------
@@ -315,6 +744,76 @@ def _rejected_note(counts) -> str:
     return f" ({n} rejected model(s), not counted as failures)" if n else ""
 
 
+def _judge_smoothness(slices, counts, table) -> dict:
+    classes = [s["class"] for s in slices]
+    found = [f"{c} in {classes.count(c)}" for c in SLICE_CLASSES if c in classes and c != "smooth"]
+    finding = f"Of {len(classes)} slices at the sampled scale: " + (
+        ", ".join(found) or "all smooth"
+    )
+    if {"kink", "spike"} & set(classes):
+        finding += " (a kink or spike counts as a rough direction)"
+    if counts["extra_evaluations"]:
+        finding += f". {counts['extra_evaluations']} extra evaluations around irregular places"
+    directions = len({s["direction"] for s in slices})
+    unassessed = directions - sum(direction_counts(slices).values())
+    if unassessed:
+        finding += f". Directions not assessed: {unassessed} of {directions}"
+    spacings = sorted({2 * s["half_width"] / (len(s["values"]) - 1) for s in slices}, reverse=True)
+    finding += (
+        f". Not seen: structure narrower than the spacing ({' and '.join(f'{x:g}' for x in spacings)}"
+        f"), or below {table['irregularity_v1']['value']:g} of a slice's range"
+    )
+    failed = any(c in NOT_SMOOTH for c in classes)
+    if not failed and set(UNJUDGED) & set(classes):
+        return {"status": "inconclusive", "reason": finding}
+    return _compare(table, NEEDS["smoothness"], not failed, finding)
+
+
+def _judge_mocks(probe, table) -> dict:
+    counts, details, value = probe["counts"], probe["details"], probe["value"]
+    lost = details["simulator_failures"]
+    note = f". The simulator failed for {lost} more mock(s)" if lost else ""
+    if value is None:
+        return {"status": "inconclusive", "reason": f"Fewer than three mocks gave a value{note}"}
+    error = probe["uncertainty"]
+    finding = (
+        f"Mean chi-squared is {value:+.3g} from the expected {details['expected']:g} (as a "
+        f"fraction), +/- {error:.2g}; scatter {details['scatter']:.3g} +/- "
+        f"{details['scatter_uncertainty']:.2g}{_rejected_note(counts)}. A bias of "
+        f"{details['detectable_bias']:.2g} would be found in 9 runs of 10{note}"
+    )
+    if lost:
+        return {"status": "inconclusive", "reason": finding}
+    if not error:
+        return {"status": "inconclusive", "reason": f"{finding}. No scatter between mocks"}
+    ok = abs(value) <= table["mock_bias_se_v1"]["value"] * error
+    return _compare(table, NEEDS["mock_truth"], ok, finding)
+
+
+def _judge_shape(details, value, table) -> dict:
+    """Never a pass or a fail: no limit on the condition number is defined."""
+    if value is None:
+        upward = details["upward_directions"]
+        found = f"curves upwards in {upward} direction(s)" if upward else "does not curve at all"
+        return {
+            "status": "inconclusive",
+            "reason": f"This point is not inside a peak: the likelihood {found}",
+        }
+    row = table["hessian_asymmetry_v1"]
+    finding = (
+        f"Condition number {'at least ' if details['lower_bound'] else ''}{value:.3g}; least "
+        f"constrained: {details['softest_parameter']}; Hessian asymmetry "
+        f"{details['asymmetry']:.2g} (hessian_asymmetry_v1 = {row['value']:g}"
+        f"{'' if row['agreed'] else ', not yet agreed'})"
+    )
+    if details["asymmetry"] > row["value"]:
+        return {"status": "inconclusive", "reason": f"{finding}. Too inexact to rely on"}
+    return {
+        "status": "inconclusive",
+        "reason": f"{finding}. Reported only: no limit is set, so it neither passes nor fails",
+    }
+
+
 def judge(name: str, probe: dict, tolerances=None) -> dict:
     """``{status, reason[, tolerance, threshold_id]}`` of a check from what it measured."""
     table = TOLERANCES if tolerances is None else tolerances
@@ -336,7 +835,7 @@ def judge(name: str, probe: dict, tolerances=None) -> dict:
             finding += f"; {counts['failures']} evaluations failed the same way every time"
         if value == 0.0:  # passes at any tolerance
             return {"status": "passed", "reason": finding}
-        return _compare(table, ["repeat_abs_v1"], value <= table["repeat_abs_v1"]["value"], finding)
+        return _compare(table, NEEDS[name], value <= table["repeat_abs_v1"]["value"], finding)
     numerical = _numerical(counts)
     if numerical:
         return numerical
@@ -347,56 +846,11 @@ def judge(name: str, probe: dict, tolerances=None) -> dict:
             f"evaluations returned a finite value{_rejected_note(counts)}",
         }
     if name == "smoothness":
-        classes = [s["class"] for s in details["slices"]]
-        found = [
-            f"{c} in {classes.count(c)}" for c in SLICE_CLASSES if c in classes and c != "smooth"
-        ]
-        finding = f"Of {len(classes)} slices: " + (", ".join(found) or "all smooth")
-        if {"kink", "spike"} & set(classes):
-            finding += " (a kink or spike counts as a rough direction)"
-        directions = len({s["direction"] for s in details["slices"]})
-        unassessed = directions - sum(direction_counts(details["slices"]).values())
-        if unassessed:
-            finding += f". Directions not assessed: {unassessed} of {directions}"
-        failed = any(c in NOT_SMOOTH for c in classes)
-        if not failed and found:
-            return {"status": "inconclusive", "reason": finding}
-        return _compare(table, ["irregularity_v1", "rounding_floor_v1"], not failed, finding)
-    if value is None and name == "mock_truth":
-        return {"status": "inconclusive", "reason": "Fewer than two mocks gave a value"}
+        return _judge_smoothness(details["slices"], counts, table)
     if name == "mock_truth":
-        error = probe["uncertainty"]
-        finding = (
-            f"Mean chi-squared is {value:+.3g} from the expected {details['expected']:g} (as a "
-            f"fraction), +/- {error:.2g}; scatter {details['scatter']:.3g} +/- "
-            f"{details['scatter_uncertainty']:.2g}{_rejected_note(counts)}"
-        )
-        if not error:
-            return {"status": "inconclusive", "reason": f"{finding}. No scatter between mocks"}
-        ok = abs(value) <= table["mock_bias_se_v1"]["value"] * error
-        return _compare(table, ["mock_bias_se_v1"], ok, finding)
+        return _judge_mocks(probe, table)
     if name == "local_shape":
-        ids = ["condition_v1", "hessian_asymmetry_v1"]
-        asymmetry = details["asymmetry"]
-        if value is None:
-            return {
-                "status": "inconclusive",
-                "reason": f"This point is not inside a peak: the likelihood curves upwards in "
-                f"{details['upward_directions']} direction(s)",
-            }
-        finding = (
-            f"Condition number {'at least ' if details['lower_bound'] else ''}{value:.3g}; Hessian "
-            f"asymmetry {asymmetry:.2g}; least constrained: {details['softest_parameter']}"
-        )
-        if asymmetry > table[ids[1]]["value"]:
-            return {
-                "status": "inconclusive",
-                "reason": f"{finding}. The Hessian is too inexact to judge",
-            }
-        ok = value <= table[ids[0]]["value"]
-        if ok and details["lower_bound"]:
-            return {"status": "inconclusive", "reason": f"{finding}. Only a lower bound"}
-        return _compare(table, ids, ok, finding)
+        return _judge_shape(details, value, table)
     raise ValueError(f"unknown check {name!r}")
 
 
@@ -453,11 +907,13 @@ def _names(block):
             yield from _names(value)
 
 
-def _validate_tolerances(table) -> list[str]:
-    if not isinstance(table, dict) or set(table) != set(TOLERANCES):
-        return [f"tolerances must hold exactly {sorted(TOLERANCES)}"]
+def _validate_tolerances(table, needed) -> list[str]:
+    """``needed``: the ids the witness's own checks read. Others are allowed, known here or not."""
+    if not isinstance(table, dict) or not set(needed) <= set(table):
+        return [f"tolerances must hold {sorted(needed)}"]
     errors = []
     for tid, row in table.items():
+        known = TOLERANCES.get(tid, {"agreed": False})
         if not (
             isinstance(row, dict)
             and _finite(row.get("value"))
@@ -467,23 +923,47 @@ def _validate_tolerances(table) -> list[str]:
             and isinstance(row.get("agreed"), bool)
         ):
             errors.append(f"tolerances.{tid} must be {{value, unit, reason, agreed}}")
-        elif row["agreed"] and not (
-            TOLERANCES[tid]["agreed"] and TOLERANCES[tid]["value"] == row["value"]
-        ):
+        elif row["agreed"] and not (known["agreed"] and known["value"] == row["value"]):
             errors.append(f"tolerances.{tid} is not agreed at {row['value']:g} in TOLERANCES")
     return errors
 
 
-def _validate_slices(slices, table) -> list[str]:
-    for i, row in enumerate(slices):
-        values = row["values"]
-        gaps = sum(v is None for v in values)
-        if gaps != row["failures"] + row["rejected"]:
-            return [f"probes.smoothness slice {i}: missing values are not failures plus rejected"]
-        found = slice_class(values, row["failures"], row["rejected"], table)
-        if any(row.get(k) != v for k, v in found.items()):
-            return [f"probes.smoothness slice {i}: class disagrees with the slice rule"]
-    return []
+def _same(a, b) -> bool:
+    """Equal, with room for the last digits of a number computed on another machine."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(_same, a, b))
+    if _finite(a) and _finite(b):
+        return math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-300)
+    return type(a) is type(b) and a == b
+
+
+def _validate_measured(name, probe, table) -> list[str]:
+    """The value, counts and derived details must follow from the recorded outcomes."""
+    where, details = f"probes.{name}", probe["details"]
+    found = measured(name, details, table)
+    missing = sorted(set(found["derived"]) - set(details))
+    if missing:
+        return [f"{where}: details are incomplete, without {missing}"]
+    errors = []
+    if name == "smoothness":
+        for i, (old, new) in enumerate(zip(details["slices"], found["derived"]["slices"])):
+            if not _same(new, old):
+                errors.append(f"{where} slice {i}: class disagrees with the slice rule")
+    else:
+        for key, value in found["derived"].items():
+            if not _same(value, details[key]):
+                errors.append(f"{where}.details.{key} disagrees with the recorded outcomes")
+    for key in ("value", "uncertainty"):
+        if not _same(found.get(key), probe.get(key)):
+            errors.append(f"{where}.{key} disagrees with the recorded outcomes ({found.get(key)})")
+    if found["counts"] != probe["counts"]:
+        also = " (direction counts included)" if name == "smoothness" else ""
+        errors.append(
+            f"{where}.counts{also} disagree with the recorded outcomes ({found['counts']})"
+        )
+    return errors
 
 
 def _validate_probe(name, probe, points, table) -> list[str]:
@@ -513,6 +993,8 @@ def _validate_probe(name, probe, points, table) -> list[str]:
         errors.append(f"{where}.counts: failures plus rejected exceed evaluations")
     if not (_text(probe.get("metric")) and _text(probe.get("unit")) and "value" in probe):
         errors.append(f"{where} needs metric, value and unit")
+    if _finite(probe.get("uncertainty")) and probe["uncertainty"] < 0:
+        errors.append(f"{where}.uncertainty must not be negative")
     for key in ("value", "uncertainty"):
         if key in probe and not _finite(probe[key]):
             if probe[key] is not None or not _text((probe.get("unknowns") or {}).get(key)):
@@ -520,17 +1002,11 @@ def _validate_probe(name, probe, points, table) -> list[str]:
     if errors:
         return errors
     try:
-        if name == "smoothness":
-            errors += _validate_slices(probe["details"]["slices"], table)
-            expected = direction_counts(probe["details"]["slices"])
-            recorded = {k: n for k, n in probe["counts"].items() if k.startswith("directions_")}
-            if recorded != expected:
-                errors.append(
-                    f"{where}: direction counts must be {expected}, one class for each of the "
-                    f"{sum(expected.values())} assessed direction(s)"
-                )
+        errors += _validate_measured(name, probe, table)
+        if errors:
+            return errors
         verdict = judge(name, probe, table)
-    except (KeyError, TypeError, ValueError, IndexError) as exc:
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as exc:
         return errors + [f"{where}: details are incomplete ({type(exc).__name__}: {exc})"]
     recorded = {
         k: probe[k] for k in ("status", "reason", "tolerance", "threshold_id") if k in probe
@@ -543,6 +1019,13 @@ def _validate_probe(name, probe, points, table) -> list[str]:
 def validate(doc, cell: dict | None = None) -> list[str]:
     """Errors in one witness (empty when valid). ``cell``: its folder's facts
     (``catalogue_lifecycle.mirrored``), which the document must repeat."""
+    try:
+        return _validate(doc, cell)
+    except Exception as exc:  # a type no rule expected: an error to report, not a crash
+        return [f"malformed ({type(exc).__name__}: {exc})"]
+
+
+def _validate(doc, cell) -> list[str]:
     if not isinstance(doc, dict):
         return ["not an object"]
     errors = []
@@ -560,9 +1043,15 @@ def validate(doc, cell: dict | None = None) -> list[str]:
     banned = sorted({n for n in _names(doc) if _BANNED & set(re.findall(r"[a-z]+", n.lower()))})
     if banned:
         errors.append(f"no field may be named as a grade of the whole likelihood: {banned}")
+    likelihood = doc.get("likelihood")
+    if not isinstance(likelihood, dict) or not all(
+        _text(likelihood.get(k)) for k in ("dataset_type", "variant")
+    ):
+        errors.append("likelihood must be {dataset_type, variant}")
+        likelihood = {}
     if cell is not None:
         said = {
-            **(doc.get("likelihood") or {}),
+            **likelihood,
             **{k: doc.get(k) for k in ("instrument", "setup_id", "host_class")},
         }
         for key, value in said.items():
@@ -584,15 +1073,16 @@ def validate(doc, cell: dict | None = None) -> list[str]:
         _text(param.get("id"))
         and _text(param.get("description"))
         and _count(param.get("n_parameters"))
+        and param["n_parameters"] >= 1
     ):
-        errors.append("parameterisation must be {id, description, n_parameters}")
-    table_errors = _validate_tolerances(doc.get("tolerances"))
-    errors += table_errors
+        errors.append("parameterisation must be {id, description, n_parameters of at least 1}")
     probes = doc.get("probes")
     if not isinstance(probes, dict) or set(probes) != set(CHECKS):
         return errors + [f"probes must hold exactly {CHECKS}"]
+    ran = [n for n, p in probes.items() if isinstance(p, dict) and p.get("status") not in NOT_RUN]
+    table_errors = _validate_tolerances(doc.get("tolerances"), {t for n in ran for t in NEEDS[n]})
     if table_errors:
-        return errors
+        return errors + table_errors
     ids = [p["id"] for p in points]
     for name in CHECKS:
         errors += _validate_probe(name, probes[name], ids, doc["tolerances"])
