@@ -311,6 +311,72 @@ def _finish(summary, dict_path, *, cli, base, datasets, adapt_images, value, eng
 # --------------------------------------------------------------------------- JAX runtime
 
 
+def time_full_pipeline(full, params_tree, *, timer, jit_records):
+    """Time ``jax.jit(full)`` and its vmap at ``params_tree``: the runtime row's headline block.
+
+    Returns ``(steady per-call seconds, steady-median fields, log likelihood, vmap record)``.
+    """
+    import jax
+    import jax.numpy as jnp
+
+    from . import timing
+
+    compiled, result = timing.jit_profile(
+        full, "full_pipeline", params_tree, n_repeats=10, timer=timer, jit_records=jit_records
+    )
+    per_call = jit_records["full_pipeline"]["steady_per_call_s"]
+    median = timing.headline_steady_median(
+        compiled,
+        params_tree,
+        block_mean_s=per_call,
+        block_mean_is=timing.single_jit_block_is(10),
+    )
+    value = float(result)
+    print(f"  summed log likelihood (JIT) = {value!r}")
+    del compiled
+    jax.clear_caches()
+    gc.collect()
+
+    vmap = None
+    attempts = []
+    for nb in (3, 1):
+        batched = jax.tree_util.tree_map(
+            lambda leaf, k=nb: jnp.broadcast_to(leaf, (k, *leaf.shape)), params_tree
+        )
+        try:
+            vper = timing.vmap_profile(
+                full,
+                "full_pipeline",
+                batched,
+                nb,
+                n_repeats=10,
+                timer=timer,
+                jit_records=jit_records,
+            )
+        except Exception as exc:  # noqa: BLE001
+            text = str(exc)
+            if "RESOURCE_EXHAUSTED" not in text and "out of memory" not in text.lower():
+                raise
+            attempts.append({"batch": nb, "status": "oom", "error": text.splitlines()[0][:300]})
+            jax.clear_caches()
+            gc.collect()
+            continue
+        vmap = {
+            "batch_size": nb,
+            "batch_size_source": "fixed (3, OOM fallback 1)",
+            "batch_time": vper * nb,
+            "per_call": vper,
+            "instances": "draw 0 broadcast to the batch (the runtime cells' convention)",
+            "attempts": attempts,
+        }
+        break
+    jax.clear_caches()
+    gc.collect()
+    if vmap is None:
+        vmap = {"status": "oom", "attempts": attempts, "note": "every vmap batch OOM'd"}
+    return per_call, median, value, vmap
+
+
 def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
     """The JAX runtime row of the standard-size multi-dataset cell (w-tilde or dense mapping)."""
     import autolens as al
@@ -379,57 +445,9 @@ def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
         )
 
     print("\n--- Full pipeline: jax.jit(FactorGraphModel.log_likelihood_function) ---")
-    compiled, result = timing.jit_profile(
-        full, "full_pipeline", params_tree, n_repeats=10, timer=timer, jit_records=jit_records
+    per_call, median, value, vmap = time_full_pipeline(
+        full, params_tree, timer=timer, jit_records=jit_records
     )
-    per_call = jit_records["full_pipeline"]["steady_per_call_s"]
-    median = timing.headline_steady_median(
-        compiled,
-        params_tree,
-        block_mean_s=per_call,
-        block_mean_is=timing.single_jit_block_is(10),
-    )
-    value = float(result)
-    print(f"  summed log likelihood (JIT) = {value!r}")
-    del compiled
-    jax.clear_caches()
-    gc.collect()
-
-    vmap = None
-    attempts = []
-    for nb in (3, 1):
-        batched = jax.tree_util.tree_map(
-            lambda leaf, k=nb: jnp.broadcast_to(leaf, (k, *leaf.shape)), params_tree
-        )
-        try:
-            vper = timing.vmap_profile(
-                full,
-                "full_pipeline",
-                batched,
-                nb,
-                n_repeats=10,
-                timer=timer,
-                jit_records=jit_records,
-            )
-        except Exception as exc:  # noqa: BLE001
-            text = str(exc)
-            if "RESOURCE_EXHAUSTED" not in text and "out of memory" not in text.lower():
-                raise
-            attempts.append({"batch": nb, "status": "oom", "error": text.splitlines()[0][:300]})
-            jax.clear_caches()
-            gc.collect()
-            continue
-        vmap = {
-            "batch_size": nb,
-            "batch_size_source": "fixed (3, OOM fallback 1)",
-            "batch_time": vper * nb,
-            "per_call": vper,
-            "instances": "draw 0 broadcast to the batch (the runtime cells' convention)",
-            "attempts": attempts,
-        }
-        break
-    jax.clear_caches()
-    gc.collect()
 
     al_version = al.__version__
     summary: dict[str, Any] = {
@@ -453,9 +471,7 @@ def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
         "full_pipeline_single_jit": per_call,
         **median,
         "per_dataset_equivalent_s": per_call / n,
-        "vmap": vmap
-        if vmap is not None
-        else {"status": "oom", "attempts": attempts, "note": "every vmap batch OOM'd"},
+        "vmap": vmap,
         "jit_phases": jit_records,
     }
     dict_path, _chart = resolve_output_paths(

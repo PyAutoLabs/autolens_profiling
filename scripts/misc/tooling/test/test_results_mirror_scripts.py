@@ -33,6 +33,8 @@ SHARED_SCRIPT_VARIANTS = {
 }
 MODEL_VARIANT_SCRIPTS = {("imaging", "mge_mass"): ("rectangular", "mge_mass")}
 NOT_YET_MEASURED = {
+    # Joint-inversion 4b (#568): measured on the first release which contains joint fits.
+    ("multi_dataset", "delaunay_joint"),
     ("imaging", "sersic"),
 }
 MISC_WITHOUT_SCRIPTS = {

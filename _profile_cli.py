@@ -518,7 +518,12 @@ def parse_profile_cli(default_config_name: str | None = None, *, argv=None) -> P
 #: ``scripts/misc/tooling/catalogue_lifecycle.STANDARD_SOURCE_PIXELS`` (the catalogue's size rule);
 #: this mirrors it so the cells stay importable without the tooling path, and
 #: ``test_standard_size.py`` pins the two equal.
-STANDARD_SOURCE_PIXELS = {"delaunay": 1250, "delaunay_nn": 1250, "rectangular": 35 * 35}
+STANDARD_SOURCE_PIXELS = {
+    "delaunay": 1250,
+    "delaunay_joint": 1250,
+    "delaunay_nn": 1250,
+    "rectangular": 35 * 35,
+}
 
 
 def requested_source_pixels(cli: ProfileCLI, variant: str) -> int | None:

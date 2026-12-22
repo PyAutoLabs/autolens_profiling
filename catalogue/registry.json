@@ -23,6 +23,7 @@
     "datacube_img": "multi_dataset"
   },
   "model_patterns": [
+    "delaunay_joint",
     "delaunay_nn",
     "delaunay",
     "rectangular",
@@ -258,6 +259,12 @@
       "dataset": "multi_dataset",
       "model": "delaunay",
       "instrument": null
+    },
+    {
+      "id": "multi_dataset/delaunay_joint/euclid",
+      "dataset": "multi_dataset",
+      "model": "delaunay_joint",
+      "instrument": "euclid"
     },
     {
       "id": "multi_galaxy/mge/hst",
