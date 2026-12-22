@@ -73,19 +73,21 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
 - **Rejected models are not failures.** A model is rejected when it breaks one of the model's
   assertions, when NumPy declines to build it (an ellipticity of 1 or more, for example), or when
   the NumPy or numba likelihood raises `FitException`. A `FitException` raised from another error,
-  or while handling one, such as a failed matrix decomposition, is a failure. JAX code cannot
-  raise, so there a model that the NumPy likelihood would decline only while it is evaluated may be
-  a NaN, which counts as a failure, or a finite value, which is not noticed. An exception from the
-  JAX likelihood itself is always a failure. `declined_but_finite` in `prior_finite` counts the
-  models NumPy declined to build to which JAX gives a finite value.
+  or while handling one, such as a failed matrix decomposition, is a failure. Compiled JAX code
+  cannot decline a model, so one that the NumPy likelihood would decline only while it is evaluated
+  may be a NaN, which counts as a failure, or a finite value, which is not noticed. An error inside
+  a JAX callback, such as the one that runs qhull for a Delaunay mesh, is a failure of the model
+  that caused it. An error while JAX traces the likelihood is a failure of every model.
+  `declined_but_finite` in `prior_finite` counts the models NumPy declined to build to which JAX
+  gives a finite value.
 - **Shapes of a slice.** `smooth` at the sampled scale; `jump`, a step in value; `kink`, a sudden
   change of slope; `spike`, a sharp dip or peak; `rough`, noise at every spacing; `flat`; `broken`,
   a numerical failure. `unresolved` and `interrupted` (a rejected model) mean the slice could not be
   judged. `below_rounding` is a narrow slice with no change above rounding where the wide slice's
   curve predicts none; it does not count against the likelihood. If a change was predicted the slice
-  is `flat`, and if the wide slice is not smooth, or the prediction is within twice the rounding
-  floor, it is `unresolved`. The gradient check's `no_plateau`
-  directions are usually `jump`, `kink` or `rough` here, and its `zero` directions are `flat`.
+  is `flat`, and if the wide slice is not smooth or is level around the point, or the prediction is
+  within twice the rounding floor, it is `unresolved`. The gradient check's `no_plateau` directions
+  are usually `jump`, `kink` or `rough` here, and its `zero` directions are `flat`.
 - **Finer sampling.** A smooth feature 2 to 4 samples wide looks irregular at first. Up to three
   irregular places in a slice are sampled again, 5, 25 and 125 times more finely. The irregularity
   of a smooth feature falls fast and that of a jump does not, so only one that outlasts all three
@@ -101,6 +103,7 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
 - **Rounding.** The floor is 64 rounding units of the largest log-likelihood in the slice. Larger
   terms that cancel inside a likelihood, as in `(1e6 - x) - 1e6`, round more coarsely, and that
   cannot be known from outside. An irregularity below `repeat_abs_v1` is therefore `unresolved`.
+  Such terms with a tiny curvature can also make a narrow slice read as `flat`.
 - **Shapes of a direction.** The counts put each of the three directions in one class, the most
   serious its two slices show: `jump`, then `rough` (which includes `kink` and `spike`), then
   `flat`, then `smooth`. A direction with a slice that could not be judged is left out, unless its
@@ -108,7 +111,8 @@ Each writes a `properties.json` under the gitignored `output/properties_local/`,
 - **A result describes one backend.** A numba result says nothing about the JAX likelihood.
 - **Mock data** have the noise level of the dataset the cell fits, and the witness records it. They
   can show a problem, but not that a full fit is calibrated. The witness gives a detectable bias: one
-  the run finds about 9 times in 10 with many degrees of freedom, and as few as half at 6.
+  the run finds about 9 times in 10 with many degrees of freedom, as few as half at 6, and fewer
+  below.
 
 These checks only measure. Causes and fixes of gradient problems belong to the
 [gradient correctness sweep](../../../wiki/research/gradient_correctness_sweep.md).

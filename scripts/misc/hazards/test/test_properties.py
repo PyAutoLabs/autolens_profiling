@@ -914,7 +914,10 @@ def test_n3_the_predicted_change_decides(floors, expected):
 
 def test_n4_and_n5_the_wording_gives_the_real_limits():
     probe = pr.mock_truth(likelihood(quadratic), gaussian_mock(), point="p")
-    assert "about 9 runs of 10 with many degrees of freedom, as few as half at 6" in probe["reason"]
+    assert (
+        "about 9 runs of 10 with many degrees of freedom, as few as half at 6, fewer below"
+        in probe["reason"]
+    )
     assert "a jump must be about 0.002 of it, and more on a slope" in smooth_of(quadratic)["reason"]
     assert "1 run in 22" in pw.TOLERANCES["mock_bias_se_v1"]["reason"]
 
@@ -975,3 +978,103 @@ def test_models_numpy_declines_but_jax_values_are_counted(weak_cell):
     counts = pr.prior_finite(built, property_cell.parameters_from(model), draws=64)["counts"]
     assert counts["declined_but_finite"] == counts["rejected"] > 20
     assert counts["evaluations"] == 64 and counts["failures"] == 0
+
+
+# ---- the second recheck -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("offset", [0.0, -100.0, -1e6])
+@pytest.mark.parametrize("width", [2e-3, 5e-3, 1.2e-2])
+def test_f1_a_plateau_wider_than_the_middle_samples_never_passes(agreed, width, offset):
+    probe = smooth_of(along(lambda t: offset - 1e4 * max(0.0, t - width) ** 2))
+    assert {c for w, c in by_window(probe) if w == "narrow"} == {"unresolved"}
+    assert probe["status"] == "inconclusive"
+
+
+@pytest.mark.parametrize("offset", [0.0, -100.0, -1e6])
+@pytest.mark.parametrize("curvature", [1.0, 100.0, 1e4])
+def test_f1_a_smooth_peak_still_passes(agreed, curvature, offset):
+    probe = smooth_of(along(lambda t: offset - curvature * t**2))
+    assert probe["status"] == "passed", probe["reason"]
+
+
+class CallbackAnalysis:
+    """A JAX likelihood with a callback, as the qhull call of a Delaunay mesh."""
+
+    def __init__(self, bad):
+        self.bad = bad
+
+    def log_likelihood_function(self, instance):
+        import jax
+
+        def host(centre):
+            if any(np.isclose(centre, b, rtol=0, atol=1e-15) for b in self.bad):
+                raise ValueError("qhull failed")
+            return np.asarray(centre)
+
+        value = jax.pure_callback(
+            host, jax.ShapeDtypeStruct((), "float64"), instance.centre, vmap_method="sequential"
+        )
+        return -((value - 0.5) ** 2) - instance.normalization**2 * instance.sigma
+
+
+def test_f2_a_callback_that_raises_fails_only_its_own_models(model):
+    pytest.importorskip("jax").config.update("jax_enable_x64", True)
+    parameters = property_cell.parameters_from(model)
+    draws = parameters.draws(256, np.random.default_rng(pr.SEED))
+    good = [i for i, x in enumerate(draws) if x[1] > 1.5]
+    bad = {good[3], good[150]}
+    analysis = CallbackAnalysis([draws[i][0] for i in bad])
+    built = property_cell.jax_likelihood(model, analysis)
+    outcomes = built.evaluate_many(draws)
+    assert {i for i, o in enumerate(outcomes) if o.kind == pr.EXCEPTION} == bad
+    assert sum(o.kind == pr.VALUE for o in outcomes) == len(good) - 2
+    probe = pr.prior_finite(built, parameters)
+    assert probe["status"] == "failed" and probe["counts"]["failures"] == 2
+
+
+def test_f2_a_likelihood_that_cannot_be_traced_is_traced_once_a_batch(model):
+    pytest.importorskip("jax").config.update("jax_enable_x64", True)
+    traces = []
+
+    class Broken:
+        def log_likelihood_function(self, instance):
+            traces.append(1)
+            raise ValueError("bad code")
+
+    built = dataclasses.replace(property_cell.jax_likelihood(model, Broken()), accepts=None)
+    outcomes = built.evaluate_many(np.full((64, 3), [0.5, 2.0, 2.0]))
+    assert {o.kind for o in outcomes} == {pr.EXCEPTION} and len(traces) == 2
+    assert "bad code" in outcomes[0].message
+
+
+@pytest.mark.parametrize(
+    "listed, message",
+    [
+        ([-1], "must list rejected"),
+        ([255, 255], "twice"),
+        ([0], "must list rejected"),
+        ([256], "must list rejected"),
+        (None, "must list declined_but_finite"),
+    ],
+)
+def test_declined_but_finite_is_checked(listed, message):
+    doc = witness()
+    probe = doc["probes"]["prior_finite"]
+    details = probe["details"]
+    details["sample"]["values"][255] = None
+    details["sample"]["not_values"] = {"rejected": [255]}
+    details["declined_but_finite"] = [255]
+    probe["counts"] = pw.measured("prior_finite", details)["counts"]
+    probe.update(pw.judge("prior_finite", probe))
+    assert "JAX gives 1 of the rejected models a finite value" in probe["reason"]
+    assert pw.validate(doc) == []
+    details["declined_but_finite"] = listed
+    assert any(message in e for e in pw.validate(doc)), pw.validate(doc)
+
+
+def test_every_fixed_constant_is_listed_with_its_value():
+    names = "MAX_BREAKS _MIN_POINTS _MIN_SIDE _MEET ZOOM LEVELS MAX_SUSPECTS _FIRST_WIDTH _WIDTH"
+    names += " _SMOOTH_FALL _KINK_FALL _ROUGH_LEVEL _BESIDE_LEVEL _STEP_MATCH _CLEARLY_ABOVE"
+    for name in names.split():
+        assert f"``{name}`` ({getattr(pw, name):g}" in " ".join(pw.__doc__.split()), name

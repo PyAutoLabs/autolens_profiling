@@ -1405,7 +1405,11 @@ def properties_doc(setup="jax_gpu_dense_fp64", host="hpc_a100", version="2026.10
     probes = {
         "repeatability": ran("repeatability", "largest_change", "log_likelihood", repeats),
         "prior_finite": ran(
-            "prior_finite", "failure_fraction", fraction, {"sample": prior}, point=None
+            "prior_finite",
+            "failure_fraction",
+            fraction,
+            {"sample": prior, "declined_but_finite": []},
+            point=None,
         ),
         "smoothness": ran("smoothness", "largest_irregularity", fraction, {"slices": slices}),
         "mock_truth": ran("mock_truth", "chi_squared_bias", fraction, mocks),

@@ -86,6 +86,10 @@ def _scalar(value) -> float:
     return float(value)
 
 
+class TraceFailed(Exception):
+    """The likelihood's Python raised while JAX traced it, before any model was evaluated."""
+
+
 @dataclass(frozen=True)
 class Likelihood:
     """A log-likelihood of a parameter vector, and the other ways to call it.
@@ -99,13 +103,11 @@ class Likelihood:
     fresh: Callable | None = None
     gradient: Callable | None = None
     accepts: Callable | None = None
-    #: Exceptions of ``call`` that decline a model. Empty on JAX: its Python runs only while it is
-    #: traced, so an exception there condemns the route, not one model.
+    #: Exceptions of ``call`` that decline a model. Empty on JAX, where one is raised while tracing
+    #: (it condemns the route, not one model) or inside a callback (a numerical failure).
     rejection_types: tuple = ()
     #: Exceptions of ``accepts`` that decline a model, besides ``rejection_types``.
     accepts_types: tuple = ()
-    #: The likelihood raises only while it is traced (JAX), so an error is never one model's.
-    traced: bool = False
 
     @staticmethod
     def _raised(exc: Exception, types: tuple = ()) -> Outcome:
@@ -153,14 +155,15 @@ class Likelihood:
         """The batch route's outcomes. It is never replaced by the one-at-a-time route.
 
         When a batch raises, each model gets a batch of its own, to find the ones responsible. If
-        none is, or the likelihood is ``traced``, the batch route failed for all of them. A batch
-        that raises never declines a model.
+        none is, the batch route failed for all of them. So it did when the error is
+        ``TraceFailed``, and asking again would only trace it again. A batch that raises never
+        declines a model.
         """
         try:
             return [self._attempt(lambda v=v: v) for v in self._batch(chunk)]
         except Exception as exc:
             failed = [Outcome(EXCEPTION, message=self._raised(exc).message)] * len(chunk)
-            if self.traced:
+            if isinstance(exc, TraceFailed):
                 return failed
             alone = [self._attempt(lambda t=t: self._batch(t[None])[0]) for t in chunk]
             return alone if any(o.kind == EXCEPTION for o in alone) else failed
@@ -178,22 +181,20 @@ class Likelihood:
                 out[i] = outcome
         return out
 
-    def declined_but_finite(self, thetas, outcomes) -> list[int] | None:
-        """The models ``accepts`` declined by raising that the batch route gives a finite value.
-
-        None unless ``accepts`` is other code than the likelihood (``accepts_types``).
-        """
-        if self.batch is None or not self.accepts_types:
-            return None
+    def declined_but_finite(self, thetas, outcomes) -> list[int]:
+        """The models ``accepts`` declined by raising to which the likelihood gives a finite value."""
         raised = [
             i
             for i, o in enumerate(outcomes)
             if o.kind == REJECTED and o.message != BROKEN_ASSERTION
         ]
-        found = []
+        thetas, found = np.asarray(thetas, dtype=np.float64), []
         for start in range(0, len(raised), BATCH):
             chosen = raised[start : start + BATCH]
-            answers = self._batched(np.asarray(thetas)[chosen])
+            if self.batch is None:
+                answers = [self.attempt(lambda t=t: self.call(t)) for t in thetas[chosen]]
+            else:
+                answers = self._batched(thetas[chosen])
             found += [i for i, o in zip(chosen, answers) if o.kind == VALUE]
         return found
 
@@ -313,7 +314,9 @@ def repeatability(likelihood, parameters, theta, *, point, seed=SEED) -> dict:
     )
 
 
-def prior_finite(likelihood, parameters, *, draws=PRIOR_DRAWS, seed=SEED) -> dict:
+def prior_finite(
+    likelihood, parameters, *, draws=PRIOR_DRAWS, seed=SEED, backend: str | None = None
+) -> dict:
     """Models drawn from the prior: how many fail numerically, and how many are rejected?"""
     models = parameters.draws(draws, np.random.default_rng(seed))
     outcomes = likelihood.evaluate_many(models)
@@ -331,7 +334,9 @@ def prior_finite(likelihood, parameters, *, draws=PRIOR_DRAWS, seed=SEED) -> dic
             },
             "sample": _sample(outcomes),
             # Not among the evaluations: how often the backend would miss a declined model.
-            "declined_but_finite": likelihood.declined_but_finite(models, outcomes),
+            "declined_but_finite": likelihood.declined_but_finite(models, outcomes)
+            if backend == "jax" or likelihood.accepts_types
+            else None,
         },
     )
 
@@ -517,7 +522,7 @@ def run_checks(
         probes[name]["elapsed_s"] = round(time.perf_counter() - start, 3)
 
     timed("repeatability", repeatability, likelihood, parameters, theta, point=point)
-    timed("prior_finite", prior_finite, likelihood, parameters)
+    timed("prior_finite", prior_finite, likelihood, parameters, backend=backend)
     timed("parameter_limits", parameter_limits, likelihood, parameters, theta, point=point)
     timed("smoothness", smoothness, likelihood, parameters, theta, point=point)
     timed("mock_truth", mock_truth, likelihood, mock, point=point)

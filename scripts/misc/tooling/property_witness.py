@@ -17,10 +17,17 @@ The rules live here so the writer and the validator share one copy:
   ``agreed: False`` is ``inconclusive``, says so, and still reports its value. Setting ``agreed``
   to ``True`` is the only change needed once a human agrees one.
 - The method also has fixed constants, which are not tolerances but which a human accepts with
-  them: ``_SMOOTH_FALL`` (0.07) and ``_KINK_FALL`` (0.5) decide how fast an irregularity must fall
-  as the spacing shrinks; ``_ROUGH_LEVEL`` (0.1), ``_BESIDE_LEVEL`` (0.05) and ``_STEP_MATCH``
-  (0.2) tell noise, a spike and a jump apart at the finest spacing; ``_CLEARLY_ABOVE`` (2) says
-  when a missing change is ``flat``.
+  them:
+
+  - the first look at a slice: ``MAX_BREAKS`` (3), ``_MIN_POINTS`` (9), ``_MIN_SIDE`` (5) and
+    ``_MEET`` (2, how many limits apart two curves may be and still meet at a kink);
+  - where to sample more finely: ``ZOOM`` (5), ``LEVELS`` (3), ``MAX_SUSPECTS`` (3),
+    ``_FIRST_WIDTH`` (16) and ``_WIDTH`` (8);
+  - how fast an irregularity must fall as the spacing shrinks: ``_SMOOTH_FALL`` (0.07) and
+    ``_KINK_FALL`` (0.5);
+  - noise, a spike and a jump at the finest spacing: ``_ROUGH_LEVEL`` (0.1), ``_BESIDE_LEVEL``
+    (0.05) and ``_STEP_MATCH`` (0.2);
+  - when a missing change is ``flat``: ``_CLEARLY_ABOVE`` (2).
 - :func:`measured` gives a check's value and counts from the outcomes it recorded, and
   :func:`judge` its verdict. The writer calls both, and the validator repeats both.
 - :func:`examine` says what a likelihood slice looks like, and where to sample it more finely.
@@ -149,6 +156,8 @@ _MIN_POINTS = 9
 #: Points a stretch needs on each side of a break before the break can be called a jump or a kink:
 #: the fewest that show the stretch itself is smooth.
 _MIN_SIDE = 5
+#: Curves either side of a break that come within this many limits of each other meet: a kink.
+_MEET = 2
 
 
 def _finite(value) -> bool:
@@ -267,7 +276,7 @@ def slice_class(values, failures: int, rejected: int, tolerances=None) -> dict:
             _extrapolate(right, i + 1, 1, x) - _extrapolate(left, i + 1 - len(left), 1, x)
             for x in (i, i + 1)
         ]
-        meets = gaps[0] * gaps[1] < 0 or min(map(abs, gaps)) <= 2 * limit
+        meets = gaps[0] * gaps[1] < 0 or min(map(abs, gaps)) <= _MEET * limit
         breaks.append(
             {
                 "after_point": i,
@@ -452,6 +461,10 @@ def _flat_class(flat: dict, other: dict, table) -> str:
         return "flat"
     if other["class"] != "smooth" or other["half_width"] <= flat["half_width"]:
         return "unresolved"
+    middle = len(other["values"]) // 2
+    five = other["values"][middle - 2 : middle + 3]
+    if max(five) - min(five) <= _rounding_floor(other["values"], table):
+        return "unresolved"  # a plateau, or a peak too weak to tell from one
     predicted = _predicted_change(other, flat["half_width"])
     floor = _rounding_floor(flat["values"], table)
     if predicted < floor:
@@ -464,7 +477,8 @@ def pair_slices(slices, tolerances=None) -> list[str]:
 
     A window too narrow for the change its wide slice predicts to rise above rounding says nothing:
     ``below_rounding``. If the wide slice predicts a change that is not there, it is ``flat``. If
-    the wide slice was not judged smooth it predicts nothing, so the narrow one is ``unresolved``.
+    the wide slice was not judged smooth, or its own middle does not change above rounding, it
+    predicts nothing, so the narrow one is ``unresolved``.
     """
     table = TOLERANCES if tolerances is None else tolerances
     kinds = []
@@ -611,8 +625,10 @@ def _measured_prior(details, table):
     finite = details.get("declined_but_finite")
     if finite is not None:
         kinds = outcome_kinds(details["sample"])
-        if len(set(finite)) != len(finite) or any(kinds[i] != "rejected" for i in finite):
+        if not all(_count(i) and i < len(kinds) and kinds[i] == "rejected" for i in finite):
             raise ValueError("declined_but_finite must list rejected models")
+        if len(set(finite)) != len(finite):
+            raise ValueError("declined_but_finite lists a model twice")
         counts["declined_but_finite"] = len(finite)
     low, high = _wilson(counts["failures"], counts["evaluations"])
     return {
@@ -699,7 +715,7 @@ def _measured_mocks(details, table):
             ),
             "gaussian_noise_scatter": math.sqrt(2.0 / details["expected"]),
             # A bias this large exceeds the tolerance in about 9 runs of 10 with many degrees of
-            # freedom, and in as few as half at 6, where chi-squared is skewed.
+            # freedom, in as few as half at 6 and in fewer below, where chi-squared is skewed.
             "detectable_bias": (table["mock_bias_se_v1"]["value"] + _NINE_IN_TEN) * error,
         },
     }
@@ -853,7 +869,7 @@ def _judge_mocks(probe, table) -> dict:
         f"fraction), +/- {error:.2g}; scatter {details['scatter']:.3g} +/- "
         f"{details['scatter_uncertainty']:.2g}{_rejected_note(counts)}. A bias of "
         f"{details['detectable_bias']:.2g} would be found in about 9 runs of 10 with many degrees "
-        f"of freedom, as few as half at 6{note}"
+        f"of freedom, as few as half at 6, fewer below{note}"
     )
     if lost:
         return {"status": "inconclusive", "reason": finding}
@@ -913,10 +929,12 @@ def judge(name: str, probe: dict, tolerances=None) -> dict:
     if numerical:
         return numerical
     if name in ("prior_finite", "parameter_limits"):
+        missed = counts.get("declined_but_finite")
+        note = f". JAX gives {missed} of the rejected models a finite value" if missed else ""
         return {
             "status": "passed",
             "reason": f"{counts['evaluations'] - counts['rejected']} of {counts['evaluations']} "
-            f"evaluations returned a finite value{_rejected_note(counts)}",
+            f"evaluations returned a finite value{_rejected_note(counts)}{note}",
         }
     if name == "smoothness":
         return _judge_smoothness(details, counts, table)
@@ -1156,6 +1174,12 @@ def _validate(doc, cell) -> list[str]:
     table_errors = _validate_tolerances(doc.get("tolerances"), {t for n in ran for t in NEEDS[n]})
     if table_errors:
         return errors + table_errors
+    if doc.get("backend") == "jax" and "prior_finite" in ran:
+        details = probes["prior_finite"].get("details")
+        if not isinstance(details, dict) or not isinstance(
+            details.get("declined_but_finite"), list
+        ):
+            errors.append("probes.prior_finite: a JAX record must list declined_but_finite")
     ids = [p["id"] for p in points]
     for name in CHECKS:
         errors += _validate_probe(name, probes[name], ids, doc["tolerances"])

@@ -22,9 +22,10 @@ from .properties import Likelihood, Mock, Parameters, harness, pw
 
 #: How each kind of likelihood shows that it declined a model (recorded in the witness).
 REJECTION_RULES = {
-    "jax": "A model that breaks one of the model's assertions, or that NumPy declines to build. JAX "
-    "code cannot raise, so a model the NumPy likelihood would decline only while it is evaluated "
-    "may be NaN here, and counted as a failure, or finite, and not noticed.",
+    "jax": "A model that breaks one of the model's assertions, or that NumPy declines to build. "
+    "Compiled JAX code cannot decline a model, so one the NumPy likelihood would decline only while "
+    "it is evaluated may be NaN here, and counted as a failure, or finite, and not noticed. An error "
+    "inside a callback is counted as a failure of the model that caused it.",
     "numba": "A model that breaks one of the model's assertions, or for which the model or the "
     "likelihood raised FitException. One raised from another error is counted as a failure.",
 }
@@ -94,9 +95,14 @@ def jax_likelihood(model, analysis) -> Likelihood:
     from autofit.exc import FitException
 
     def f(vector):
-        return analysis.log_likelihood_function(
-            instance=model.instance_from_vector(vector=vector, ignore_assertions=True, xp=jnp)
-        )
+        # JAX runs this Python only while it traces, so an error here is not about one model. An
+        # error inside a callback (Delaunay's qhull runs in one) is, and is not raised here.
+        try:
+            return analysis.log_likelihood_function(
+                instance=model.instance_from_vector(vector=vector, ignore_assertions=True, xp=jnp)
+            )
+        except Exception as exc:
+            raise properties.TraceFailed("the likelihood cannot be traced") from exc
 
     gradient = jax.jit(jax.grad(f))
     batch = jax.jit(jax.vmap(f))
@@ -109,7 +115,6 @@ def jax_likelihood(model, analysis) -> Likelihood:
         gradient=lambda theta: gradient(jnp.asarray(theta)),
         accepts=_accepts(model, build=True),
         accepts_types=(FitException,),
-        traced=True,
     )
 
 
