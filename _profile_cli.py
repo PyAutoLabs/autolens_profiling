@@ -521,6 +521,7 @@ def parse_profile_cli(default_config_name: str | None = None, *, argv=None) -> P
 STANDARD_SOURCE_PIXELS = {
     "delaunay": 1250,
     "delaunay_joint": 1250,
+    "delaunay_joint_colour": 1250,
     "delaunay_nn": 1250,
     "rectangular": 35 * 35,
 }

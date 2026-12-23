@@ -57,6 +57,7 @@ SHARED_RENDERERS = {
     "scripts/misc/likelihood_breakdown/datacube_standard.py",
     "scripts/misc/likelihood_breakdown/multi_dataset_standard.py",
     "scripts/misc/likelihood_breakdown/multi_dataset_joint_standard.py",
+    "scripts/misc/likelihood_breakdown/multi_dataset_joint_colour_standard.py",
     # likelihood-lifecycle 2d (#473): the multi_galaxy / group runtime scripts are thin wrappers;
     # the driver renders after the row and the parity witness.
     "scripts/misc/likelihood_breakdown/galaxy_group_standard.py",
