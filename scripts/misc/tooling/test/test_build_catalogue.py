@@ -1318,3 +1318,197 @@ def test_a_gradient_on_the_tag_with_an_fd_pass_carries_the_day_zero_stamp(tree, 
     assert records["gradient"]["day_zero"] == (tag if stamped else None)
     if stamped:
         assert records["gradient"]["validation"]["reason"].startswith(f"Day-zero gradient {tag}")
+
+
+def test_a_properties_record_neither_decides_nor_carries_the_day_zero_stamp(tree):
+    """autolens_profiling#570: not a timing, so it leaves the runtime baseline alone on any release,
+    and is never stamped, not even with a gradient record's qualifications."""
+    lc, tag = cat.lc, cat.lc.DAY_ZERO["tag"]
+    records = list(_day_zero_cell(tree).values())
+    stamped = lc.day_zero_cells(records)
+    assert len(stamped) == 1
+    for release in ("2027.1.1.1", tag, None):
+        extra = {
+            **records[0],
+            "id": "lifecycle/properties",
+            "measurement": "properties",
+            "release_pin": release,
+            "class": "experimental",
+            "day_zero": None,
+            "gradient": {"fd_status": "pass"},
+        }
+        assert lc.day_zero_cells([*records, extra]) == stamped
+        assert not lc.day_zero_follower(extra, stamped)
+    extra.update(release_pin=tag, day_zero=tag)
+    with pytest.raises(ValueError, match="properties record never carries day_zero"):
+        cat.validate_lifecycle(tree, {"records": [*records, extra]})
+
+
+PROPERTIES = CELL.replace("jax_cpu_dense_fp64", "{setup}").replace("hpc_ral_cpu", "{host}")
+
+
+def properties_doc(setup="jax_gpu_dense_fp64", host="hpc_a100", version="2026.10.25.1"):
+    """A synthetic properties.json witness: a parabola whose narrow slices hold a step."""
+    pw = cat.property_witness
+    slices = []
+    for direction in range(3):
+        for window in ("wide", "narrow"):
+            values = [-((t / 20) ** 2) + (window == "narrow" and t > 0) for t in range(-20, 21)]
+            slices.append(
+                {
+                    "direction": direction,
+                    "window": window,
+                    "half_width": 20.0,
+                    "values": values,
+                    "not_values": {},
+                    "zooms": [],
+                }
+            )
+            while (zoom := pw.examine(slices[-1])[1]) is not None:
+                ts = [zoom["start"] + zoom["step"] * i - 20 for i in range(zoom["points"])]
+                finer = [-((t / 20) ** 2) + (window == "narrow" and t > 0) for t in ts]
+                slices[-1]["zooms"].append(
+                    {
+                        "start": zoom["start"],
+                        "step": zoom["step"],
+                        "values": finer,
+                        "not_values": {},
+                    }
+                )
+
+    def ran(name, metric, unit, details, point="median"):
+        found = pw.measured(name, details)
+        probe = {
+            "expectation": None,
+            "point": point,
+            "metric": metric,
+            "unit": unit,
+            **{k: found[k] for k in ("value", "uncertainty", "counts") if k in found},
+            "details": {**details, **found["derived"]},
+        }
+        return {**probe, **pw.judge(name, probe)}
+
+    def sample(*values, **not_values):
+        return {"values": list(values), "not_values": not_values}
+
+    once, again = [-1.0] * 15, [-1.0] * 14 + [-1.0 + 2e-10]
+    prior = sample(*[None] * 10, *[-1.0] * 246, rejected=list(range(10)))
+    chi_squareds = [100.0 + (-1) ** i * 14 for i in range(32)]
+    mocks = {
+        "expected": 99,
+        "simulator_failures": 0,
+        "sample": sample(*[-0.5 * x for x in chi_squareds]),
+        "chi_squareds": chi_squareds,
+    }
+    repeats = {"routes": ["a second call"], "samples": [sample(*once), sample(*again)]}
+    fraction = "fraction"
+    probes = {
+        "repeatability": ran("repeatability", "largest_change", "log_likelihood", repeats),
+        "prior_finite": ran(
+            "prior_finite",
+            "failure_fraction",
+            fraction,
+            {"sample": prior, "declined_but_finite": []},
+            point=None,
+        ),
+        "smoothness": ran("smoothness", "largest_irregularity", fraction, {"slices": slices}),
+        "mock_truth": ran("mock_truth", "chi_squared_bias", fraction, mocks),
+    }
+    for name in ("parameter_limits", "local_shape"):
+        probes[name] = {
+            "status": "unsupported",
+            "expectation": None,
+            "point": "median",
+            "reason": "Not for this fixture",
+        }
+    doc = {
+        "schema": pw.SCHEMA,
+        "version": pw.VERSION,
+        "likelihood": {"dataset_type": "imaging", "variant": "delaunay"},
+        "instrument": "hst",
+        "setup_id": setup,
+        "host_class": host,
+        "backend": setup.split("_")[0],
+        "autolens_version": version,
+        "measured_at": "2026-12-22T03:04:05Z",
+        "device": {"backend": "gpu" if "gpu" in setup else "cpu"},
+        "configuration": {"source_pixels_requested": 1250},
+        "rejection_rule": "A broken assertion",
+        "tolerances": pw.tolerance_snapshot(),
+        "points": [{"id": "median", "description": "Prior median", "values": {"x": 0.5}}],
+        "parameterisation": {"id": "free", "description": "Physical units", "n_parameters": 1},
+        "probes": probes,
+    }
+    assert pw.validate(doc) == [], pw.validate(doc)
+    return doc
+
+
+def _properties(tree, doc):
+    path = PROPERTIES.format(setup=doc["setup_id"], host=doc["host_class"]) + "/properties.json"
+    write(tree, path, doc)
+    built = lifecycle(tree)
+    [record] = [r for r in built["records"] if r["measurement"] == "properties"]
+    return path, built, record
+
+
+@pytest.mark.parametrize(
+    "setup, host",
+    [
+        ("jax_gpu_dense_fp64", "hpc_a100"),
+        ("numba_cpu_dense_fp64", "hpc_ral_cpu"),
+        ("jax_cpu_dense_fp64", "local_laptop"),
+    ],
+)
+def test_a_properties_witness_becomes_a_pulse_valid_record(tree, setup, host):
+    """Pulse's own validator accepts it, a current laptop record included."""
+    path, doc, record = _properties(tree, properties_doc(setup, host))
+    assert (record["status"], record["unit"], record["day_zero"]) == (
+        "current",
+        "dimensionless",
+        None,
+    )
+    assert record["metric"] == "probes_recorded" and record["values"] == {"probes_recorded": 6}
+    probes = record["properties"]["probes"]
+    assert probes["smoothness"]["status"] == "inconclusive"
+    assert "jump in 3" in probes["smoothness"]["reason"]
+    assert probes["smoothness"]["evidence"] == {"path": path, "fragment": "/probes/smoothness"}
+    directions = {k: n for k, n in probes["smoothness"]["counts"].items() if "directions" in k}
+    assert directions == {
+        "directions_smooth": 0,
+        "directions_jump": 3,
+        "directions_rough": 0,
+        "directions_flat": 0,
+    }
+    assert probes["prior_finite"]["counts"]["rejected"] == 10
+    assert not any("details" in p for p in probes.values())
+    assert any(f"the {setup.split('_')[0]} likelihood only" in n for n in record["limitations"])
+    assert cat.PROPERTIES_LIMITATION in doc["limitations"]
+    assert pulse_classify()(json.loads(json.dumps(doc)), ("profiling-summary", 3)) == ("ok", [])
+    [source] = [s for s in build(tree)["inventory"] if s["path"] == path]
+    assert source["record_count"] == 0 and "Properties witness" in source["reasons"][0]
+
+
+def test_a_properties_record_leaves_every_other_record_alone(tree):
+    """The runtime baseline keeps its stamp, and no other record or total of the rest changes."""
+    _day_zero_cell(tree)
+    before = lifecycle(tree)
+    assert cat.PROPERTIES_LIMITATION not in before["limitations"]
+    _, after, record = _properties(tree, properties_doc(version="2027.1.1.1"))
+    assert record["day_zero"] is None and record["release_pin"] == "2027.1.1.1"
+    assert [r for r in after["records"] if r is not record] == before["records"]
+    assert any(r["day_zero"] for r in before["records"])
+    assert after["planned_cells"] == before["planned_cells"]
+    assert after["release_pin"] == before["release_pin"]
+
+
+def test_a_properties_witness_in_the_wrong_cell_or_tampered_is_refused(tree):
+    doc = properties_doc()
+    doc["setup_id"] = "jax_cpu_dense_fp64"
+    write(tree, f"{A100}/properties.json", doc)
+    with pytest.raises(ValueError, match="Invalid properties witness.*folder"):
+        lifecycle(tree)
+    doc = properties_doc()
+    doc["probes"]["smoothness"]["status"] = "passed"
+    write(tree, f"{A100}/properties.json", doc)
+    with pytest.raises(ValueError, match="verdict disagrees"):
+        lifecycle(tree)

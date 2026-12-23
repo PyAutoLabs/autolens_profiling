@@ -26,6 +26,10 @@ Checks
 (c) Every manifest line names a file that still exists (a moved or deleted file leaves a
     dead line; drop it).
 
+(d) A ``properties.json`` sits in a cell folder of the results tree
+    (``results/<dataset_type>/<variant>/<instrument>/<setup_id>/<host_class>/``): anywhere else
+    the catalogue would not read it.
+
 Pure stdlib -- no PyAuto* imports, no PYTHONPATH.
 """
 
@@ -35,6 +39,11 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from catalogue_lifecycle import mirrored  # noqa: E402
 
 #: Folders under results/notes/ that are not ledgers. The two frozen evidence packs
 #: (``clipper_campaign``, ``point_source_cpu_2026_09_17_reported``) moved to ``archive/`` in
@@ -166,6 +175,11 @@ def check(root: Path) -> list[str]:
     for line in sorted(grandfathered):
         if not (root / line).is_file():
             failures.append(f"(c) dead line in {MANIFEST}: {line} (file gone; drop the line)")
+
+    # (d) a properties witness is in a cell folder.
+    for rel in _result_jsons(root):
+        if rel.name == "properties.json" and mirrored(rel.as_posix()) is None:
+            failures.append(f"(d) {rel}: not in a cell folder, so the catalogue does not read it")
 
     return failures
 

@@ -403,3 +403,13 @@ def test_a_gpu_setup_is_planned_only_on_a_gpu_host():
         s.split("_")[1] == "gpu"
         for s in lc.planned_setups("point_source_source", "source_plane", "hpc_a100", "sma")
     )
+
+
+def test_properties_records_are_not_unplanned():
+    """Not a timing (autolens_profiling#570), so coverage does not count it either way."""
+    without = cm.build(catalogue([record("a")]), DESIGNATIONS, HOLDS)
+    checks = record("p", measurement="properties", host="local_laptop", pin="2027.1.1.1")
+    assert (
+        cm.build(catalogue([record("a"), checks]), DESIGNATIONS, HOLDS)["totals"]
+        == (without["totals"])
+    )

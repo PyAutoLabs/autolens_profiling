@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalogue_lifecycle as lc
 import gradient_witness
 import parity_witness
+import property_witness
 import script_stages
 from catalogue_adapters import metrics, number, pointer, rows
 
@@ -456,8 +457,10 @@ def build(root, generated, revision):
             )
         witness_file = (lc.mirrored(path) or {}).get("file_measurement")
         gradient_file = witness_file == "gradient"
+        properties_file = witness_file == "properties"
         stages_file = script_stages.cell_of(path) is not None
-        for payload, base, context in [] if gradient_file or stages_file else rows(doc, adapter):
+        no_timings = gradient_file or properties_file or stages_file
+        for payload, base, context in [] if no_timings else rows(doc, adapter):
             dataset, model, instrument = route(path, payload, reg)
             dataset, model = override.get("dataset", dataset), override.get("model", model)
             config = settings(payload, context)
@@ -569,6 +572,11 @@ def build(root, generated, revision):
             source["reasons"].append(
                 "Gradient witness: read into the v3 lifecycle catalogue as measurement gradient, "
                 "not a v2 timing."
+            )
+        if properties_file:
+            source["reasons"].append(
+                "Properties witness: read into the v3 lifecycle catalogue as measurement "
+                "properties, not a timing."
             )
         if stages_file:
             source["reasons"].append(
@@ -1315,6 +1323,87 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
     return [record]
 
 
+#: Added to the catalogue's limitations when it holds a properties record.
+PROPERTIES_LIMITATION = (
+    "Properties records (measurement properties, autolens_profiling#570) hold named checks of one "
+    "likelihood from its properties.json witness, with no grade of the whole. They are not timings, "
+    "never carry day_zero, and may be current on a local_* host. Each describes the backend its "
+    "setup names: a numba result says nothing about the JAX likelihood. A check whose tolerance no "
+    "human has agreed for that likelihood reads inconclusive."
+)
+
+
+def properties_candidate(root, path, doc, releases=None, carries=None):
+    """The v3 record for one mirrored ``properties.json`` (``property_witness.py``, #570)."""
+    cell = lc.mirrored(path)
+    errors = property_witness.validate(doc, cell)
+    if errors:
+        raise ValueError(f"Invalid properties witness {path}: " + "; ".join(errors))
+    ident, prov = identity(doc, path, releases, carries=carries)
+    prov = {**prov, "measured_at": doc["measured_at"]}
+    prov["unknowns"] = {k: v for k, v in prov["unknowns"].items() if k != "measured_at"}
+    pixels = lc.size_pixels(cell["variant"], doc)
+    regime = lc.regime(cell["variant"], pixels)
+    cls, decision_id, notes = lc.record_class(
+        cell["dataset_type"], cell["variant"], cell["host_class"], cell["setup_id"], regime
+    )
+    size_rank, size_notes = size_variant_rank(cell, pixels, path)
+    block = property_witness.exported_block(doc, path)
+    not_a_timing = "A properties witness checks the likelihood's values; not a timing."
+    return [
+        {
+            "id": "lifecycle/" + digest([path, "", "properties"]),
+            "run_id": "properties/" + digest([path]),
+            "likelihood": {"dataset_type": cell["dataset_type"], "variant": cell["variant"]},
+            "instrument": cell["instrument"],
+            "regime": regime,
+            "setup": {**cell["setup"], "threads": None},
+            "setup_id": cell["setup_id"],
+            "host_class": cell["host_class"],
+            "model_variant": cell["model_variant"],
+            "measurement": "properties",
+            "metric": property_witness.METRIC,
+            "unit": "dimensionless",
+            "values": {property_witness.METRIC: len(block["probes"])},
+            "class": cls,
+            "status": None,
+            "superseded_by": None,
+            "day_zero": None,
+            "figures": [],
+            "decision_id": decision_id,
+            "release_pin": ident["library_version"],
+            **measured_pin(ident),
+            "measured_at": doc["measured_at"],
+            "identity": ident,
+            "method": {
+                "id": "properties-witness",
+                **dict.fromkeys(NO_TIMING_METHOD),
+                "unknowns": dict.fromkeys(NO_TIMING_METHOD, not_a_timing),
+            },
+            "provenance": prov,
+            "validation": {
+                "status": "unreviewed",
+                "reason": "Each check carries its own verdict; not an accepted baseline.",
+            },
+            "evidence": {"path": path, "fragment": None},
+            "properties": block,
+            "pointers": {},
+            "location": cell["location"],
+            "limitations": [
+                *notes,
+                *size_notes,
+                f"properties_backend: these checks describe the {doc['backend']} likelihood only",
+            ],
+            "_rank": (size_rank, lc.FILE_ORDER["properties"]),
+            "_pixels": pixels,
+        }
+    ]
+
+
+#: The ``method`` fields that only a timing has.
+NO_TIMING_METHOD = ("statistic", "repetitions", "warmup", "synchronization", "cache_state")
+
+
 def script_stages_candidates(path, doc, releases=None, carries=None):
     """One v3 ``script_stages`` record per run kind of a ``script_stages.json``."""
     cell = script_stages.cell_of(path)
@@ -1413,7 +1502,7 @@ def label_lifecycle(records, planned, refs):
             r
             for r in items
             if r["location"] == "cell"
-            and r["host_class"] not in lc.LOCAL_HOSTS
+            and (r["host_class"] not in lc.LOCAL_HOSTS or r["measurement"] == "properties")
             and (
                 (r["likelihood"]["dataset_type"], r["likelihood"]["variant"], r["instrument"])
                 in planned
@@ -1555,6 +1644,8 @@ def build_lifecycle(root, generated, revision, dates=None):
                 witnesses.append(witness)
             elif cell is not None and cell["file_measurement"] == "gradient":
                 found = gradient_candidate(root, path, doc, releases, carries)
+            elif cell is not None and cell["file_measurement"] == "properties":
+                found = properties_candidate(root, path, doc, releases, carries)
             elif script_stages.cell_of(path) is not None:
                 found = script_stages_candidates(path, doc, releases, carries)
             else:
@@ -1645,7 +1736,8 @@ def build_lifecycle(root, generated, revision, dates=None):
         "comparisons": [],
         "hazards": [],
         "recommendations": [],
-        "limitations": V3_LIMITATIONS,
+        "limitations": V3_LIMITATIONS
+        + [PROPERTIES_LIMITATION] * any(r["measurement"] == "properties" for r in records),
     }
     validate_lifecycle(root, doc)
     return doc
@@ -1662,12 +1754,15 @@ def validate_lifecycle(root, doc):
         if record["status"] == "current":
             if lc_key(record) in current:
                 raise ValueError(f"Second current record on one key: {record['id']}")
-            if record["host_class"] in lc.LOCAL_HOSTS or record["location"] != "cell":
+            local = record["host_class"] in lc.LOCAL_HOSTS and record["measurement"] != "properties"
+            if local or record["location"] != "cell":
                 raise ValueError(f"Ineligible current record: {record['id']}")
             current[lc_key(record)] = record["id"]
         elif record["status"] != "superseded" or record["superseded_by"] not in ids:
             raise ValueError(f"Superseded record without a target: {record['id']}")
         if record["day_zero"] is not None:
+            if record["measurement"] == "properties":
+                raise ValueError(f"{record['id']}: a properties record never carries day_zero")
             tag = lc.DAY_ZERO["tag"]
             if (
                 record["day_zero"] != tag
@@ -1711,6 +1806,10 @@ def validate_lifecycle(root, doc):
         for metric, fragment in record["pointers"].items():
             if resolve_pointer(sources[ev["path"]], fragment) != record["values"][metric]:
                 raise ValueError("Lifecycle value does not match original evidence")
+        if record["measurement"] == "properties" and record[
+            "properties"
+        ] != property_witness.exported_block(sources[ev["path"]], ev["path"]):
+            raise ValueError("Properties record does not match its properties.json witness")
         if record["measurement"] == "parity":
             witness = sources[ev["path"]]
             if (

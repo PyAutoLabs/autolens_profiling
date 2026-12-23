@@ -48,5 +48,8 @@ Repo tooling (not profiling scripts). Its tests, and the repo-wide layout tests
   by stage, written by [`cluster_scripts/`](../cluster_scripts/README.md)) and its validator;
   `build_catalogue.py` turns each run into a `measurement: script_stages` record, never a
   likelihood record.
+- **`property_witness.py`** — the `properties.json` convention: the tolerance table, the verdict
+  rules and the validator (`--check` over `results/**/properties.json`); see
+  [results/README.md](../../../results/README.md#properties-witness).
 - **`parity_witness.py`** — the `parity.json` convention and its validator (`--check` over
   `results/**/parity.json`); see [results/README.md](../../../results/README.md#parity-witness).

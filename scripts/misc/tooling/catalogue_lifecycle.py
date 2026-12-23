@@ -13,7 +13,8 @@ The rules, in one place:
 - **Current** (§3.6 at phase 0): a canonical cell file (not ``history/``, ``scans/`` or
   ``experiments/``) on a reference host class (``hpc_ral_cpu``, ``hpc_a100``) whose
   likelihood × instrument is one of the registry's planned baseline cells, or a declared
-  reference candidate. R7: ``local_*`` rows are never current.
+  reference candidate. R7: ``local_*`` rows are never current, except a ``properties`` record,
+  which is not a timing (autolens_profiling#570).
 - **Size rule** (human, 2026-10-23): the standard source-pixel count is Delaunay 1250 and
   rectangular 35² = 1225. A standard-size candidate wins; otherwise the candidate nearest the
   standard (then one whose size is not recorded) is current with a ``size_fallback``
@@ -62,7 +63,7 @@ LOCAL_HOSTS = ("local_laptop", "local_gpu")
 #: Sub-folders of a cell that are never current.
 LOCATIONS = ("history", "scans", "experiments")
 #: Measurement file stems that name a lifecycle measurement.
-FILE_MEASUREMENTS = ("runtime", "breakdown", "gradient", "parity")
+FILE_MEASUREMENTS = ("runtime", "breakdown", "gradient", "parity", "properties")
 SETUP_RE = re.compile(
     r"^(?P<backend>numba|jax)_(?P<device>cpu|gpu)_(?P<operator>dense|sparse|na)_"
     r"(?P<precision>fp64|mixed)(?:_(?P<transformer>dft|nufft|wtilde|streaming))?$"
@@ -116,7 +117,14 @@ HEADLINES["breakdown"] = (
 ) + HEADLINES["runtime"]
 HEADLINES["gradient"] = HEADLINES["runtime"]
 #: For a compile/memory key reached by two files of one cell, the runtime file wins.
-FILE_ORDER = {"runtime": 0, "breakdown": 1, "gradient": 2, "parity": 3, "script_stages": 4}
+FILE_ORDER = {
+    "runtime": 0,
+    "breakdown": 1,
+    "gradient": 2,
+    "parity": 3,
+    "script_stages": 4,
+    "properties": 5,
+}
 
 
 #: Released tags and their library SHAs: {tag: {repo: sha}}. A library source checkout reports
@@ -491,7 +499,9 @@ def day_zero_cell(record: dict) -> tuple:
 #: measured after the freeze, so a gradient row on another release never un-stamps the baseline.
 #: A gradient record still carries the stamp when it qualifies itself (human ruling 2026-11-01,
 #: autolens_profiling#506): see :func:`day_zero_follower`.
-DAY_ZERO_EXCLUDED = ("gradient",)
+#: A likelihood-properties record (autolens_profiling#570) is not a timing: it never decides a
+#: cell and never carries a stamp.
+DAY_ZERO_EXCLUDED = ("gradient", "properties")
 
 
 def day_zero_follower(record: dict, cells: set, day_zero: dict = DAY_ZERO) -> bool:
@@ -499,7 +509,7 @@ def day_zero_follower(record: dict, cells: set, day_zero: dict = DAY_ZERO) -> bo
     record is current, measured on the day-zero tag, and its FD check passed (the gradient's
     correctness witness, as the parity match is the forward call's)."""
     return (
-        record["measurement"] in DAY_ZERO_EXCLUDED
+        record["measurement"] == "gradient"
         and record["status"] == "current"
         and day_zero_cell(record) in cells
         and record["release_pin"] == day_zero["tag"]
