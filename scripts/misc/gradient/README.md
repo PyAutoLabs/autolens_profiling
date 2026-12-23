@@ -13,7 +13,9 @@ likelihood costs beside the forward call, and whether the gradient is correct.
 - `fd_sweep.py` is a diagnostic. It records slices of the likelihood and never writes a
   `gradient.json`.
 - `build_catalogue.py` reads each `gradient.json` as a `measurement: gradient` record (headline
-  `value_and_grad.single_call_s`).
+  `value_and_grad.single_call_s`). A version 3 record gives each point's status, classes, likely
+  causes and continuity in `gradient.points`, first point first. The block's own classes, `finite`
+  and `continuity` describe the first point; its verdict and hazard cover both.
 
 **A pass says the gradient matches the likelihood near two points. It never shows that a likelihood
 is suitable for a gradient-based search.**

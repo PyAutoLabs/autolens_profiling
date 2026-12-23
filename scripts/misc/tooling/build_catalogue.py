@@ -1250,15 +1250,15 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
     # Version 2 (#509): the step sweep decides the FD verdict; version 1: the h/h2 check.
     sweep = doc.get("fd_sweep")
     verdict = gradient_witness.fd_verdict(doc)
-    if hazard["flag"]:
-        notes = notes + ["gradient_hazard: " + "; ".join(hazard["reasons"])]
-    if verdict == "not_assessed":
-        notes = notes + [f"gradient_fd_not_assessed: {gradient_witness.not_assessed_reason(doc)}"]
-    # Version 3 (#579): Pulse's block describes one point; the notes carry both.
+    # Version 3 (#579): ``points`` gives both points, with the reasons the older notes repeat. The
+    # block's own fields describe the first, except ``fd_status`` and the hazard, which cover both.
     second = doc["version"] == 3
-    shown = gradient_witness.exported_point(doc) if second else doc
     if second:
         notes = notes + gradient_witness.exported_notes(doc)
+    elif hazard["flag"]:
+        notes = notes + ["gradient_hazard: " + "; ".join(hazard["reasons"])]
+    if verdict == "not_assessed" and not second:
+        notes = notes + [f"gradient_fd_not_assessed: {gradient_witness.not_assessed_reason(doc)}"]
     record = {
         "id": "lifecycle/" + digest([path, "", "gradient"]),
         "run_id": "gradient/" + digest([path]),
@@ -1307,9 +1307,7 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
             "grad_over_forward_vmap": doc.get("grad_over_forward_vmap"),
             "fd_status": verdict,
             "fd_rule": "step_sweep" if sweep else "h_h2_richardson",
-            "fd_sweep_classes": [
-                d["class"] for d in (shown.get("fd_sweep") or {}).get("directions", [])
-            ]
+            "fd_sweep_classes": [d["class"] for d in sweep.get("directions", [])]
             if sweep
             else None,
             "fd_h_h2_status": fd["status"],
@@ -1320,7 +1318,10 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
             "hazard": hazard["flag"],
             "hazard_reasons": hazard["reasons"],
             **(
-                {"continuity": gradient_witness.exported_continuity(shown["continuity"])}
+                {
+                    "continuity": gradient_witness.exported_continuity(doc["continuity"]),
+                    "points": gradient_witness.exported_points(doc),
+                }
                 if second
                 else {}
             ),

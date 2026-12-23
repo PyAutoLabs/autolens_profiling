@@ -660,26 +660,60 @@ def not_assessed_reason(doc: dict) -> str:
     return f"ordinary point (about 1% away): {doc['ordinary_point']['reason']}"
 
 
-def exported_point(doc: dict) -> dict:
-    """The point of a version-3 witness that the catalogue's gradient block describes.
-
-    Pulse's block holds one point. It is the first point, unless only the ordinary point fails:
-    then a ``fail`` would sit beside classes that all agree, so the ordinary point is shown."""
-    if doc["fd_sweep"]["status"] == "pass" and ordinary_status(doc) == "fail":
-        return doc["ordinary_point"]
-    return doc
-
-
 def exported_notes(doc: dict) -> list[str]:
-    """What the catalogue says about a version-3 witness beyond Pulse's block."""
-    name = next(name for name, block in _points(doc) if block is exported_point(doc))
+    """What the catalogue says about a version-3 witness that Pulse's ``points`` cannot hold."""
+    modes = "; ".join(
+        f"{name}: {(block.get('modes') or {'status': 'not_measured'})['status']}"
+        for name, block in _points(doc)
+    )
     return [
-        *(f"gradient_point: {line}" for line in point_notes(doc)),
-        f"gradient_block_point: fd_sweep_classes and continuity describe the {name}; fd_status "
-        "covers both points; the other fields describe the first point",
+        f"gradient_modes: forward against reverse mode, {modes}",
         "gradient_scope: a pass covers the gradient near two points. It does not show that the "
         "likelihood is suitable for a gradient-based search",
     ]
+
+
+#: Where a cell's first point is, for a reader; any other label is shown as the cell wrote it.
+FIRST_POINTS = {
+    "prior_medians": "Every parameter at its prior median",
+    "iid draw 0 of the seeded sequence": "The first random draw from the prior",
+    "simulator truth (truth_vector)": "The model that made the simulated data",
+}
+ORDINARY_POINT = "Every parameter moved by 0.5% to 1.5% of its size, or of 1 if it is smaller"
+
+
+def exported_points(doc: dict) -> list[dict]:
+    """Both points of a version-3 witness in Pulse's ``points`` shape, the first point first.
+
+    ``finite`` is null at an ordinary point that was not assessed: a likelihood that is not finite
+    there says nothing about its gradient, and Pulse reads ``false`` as a failure."""
+    label = str(doc.get("point") or "not recorded")
+    out = []
+    for ident, description, block in (
+        ("first", FIRST_POINTS.get(label, f"The cell's test point: {label}"), doc),
+        ("ordinary", ORDINARY_POINT, doc["ordinary_point"]),
+    ):
+        # An ordinary point that was not assessed carries its status and reason itself.
+        sweep = block.get("fd_sweep") or {"status": "not_assessed", "reason": block.get("reason")}
+        directions = sweep.get("directions") or []
+        assessed = block is doc or sweep["status"] != "not_assessed"
+        out.append(
+            {
+                "id": ident,
+                "description": description,
+                "status": sweep["status"],
+                **({"reason": sweep["reason"]} if sweep.get("reason") else {}),
+                "finite": block["gradient"]["finite"] if assessed else None,
+                "sweep_classes": [d["class"] for d in directions] or None,
+                "causes": [d["cause"] for d in directions] or None,
+                **(
+                    {"continuity": exported_continuity(block["continuity"])}
+                    if block.get("continuity")
+                    else {}
+                ),
+            }
+        )
+    return out
 
 
 def exported_continuity(block: dict) -> dict:

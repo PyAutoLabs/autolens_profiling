@@ -298,7 +298,9 @@ def test_a_failure_only_at_the_ordinary_point_fails_the_witness():
     assert doc["fd_sweep"]["status"] == "pass"
     assert gw.fd_verdict(doc) == "fail" and doc["hazard"]["flag"] is True
     assert any(r.startswith("only the ordinary point") for r in doc["hazard"]["reasons"])
-    assert gw.exported_point(doc) is doc["ordinary_point"]
+    first, ordinary = gw.exported_points(doc)
+    assert (first["status"], ordinary["status"]) == ("pass", "fail")
+    assert first["causes"] == [None] * 3 and None not in ordinary["causes"]
 
 
 def _away(x):
@@ -319,6 +321,21 @@ def test_an_ordinary_point_whose_likelihood_is_not_finite_is_not_a_pass():
     assert ordinary["reason"] == "the likelihood is not finite there"
     assert gw.fd_verdict(doc) == "not_assessed"
     assert "ordinary point" in gw.not_assessed_reason(doc)
+
+
+def test_a_point_that_was_not_assessed_exports_no_word_on_its_gradient():
+    """Its gradient is NaN as well, and the witness keeps that. Pulse would read it as a failure."""
+    doc = _doc(_with_gradient(_nan_away(smooth), _nan_away(jax.grad(smooth))))
+    assert gw.validate(doc) == [] and doc["ordinary_point"]["gradient"]["finite"] is False
+    assert gw.exported_points(doc)[1] == {
+        "id": "ordinary",
+        "description": gw.ORDINARY_POINT,
+        "status": "not_assessed",
+        "reason": "the likelihood is not finite there",
+        "finite": None,
+        "sweep_classes": None,
+        "causes": None,
+    }
 
 
 def test_a_gradient_that_is_not_finite_at_the_ordinary_point_fails():
@@ -346,6 +363,8 @@ def test_an_error_at_the_ordinary_point_does_not_lose_the_run(monkeypatch):
         "reason": "the check raised ValueError: no solution there",
     }
     assert gw.fd_verdict(doc) == "not_assessed" and doc["grad_over_forward"] > 0
+    ordinary = gw.exported_points(doc)[1]
+    assert ordinary["finite"] is None and ordinary["reason"].startswith("the check raised")
 
 
 def test_a_failed_first_point_stays_a_failure_when_the_second_cannot_be_assessed():
@@ -478,7 +497,9 @@ def test_an_older_version_cannot_carry_the_new_blocks(wrong_doc):
     assert gw.validate(old) == [] and gw.fd_verdict(old) == "fail"
 
 
-def test_run_gradient_places_a_solver_variant_in_its_own_folder(tmp_path):
+def test_run_gradient_places_a_solver_variant_in_its_own_folder(tmp_path, monkeypatch):
+    # Another test file sets it for the whole run, and a smoke run writes no witness.
+    monkeypatch.delenv("AUTOLENS_PROFILING_SMOKE", raising=False)
     pytest.importorskip("autolens")
     cell = tmp_path / "results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu"
     kwargs = {
