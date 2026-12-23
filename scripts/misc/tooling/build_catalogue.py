@@ -1253,7 +1253,12 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
     if hazard["flag"]:
         notes = notes + ["gradient_hazard: " + "; ".join(hazard["reasons"])]
     if verdict == "not_assessed":
-        notes = notes + [f"gradient_fd_not_assessed: {(sweep or fd)['reason']}"]
+        notes = notes + [f"gradient_fd_not_assessed: {gradient_witness.not_assessed_reason(doc)}"]
+    # Version 3 (#579): Pulse's block describes one point; the notes carry both.
+    second = doc["version"] == 3
+    shown = gradient_witness.exported_point(doc) if second else doc
+    if second:
+        notes = notes + gradient_witness.exported_notes(doc)
     record = {
         "id": "lifecycle/" + digest([path, "", "gradient"]),
         "run_id": "gradient/" + digest([path]),
@@ -1290,7 +1295,8 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
         "provenance": prov,
         "validation": {
             "status": "unreviewed",
-            "reason": f"Gradient witness: FD {'step sweep' if sweep else 'check'} {verdict}, "
+            "reason": f"Gradient witness: FD {'step sweep' if sweep else 'check'} {verdict}"
+            f"{' over two points' if second else ''}, "
             "value_and_grad "
             f"{doc['grad_over_forward']:.3g}x the forward call (single call); "
             "not an accepted baseline.",
@@ -1301,7 +1307,9 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
             "grad_over_forward_vmap": doc.get("grad_over_forward_vmap"),
             "fd_status": verdict,
             "fd_rule": "step_sweep" if sweep else "h_h2_richardson",
-            "fd_sweep_classes": [d["class"] for d in (sweep or {}).get("directions", [])]
+            "fd_sweep_classes": [
+                d["class"] for d in (shown.get("fd_sweep") or {}).get("directions", [])
+            ]
             if sweep
             else None,
             "fd_h_h2_status": fd["status"],
@@ -1311,6 +1319,11 @@ def gradient_candidate(root, path, doc, releases=None, carries=None):
             "n_parameters": doc.get("n_parameters"),
             "hazard": hazard["flag"],
             "hazard_reasons": hazard["reasons"],
+            **(
+                {"continuity": gradient_witness.exported_continuity(shown["continuity"])}
+                if second
+                else {}
+            ),
         },
         "pointers": {k: f"/timings/{k}" for k in sorted(timings)},
         "location": cell["location"],
