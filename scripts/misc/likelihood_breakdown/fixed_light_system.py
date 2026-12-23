@@ -332,9 +332,18 @@ def _grounding_from(inversion):
     ``reconstruction_steps``. Pinned equal to it by ``test_pdet_grounding.py``.
     """
     blocks = getattr(inversion, "_intrinsic_regularization_blocks", None)
-    if blocks is None:
+    if blocks is None or len(blocks) == 0:
         return None
-    grounded, log_block_sizes = blocks
+    if len(blocks) == 2 and np.ndim(blocks[1]) == 0:
+        # PyAutoArray #682 up to #770: ``(grounded indices, sum log P_b)``.
+        grounded, log_block_sizes = blocks
+    else:
+        # Since #770: ``((offset, params), ...)``, grounding the most regularized pixel.
+        diagonal = np.diagonal(np.asarray(inversion.regularization_matrix_reduced))
+        grounded = [
+            offset + int(np.argmax(diagonal[offset : offset + params])) for offset, params in blocks
+        ]
+        log_block_sizes = sum(np.log(params) for _, params in blocks)
     if len(grounded) == 0:
         return None
     n = int(np.asarray(inversion.regularization_matrix_reduced).shape[0])

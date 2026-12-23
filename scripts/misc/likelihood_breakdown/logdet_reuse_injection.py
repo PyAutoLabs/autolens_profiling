@@ -102,6 +102,10 @@ is counted under ``counts["delegated"]`` with the reason in
 - no regularization, no positive-only solver, or an inversion with
   unregularized linear objects (``curvature_reg_matrix_reduced`` would then be
   a ``mapper_indices`` subset the solve was not handed);
+- the library separates the constant mode of ``F + H`` (PyAutoArray#770,
+  ``constant_mode_separated``): the solver may then be given another matrix (a
+  trivial diagonal one, or one with a smaller ``H``), so its factor is not that of
+  ``F + H`` and the identity above gives a wrong log det;
 - no stash (the solve was not the certified one, e.g. PDIP or an MGE system),
   a stash already claimed by another inversion in the same trace, or a stashed
   factor whose size does not match the solved system.
@@ -409,6 +413,9 @@ def patched_log_det(self):
         return original(self)
     if not self.settings.use_positive_only_solver or not self.all_linear_obj_have_regularization:
         _delegate(state, "not_covered")
+        return original(self)
+    if getattr(self, "constant_mode_separated", False):
+        _delegate(state, "constant_mode_separated")
         return original(self)
 
     # The factor comes from the solve (a cached_property); evaluate it first, as the

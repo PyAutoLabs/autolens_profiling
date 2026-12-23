@@ -293,6 +293,12 @@ class _FakeInversion:
         return 2.0 * jnp.sum(jnp.log(jnp.diag(jnp.linalg.cholesky(matrix))))
 
 
+class _SeparatedInversion(_FakeInversion):
+    """PyAutoArray#770: the solver may not have been given ``F + H``, so its factor is no use."""
+
+    constant_mode_separated = True
+
+
 def _run_log_det(name, make, k_max=None):
     """Trace one log det inside a fresh jit; return (value, observed, counts, inversion)."""
     holder = {}
@@ -361,6 +367,7 @@ def test__delegation_is_counted_with_its_reason(name):
         (_FakeInversion(Mj, qj, regularized=False), "no_regularization"),
         (_FakeInversion(Mj, qj, settings=_Settings(log_det_method="slogdet")), "log_det_method"),
         (_FakeInversion(Mj, qj, settings=_Settings(use_positive_only_solver=False)), "not_covered"),
+        (_SeparatedInversion(Mj, qj), "constant_mode_separated"),
     )
     with lri.logdet_reuse_injected(name) as counts:
         original = lri._ORIGINAL_PROPERTY["fget"]
@@ -376,7 +383,7 @@ def test__delegation_is_counted_with_its_reason(name):
             assert counts["delegated_reasons"]["no_stash"] == 1
         finally:
             lri._ORIGINAL_PROPERTY["fget"] = original
-    assert counts["jax"] == 0 and counts["delegated"] == 5
+    assert counts["jax"] == 0 and counts["delegated"] == 6
 
 
 @pytest.mark.parametrize("name", LEVERS)
