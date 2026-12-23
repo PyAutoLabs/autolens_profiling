@@ -131,8 +131,6 @@ def load(profiling_root: Path, timer, *, memo="off", use_mixed_precision=False) 
                 psf_path=folder / f"psf{suffix}.fits",
                 noise_map_path=folder / f"noise_map{suffix}.fits",
                 pixel_scales=config["pixel_scale"],
-                # The committed hst files predate the card which says how their rows are stored.
-                orientation="native",
             )
             dataset = dataset.apply_mask(
                 mask=al.Mask2D.circular(
