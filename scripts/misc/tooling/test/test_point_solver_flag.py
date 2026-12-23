@@ -231,10 +231,12 @@ def test_every_wired_gradient_builds_and_places_its_solver_through_point_solvers
     assert "al.PointSolver.for_grid(" not in text
 
 
-def test_the_solved_cell_refuses_to_time_the_certified_solver():
+def test_the_solved_cell_refuses_to_time_the_certified_solver(monkeypatch):
     """Its certified timing row is ``likelihood_runtime.py``'s, a different fit class."""
     import subprocess
 
+    # In smoke mode a cell exits before it reads its options; other test files switch it on.
+    monkeypatch.delenv("AUTOLENS_PROFILING_SMOKE", raising=False)
     run = subprocess.run(
         [
             sys.executable,
