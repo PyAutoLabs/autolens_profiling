@@ -18,7 +18,9 @@ verdicts and likely causes. None of this shows that a likelihood suits a gradien
 
 from __future__ import annotations
 
+import copy
 import json
+import re
 import socket
 import statistics
 import sys
@@ -191,9 +193,22 @@ class ForwardMode:
                 unsupported = isinstance(exc, TypeError | NotImplementedError)
                 self.failure = {
                     "status": "not_applicable" if unsupported else "not_measured",
-                    "reason": f"{type(exc).__name__}: {exc}"[:300],
+                    "reason": _exception_text(exc),
                 }
         return dict(self.failure)
+
+
+def _exception_text(exc: Exception) -> str:
+    """The exception's type and message in one line, for a published witness: no traceback and
+    no local file paths. A callback error carries its traceback as text; its own message is the
+    traceback's last ``SomeError: ...`` line."""
+    lines = [line.strip() for line in str(exc).splitlines() if line.strip()]
+    if any(line.endswith("Traceback (most recent call last):") for line in lines):
+        lines = [line for line in lines if re.match(r"[A-Za-z_][\w.]*(Error|Exception)\b", line)][
+            -1:
+        ]
+    message = re.sub(r"(?:~|[A-Za-z]:)?(?:[\\/][\w.\-]+)+[\\/]", "", lines[0] if lines else "")
+    return f"{type(exc).__name__}: {message}".rstrip(": ")[:300]
 
 
 def _length(vector) -> float:
@@ -269,7 +284,7 @@ def ordinary_point(f_at, value_and_grad, theta, forward_mode: ForwardMode) -> di
     value, health = _number(f_at(there)), _gradient_health(grad)
     block = {
         "status": "assessed",
-        "rule": gw.ORDINARY_RULE,
+        "rule": copy.deepcopy(gw.ORDINARY_RULE),
         "offset": {"smallest": float(moved.min()), "largest": float(moved.max())},
         "log_likelihood": value,
         "gradient": health,
@@ -331,7 +346,7 @@ def measure(
             )
             timings["value_and_grad.vmap_per_call_s"] = t / vmap_batch
         except Exception as exc:  # an OOM batch leaves the single-call numbers standing
-            vmap_note = f"vmap batch {vmap_batch} failed: {type(exc).__name__}: {exc}"[:300]
+            vmap_note = f"vmap batch {vmap_batch} failed: {_exception_text(exc)}"
     if on_timed is not None:
         on_timed()
     checks_start = time.perf_counter()
@@ -370,13 +385,13 @@ def measure(
         try:
             ordinary = ordinary_point(f_at, value_and_grad_at, theta_np, jvp)
         except Exception as exc:  # the second point must not lose the timings and the first
-            reason = f"the check raised {type(exc).__name__}: {exc}"[:300]
+            reason = f"the check raised {_exception_text(exc)}"
             ordinary = {"status": "not_assessed", "reason": reason}
     sweep = checks["fd_sweep"]
     if sweep["status"] != "not_assessed":
-        sweep["rule"] = gw.SWEEP_RULE
+        sweep["rule"] = copy.deepcopy(gw.SWEEP_RULE)
     if fd["status"] != "not_assessed":
-        fd["rule"] = gw.FD_RULE
+        fd["rule"] = copy.deepcopy(gw.FD_RULE)
         fd["max_rel_error"] = max((d["rel_error"] for d in fd["directions"]), default=None)
     ratio = vg_single / fwd_single
     doc = {

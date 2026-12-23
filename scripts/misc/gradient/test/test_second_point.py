@@ -499,3 +499,32 @@ def test_run_gradient_places_a_solver_variant_in_its_own_folder(tmp_path):
     assert doc["host_class"] == "hpc_ral_cpu" and doc["resources"]["engine"] == "jax"
     with pytest.raises(SystemExit, match="certified model variant"):
         harness.run_gradient(smooth, THETA, path=cell / "gradient.json", **kwargs)
+
+
+def test_a_recorded_exception_has_no_traceback_and_no_local_path():
+    def callback(x):
+        raise ValueError(f"solver failed in {__file__}")
+
+    @jax.jit
+    def f(x):
+        return jax.pure_callback(callback, jax.ShapeDtypeStruct((), jnp.float64), x)
+
+    with pytest.raises(Exception) as caught:
+        f(jnp.float64(1.0)).block_until_ready()
+    text = harness._exception_text(caught.value)
+    assert text.endswith("ValueError: solver failed in test_second_point.py")
+    assert "Traceback" not in text and "/" not in text and "\n" not in text
+    assert harness._exception_text(TypeError("no forward rule: a/b\nmore")) == (
+        "TypeError: no forward rule: a/b"
+    )
+    assert harness._exception_text(RuntimeError()) == "RuntimeError"
+
+
+def test_a_result_does_not_share_the_rule_constants():
+    doc = harness.measure(lambda x: -jnp.sum(x**2), jnp.ones(2), n_repeats=1, vmap_batch=None)
+    for block, rule in (
+        (doc["fd"], gw.FD_RULE),
+        (doc["fd_sweep"], gw.SWEEP_RULE),
+        (doc["ordinary_point"], gw.ORDINARY_RULE),
+    ):
+        assert block["rule"] == rule and block["rule"] is not rule
