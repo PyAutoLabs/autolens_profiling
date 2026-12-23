@@ -576,15 +576,15 @@ def test_a_fit_exception_is_a_rejection_unless_it_wraps_another_error(model):
 
 
 @pytest.fixture
-def weak_cell():
-    """The committed weak dataset, with an Isothermal whose ell_comps reach +-1.5."""
+def weak_cell(tmp_path):
+    """The weak dataset (simulated here: it is not committed), with an Isothermal whose ell_comps reach +-1.5."""
     al = pytest.importorskip("autolens")
     af = pytest.importorskip("autofit")
     pytest.importorskip("jax").config.update("jax_enable_x64", True)
     from autofit.jax import register_model
     from simulators import weak
 
-    dataset = al.from_json(file_path=weak.dataset_path("simple") / "dataset.json")
+    dataset = al.from_json(file_path=weak.simulate("simple", tmp_path) / "dataset.json")
     model = weak.standard_model("simple")
     ell_comps = model.galaxies.lens.mass.ell_comps
     ell_comps.ell_comps_0 = af.UniformPrior(-1.5, 1.5)
@@ -641,7 +641,7 @@ def test_h2_a_batch_that_only_raises_on_mixed_models_fails():
     assert probe["counts"]["exceptions"] == 256
 
 
-def test_h3_the_mocks_use_the_noise_of_the_dataset_the_cell_fits():
+def test_h3_the_mocks_use_the_noise_of_the_dataset_the_cell_fits(tmp_path):
     al = pytest.importorskip("autolens")
     from simulators import point_source, weak
 
@@ -653,7 +653,7 @@ def test_h3_the_mocks_use_the_noise_of_the_dataset_the_cell_fits():
     assert set(np.asarray(realise(0).positions_noise_map, dtype=float)) == {0.05}
     moved = np.array([np.asarray(realise(i).positions) for i in range(40)])
     assert moved.std(axis=0).mean() == pytest.approx(0.05, rel=0.15)
-    shears = al.from_json(file_path=weak.dataset_path("simple") / "dataset.json")
+    shears = al.from_json(file_path=weak.simulate("simple", tmp_path) / "dataset.json")
     assert property_cell.dataset_noise(shears.noise_map, "shear")["sigma"] == 0.25
     with pytest.raises(ValueError, match="one noise level"):
         property_cell.dataset_noise([0.1, 0.2], "arcsec")
