@@ -1392,8 +1392,11 @@ def test_a_two_point_witness_exports_both_points(tree, kwargs, status, first, or
 
 
 def test_a_two_point_record_notes_only_what_the_points_cannot_hold(tree):
-    limitations = gradient_record(tree, two_point_gradient_doc())["limitations"]
-    assert not any(n.startswith(("gradient_point", "gradient_block_point")) for n in limitations)
+    record = gradient_record(tree, two_point_gradient_doc(first=1.5))
+    limitations = record["limitations"]
+    carried = ("gradient_point", "gradient_block_point", "gradient_hazard")
+    assert not any(n.startswith(carried) for n in limitations)
+    assert any("only the first point" in r for r in record["gradient"]["hazard_reasons"])
     [modes] = [n for n in limitations if n.startswith("gradient_modes")]
     assert modes.count("not_applicable") == 2
     assert any("does not show that the likelihood is suitable" in n for n in limitations)
