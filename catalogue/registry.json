@@ -23,6 +23,7 @@
     "datacube_img": "multi_dataset"
   },
   "model_patterns": [
+    "delaunay_joint_colour",
     "delaunay_joint",
     "delaunay_nn",
     "delaunay",
@@ -265,6 +266,12 @@
       "dataset": "multi_dataset",
       "model": "delaunay_joint",
       "instrument": "euclid"
+    },
+    {
+      "id": "multi_dataset/delaunay_joint_colour/hst_f160w",
+      "dataset": "multi_dataset",
+      "model": "delaunay_joint_colour",
+      "instrument": "hst_f160w"
     },
     {
       "id": "multi_galaxy/mge/hst",

@@ -80,6 +80,7 @@ DEFAULT_INSTRUMENTS = {
 STANDARD_SOURCE_PIXELS = {
     "delaunay": 1250,
     "delaunay_joint": 1250,
+    "delaunay_joint_colour": 1250,
     "delaunay_nn": 1250,
     "rectangular": 35 * 35,
 }

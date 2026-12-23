@@ -35,6 +35,8 @@ MODEL_VARIANT_SCRIPTS = {("imaging", "mge_mass"): ("rectangular", "mge_mass")}
 NOT_YET_MEASURED = {
     # Joint-inversion 4b (#568): measured on the first release which contains joint fits.
     ("multi_dataset", "delaunay_joint"),
+    # Joint-inversion 8b (#572): the same, for a release with colour regularization.
+    ("multi_dataset", "delaunay_joint_colour"),
     ("imaging", "sersic"),
 }
 MISC_WITHOUT_SCRIPTS = {

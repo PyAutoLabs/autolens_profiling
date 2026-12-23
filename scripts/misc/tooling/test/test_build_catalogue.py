@@ -604,6 +604,7 @@ def test_standard_size_wins_and_fallback_is_labelled(tree):
     assert cat.lc.STANDARD_SOURCE_PIXELS == {
         "delaunay": 1250,
         "delaunay_joint": 1250,
+        "delaunay_joint_colour": 1250,
         "delaunay_nn": 1250,
         "rectangular": 1225,
     }
