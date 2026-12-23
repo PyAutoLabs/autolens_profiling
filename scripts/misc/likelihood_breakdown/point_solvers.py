@@ -114,6 +114,12 @@ def certified_settings(cli) -> str:
     return name
 
 
+def model_variant(kind: str, cell: str) -> str | None:
+    """The model variant a default-settings row of solver ``kind`` belongs to in ``cell``: None for
+    the cell's canonical solver, otherwise the solver's own name (its folder under the host)."""
+    return None if kind == canonical(cell) else kind
+
+
 def refuse_settings_if_unsupported(cli, *, supported: bool) -> None:
     """Exit before a run whose ``--certified-settings`` the cell cannot honour: non-default
     settings on a cell that does not build them (``supported=False``) or with the triangle
