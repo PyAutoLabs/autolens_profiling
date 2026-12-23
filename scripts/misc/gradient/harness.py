@@ -9,6 +9,11 @@ pre-registered finite-difference check of ``tooling/gradient_witness.py`` and wr
 ``gradient.json``. Gradients are taken with respect to the flattened parameter vector of
 ``params`` (``jax.flatten_util.ravel_pytree``), at the point the caller passes (the runtime
 scripts' prior medians).
+
+After the timings it repeats the step sweep at a second, ordinary point about 1% away, compares
+nearby gradients and the two sides of each difference, and compares forward with reverse mode
+(witness version 3, autolens_profiling#579). ``gradient_witness.py`` turns those measurements into
+verdicts and likely causes. None of this shows that a likelihood suits a gradient-based search.
 """
 
 from __future__ import annotations
@@ -97,36 +102,180 @@ def fd_directions(f_flat, theta, grad, *, seed: int = gw.FD_SEED) -> list[dict]:
     return out
 
 
+def _number(x) -> float | None:
+    """``x`` as a float, or None when it is not finite (JSON has no NaN)."""
+    import math
+
+    x = float(x)
+    return x if math.isfinite(x) else None
+
+
+def _sweep_steps(f_flat, theta, v) -> list[dict]:
+    """Both sides of the difference at every step in ``gw.SWEEP_STEPS`` along ``v``."""
+    return [
+        {
+            "step": h,
+            "plus": _number(f_flat(theta + h * v)),
+            "minus": _number(f_flat(theta - h * v)),
+        }
+        for h in gw.SWEEP_STEPS
+    ]
+
+
 def fd_sweep_directions(f_flat, theta, grad, *, seed: int = gw.FD_SEED) -> list[dict]:
-    """The FD step sweep (witness version 2) along the rule's seeded directions: the central
-    difference at every step in ``gw.SWEEP_STEPS``, beside ``grad . v``, and the direction's
-    ``gw.sweep_class``."""
+    """The FD step sweep along the rule's seeded directions: both sides and the central difference
+    at every step in ``gw.SWEEP_STEPS``, beside ``grad . v``, and the direction's
+    ``gw.sweep_class`` (what ``fd_sweep.py`` records; a witness adds the causes)."""
     import numpy as np
 
     theta = np.asarray(theta, dtype=np.float64)
     grad = np.asarray(grad, dtype=np.float64)
     out = []
     for v in unit_directions(theta, seed):
-        steps = []
-        for h in gw.SWEEP_STEPS:
-            plus = float(f_flat(theta + h * v))
-            minus = float(f_flat(theta - h * v))
-            steps.append({"step": h, "central": (plus - minus) / (2 * h)})
+        steps = _sweep_steps(f_flat, theta, v)
+        for row in steps:
+            sides = (row["plus"], row["minus"])
+            row["central"] = None if None in sides else (sides[0] - sides[1]) / (2 * row["step"])
         analytic = float(grad @ v)
+        centrals = [np.nan if r["central"] is None else r["central"] for r in steps]
         out.append(
-            {
-                "analytic": analytic,
-                "steps": steps,
-                "class": gw.sweep_class(analytic, [r["central"] for r in steps]),
-            }
+            {"analytic": analytic, "steps": steps, "class": gw.sweep_class(analytic, centrals)}
         )
     return out
 
 
+def _neighbours(gradient, theta, grad, v) -> list[dict]:
+    """The gradient at ``gw.NEIGHBOUR_STEPS`` either side of the point along ``v``: its slope along
+    ``v``, and the length of its change from the gradient at the point."""
+    import numpy as np
+
+    rows = []
+    for s in gw.NEIGHBOUR_STEPS:
+        row = {"step": s}
+        for side, sign in (("plus", 1.0), ("minus", -1.0)):
+            near = np.asarray(gradient(theta + sign * s * v), dtype=np.float64)
+            good = bool(np.isfinite(near).all())
+            row[side] = float(near @ v) if good else None
+            row[f"{side}_change"] = float(np.linalg.norm(near - grad)) if good else None
+        rows.append(row)
+    return rows
+
+
+class ForwardMode:
+    """``jax.jvp`` of the likelihood, or the reason JAX cannot take it. Never raises."""
+
+    def __init__(self, f_flat, enabled: bool = True):
+        import jax
+
+        self.failure = (
+            None if enabled else {"status": "not_measured", "reason": "switched off for this run"}
+        )
+        self._jvp = jax.jit(lambda x, v: jax.jvp(f_flat, (x,), (v,))[1])
+
+    def compare(self, theta, slopes: list[float], norm: float, *, seed: int = gw.FD_SEED) -> dict:
+        """The ``modes`` block: the forward-mode slope beside ``slopes`` (reverse mode)."""
+        import jax.numpy as jnp
+
+        if self.failure is None:
+            try:
+                rows = [
+                    {
+                        "forward": _number(self._jvp(jnp.asarray(theta), jnp.asarray(v))),
+                        "reverse": slope,
+                    }
+                    for v, slope in zip(unit_directions(theta, seed), slopes, strict=True)
+                ]
+                return {"status": gw.modes_status(rows, norm), "directions": rows}
+            except Exception as exc:  # the likelihood may have no forward mode, or not fit
+                # JAX raises these while tracing: a custom_vjp has no forward rule.
+                unsupported = isinstance(exc, TypeError | NotImplementedError)
+                self.failure = {
+                    "status": "not_applicable" if unsupported else "not_measured",
+                    "reason": f"{type(exc).__name__}: {exc}"[:300],
+                }
+        return dict(self.failure)
+
+
+def _gradient_health(grad) -> dict:
+    import numpy as np
+
+    finite = bool(np.isfinite(grad).all())
+    l2 = float(np.linalg.norm(grad)) if finite else None
+    return {"finite": finite, "l2_norm": l2, "nonzero": bool(l2) if finite else False}
+
+
+def check_point(f_at, gradient, theta, value: float, grad, forward_mode: ForwardMode) -> dict:
+    """The version-3 checks of one point: its ``fd_sweep``, ``continuity`` and ``modes`` blocks."""
+    raw = [
+        {
+            "analytic": float(grad @ v),
+            "steps": _sweep_steps(f_at, theta, v),
+            "neighbours": _neighbours(gradient, theta, grad, v),
+        }
+        for v in unit_directions(theta, gw.FD_SEED)
+    ]
+    norm = _gradient_health(grad)["l2_norm"]
+    sweep, continuity = gw.derive_point(value, norm, raw)
+    return {
+        "fd_sweep": sweep,
+        "continuity": continuity,
+        "modes": forward_mode.compare(theta, [d["analytic"] for d in raw], norm),
+    }
+
+
+def ordinary_theta(theta):
+    """The second point: every parameter moved by about 1% (``gw.ORDINARY_*``)."""
+    import numpy as np
+
+    rng = np.random.default_rng(gw.ORDINARY_SEED)
+    sign = rng.choice([-1.0, 1.0], size=theta.shape)
+    size = rng.uniform(*gw.ORDINARY_RANGE, size=theta.shape) * gw.ORDINARY_SCALE
+    return theta + sign * size * np.maximum(np.abs(theta), 1.0)
+
+
+def ordinary_point(f_at, value_and_grad, theta, forward_mode: ForwardMode) -> dict:
+    """The version-3 checks at the ordinary point, or why they could not be made there."""
+    import numpy as np
+
+    there = ordinary_theta(theta)
+    moved = np.abs(there - theta) / np.maximum(np.abs(theta), 1.0)
+    value, grad = value_and_grad(there)
+    value, health = _number(f_at(there)), _gradient_health(grad)
+    block = {
+        "status": "assessed",
+        "rule": {
+            "seed": gw.ORDINARY_SEED,
+            "scale": gw.ORDINARY_SCALE,
+            "range": list(gw.ORDINARY_RANGE),
+        },
+        "offset": {"smallest": float(moved.min()), "largest": float(moved.max())},
+        "log_likelihood": value,
+        "gradient": health,
+    }
+    if value is None or not health["finite"]:
+        what = "likelihood" if value is None else "gradient"
+        block.update(status="not_assessed", reason=f"the {what} is not finite there")
+        return block
+    return {
+        **block,
+        **check_point(f_at, lambda x: value_and_grad(x)[1], there, value, grad, forward_mode),
+    }
+
+
 def measure(
-    f, params, *, n_repeats: int = 10, vmap_batch: int | None = 8, point: str = "prior_medians"
+    f,
+    params,
+    *,
+    n_repeats: int = 10,
+    vmap_batch: int | None = 8,
+    point: str = "prior_medians",
+    forward_mode: bool = True,
+    on_timed=None,
 ) -> dict:
-    """Timings, the gradient's health, the FD check, grad/forward and the hazard for ``f``."""
+    """Timings, the gradient's health, the checks at both points, grad/forward and the hazard.
+
+    ``forward_mode=False`` skips ``jax.jvp``, which compiles the likelihood once more.
+    ``on_timed`` is called when the timings are done, before any check."""
     import jax
     import jax.numpy as jnp
     import numpy as np
@@ -161,21 +310,44 @@ def measure(
             timings["value_and_grad.vmap_per_call_s"] = t / vmap_batch
         except Exception as exc:  # an OOM batch leaves the single-call numbers standing
             vmap_note = f"vmap batch {vmap_batch} failed: {type(exc).__name__}: {exc}"[:300]
+    if on_timed is not None:
+        on_timed()
+    checks_start = time.perf_counter()
     grad = np.asarray(grad, dtype=np.float64)
-    finite = bool(np.isfinite(grad).all())
-    l2 = float(np.linalg.norm(grad)) if finite else None
+    health = _gradient_health(grad)
+
+    def f_at(x):
+        return float(forward(jnp.asarray(x)))
+
+    def value_and_grad_at(x):
+        value, g = value_and_grad(jnp.asarray(x))
+        return float(value), np.asarray(g, dtype=np.float64)
+
     if theta.dtype != jnp.float64:
-        fd = {"status": "not_assessed", "reason": f"parameters are {theta.dtype}, not fp64"}
-        sweep = dict(fd)
-    elif not finite:
-        fd = {"status": "fail", "reason": "non-finite gradient", "directions": []}
-        sweep = dict(fd)
+        reason = f"parameters are {theta.dtype}, not fp64"
+        fd = {"status": "not_assessed", "reason": reason}
+        unmeasured = {"status": "not_measured", "reason": reason}
+        checks = {"fd_sweep": dict(fd), "continuity": unmeasured, "modes": dict(unmeasured)}
+        ordinary = {"status": "not_assessed", "reason": reason}
     else:
-        directions = fd_directions(lambda x: forward(jnp.asarray(x)), theta, grad)
-        fd = {"status": gw.fd_status(directions), "directions": directions}
-        sweep_dirs = fd_sweep_directions(lambda x: forward(jnp.asarray(x)), theta, grad)
-        classes = [d["class"] for d in sweep_dirs]
-        sweep = {"status": gw.sweep_status(classes), "directions": sweep_dirs}
+        theta_np = np.asarray(theta, dtype=np.float64)
+        jvp = ForwardMode(f_flat, enabled=forward_mode)
+        if health["finite"]:
+            directions = fd_directions(f_at, theta, grad)
+            if all(np.isfinite(d["fd"]) for d in directions):
+                fd = {"status": gw.fd_status(directions), "directions": directions}
+            else:
+                reason = f"the likelihood is not finite {gw.FD_STEP:g} away"
+                fd = {"status": "fail", "reason": reason, "directions": []}
+            checks = check_point(
+                f_at, lambda x: value_and_grad_at(x)[1], theta_np, float(log_l), grad, jvp
+            )
+        else:
+            fd = {"status": "fail", "reason": "non-finite gradient", "directions": []}
+            unmeasured = {"status": "not_measured", "reason": "non-finite gradient"}
+            checks = {"fd_sweep": dict(fd), "continuity": unmeasured, "modes": dict(unmeasured)}
+        ordinary = ordinary_point(f_at, value_and_grad_at, theta_np, jvp)
+    sweep = checks["fd_sweep"]
     if sweep["status"] != "not_assessed":
         sweep["rule"] = {
             "directions": gw.FD_DIRECTIONS,
@@ -196,7 +368,8 @@ def measure(
         }
         fd["max_rel_error"] = max((d["rel_error"] for d in fd["directions"]), default=None)
     ratio = vg_single / fwd_single
-    return {
+    doc = {
+        "version": gw.VERSION,
         "point": point,
         "n_parameters": int(theta.size),
         "precision": str(theta.dtype),
@@ -213,17 +386,13 @@ def measure(
             if timings["forward.vmap_per_call_s"] and timings["value_and_grad.vmap_per_call_s"]
             else None
         ),
-        "gradient": {"finite": finite, "l2_norm": l2, "nonzero": bool(l2) if finite else False},
+        "gradient": health,
         "fd": fd,
-        "fd_sweep": sweep,
-        "hazard": gw.hazard(
-            ratio,
-            sweep["status"],
-            [d["class"] for d in sweep.get("directions", [])]
-            if sweep["status"] != "not_assessed"
-            else [],
-        ),
+        **checks,
+        "ordinary_point": ordinary,
+        "checks_elapsed_s": time.perf_counter() - checks_start,
     }
+    return {**doc, "hazard": gw.witness_hazard(doc)}
 
 
 def host_class(device: dict) -> str:
@@ -270,7 +439,6 @@ def witness(
     """
     doc = {
         "schema": gw.SCHEMA,
-        "version": gw.VERSION,
         "likelihood": {"dataset_type": dataset_type, "variant": variant},
         "instrument": instrument,
         "setup_id": setup_id,
@@ -311,16 +479,9 @@ def summary(doc: dict) -> str:
         f"  FD check         {fd['status']}"
         + (f" (max rel error {fd['max_rel_error']:.2e})" if fd.get("max_rel_error") else ""),
     ]
-    sweep = doc.get("fd_sweep")
-    if sweep:
-        classes = [d["class"] for d in sweep.get("directions", [])]
-        lines.append(
-            f"  FD step sweep    {sweep['status']}"
-            + (f" ({', '.join(classes)})" if classes else "")
-        )
-    lines += [
-        f"  hazard          {'; '.join(doc['hazard']['reasons']) or 'none'}",
-    ]
+    lines += [f"  {note}" for note in gw.point_notes(doc)]
+    lines.append(f"  verdict          {gw.fd_verdict(doc)} (both points must pass)")
+    lines += ["  hazard           " + ("; ".join(doc["hazard"]["reasons"]) or "none")]
     return "\n".join(lines)
 
 
@@ -330,6 +491,12 @@ def summary(doc: dict) -> str:
 def gradient_requested(argv=None) -> bool:
     """Whether the run was asked for the gradient witness instead of its timing row."""
     return "--gradient" in (sys.argv if argv is None else argv)
+
+
+def forward_mode_requested(argv=None) -> bool:
+    """Whether to compare forward mode too. ``--no-forward-mode`` skips its extra compile, for a
+    likelihood whose compile is very large."""
+    return "--no-forward-mode" not in (sys.argv if argv is None else argv)
 
 
 def run_gradient(
@@ -346,6 +513,7 @@ def run_gradient(
     n_repeats: int = 10,
     vmap_batch: int | None = 8,
     point: str,
+    model_variant: str | None = None,
 ) -> Path | None:
     """Measure ``f(params)`` and write the cell's ``gradient.json``; the construction site's
     ``--gradient`` branch calls this with its own fused likelihood and returns.
@@ -356,6 +524,9 @@ def run_gradient(
 
     ``path``: the witness path (a campaign submit's ``--output-path``); else the mirrored cell
     of ``host`` (default: this run's host by the day-zero host rule). fp64 only.
+
+    ``model_variant``: the sub-folder of the cell this likelihood belongs in, when it is not the
+    cell's default (``certified``, ``triangle``). A ``path`` must already name it.
     """
     import autolens as al
     import jax
@@ -369,14 +540,29 @@ def run_gradient(
         raise SystemExit("--gradient measures fp64 only: export JAX_ENABLE_X64=True")
     if "_mixed" in setup_id:
         raise SystemExit("--gradient measures fp64 only (phase 6); drop --use-mixed-precision")
+    if path is not None:
+        path = Path(path).with_name("gradient.json")
+        if model_variant and path.parent.name != model_variant:
+            raise SystemExit(
+                f"--output-path {path}: this likelihood is the {model_variant} model variant, so "
+                f"its folder must be <host_class>/{model_variant}/ (no row written)"
+            )
     print(f"\n--- Gradient cost and correctness [{dataset_type}/{variant}, {instrument}] ---")
-    measured = measure(f, params, n_repeats=n_repeats, vmap_batch=vmap_batch, point=point)
+    resources = {}
+    measured = measure(
+        f,
+        params,
+        n_repeats=n_repeats,
+        vmap_batch=vmap_batch,
+        point=point,
+        forward_mode=forward_mode_requested(),
+        # Before the checks, so their extra compile is not counted in the cell's peak memory.
+        on_timed=lambda: resources.update(resources_dict("jax")),
+    )
     device = device_info_dict()
     if path is not None:
-        path = Path(path)
-        if path.name != "gradient.json":
-            path = path.with_name("gradient.json")
-        host = path.parent.name if host is None else host
+        folder = path.parent.parent if model_variant else path.parent
+        host = folder.name if host is None else host
     host = host or host_class(device)
     doc = witness(
         measured,
@@ -387,7 +573,7 @@ def run_gradient(
         host=host,
         autolens_version=al.__version__,
         device=device,
-        resources=resources_dict("jax"),
+        resources=resources,
         configuration=configuration,
     )
     print(summary(doc))
@@ -401,6 +587,7 @@ def run_gradient(
             instrument=instrument,
             setup_id=setup_id,
             host=host,
+            model_variant=model_variant,
         )
     )
     written = write_witness(cell, doc)

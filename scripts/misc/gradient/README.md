@@ -4,19 +4,65 @@ Likelihood lifecycle phase 6 (autolens_profiling#505): what a gradient evaluatio
 likelihood costs beside the forward call, and whether the gradient is correct.
 
 - `harness.py` times the forward call and `jax.value_and_grad` (first call, steady single-call
-  median, vmap per call), runs the pre-registered finite-difference check and writes the cell's
-  `gradient.json` (`../tooling/gradient_witness.py`: the convention, the FD rule, the hazard rule
-  and a `--check` validator).
+  median, vmap per call), checks the gradient at two points and writes the cell's `gradient.json`.
+- `../tooling/gradient_witness.py` holds the rules, turns the measurements into verdicts, and
+  validates every stored file (`--check`).
 - Each likelihood's `scripts/<dataset_type>/<variant>/gradient_breakdown.py` builds the cell's
   fused likelihood exactly as its runtime script does and calls the harness. The pilot is
   `scripts/imaging/mge/gradient_breakdown.py`.
+- `fd_sweep.py` is a diagnostic. It records slices of the likelihood and never writes a
+  `gradient.json`.
 - `build_catalogue.py` reads each `gradient.json` as a `measurement: gradient` record (headline
-  `value_and_grad.single_call_s`), with the FD status, grad/forward and the hazard in its
-  `gradient` block.
+  `value_and_grad.single_call_s`).
 
-FD rule (human ruling 2026-11-01): central differences in fp64 along 3 seeded random unit
-directions, at steps h and h/2 combined by Richardson extrapolation; pass when
-`|FD - grad.v| / max(|grad.v|, 1e-8) <= 1e-4` in every direction. Hazard: value_and_grad over
-forward above 4x (single call), or a failed FD check.
+**A pass says the gradient matches the likelihood near two points. It never shows that a likelihood
+is suitable for a gradient-based search.**
 
-Tests: [`test/`](test/test_harness.py) (needs JAX).
+## What is checked
+
+Everything is in fp64, along 3 seeded random unit directions.
+
+1. **Step sweep.** Central differences at 13 steps from 1e-1 to 1e-8 are compared with the
+   gradient. A direction agrees when 3 steps in a row are within 1e-4 of it (relative). This decides
+   the verdict. (Human rulings, 2026-11-01 and 2026-12-22.)
+2. **A second, ordinary point.** Every parameter moves by 0.5% to 1.5% and the sweep is repeated.
+   Prior medians are often special values, such as a perfect circle. The witness passes only if both
+   points pass, and says which one failed. If the likelihood or its gradient is not finite there,
+   the verdict is `not_assessed`, not a pass.
+3. **Continuity.** The slope on each side of the point, the noise in one value, and how the gradient
+   changes at 1e-2, 1e-4 and 1e-6 either side.
+4. **Forward mode.** `jax.jvp` against the reverse-mode slope. It is `not_applicable` where JAX has
+   no forward rule, as for any likelihood with the NNLS solve.
+
+The older check at steps 1e-3 and 5e-4 (Richardson) is kept for comparison and decides nothing. A
+hazard is a failed verdict, or a gradient that costs more than 4 forward calls.
+
+Checks 2 to 4 are witness version 3. Versions 1 and 2 keep their own rules.
+
+## Likely causes
+
+Each direction that fails gets a likely cause. It is read from the stored numbers and never changes
+the verdict.
+
+| Cause | What the numbers show |
+|---|---|
+| `wrong_gradient` | The differences settle, down to steps of 1e-5 or less, on a slope that is not the gradient |
+| `rough_function` | The likelihood jumps, kinks, moves in flat steps or scatters, so differences cannot confirm the gradient |
+| `high_curvature` | The differences approach the gradient, but rounding takes over before three steps agree |
+| `precision_limited` | The slope is too small to measure above the noise |
+| `insufficient_evidence` | None of these is clear, or they conflict |
+
+`rough_function` does not say the gradient is right. At a kink it does mean that the gradient lies
+between the slopes of the two sides. In flat steps the true slope is zero.
+
+The constants behind the causes, the continuity check and the second point are explained beside each
+one in `gradient_witness.py`. No human has ruled on them.
+
+## Options
+
+- `--no-forward-mode` skips the forward-mode check, which compiles the likelihood once more.
+- `--point-solver certified` checks the certified solver's gradient for the image-plane point source
+  and the cluster. The point source's goes in the cell's `certified/` folder. The cluster's goes in
+  the cell folder itself, because the certified solver is that cell's default.
+
+Tests: [`test/`](test/test_harness.py) (needs JAX, no dataset).
