@@ -81,6 +81,15 @@ def test_the_ordinary_point_moves_every_parameter_by_about_one_percent():
     assert np.array_equal(harness.ordinary_theta(theta), harness.ordinary_theta(theta))
 
 
+def test_the_ordinary_point_never_changes_a_parameters_sign():
+    theta = np.concatenate([10.0 ** np.linspace(-9, 3, 200), -(10.0 ** np.linspace(-9, 3, 200))])
+    moved = harness.ordinary_theta(theta)
+    assert (np.sign(moved) == np.sign(theta)).all()
+    # Exact zeros go either way, and values well away from zero still do.
+    assert set(np.sign(harness.ordinary_theta(np.zeros(50)))) == {-1.0, 1.0}
+    assert set(np.sign(harness.ordinary_theta(np.ones(50)) - 1.0)) == {-1.0, 1.0}
+
+
 def test_a_flat_likelihood_agrees_with_its_zero_gradient():
     doc = _doc(lambda x: 5.0 + 0.0 * jnp.sum(x))
     assert _classes(doc) == ["agree"] * 3 and gw.fd_verdict(doc) == "pass"
@@ -188,6 +197,82 @@ def test_a_wrong_gradient_is_named_at_both_points():
     assert not any(r.startswith("only the") for r in reasons)
 
 
+def _causes_of(rng, offset=0.0, wiggle=0.0, wavenumber=1e7, jump=0.0, jump_at=1e-4):
+    """The causes at a random point of a random smooth function, in plain NumPy: ``offset`` is the
+    gradient's relative error, ``wiggle`` the slope of a fine sine over the gradient."""
+    theta, centre, w, e = rng.normal(size=(4, 4))
+    w, e, phase = w / np.linalg.norm(w), e / np.linalg.norm(e), rng.uniform(0, 6)
+
+    def smooth_gradient(x):
+        return -(x - centre) + np.cos(x)
+
+    size = np.linalg.norm(smooth_gradient(theta))
+
+    def value(x):
+        u = w @ (x - theta)
+        fine = wiggle * size / wavenumber * np.sin(wavenumber * u + phase)
+        return -0.5 * np.sum((x - centre) ** 2) + np.sum(np.sin(x)) + fine + jump * (u > jump_at)
+
+    def gradient(x):
+        fine = wiggle * size * w * np.cos(wavenumber * (w @ (x - theta)) + phase)
+        return smooth_gradient(x) + fine + offset * size * e
+
+    here, raw = gradient(theta), []
+    for v in harness.unit_directions(theta, int(rng.integers(1 << 30))):
+        near = []
+        for s in gw.NEIGHBOUR_STEPS:
+            row = {"step": s}
+            for side, sign in (("plus", 1), ("minus", -1)):
+                there = gradient(theta + sign * s * v)
+                row[side] = float(there @ v)
+                row[f"{side}_change"] = float(np.linalg.norm(there - here))
+            near.append(row)
+        steps = [
+            {"step": h, "plus": float(value(theta + h * v)), "minus": float(value(theta - h * v))}
+            for h in gw.SWEEP_STEPS
+        ]
+        raw.append({"analytic": float(here @ v), "steps": steps, "neighbours": near})
+    sweep, _ = gw.derive_point(float(value(theta)), float(np.linalg.norm(here)), raw)
+    return [d["cause"] for d in sweep["directions"]]
+
+
+def test_a_right_gradient_of_a_finely_wiggling_function_is_not_called_wrong():
+    # The wiggle is finer than most steps, so the differences settle on the slope without it.
+    rng = np.random.default_rng(3)
+    causes = [c for _ in range(300) for c in _causes_of(rng, wiggle=0.1, wavenumber=8.1e6)]
+    assert causes.count("wrong_gradient") == 0
+    assert causes.count("insufficient_evidence") > 0
+
+
+def test_a_wrong_gradient_of_a_smooth_function_is_still_caught():
+    rng = np.random.default_rng(4)
+    causes = [c for _ in range(300) for c in _causes_of(rng, offset=10 ** rng.uniform(-2, 0))]
+    assert causes.count("wrong_gradient") >= 0.99 * len(causes)
+
+
+def test_a_wrong_gradient_beside_a_jump_is_not_called_rough():
+    # The side without the jump has a clear slope, and the gradient is not it.
+    rng = np.random.default_rng(5)
+    causes = [c for _ in range(200) for c in _causes_of(rng, offset=0.3, jump=1e-3, jump_at=3e-7)]
+    assert set(causes) == {"insufficient_evidence", "wrong_gradient"}
+    # With the right gradient, the same jump is all there is to find.
+    causes = [c for _ in range(200) for c in _causes_of(rng, jump=1e-3, jump_at=3e-7)]
+    assert set(causes) == {"rough_function", None}
+
+
+def test_agreement_needs_both_slopes_to_settle():
+    for d in _directions(_doc(smooth)):
+        assert d["agree"] is True
+        for side in ("forward", "backward"):
+            assert d[f"{side}_error"] <= gw.STEADY * abs(d[f"{side}_slope"])
+
+
+def test_a_huge_gradient_still_has_a_length():
+    assert harness._length(np.array([3e200, 4e200])) == pytest.approx(5e200)
+    small = np.array([0.3, -0.7, 1.1])
+    assert harness._length(small) == float(np.linalg.norm(small))
+
+
 def test_a_gradient_wrong_only_at_a_special_point_says_so():
     def gradient(x):
         special = jnp.all(x == THETA)
@@ -216,37 +301,56 @@ def test_a_failure_only_at_the_ordinary_point_fails_the_witness():
     assert gw.exported_point(doc) is doc["ordinary_point"]
 
 
-@pytest.mark.parametrize("what", ["likelihood", "gradient"])
-def test_an_ordinary_point_that_is_not_finite_is_not_a_pass(what):
-    def bad(x):
-        return jnp.any(jnp.abs(x - THETA) > 4e-3)
+def _away(x):
+    return jnp.any(jnp.abs(x - THETA) > 4e-3)
 
-    if what == "likelihood":
 
-        def f(x):
-            return smooth(x) + jnp.where(bad(x), jnp.nan, 0.0)
+def _nan_away(f):
+    return lambda x: f(x) + jnp.where(_away(x), jnp.nan, 0.0)
 
-        doc = _doc(f)
-        # The large steps leave the finite region too: they are recorded as missing.
-        assert doc["fd_sweep"]["directions"][0]["steps"][0]["plus"] is None
-    else:
-        doc = _doc(
-            _with_gradient(smooth, lambda x: jax.grad(smooth)(x) + jnp.where(bad(x), jnp.nan, 0.0))
-        )
+
+def test_an_ordinary_point_whose_likelihood_is_not_finite_is_not_a_pass():
+    doc = _doc(_nan_away(smooth))
+    # The large steps leave the finite region too: they are recorded as missing.
+    assert doc["fd_sweep"]["directions"][0]["steps"][0]["plus"] is None
     assert doc["fd_sweep"]["status"] == "pass"
     ordinary = doc["ordinary_point"]
     assert ordinary["status"] == "not_assessed"
-    assert ordinary["reason"] == f"the {what} is not finite there"
+    assert ordinary["reason"] == "the likelihood is not finite there"
     assert gw.fd_verdict(doc) == "not_assessed"
     assert "ordinary point" in gw.not_assessed_reason(doc)
 
 
-def test_a_failed_first_point_stays_a_failure_when_the_second_cannot_be_assessed():
-    def gradient(x):
-        away = jnp.any(jnp.abs(x - THETA) > 4e-3)
-        return 1.01 * jax.grad(smooth)(x) + jnp.where(away, jnp.nan, 0.0)
+def test_a_gradient_that_is_not_finite_at_the_ordinary_point_fails():
+    doc = _doc(_with_gradient(smooth, _nan_away(jax.grad(smooth))))
+    assert gw.validate(doc) == [] and doc["fd_sweep"]["status"] == "pass"
+    ordinary = doc["ordinary_point"]
+    assert ordinary["status"] == "assessed" and ordinary["gradient"]["finite"] is False
+    assert ordinary["fd_sweep"]["reason"] == "non-finite gradient"
+    assert gw.fd_verdict(doc) == "fail" and doc["hazard"]["flag"] is True
+    assert any(
+        r.startswith("ordinary point") and "non-finite gradient" in r
+        for r in doc["hazard"]["reasons"]
+    )
 
-    doc = _doc(_with_gradient(smooth, gradient))
+
+def test_an_error_at_the_ordinary_point_does_not_lose_the_run(monkeypatch):
+    def broken(*args):
+        raise ValueError("no solution there")
+
+    monkeypatch.setattr(harness, "ordinary_point", broken)
+    doc = _doc(smooth)
+    assert gw.validate(doc) == [] and doc["fd_sweep"]["status"] == "pass"
+    assert doc["ordinary_point"] == {
+        "status": "not_assessed",
+        "reason": "the check raised ValueError: no solution there",
+    }
+    assert gw.fd_verdict(doc) == "not_assessed" and doc["grad_over_forward"] > 0
+
+
+def test_a_failed_first_point_stays_a_failure_when_the_second_cannot_be_assessed():
+    wrong = _with_gradient(smooth, lambda x: 1.01 * jax.grad(smooth)(x))
+    doc = _doc(_nan_away(wrong))
     assert doc["ordinary_point"]["status"] == "not_assessed" and gw.fd_verdict(doc) == "fail"
 
 
@@ -310,6 +414,11 @@ TAMPERS = {
     "the second point's offset": lambda d: d["ordinary_point"]["offset"].update(smallest=0.0),
     "a silent second point": lambda d: d["ordinary_point"].update(status="not_assessed"),
     "the modes": lambda d: d["modes"].update(status="agree", directions=[]),
+    "a negative error": lambda d: d["fd"].update(max_rel_error=-1.0),
+    "no parameters": lambda d: d.update(n_parameters=0),
+    "the fd rule": lambda d: d["fd"]["rule"].update(tolerance=1.0),
+    "the sweep rule": lambda d: d["fd_sweep"]["rule"].update(run=1),
+    "the second point's rule": lambda d: d["ordinary_point"]["rule"].update(scale=1.0),
     "the hazard": lambda d: d["hazard"]["reasons"].pop(),
 }
 
@@ -325,6 +434,40 @@ def test_a_tampered_witness_is_refused(wrong_doc, what):
     bad = json.loads(json.dumps(wrong_doc))
     TAMPERS[what](bad)
     assert gw.validate(bad) != []
+
+
+def _places(node, path=()):
+    """Every key path in a witness (the first two entries of each list are enough)."""
+    items = node.items() if isinstance(node, dict) else list(enumerate(node))[:2]
+    for key, child in items:
+        yield (*path, key)
+        if isinstance(child, dict | list):
+            yield from _places(child, (*path, key))
+
+
+def test_a_malformed_witness_is_refused_without_an_exception(wrong_doc):
+    v2 = {k: v for k, v in wrong_doc.items() if k not in gw.V3_KEYS} | {"version": 2}
+    v2["hazard"] = gw.hazard(v2["grad_over_forward"], "fail", _classes(v2))
+    for doc in (wrong_doc, v2):
+        assert gw.validate(doc) == []
+        for path in _places(doc):
+            for new in ("remove", None, "text", 3, [], {}, [1]):
+                bad = json.loads(json.dumps(doc))
+                node = bad
+                for key in path[:-1]:
+                    node = node[key]
+                if new == "remove":
+                    del node[path[-1]]
+                else:
+                    node[path[-1]] = new
+                assert isinstance(gw.validate(bad), list)
+    for key in ("grad_over_forward", "gradient", "fd", "fd_sweep"):
+        assert gw.validate({k: v for k, v in wrong_doc.items() if k != key}) != []
+    for bad in (
+        {"gradient": 3},
+        {"ordinary_point": {**wrong_doc["ordinary_point"], "fd_sweep": 3}},
+    ):
+        assert gw.validate({**wrong_doc, **bad}) != []
 
 
 def test_an_older_version_cannot_carry_the_new_blocks(wrong_doc):

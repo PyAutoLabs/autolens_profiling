@@ -1253,7 +1253,7 @@ def gradient_doc(version="2026.10.25.1", ratio=2.0, wrong=False):
     return doc
 
 
-def two_point_gradient_doc(first=1.0, second=1.0, second_finite=True):
+def two_point_gradient_doc(first=1.0, second=1.0, second_finite=True, second_gradient=True):
     """A synthetic version-3 witness of f = -100 + slope . x, whose gradient is ``first`` and
     ``second`` times the true one at its two points."""
     gw = cat.gradient_witness
@@ -1289,14 +1289,26 @@ def two_point_gradient_doc(first=1.0, second=1.0, second_finite=True):
         }
 
     doc = {**gradient_doc(), "version": 3, **point(-100.0, first)}
+    doc["fd"] = {**doc["fd"], "rule": gw.FD_RULE}
+    doc["fd_sweep"]["rule"] = gw.SWEEP_RULE
     if second_finite:
         doc["ordinary_point"] = {
             "status": "assessed",
+            "rule": gw.ORDINARY_RULE,
             "offset": {"smallest": 0.006, "largest": 0.014},
             **point(-99.0, second),
         }
+        if not second_gradient:
+            unmeasured = {"status": "not_measured", "reason": "non-finite gradient"}
+            doc["ordinary_point"] |= {
+                "gradient": {"finite": False, "l2_norm": None, "nonzero": False},
+                "fd_sweep": {"status": "fail", "reason": "non-finite gradient", "directions": []},
+                "continuity": unmeasured,
+                "modes": unmeasured,
+            }
     else:
         doc["ordinary_point"] = {
+            "rule": gw.ORDINARY_RULE,
             "status": "not_assessed",
             "reason": "the likelihood is not finite there",
         }
@@ -1330,6 +1342,15 @@ def test_a_two_point_witness_exports_what_pulse_accepts(tree, kwargs, status, cl
     assert pulse_classify()(json.loads(json.dumps(doc)), ("profiling-summary", 3)) == ("ok", [])
 
 
+def test_a_second_point_without_a_finite_gradient_exports_a_failure(tree):
+    write(tree, f"{A100}/gradient.json", two_point_gradient_doc(second_gradient=False))
+    doc = lifecycle(tree)
+    [record] = [r for r in doc["records"] if r["measurement"] == "gradient"]
+    assert record["gradient"]["fd_status"] == "fail" and record["gradient"]["hazard"] is True
+    assert any("non-finite gradient" in n for n in record["limitations"])
+    assert pulse_classify()(json.loads(json.dumps(doc)), ("profiling-summary", 3)) == ("ok", [])
+
+
 def test_a_continuity_check_that_is_not_measured_or_unclear_is_pulse_valid(tree):
     gw = cat.gradient_witness
     assert gw.exported_continuity({"status": "not_measured", "reason": "non-finite gradient"}) == {
@@ -1340,12 +1361,20 @@ def test_a_continuity_check_that_is_not_measured_or_unclear_is_pulse_valid(tree)
     raw = gw._raw_directions(doc["fd_sweep"], doc["continuity"])
     for row in raw[0]["neighbours"]:
         row.update(plus=None, plus_change=None)
+    # A jump just beside the point: the slope never settles, so it goes out as unknown.
+    for row in raw[1]["steps"]:
+        row["plus"] += 1.0 if row["step"] > 5e-8 else 0.0
     doc["fd_sweep"], doc["continuity"] = gw.derive_point(-100.0, 5.0, raw)
+    doc["fd_sweep"]["rule"] = gw.SWEEP_RULE
+    doc["hazard"] = gw.witness_hazard(doc)
     write(tree, f"{A100}/gradient.json", doc)
     out = lifecycle(tree)
     [record] = [r for r in out["records"] if r["measurement"] == "gradient"]
     assert record["gradient"]["continuity"]["status"] == "inconclusive"
-    assert "agree" in record["gradient"]["continuity"]["directions"][0]["unknowns"]
+    first, second, _ = record["gradient"]["continuity"]["directions"]
+    assert "agree" in first["unknowns"]
+    assert second["forward_slope"] is None and second["agree"] is not True
+    assert "does not settle" in second["unknowns"]["forward_slope"]
     assert pulse_classify()(json.loads(json.dumps(out)), ("profiling-summary", 3)) == ("ok", [])
 
 

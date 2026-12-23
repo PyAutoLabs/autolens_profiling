@@ -27,8 +27,9 @@ Everything is in fp64, along 3 seeded random unit directions.
    the verdict. (Human rulings, 2026-11-01 and 2026-12-22.)
 2. **A second, ordinary point.** Every parameter moves by 0.5% to 1.5% and the sweep is repeated.
    Prior medians are often special values, such as a perfect circle. The witness passes only if both
-   points pass, and says which one failed. If the likelihood or its gradient is not finite there,
-   the verdict is `not_assessed`, not a pass.
+   points pass, and says which one failed. A gradient that is not finite there fails, as it does at
+   the first point. If the likelihood is not finite there, or cannot be evaluated, the verdict is
+   `not_assessed`, not a pass.
 3. **Continuity.** The slope on each side of the point, the noise in one value, and how the gradient
    changes at 1e-2, 1e-4 and 1e-6 either side.
 4. **Forward mode.** `jax.jvp` against the reverse-mode slope. It is `not_applicable` where JAX has
@@ -39,6 +40,17 @@ hazard is a failed verdict, or a gradient that costs more than 4 forward calls.
 
 Checks 2 to 4 are witness version 3. Versions 1 and 2 keep their own rules.
 
+### How the second point is chosen
+
+Each parameter moves by 0.5% to 1.5% of its size, or of 1 if it is smaller than 1, in a random
+direction from a fixed seed. A parameter that would reach or cross zero moves away from zero
+instead. A regularisation coefficient or an intensity therefore stays positive, although a very
+small one can grow many times. An exact zero moves either way.
+
+Every entry of the gradient's input is moved separately, even where the model uses one value in
+several places. The second point can therefore be a model that the search would never draw, and its
+likelihood can be much lower.
+
 ## Likely causes
 
 Each direction that fails gets a likely cause. It is read from the stored numbers and never changes
@@ -46,11 +58,15 @@ the verdict.
 
 | Cause | What the numbers show |
 |---|---|
-| `wrong_gradient` | The differences settle, down to steps of 1e-5 or less, on a slope that is not the gradient |
+| `wrong_gradient` | The differences settle, down to steps of 1e-5 or less, on a slope that is not the gradient, and the gradients near by settle too |
 | `rough_function` | The likelihood jumps, kinks, moves in flat steps or scatters, so differences cannot confirm the gradient |
 | `high_curvature` | The differences approach the gradient, but rounding takes over before three steps agree |
 | `precision_limited` | The slope is too small to measure above the noise |
 | `insufficient_evidence` | None of these is clear, or they conflict |
+
+A wrong gradient beside a jump or a kink is usually `insufficient_evidence`. So is a likelihood with
+structure finer than the steps, because the differences average over it. If that structure is finer
+than about 1e-7, `wrong_gradient` can still be a false alarm.
 
 `rough_function` does not say the gradient is right. At a kink it does mean that the gradient lies
 between the slopes of the two sides. In flat steps the true slope is zero.

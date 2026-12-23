@@ -44,8 +44,9 @@ say why a direction fails:
 
 A version-3 witness passes only when both points pass. Every derived value is recomputed from the
 stored numbers by :func:`validate`. The version-3 constants were chosen before the first run and
-kept. How the noise floor, one-sided slopes and kinks are worked out was corrected against laptop
-pilots before any record was stored. No human has ruled on either.
+kept. How the noise floor, one-sided slopes, kinks and causes are worked out was corrected against
+laptop pilots, random toy functions and a review before any record was stored. No human has ruled on
+either.
 
 A pass says the gradient matches the likelihood near two points. It never shows that a likelihood
 is suitable for a gradient-based search.
@@ -200,11 +201,38 @@ EPS = sys.float_info.epsilon
 V3_KEYS = ("ordinary_point", "continuity", "modes")
 #: The ordinary point moves every parameter by a random sign times 0.5% to 1.5% of
 #: ``max(|value|, 1)``: far enough to leave any special value (the MGE gradient is wrong only within
-#: about 1e-6 of a circle), and close enough to stay in the same peak. The lower limit keeps every
-#: parameter moving.
+#: about 1e-6 of a circle), and a small change to most models. The likelihood may still be much
+#: lower there: the cluster's falls from 29 to about -1300. The lower limit keeps every parameter
+#: moving. A parameter that the random sign would carry to or past zero moves away from zero
+#: instead, so a coefficient that must be positive stays positive. Scaling small values by their own
+#: size would do that too, but would leave an ellipticity of 1e-8 where it was. An exact zero moves
+#: either way.
 ORDINARY_SEED = 20261223
 ORDINARY_SCALE = 1e-2
 ORDINARY_RANGE = (0.5, 1.5)
+#: The rules as a witness records them.
+FD_RULE = {
+    "directions": FD_DIRECTIONS,
+    "steps": [FD_STEP, FD_STEP / 2],
+    "richardson": True,
+    "tolerance": FD_TOLERANCE,
+    "tiny": FD_TINY,
+    "seed": FD_SEED,
+}
+SWEEP_RULE = {
+    "directions": FD_DIRECTIONS,
+    "steps": list(SWEEP_STEPS),
+    "run": SWEEP_RUN,
+    "tolerance": FD_TOLERANCE,
+    "tiny": FD_TINY,
+    "seed": FD_SEED,
+}
+ORDINARY_RULE = {
+    "seed": ORDINARY_SEED,
+    "scale": ORDINARY_SCALE,
+    "range": list(ORDINARY_RANGE),
+    "keeps_sign": True,
+}
 #: Distances of the neighbouring gradients, on both sides. The hundredfold ratio makes a smooth
 #: gradient's change fall by 100 each time and a break's stay the same, from three gradients a side
 #: (18 a point).
@@ -325,6 +353,11 @@ def _side_slope(values: list, sign: float, floor: float) -> tuple[float | None, 
     return best if fine[0] is None else fine
 
 
+def _settled(slope: float | None, error: float | None) -> bool:
+    """Whether a one-sided slope is known well enough to quote."""
+    return _all_finite(slope, error) and error <= STEADY * max(abs(slope), FD_TINY)
+
+
 def _settles(changes: list, norm: float) -> bool | None:
     """Whether the gradients on one side approach the gradient at the point (None: unclear)."""
     if not _all_finite(*changes[-2:]):
@@ -361,10 +394,12 @@ def _continuity_direction(value: float, raw: dict, floor: float, norm: float) ->
         _settles([r["plus_change"] for r in near], norm),
         _settles([r["minus_change"] for r in near], norm),
     )
+    known = _settled(forward, forward_error) and _settled(backward, backward_error)
     if jump or offset or kink or settles is False:
         agree = False
     else:
-        agree = True if (jump, offset, kink, settles) == (False, False, False, True) else None
+        smooth = known and (jump, offset, kink, settles) == (False, False, False, True)
+        agree = True if smooth else None
     return {
         "neighbours": near,
         "forward_slope": forward,
@@ -392,6 +427,17 @@ def _explained_by_the_sides(analytic: float, found: dict) -> bool:
             return False
         low, high = min(low, slope - error), max(high, slope + error)
     return low <= analytic <= high
+
+
+def _a_side_excludes(analytic: float, found: dict) -> bool:
+    """Whether a side has a clear slope that is not the gradient. A jump on the other side, or
+    scatter, does not explain that."""
+    for side in ("forward", "backward"):
+        slope, error = found[f"{side}_slope"], found[f"{side}_error"]
+        margin = FD_TOLERANCE * max(abs(analytic), FD_TINY)
+        if _settled(slope, error) and abs(analytic - slope) > error + margin:
+            return True
+    return False
 
 
 def _steady_error(errors, bounds, steps) -> tuple[int | None, int]:
@@ -456,6 +502,14 @@ def _cause(raw: dict, label: str, found: dict, floor: float) -> tuple[str | None
             ):
                 if all(abs(near[s] - target) <= STEADY * abs(errors[j]) for s in ("plus", "minus")):
                     signals.append(name)
+        # A wiggle finer than the steps averages out of the differences but not of the gradient,
+        # which looks the same as a wrong gradient. Then a finer step may agree, or the gradients
+        # near by do not settle. Only gradients that clearly settle, or that are the differences'
+        # slope, are evidence of a wrong one.
+        if any(abs(e) <= STEADY * abs(errors[j]) for e in errors[j + 1 :]):
+            return unsure, [*signals, "a_finer_step_agrees"]
+        if found["settles"] is not True and "neighbours_match_the_differences" not in signals:
+            return unsure, [*signals, "neighbours_do_not_settle"]
         return "wrong_gradient", signals
     if breaks:
         return unsure, [*breaks, "gradient_not_between_the_sides"]
@@ -465,6 +519,8 @@ def _cause(raw: dict, label: str, found: dict, floor: float) -> tuple[str | None
         for k in range(len(steps) - 1)
     )
     if growths >= IRREGULAR_GROWTHS:
+        if _a_side_excludes(analytic, found):
+            return unsure, ["irregular_error", "a_side_differs_from_the_gradient"]
         return "rough_function", ["irregular_error"]
 
     n = sum(real)
@@ -627,21 +683,26 @@ def exported_notes(doc: dict) -> list[str]:
 
 
 def exported_continuity(block: dict) -> dict:
-    """A point's ``continuity`` block in the shape Pulse accepts."""
+    """A point's ``continuity`` block in the shape Pulse accepts. A one-sided slope that never
+    settled is null with a reason: Pulse has no field for its error."""
     out = {"status": block["status"]}
     if block.get("reason"):
         out["reason"] = block["reason"]
     if block["status"] == "not_measured":
         return out
-    unknown = {
-        "forward_slope": "Too few finite values on this side",
-        "backward_slope": "Too few finite values on this side",
-        "agree": "Not clear above the noise",
-    }
     directions = []
     for d in block["directions"]:
-        row = {key: d[key] for key in unknown}
-        missing = {key: why for key, why in unknown.items() if row[key] is None}
+        row, missing = {}, {}
+        for side in ("forward", "backward"):
+            key, slope = f"{side}_slope", d[f"{side}_slope"]
+            row[key] = slope if _settled(slope, d[f"{side}_error"]) else None
+            if slope is None:
+                missing[key] = "Too few finite values on this side"
+            elif row[key] is None:
+                missing[key] = "The slope on this side does not settle as the step shrinks"
+        row["agree"] = d["agree"]
+        if d["agree"] is None:
+            missing["agree"] = "Not clear above the noise"
         directions.append({**row, "unknowns": missing} if missing else row)
     return {
         **out,
@@ -683,7 +744,14 @@ def witness_hazard(doc: dict) -> dict:
 
 
 def validate(doc) -> list[str]:
-    """Errors in one gradient witness (empty when it is valid)."""
+    """Errors in one gradient witness (empty when it is valid). Never raises."""
+    try:
+        return _validate(doc)
+    except Exception as exc:  # a type no rule expected: an error to report, not a crash
+        return [f"malformed ({type(exc).__name__}: {exc})"]
+
+
+def _validate(doc) -> list[str]:
     if not isinstance(doc, dict):
         return ["not an object"]
     errors = []
@@ -875,6 +943,17 @@ def _validate_modes(modes, sweep, norm, name) -> list[str]:
 def _validate_v3(doc) -> list[str]:
     """Errors in what a version-3 witness adds."""
     errors = _validate_point(doc, "first point")
+    n, fd, sweep = doc.get("n_parameters"), doc["fd"], doc.get("fd_sweep")
+    if not isinstance(n, int) or isinstance(n, bool) or n < 1:
+        errors.append("n_parameters must be a positive integer")
+    if fd["status"] != "not_assessed":
+        largest = max((d["rel_error"] for d in fd["directions"]), default=None)
+        if fd.get("max_rel_error") != largest:
+            errors.append("fd.max_rel_error is not the largest rel_error")
+        if fd.get("rule") != FD_RULE:
+            errors.append("fd.rule is not the pre-registered rule")
+        if isinstance(sweep, dict) and sweep.get("rule") != SWEEP_RULE:
+            errors.append("fd_sweep.rule is not the pre-registered rule")
     ordinary = doc.get("ordinary_point")
     if not isinstance(ordinary, dict) or ordinary.get("status") not in ("assessed", "not_assessed"):
         return [*errors, "ordinary_point.status must be assessed or not_assessed"]
@@ -885,6 +964,8 @@ def _validate_v3(doc) -> list[str]:
             errors.append("a not_assessed ordinary point carries no checks")
     else:
         errors += _validate_point(ordinary, "ordinary point")
+        if ordinary.get("rule") != ORDINARY_RULE:
+            errors.append("ordinary_point.rule is not the pre-registered rule")
         offset = ordinary.get("offset")
         low, high = (ORDINARY_SCALE * r for r in ORDINARY_RANGE)
         if not (
@@ -893,9 +974,10 @@ def _validate_v3(doc) -> list[str]:
             and low * (1 - 1e-6) <= offset["smallest"] <= offset["largest"] <= high * (1 + 1e-6)
         ):
             errors.append("ordinary_point.offset is off the pre-registered rule")
-        if (ordinary.get("fd_sweep") or {}).get("status") == "not_assessed":
+        sweep = ordinary.get("fd_sweep")
+        if isinstance(sweep, dict) and sweep.get("status") == "not_assessed":
             errors.append("an assessed ordinary point has a step sweep verdict")
-    if not errors and doc.get("hazard") != witness_hazard(doc):
+    if not errors and "grad_over_forward" in doc and doc.get("hazard") != witness_hazard(doc):
         errors.append("hazard disagrees with the pre-registered rule")
     return errors
 

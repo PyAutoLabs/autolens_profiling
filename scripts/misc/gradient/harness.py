@@ -156,7 +156,7 @@ def _neighbours(gradient, theta, grad, v) -> list[dict]:
             near = np.asarray(gradient(theta + sign * s * v), dtype=np.float64)
             good = bool(np.isfinite(near).all())
             row[side] = float(near @ v) if good else None
-            row[f"{side}_change"] = float(np.linalg.norm(near - grad)) if good else None
+            row[f"{side}_change"] = _length(near - grad) if good else None
         rows.append(row)
     return rows
 
@@ -196,11 +196,23 @@ class ForwardMode:
         return dict(self.failure)
 
 
+def _length(vector) -> float:
+    """The length of a finite vector, also where the squares of its entries overflow."""
+    import numpy as np
+
+    with np.errstate(over="ignore"):
+        length = float(np.linalg.norm(vector))
+    if np.isfinite(length):
+        return length
+    largest = float(np.max(np.abs(vector)))
+    return largest * float(np.linalg.norm(vector / largest))
+
+
 def _gradient_health(grad) -> dict:
     import numpy as np
 
     finite = bool(np.isfinite(grad).all())
-    l2 = float(np.linalg.norm(grad)) if finite else None
+    l2 = _length(grad) if finite else None
     return {"finite": finite, "l2_norm": l2, "nonzero": bool(l2) if finite else False}
 
 
@@ -223,18 +235,32 @@ def check_point(f_at, gradient, theta, value: float, grad, forward_mode: Forward
     }
 
 
+def _no_gradient() -> dict:
+    """The checks of a point whose gradient is not finite: the sweep fails, the rest cannot run."""
+    reason = "non-finite gradient"
+    unmeasured = {"status": "not_measured", "reason": reason}
+    return {
+        "fd_sweep": {"status": "fail", "reason": reason, "directions": []},
+        "continuity": unmeasured,
+        "modes": dict(unmeasured),
+    }
+
+
 def ordinary_theta(theta):
-    """The second point: every parameter moved by about 1% (``gw.ORDINARY_*``)."""
+    """The second point: every parameter moved by about 1%, none to or past zero
+    (``gw.ORDINARY_*``)."""
     import numpy as np
 
     rng = np.random.default_rng(gw.ORDINARY_SEED)
     sign = rng.choice([-1.0, 1.0], size=theta.shape)
     size = rng.uniform(*gw.ORDINARY_RANGE, size=theta.shape) * gw.ORDINARY_SCALE
-    return theta + sign * size * np.maximum(np.abs(theta), 1.0)
+    move = size * np.maximum(np.abs(theta), 1.0)
+    return theta + np.where((theta != 0) & (np.abs(theta) <= move), np.sign(theta), sign) * move
 
 
 def ordinary_point(f_at, value_and_grad, theta, forward_mode: ForwardMode) -> dict:
-    """The version-3 checks at the ordinary point, or why they could not be made there."""
+    """The version-3 checks at the ordinary point. A gradient that is not finite there fails, as it
+    does at the first point; a likelihood that is not finite leaves the point not assessed."""
     import numpy as np
 
     there = ordinary_theta(theta)
@@ -243,19 +269,15 @@ def ordinary_point(f_at, value_and_grad, theta, forward_mode: ForwardMode) -> di
     value, health = _number(f_at(there)), _gradient_health(grad)
     block = {
         "status": "assessed",
-        "rule": {
-            "seed": gw.ORDINARY_SEED,
-            "scale": gw.ORDINARY_SCALE,
-            "range": list(gw.ORDINARY_RANGE),
-        },
+        "rule": gw.ORDINARY_RULE,
         "offset": {"smallest": float(moved.min()), "largest": float(moved.max())},
         "log_likelihood": value,
         "gradient": health,
     }
-    if value is None or not health["finite"]:
-        what = "likelihood" if value is None else "gradient"
-        block.update(status="not_assessed", reason=f"the {what} is not finite there")
-        return block
+    if value is None:
+        return {**block, "status": "not_assessed", "reason": "the likelihood is not finite there"}
+    if not health["finite"]:
+        return {**block, **_no_gradient()}
     return {
         **block,
         **check_point(f_at, lambda x: value_and_grad(x)[1], there, value, grad, forward_mode),
@@ -344,28 +366,17 @@ def measure(
             )
         else:
             fd = {"status": "fail", "reason": "non-finite gradient", "directions": []}
-            unmeasured = {"status": "not_measured", "reason": "non-finite gradient"}
-            checks = {"fd_sweep": dict(fd), "continuity": unmeasured, "modes": dict(unmeasured)}
-        ordinary = ordinary_point(f_at, value_and_grad_at, theta_np, jvp)
+            checks = _no_gradient()
+        try:
+            ordinary = ordinary_point(f_at, value_and_grad_at, theta_np, jvp)
+        except Exception as exc:  # the second point must not lose the timings and the first
+            reason = f"the check raised {type(exc).__name__}: {exc}"[:300]
+            ordinary = {"status": "not_assessed", "reason": reason}
     sweep = checks["fd_sweep"]
     if sweep["status"] != "not_assessed":
-        sweep["rule"] = {
-            "directions": gw.FD_DIRECTIONS,
-            "steps": list(gw.SWEEP_STEPS),
-            "run": gw.SWEEP_RUN,
-            "tolerance": gw.FD_TOLERANCE,
-            "tiny": gw.FD_TINY,
-            "seed": gw.FD_SEED,
-        }
+        sweep["rule"] = gw.SWEEP_RULE
     if fd["status"] != "not_assessed":
-        fd["rule"] = {
-            "directions": gw.FD_DIRECTIONS,
-            "steps": [gw.FD_STEP, gw.FD_STEP / 2],
-            "richardson": True,
-            "tolerance": gw.FD_TOLERANCE,
-            "tiny": gw.FD_TINY,
-            "seed": gw.FD_SEED,
-        }
+        fd["rule"] = gw.FD_RULE
         fd["max_rel_error"] = max((d["rel_error"] for d in fd["directions"]), default=None)
     ratio = vg_single / fwd_single
     doc = {
