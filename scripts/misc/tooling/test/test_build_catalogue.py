@@ -1317,38 +1317,138 @@ def two_point_gradient_doc(first=1.0, second=1.0, second_finite=True, second_gra
     return doc
 
 
+def pulse_checks_points():
+    """Whether the PyAutoPulse checkout knows ``gradient.points`` (PyAutoPulse#121)."""
+    pulse_classify()
+    from pulse import catalogue
+
+    return hasattr(catalogue, "FD_CAUSES")
+
+
+def gradient_record(tree, witness):
+    """The gradient record a witness becomes, in a catalogue that Pulse accepts."""
+    write(tree, f"{A100}/gradient.json", witness)
+    doc = json.loads(json.dumps(lifecycle(tree)))
+    assert pulse_classify()(doc, ("profiling-summary", 3)) == ("ok", [])
+    [record] = [r for r in doc["records"] if r["measurement"] == "gradient"]
+    return record
+
+
+AGREE = {"finite": True, "sweep_classes": ["agree"] * 3, "causes": [None] * 3, "status": "pass"}
+WRONG = {
+    "finite": True,
+    "sweep_classes": ["mismatch"] * 3,
+    "causes": ["wrong_gradient"] * 3,
+    "status": "fail",
+}
+NOTHING = {"sweep_classes": None, "causes": None}
+
+
 @pytest.mark.parametrize(
-    "kwargs, status, classes, note",
+    "kwargs, status, first, ordinary",
     [
-        ({}, "pass", ["agree"] * 3, "ordinary point (about 1% away): pass"),
-        ({"first": 1.5}, "fail", ["mismatch"] * 3, "wrong_gradient in 3/3"),
-        # Only the second point fails: its classes explain the failure.
-        ({"second": 1.5}, "fail", ["mismatch"] * 3, "describe the ordinary point"),
-        ({"second_finite": False}, "not_assessed", ["agree"] * 3, "not finite there"),
+        ({}, "pass", AGREE, AGREE),
+        ({"first": 1.5}, "fail", WRONG, AGREE),
+        ({"second": 1.5}, "fail", AGREE, WRONG),
+        ({"first": 1.5, "second": 1.5}, "fail", WRONG, WRONG),
+        (
+            {"second_gradient": False},
+            "fail",
+            AGREE,
+            {"finite": False, "status": "fail", "reason": "non-finite gradient", **NOTHING},
+        ),
+        (
+            {"second_finite": False},
+            "not_assessed",
+            AGREE,
+            {
+                "finite": None,
+                "status": "not_assessed",
+                "reason": "the likelihood is not finite there",
+                **NOTHING,
+            },
+        ),
     ],
 )
-def test_a_two_point_witness_exports_what_pulse_accepts(tree, kwargs, status, classes, note):
-    """autolens_profiling#579: the block covers one point, the notes both, with no Pulse change."""
-    write(tree, f"{A100}/gradient.json", two_point_gradient_doc(**kwargs))
-    doc = lifecycle(tree)
-    [record] = [r for r in doc["records"] if r["measurement"] == "gradient"]
+def test_a_two_point_witness_exports_both_points(tree, kwargs, status, first, ordinary):
+    """The block's own fields describe the first point; its verdict and hazard cover both."""
+    record = gradient_record(tree, two_point_gradient_doc(**kwargs))
     block = record["gradient"]
-    assert block["fd_status"] == status and block["fd_sweep_classes"] == classes
-    assert block["hazard"] is (status == "fail")
+    points = {p.pop("id"): p for p in block["points"]}
+    assert list(points) == ["first", "ordinary"]
+    assert points["first"].pop("description") == "Every parameter at its prior median"
+    assert points["ordinary"].pop("description").startswith("Every parameter moved by")
+    assert block["continuity"] == points["first"].pop("continuity")
     assert block["continuity"]["status"] == "passed"
-    assert len(block["continuity"]["directions"]) == 3
-    assert any(note in n for n in record["limitations"])
-    assert any("does not show that the likelihood is suitable" in n for n in record["limitations"])
-    assert pulse_classify()(json.loads(json.dumps(doc)), ("profiling-summary", 3)) == ("ok", [])
+    if ordinary["status"] == "not_assessed":
+        assert "continuity" not in points["ordinary"]
+    else:
+        checked = ordinary["sweep_classes"] is not None
+        after = points["ordinary"].pop("continuity")
+        assert after["status"] == ("passed" if checked else "not_measured")
+    assert points == {"first": first, "ordinary": ordinary}
+    assert block["fd_sweep_classes"] == first["sweep_classes"] and block["finite"] is True
+    assert block["fd_status"] == status and block["hazard"] is (status == "fail")
 
 
-def test_a_second_point_without_a_finite_gradient_exports_a_failure(tree):
-    write(tree, f"{A100}/gradient.json", two_point_gradient_doc(second_gradient=False))
+def test_a_two_point_record_notes_only_what_the_points_cannot_hold(tree):
+    limitations = gradient_record(tree, two_point_gradient_doc())["limitations"]
+    assert not any(n.startswith(("gradient_point", "gradient_block_point")) for n in limitations)
+    [modes] = [n for n in limitations if n.startswith("gradient_modes")]
+    assert modes.count("not_applicable") == 2
+    assert any("does not show that the likelihood is suitable" in n for n in limitations)
+
+
+def test_an_older_witness_exports_no_points(tree):
+    block = gradient_record(tree, gradient_doc())["gradient"]
+    assert "points" not in block and "continuity" not in block
+
+
+def test_a_first_point_without_a_finite_gradient_lists_no_classes(tree):
+    witness = two_point_gradient_doc()
+    unmeasured = {"status": "not_measured", "reason": "non-finite gradient"}
+    failed = {"status": "fail", "reason": "non-finite gradient", "directions": []}
+    witness |= {
+        "gradient": {"finite": False, "l2_norm": None, "nonzero": False},
+        "fd": {**failed, "rule": cat.gradient_witness.FD_RULE, "max_rel_error": None},
+        "fd_sweep": {**failed, "rule": cat.gradient_witness.SWEEP_RULE},
+        "continuity": unmeasured,
+        "modes": unmeasured,
+    }
+    witness["hazard"] = cat.gradient_witness.witness_hazard(witness)
+    block = gradient_record(tree, witness)["gradient"]
+    assert (block["fd_status"], block["finite"], block["fd_sweep_classes"]) == ("fail", False, [])
+    first, ordinary = block["points"]
+    assert first["finite"] is False and first["sweep_classes"] is first["causes"] is None
+    assert first["reason"] == "non-finite gradient" and ordinary["status"] == "pass"
+
+
+@pytest.mark.parametrize("cause", list(cat.gradient_witness.CAUSES))
+def test_each_cause_is_exported_beside_its_direction(tree, cause):
+    witness = two_point_gradient_doc(first=1.5)
+    write(tree, f"{A100}/gradient.json", witness)
     doc = lifecycle(tree)
     [record] = [r for r in doc["records"] if r["measurement"] == "gradient"]
-    assert record["gradient"]["fd_status"] == "fail" and record["gradient"]["hazard"] is True
-    assert any("non-finite gradient" in n for n in record["limitations"])
+    # Only the export is under test: which numbers give which cause is test_second_point.py's.
+    witness["fd_sweep"]["directions"][1].update({"class": "agree", "cause": None})
+    witness["fd_sweep"]["directions"][2].update({"class": "no_plateau", "cause": cause})
+    points = cat.gradient_witness.exported_points(witness)
+    assert points[0]["causes"] == ["wrong_gradient", None, cause]
+    record["gradient"].update(points=points, fd_sweep_classes=points[0]["sweep_classes"])
     assert pulse_classify()(json.loads(json.dumps(doc)), ("profiling-summary", 3)) == ("ok", [])
+
+
+def test_pulse_refuses_points_that_contradict_the_verdict(tree):
+    """The acceptance above means something only where Pulse reads ``points``."""
+    classify = pulse_classify()
+    if not pulse_checks_points():
+        pytest.skip("this PyAutoPulse does not check gradient.points yet (PyAutoPulse#121)")
+    write(tree, f"{A100}/gradient.json", two_point_gradient_doc(second=1.5))
+    doc = json.loads(json.dumps(lifecycle(tree)))
+    [record] = [r for r in doc["records"] if r["measurement"] == "gradient"]
+    record["gradient"]["points"][1]["status"] = "pass"
+    status, errors = classify(doc, ("profiling-summary", 3))
+    assert status == "invalid" and any("points 'ordinary'" in e for e in errors)
 
 
 def test_a_continuity_check_that_is_not_measured_or_unclear_is_pulse_valid(tree):
@@ -1371,6 +1471,7 @@ def test_a_continuity_check_that_is_not_measured_or_unclear_is_pulse_valid(tree)
     out = lifecycle(tree)
     [record] = [r for r in out["records"] if r["measurement"] == "gradient"]
     assert record["gradient"]["continuity"]["status"] == "inconclusive"
+    assert record["gradient"]["points"][0]["continuity"] == record["gradient"]["continuity"]
     first, second, _ = record["gradient"]["continuity"]["directions"]
     assert "agree" in first["unknowns"]
     assert second["forward_slope"] is None and second["agree"] is not True

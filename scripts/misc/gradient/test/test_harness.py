@@ -69,7 +69,9 @@ def _doc(measured):
     )
 
 
-def test_a_correct_gradient_passes_the_fd_rule_and_writes_a_valid_witness(tmp_path):
+def test_a_correct_gradient_passes_the_fd_rule_and_writes_a_valid_witness(tmp_path, monkeypatch):
+    # Another test file sets it for the whole run, and a smoke run writes no witness.
+    monkeypatch.delenv("AUTOLENS_PROFILING_SMOKE", raising=False)
     measured = harness.measure(gaussian, PARAMS, n_repeats=3, vmap_batch=4)
     assert measured["fd"]["status"] == "pass"
     assert measured["fd"]["max_rel_error"] <= gw.FD_TOLERANCE
