@@ -31,8 +31,9 @@ import os
 import runpy
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 VARIANT = "delaunay_joint"
 INSTRUMENT = "euclid"
@@ -80,13 +81,13 @@ def joint_total(steps: dict[str, float], n_datasets: int) -> dict[str, float]:
     }
 
 
-def _require_standard_size(cli, script: str) -> None:
+def _require_standard_size(cli, script: str, instrument: str = INSTRUMENT) -> None:
     if not cli.standard_size:
         raise SystemExit(
             f"{script}: this driver runs only the standard-size cell; pass --standard-size"
         )
-    if (cli.instrument or INSTRUMENT) != INSTRUMENT:
-        raise SystemExit(f"{script}: the joint cell is planned at {INSTRUMENT} only")
+    if (cli.instrument or instrument) != instrument:
+        raise SystemExit(f"{script}: the joint cell is planned at {instrument} only")
 
 
 # --------------------------------------------------------------------------- the cell
@@ -173,7 +174,38 @@ def load_base(profiling_root: Path, n: int, timer, *, memo="off", use_mixed_prec
         "model": model,
         "mask_radius": mask_radius,
         "exposures": [dict(e) for e in sim.EXPOSURES[:n]],
+        "definition": (
+            "design D12: AnalysisImagingJoint of N exposures of one lens. Exposure 0 is the "
+            "imaging standard cell; the others have fixed sub-pixel dithers and rolls, their own "
+            "PSF and noise, and exposure 0's over-sampling"
+        ),
     }
+
+
+def _load_same_wavelength(profiling_root: Path, timer, *, memo="off", use_mixed_precision=False):
+    return load_base(
+        profiling_root,
+        multi_args().n_datasets,
+        timer,
+        memo=memo,
+        use_mixed_precision=use_mixed_precision,
+    )
+
+
+class JointCell(NamedTuple):
+    """What the runtime drivers need to know about one joint cell.
+
+    ``load`` takes ``(profiling_root, timer, *, memo, use_mixed_precision)`` and returns the dict
+    :func:`load_base` describes. A multi-wavelength cell adds ``band_list`` and
+    ``other_adapt_images``, the adapt image of every dataset after the reference (or None).
+    """
+
+    variant: str
+    instrument: str
+    load: Callable
+
+
+SAME_WAVELENGTH = JointCell(VARIANT, INSTRUMENT, _load_same_wavelength)
 
 
 def with_operator(datasets, *, sparse: str | None, batch_size: int, timer):
@@ -198,9 +230,14 @@ def joint_analysis(base, datasets, instance, *, use_jax: bool):
     adapt_images = pc.adapt_images_for(
         instance.datasets[0], cell["image_plane_mesh_grid"], base["adapt_image"]
     )
+    other_adapt_images = [
+        None if image is None else pc.adapt_images_for(instance.datasets[i], adapt_image=image)
+        for i, image in enumerate(base.get("other_adapt_images", [None] * (len(datasets) - 1)), 1)
+    ]
     analysis = al.AnalysisImagingJoint(
         dataset_list=datasets,
-        adapt_images_list=[adapt_images] + [None] * (len(datasets) - 1),
+        band_list=base.get("band_list"),
+        adapt_images_list=[adapt_images, *other_adapt_images],
         settings=cell["settings"],
         positions_likelihood_list=cell["positions_likelihood_list"],
         use_jax=use_jax,
@@ -248,11 +285,8 @@ def configuration(base, **extra) -> dict:
         "memo_provenance": cell["memo_provenance"],
         "n_datasets": len(base["datasets"]),
         "exposures": base["exposures"],
-        "multi_dataset_definition": (
-            "design D12: AnalysisImagingJoint of N exposures of one lens. Exposure 0 is the "
-            "imaging standard cell; the others have fixed sub-pixel dithers and rolls, their own "
-            "PSF and noise, and exposure 0's over-sampling"
-        ),
+        "multi_dataset_definition": base["definition"],
+        **base.get("configuration", {}),
         **extra,
     }
 
@@ -288,17 +322,19 @@ def _finish(row, dict_path, *, cli, base, datasets, value, engine, quantity=PARI
         print(f"  WARNING: [fit.png] eager fit failed: {type(exc).__name__}: {exc}")
 
 
-def _banner(script_file, n, route):
+def _banner(script_file, cell, route):
     print(
-        f"--- {script_file} [multi_dataset {VARIANT} / {INSTRUMENT}] standard size, "
-        f"{n} exposures, {route} ---"
+        f"--- {script_file} [multi_dataset {cell.variant} / {cell.instrument}] standard size, "
+        f"{route} ---"
     )
 
 
 # --------------------------------------------------------------------------- JAX runtime
 
 
-def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
+def run_jax(
+    cli, *, script_file: str, profiling_root: Path, cell: JointCell = SAME_WAVELENGTH
+) -> Path:
     """The JAX runtime row (w-tilde with ``--sparse``, else dense mapping).
 
     The likelihood is jitted as a function of the parameter vector, as a search calls it, so the
@@ -315,18 +351,18 @@ def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
     from . import timing
     from .multi_dataset_standard import time_full_pipeline
 
-    _require_standard_size(cli, script_file)
+    _require_standard_size(cli, script_file, cell.instrument)
     if not jax.config.x64_enabled:
         raise SystemExit("JAX x64 is off: export JAX_ENABLE_X64=True (fp32 truncation).")
     sparse = bool(cli.use_sparse_operator)
-    n = multi_args().n_datasets
     timer = timing.Timer()
     jit_records: dict[str, dict] = {}
     load_start = list(os.getloadavg())
-    _banner(script_file, n, "w-tilde" if sparse else "dense mapping")
-    base = load_base(
-        profiling_root, n, timer, memo=cli.memo, use_mixed_precision=cli.use_mixed_precision
+    _banner(script_file, cell, "w-tilde" if sparse else "dense mapping")
+    base = cell.load(
+        profiling_root, timer, memo=cli.memo, use_mixed_precision=cli.use_mixed_precision
     )
+    n = len(base["datasets"])
     model = base["model"]
     datasets, operator_s = with_operator(
         base["datasets"],
@@ -352,8 +388,8 @@ def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
             params,
             point=gradient_harness.POINT_IID_DRAW_0,
             dataset_type="multi_dataset",
-            variant=VARIANT,
-            instrument=INSTRUMENT,
+            variant=cell.variant,
+            instrument=cell.instrument,
             setup_id=f"jax_{device}_{'sparse' if sparse else 'dense'}_fp64",
             path=getattr(cli, "output_path", None),
             configuration=configuration(base),
@@ -367,8 +403,8 @@ def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
         "autolens_version": al.__version__,
         "device": device_info_dict(),
         "resources": resources_dict("jax"),
-        "instrument": INSTRUMENT,
-        "model": VARIANT,
+        "instrument": cell.instrument,
+        "model": cell.variant,
         "use_mixed_precision": bool(cli.use_mixed_precision),
         "n_datasets": n,
         "configuration": configuration(
@@ -388,8 +424,8 @@ def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
     }
     dict_path, _chart = resolve_output_paths(
         cli,
-        default_dir=profiling_root / "results" / "runtime" / "multi_dataset" / VARIANT,
-        default_basename=f"{VARIANT}_likelihood_summary_{INSTRUMENT}_v{al.__version__}",
+        default_dir=profiling_root / "results" / "runtime" / "multi_dataset" / cell.variant,
+        default_basename=f"{cell.variant}_likelihood_summary_{cell.instrument}_v{al.__version__}",
         hints=summary,
     )
     dict_path.write_text(json.dumps(summary, indent=2, default=float))
@@ -401,7 +437,14 @@ def run_jax(cli, *, script_file: str, profiling_root: Path) -> Path:
 # --------------------------------------------------------------------------- numba runtime
 
 
-def run_numba(cli, thread_env: dict, *, script_file: str, profiling_root: Path) -> Path:
+def run_numba(
+    cli,
+    thread_env: dict,
+    *,
+    script_file: str,
+    profiling_root: Path,
+    cell: JointCell = SAME_WAVELENGTH,
+) -> Path:
     """The numba / NumPy runtime row: the warm median over the preset's iid stream."""
     import autolens as al
     import numba
@@ -411,13 +454,13 @@ def run_numba(cli, thread_env: dict, *, script_file: str, profiling_root: Path) 
 
     from . import timing
 
-    _require_standard_size(cli, script_file)
+    _require_standard_size(cli, script_file, cell.instrument)
     numba.set_num_threads(1)
-    n = multi_args().n_datasets
     timer = timing.Timer()
     load_start = list(os.getloadavg())
-    _banner(script_file, n, "numba")
-    base = load_base(profiling_root, n, timer, memo=cli.memo)
+    _banner(script_file, cell, "numba")
+    base = cell.load(profiling_root, timer, memo=cli.memo)
+    n = len(base["datasets"])
     datasets, operator_s = with_operator(
         base["datasets"], sparse="cpu", batch_size=cli.sparse_batch_size, timer=timer
     )
@@ -439,8 +482,8 @@ def run_numba(cli, thread_env: dict, *, script_file: str, profiling_root: Path) 
         "autolens_version": al.__version__,
         "device": device_info_dict(),
         "resources": resources_dict("numba"),
-        "instrument": INSTRUMENT,
-        "model": f"{VARIANT}_numba",
+        "instrument": cell.instrument,
+        "model": f"{cell.variant}_numba",
         "n_datasets": n,
         "configuration": configuration(
             base,
@@ -462,8 +505,12 @@ def run_numba(cli, thread_env: dict, *, script_file: str, profiling_root: Path) 
     }
     dict_path, _chart = resolve_output_paths(
         cli,
-        default_dir=profiling_root / "results" / "runtime" / "multi_dataset" / f"{VARIANT}_numba",
-        default_basename=f"{VARIANT}_numba_likelihood_summary_{INSTRUMENT}_v{al.__version__}",
+        default_dir=profiling_root
+        / "results"
+        / "runtime"
+        / "multi_dataset"
+        / f"{cell.variant}_numba",
+        default_basename=f"{cell.variant}_numba_likelihood_summary_{cell.instrument}_v{al.__version__}",
         hints=summary,
     )
     dict_path.write_text(json.dumps(summary, indent=2, default=float))
