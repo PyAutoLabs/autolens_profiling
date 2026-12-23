@@ -1,3 +1,5 @@
+fits:
+  default_orientation: native   # the committed dataset/imaging files predate PyAutoArray's PYROWS card, which records the row order. It wrote them with row 0 at +y, so read rows as stored, as every saved row of this repo did. The library default ("wcs") refuses such files.
 test:
   check_likelihood_function: true   # resume recomputes one likelihood per stage to verify consistency — a real resume cost this repo measures, so keep the production default.
   disable_positions_lh_inversion_check: true   # workspace parity: slam source_pix[2]/light/mass compose pixelizations without positions_likelihood_list, as in autolens_workspace.
