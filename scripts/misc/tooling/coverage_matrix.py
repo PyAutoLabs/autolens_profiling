@@ -126,7 +126,8 @@ def catalogue_pin(catalogue):
     pin = catalogue.get("release_pin")
     if pin_order(pin) is not None:
         return pin, "envelope"
-    pins = [r.get("release_pin") for r in catalogue["records"]]
+    # A properties record is not a timing: checking a newer release makes no timing stale.
+    pins = [r.get("release_pin") for r in catalogue["records"] if r["measurement"] != "properties"]
     pins = [p for p in pins if pin_order(p) is not None]
     return (max(pins, key=pin_order), "newest record") if pins else (None, None)
 
@@ -229,12 +230,12 @@ def build(catalogue, designations, holds):
         c["state"] == "missing" and (c["reason"] or "").startswith(SIZE_FALLBACK) for c in cells
     )
     # Parity rows are tallied per setup cell above (their key is never a planned cell), so they
-    # are not "unplanned" (#451 review).
+    # are not "unplanned" (#451 review). Properties records are not timings and are never planned.
     unplanned = sorted(
         r["id"]
         for r in catalogue["records"]
         if r["status"] == "current"
-        and r["measurement"] != "parity"
+        and r["measurement"] not in ("parity", "properties")
         and not is_size_variant(r)
         and key_of(r) not in planned
     )

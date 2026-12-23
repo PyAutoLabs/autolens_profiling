@@ -11,7 +11,7 @@ to `results/misc/<folder>/` unless its README says otherwise.
 |--------|---------------|-----------|
 | [`likelihood_runtime/`](likelihood_runtime/README.md) | The runtime sweep and its aggregator | `results/runtime/`, `results/misc/likelihood_runtime/` |
 | [`likelihood_breakdown/`](likelihood_breakdown/README.md) | Step-by-step timing helpers the breakdown cells share | `results/misc/likelihood_breakdown/` |
-| [`hazards/`](hazards/README.md) | Checks for numerical problems in a likelihood | `results/misc/hazards/` |
+| [`hazards/`](hazards/README.md) | Checks for numerical problems in a likelihood, and six standard property checks | `results/misc/hazards/`, the cell's `properties.json` |
 | [`jax_compile/`](jax_compile/README.md) | JAX compile-time probes and pins | `scripts/misc/jax_compile/results/` |
 | [`vram/`](vram/README.md) | GPU memory batch sizes for each cell | nothing (a config table) |
 | [`wall/`](wall/README.md) | Step rates and the HPC `--time` check | nothing (a CI check) |

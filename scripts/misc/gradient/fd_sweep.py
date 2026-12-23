@@ -48,6 +48,14 @@ SLICE_WINDOWS = {"wide": (2e-2, 41), "narrow": (2e-4, 41)}
 SLICE_GRAD_EVERY = 4
 
 
+def slice_ts(window: str):
+    """The evenly spaced steps along a direction of one slice window."""
+    import numpy as np
+
+    half_width, n = SLICE_WINDOWS[window]
+    return np.linspace(-half_width, half_width, n)
+
+
 def sweep(f, params, **_ignored) -> dict:
     import jax
     import jax.numpy as jnp
@@ -73,8 +81,8 @@ def sweep(f, params, **_ignored) -> dict:
     out_dirs = harness.fd_sweep_directions(f_at, theta_np, grad)
     v = next(harness.unit_directions(theta_np, gw.FD_SEED))
     slices = {}
-    for name, (half_width, n) in SLICE_WINDOWS.items():
-        ts = np.linspace(-half_width, half_width, n)
+    for name, (_half_width, n) in SLICE_WINDOWS.items():
+        ts = slice_ts(name)
         points = []
         for i, t in enumerate(ts):
             x = theta_np + t * v
