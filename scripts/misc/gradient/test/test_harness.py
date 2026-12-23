@@ -92,7 +92,7 @@ def test_a_correct_gradient_passes_the_fd_rule_and_writes_a_valid_witness(tmp_pa
     assert [r["step"] for r in sweep["directions"][0]["steps"]] == list(gw.SWEEP_STEPS)
     assert measured["hazard"]["flag"] is False
     doc = _doc(measured)
-    assert doc["version"] == 2 and gw.fd_verdict(doc) == "pass"
+    assert doc["version"] == 3 and gw.fd_verdict(doc) == "pass"
     assert gw.validate(doc) == []
     cell = harness.cell_dir(
         tmp_path,
@@ -164,7 +164,7 @@ def test_the_sweep_classes_a_direction_by_its_central_differences(centrals, expe
 
 def test_a_version_1_witness_stays_valid_and_its_h_h2_check_decides():
     doc = _doc(harness.measure(gaussian, PARAMS, n_repeats=2, vmap_batch=None))
-    v1 = {k: v for k, v in doc.items() if k != "fd_sweep"}
+    v1 = {k: v for k, v in doc.items() if k not in ("fd_sweep", *gw.V3_KEYS)}
     v1["version"] = 1
     v1["hazard"] = gw.hazard(v1["grad_over_forward"], v1["fd"]["status"])
     assert gw.validate(v1) == [] and gw.fd_verdict(v1) == doc["fd"]["status"]

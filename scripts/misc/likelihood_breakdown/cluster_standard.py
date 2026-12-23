@@ -567,18 +567,8 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
         and certified_settings != "default"
     ):
         raise SystemExit(
-            f"--certified-settings {certified_settings}: a gradient row is the canonical "
+            f"--certified-settings {certified_settings}: a gradient row is the certified "
             "solver's default settings only (autolens_profiling#551; no row written)"
-        )
-    if (
-        likelihood == "image_plane"
-        and gradient_harness.gradient_requested()
-        and point_solver != point_solvers.canonical(POINT_CELL)
-    ):
-        # gradient.json is written into the default (canonical-solver) cell folder only.
-        raise SystemExit(
-            f"--point-solver {point_solver}: a gradient row is the canonical solver's "
-            f"({point_solvers.canonical(POINT_CELL)}) only (autolens_profiling#545; no row written)"
         )
     if likelihood == "image_plane":
         point_solvers.refuse_if_needed(cli, certified_settings_supported=True)
@@ -663,7 +653,19 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
                 instrument=dataset,
                 setup_id=f"jax_{device}_na_fp64",
                 path=getattr(cli, "output_path", None),
-                configuration={"arm": arm, "fit_positions_cls": FIT_CLASS_NAMES[likelihood][arm]},
+                configuration={
+                    "arm": arm,
+                    "fit_positions_cls": FIT_CLASS_NAMES[likelihood][arm],
+                    **(
+                        {"point_solver": point_solvers.record(point_solver, solver, settings)}
+                        if solver is not None
+                        else {}
+                    ),
+                },
+                # The non-canonical solver's row is its own variant folder (#545).
+                model_variant=point_solvers.model_variant(point_solver, POINT_CELL)
+                if likelihood == "image_plane"
+                else None,
             )
         compiled, result = timing.jit_profile(
             full,

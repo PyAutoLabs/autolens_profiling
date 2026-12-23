@@ -208,6 +208,49 @@ def test_every_wired_cell_builds_its_solver_through_point_solvers(script):
     assert "al.PointSolver.for_grid(" not in text
 
 
+def test_a_gradient_of_the_other_solver_is_that_solvers_model_variant():
+    """``--gradient --point-solver`` (#579): the canonical solver's row is the cell's default."""
+    assert point_solvers.model_variant("certified", "point_source_image/image_plane") == "certified"
+    assert point_solvers.model_variant("triangle", "point_source_image/image_plane") is None
+    # The cluster's canonical solver is the certified one.
+    assert point_solvers.model_variant("certified", "cluster/image_plane") is None
+    assert point_solvers.model_variant("triangle", "cluster/image_plane") == "triangle"
+
+
+@pytest.mark.parametrize(
+    "script",
+    (
+        "scripts/point_source_image/image_plane/likelihood_runtime_solved.py",
+        "scripts/misc/likelihood_breakdown/cluster_standard.py",
+    ),
+)
+def test_every_wired_gradient_builds_and_places_its_solver_through_point_solvers(script):
+    text = (ROOT / script).read_text()
+    assert "point_solvers.resolve(" in text and "point_solvers.build(" in text
+    assert "model_variant=point_solvers.model_variant(" in text
+    assert "al.PointSolver.for_grid(" not in text
+
+
+def test_the_solved_cell_refuses_to_time_the_certified_solver(monkeypatch):
+    """Its certified timing row is ``likelihood_runtime.py``'s, a different fit class."""
+    import subprocess
+
+    # In smoke mode a cell exits before it reads its options; other test files switch it on.
+    monkeypatch.delenv("AUTOLENS_PROFILING_SMOKE", raising=False)
+    run = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/point_source_image/image_plane/likelihood_runtime_solved.py"),
+            "--point-solver",
+            "certified",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert run.returncode != 0 and "add --gradient" in run.stderr
+
+
 # --------------------------------------------------- --certified-settings (autolens_profiling#551)
 
 

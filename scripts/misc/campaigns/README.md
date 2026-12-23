@@ -641,3 +641,8 @@ least 1200 s). Output lands in the gitignored `output/p6_gradient/`; walls in
 `output/p6_gradient_logs/walls.tsv`. A run needs the human's go and a session that can reach RAL
 (phase 6c); the rows are then copied into `results/` and ingested by `build_catalogue.py`
 (phase 6d).
+
+The certified point-source and cluster solvers are not among these legs. The pinned release
+`2026.10.25.1` has no certified solver (it first shipped in `2026.12.12.1`), so their gradient
+needs a leg on a later release. A rerun writes witness version 3, which adds a second point and up
+to one more compile; the walls here are version 2's and do not cover that.

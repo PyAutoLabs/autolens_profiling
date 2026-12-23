@@ -108,6 +108,8 @@ if _smoke_os.environ.get("AUTOLENS_PROFILING_SMOKE") == "1":
 # Sweep-driver CLI args (--config-name / --output-dir / --use-mixed-precision).
 # Tolerates extra/unknown args via parse_known_args inside the helper.
 sys.path.insert(0, str(_profiling_root()))
+from gradient import harness as _gradient_harness  # noqa: E402
+from likelihood_breakdown import point_solvers  # noqa: E402
 from likelihood_breakdown.timing import headline_steady_median  # noqa: E402
 from simulators.point_source import INSTRUMENTS  # noqa: E402
 from vram import (  # noqa: E402
@@ -130,7 +132,20 @@ from _profile_cli import (
     write_parity_json,
 )
 
-_cli = parse_profile_cli()
+#: ``--point-solver certified`` measures the gradient only (#579). The certified timing row of this
+#: cell comes from ``likelihood_runtime.py``.
+POINT_CELL = "point_source_image/image_plane"
+_cli = point_solvers.resolve(parse_profile_cli(), POINT_CELL)
+_point_solver = point_solvers.solver_kind(_cli)
+if (
+    _point_solver != point_solvers.canonical(POINT_CELL)
+    and not _gradient_harness.gradient_requested()
+):
+    raise SystemExit(
+        f"--point-solver {_point_solver}: this script times the cell's canonical solver only; add "
+        "--gradient to check this solver's gradient (no row written)"
+    )
+point_solvers.refuse_if_needed(_cli)
 
 matplotlib.use("Agg")
 import autofit as af
@@ -231,9 +246,10 @@ print("\n--- Point solver ---")
 
 with timer.section("solver_build"):
     grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
-    solver = al.PointSolver.for_grid(
-        grid=grid,
-        pixel_scale_precision=0.001,
+    solver = point_solvers.build(
+        _point_solver,
+        grid,
+        triangle_kwargs={"pixel_scale_precision": 0.001, "magnification_threshold": 0.1},
         magnification_threshold=0.1,
     )
 
@@ -341,8 +357,6 @@ def full_pipeline_from_params(params_tree):
 
 # Phase 6 (#507): ``--gradient`` measures this cell's own fused (solved) likelihood (same
 # dataset, model and instance as the runtime row) and writes ``gradient.json`` instead.
-from gradient import harness as _gradient_harness  # noqa: E402
-
 if _gradient_harness.gradient_requested():
     _gradient_harness.run_gradient(
         full_pipeline_from_params,
@@ -353,6 +367,11 @@ if _gradient_harness.gradient_requested():
         instrument=instrument,
         setup_id=f"jax_{'gpu' if jax.default_backend() in ('gpu', 'cuda') else 'cpu'}_na_fp64",
         path=getattr(_cli, "output_path", None),
+        configuration={
+            "fit_positions_cls": "FitPositionsImagePairAllSolved",
+            "point_solver": point_solvers.record(_point_solver, solver),
+        },
+        model_variant=point_solvers.model_variant(_point_solver, POINT_CELL),
     )
     sys.exit(0)
 
