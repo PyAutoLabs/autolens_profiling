@@ -58,7 +58,7 @@ the order in which the memo stores the set. Values that `fnnls` added last are c
 the likeliest to leave. The block start stores them in index order, where removing one costs more. This
 was not tested on its own.
 
-Patch: `results/misc/nnls_block_start/version_1.patch`.
+Patch: `results/misc/nnls_block_start/version_1/version_1.patch`.
 
 ## Version 2, planned before its deciding runs
 
@@ -77,3 +77,30 @@ deciding cell and 10 for each of the others, plus one new check.
 **Noise.** The pilot saw this shared machine slow down by up to 70%. A fixed factorisation is now timed
 before every call. A run where its 90th percentile is more than 1.3 times its 10th does not count and is
 repeated on new draws, at most twice. If a cell never gets a quiet run, the outcome is unclear.
+
+## Version 2: yes
+
+| Cell | Draws | Old | New | Median saving | Slowest draw |
+|---|---:|---:|---:|---:|---:|
+| Delaunay `euclid`, memo off (deciding) | 20 | 863 ms | 463 ms | **46.9%** | 11% slower |
+| Delaunay `euclid`, memo on | 10 | 582 ms | 420 ms | 27.7% | 53% slower |
+| Delaunay `euclid`, memo on, random walk | 20 | 439 ms | 305 ms | 28.0% | 4% slower |
+| Delaunay `hst`, memo off | 10 | 1,299 ms | 960 ms | 33.2% | 10% faster |
+| Group rectangular `euclid`, memo off | 10 | 839 ms | 687 ms | 8.0% | 7% slower |
+
+Every cell passes, every run was quiet (90th over 10th percentile of the reference at most 1.10), and
+log likelihoods agree to 4 parts in 10^15. The outcome is **yes**.
+
+**Single draws can still be slower.** When a memo seed is only slightly wrong, the block step can cost
+more than it saves. The worst case was one memo-on draw that took 53% longer.
+
+**One change after these runs.** The library now returns an improved memo seed as indices rather than a
+mask, because harnesses here use that to tell the two starts apart. Eight new draws with the final code
+gave 46.1% (memo off) and 22.5% (memo on).
+
+**What this does not cover.** One thread only, on a cloud container, so these are not reference speeds.
+JAX uses a different solver and is unaffected. Interferometer and larger systems (over about 1,300
+values) were not timed, and neither were the limits of 20 and 40 at other sizes.
+
+Script: `scripts/misc/likelihood_breakdown/nnls_block_start.py`. Results and the library patch:
+`results/misc/nnls_block_start/version_2/`.

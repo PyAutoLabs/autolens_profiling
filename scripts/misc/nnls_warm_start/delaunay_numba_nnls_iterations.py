@@ -425,7 +425,7 @@ _solve_records: list[dict] = []
 _recording = [False]
 
 
-def _wrapped_fnnls_cholesky(ZTZ, ZTx, P_initial=np.zeros(0, dtype=int), stats=None):
+def _wrapped_fnnls_cholesky(ZTZ, ZTx, P_initial=np.zeros(0, dtype=int), stats=None, **kwargs):
     """
     Record every fnnls solve's diagnostics. ``reconstruction_positive_only_from``
     resolves ``fnnls_cholesky`` by ``from ... import`` at call time, so replacing the
@@ -442,7 +442,7 @@ def _wrapped_fnnls_cholesky(ZTZ, ZTx, P_initial=np.zeros(0, dtype=int), stats=No
     stats = {} if stats is None else stats
     start = time.perf_counter()
     try:
-        reconstruction = _orig_fnnls_cholesky(ZTZ, ZTx, P_initial, stats=stats)
+        reconstruction = _orig_fnnls_cholesky(ZTZ, ZTx, P_initial, stats=stats, **kwargs)
     except BaseException as e:
         if _recording[0]:
             _solve_records.append(

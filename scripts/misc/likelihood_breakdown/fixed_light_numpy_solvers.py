@@ -781,7 +781,9 @@ def fnnls_kernel_injected(kernel, *, label: str):
         P_initial=np.zeros(0, dtype=int),
         stats: dict | None = None,
         factor: dict | None = None,
+        **_library_only,
     ):
+        # Newer libraries also pass the factor of the starting set, which a candidate kernel may not take.
         counts["calls"] += 1
         result = kernel(ZTZ, ZTx, P_initial=P_initial, stats=stats, factor=factor)
         # After the call, never before: `fnnls_cholesky` publishes both dicts on
