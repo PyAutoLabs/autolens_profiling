@@ -1,5 +1,8 @@
 # Does the CPU block start help on every likelihood, or only where it was first tested?
 
+> **Corrected 2026-12-25:** part C blames nearly singular matrices for the early stop. The cause is a fixed
+> threshold for calling a value zero, and there is a fix: [adaptation_nnls_tolerance.md](adaptation_nnls_tolerance.md).
+
 The follow-up the human asked for on 2026-12-25 ("its good research but not ready for merge it needs more
 expansive research"). The first tests are in [adaptation_nnls_block_start.md](adaptation_nnls_block_start.md);
 the change is PyAutoLabs/PyAutoArray#788, a draft, tested here at `cbb784d42`. This is the part of the
