@@ -312,8 +312,7 @@ def test_deflection(log):
         r_cut=280.0,
         redshift_object=0.39,
         redshift_source=1.5,
-        H0=70.0,
-        Om0=0.3,
+        cosmology=al.cosmo.FlatLambdaCDM(H0=70.0, Om0=0.3, m_nu=0.0),
     )
     P = np.array([[1.0, 2.0], [10.0, -7.0], [0.5, -1.0], [-30.0, 25.0]])
     res["lenstool"] = {

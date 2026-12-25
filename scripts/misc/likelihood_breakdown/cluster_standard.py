@@ -262,7 +262,7 @@ def load_cell(
     import numpy as np
 
     from _profile_cli import auto_simulate_if_missing
-    from simple_cluster import GALLERY_REVISION
+    from simple_cluster import GALLERY_REVISION, cosmology
 
     dataset_path = Path(profiling_root) / "dataset" / "cluster" / INSTRUMENT
     auto_simulate_if_missing(
@@ -286,7 +286,8 @@ def load_cell(
         "gallery_revision": GALLERY_REVISION,
         "lenses": lenses,
         "source_centres": centres,
-        "tracer": al.Tracer(galaxies=lenses + sources),
+        "cosmology": cosmology(),
+        "tracer": al.Tracer(galaxies=lenses + sources, cosmology=cosmology()),
         "positions_list": [np.asarray(d.positions) for d in dataset_list],
         "n_mass_profiles": len(lenses),
     }
@@ -320,7 +321,8 @@ def load_pandora(directory: Path | None = None) -> dict:
         "source_redshift": source_redshift,
         "lenses": lenses,
         "source_centres": None,
-        "tracer": al.Tracer(galaxies=lenses + sources),
+        "cosmology": pandora_cluster.cosmology(),
+        "tracer": al.Tracer(galaxies=lenses + sources, cosmology=pandora_cluster.cosmology()),
         "positions_list": [np.asarray(d.positions) for d in dataset_list],
         "n_mass_profiles": len(lenses),
         "inputs": {

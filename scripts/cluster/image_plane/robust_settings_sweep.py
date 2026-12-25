@@ -671,7 +671,7 @@ def solve_fn(cfg):
 
     def fn(vector, betas):
         instance = CASE.model.instance_from_vector(vector=vector, xp=jnp)
-        tracer = al.Tracer(galaxies=CASE.galaxies_from_instance(instance))
+        tracer = al.Tracer(galaxies=CASE.galaxies_from_instance(instance), cosmology=CASE.cosmology)
         out = []
         for k, z in enumerate(redshifts):
             sol = solver.solve(

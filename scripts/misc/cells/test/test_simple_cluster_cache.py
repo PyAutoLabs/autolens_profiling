@@ -105,7 +105,7 @@ def test_standard_model_reproduces_gallery_tracer_and_positions(tmp_path):
     ]
     fitted = cluster_standard.model(cell, solved=True, point_centres=cell["source_centres"])
     instance = fitted.instance_from_vector(vector=fitted.physical_values_from_prior_medians)
-    model_tracer = al.Tracer(galaxies=list(instance.galaxies))
+    model_tracer = al.Tracer(galaxies=list(instance.galaxies), cosmology=cell["cosmology"])
     truth = al.from_json(file_path=DIRECTORY / "tracer.json")
     sky = np.vstack([*cell["positions_list"], np.random.default_rng(1).uniform(-40, 40, (256, 2))])
     grid = al.Grid2DIrregular(sky)

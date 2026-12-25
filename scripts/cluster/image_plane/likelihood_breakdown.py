@@ -238,7 +238,7 @@ print(f"Tracer: {len(tracer.planes)} planes, {n_mass_profiles} mass components."
 source_galaxies_solved = [
     al.Galaxy(redshift=float(d.redshift), **{d.name: al.ps.PointSolved()}) for d in dataset_list
 ]
-tracer_solved = al.Tracer(galaxies=lenses + source_galaxies_solved)
+tracer_solved = al.Tracer(galaxies=lenses + source_galaxies_solved, cosmology=cell["cosmology"])
 
 positions_list = cell["positions_list"]
 plane_indices = [
@@ -287,7 +287,8 @@ tracer_plain = al.Tracer(
     + [
         al.Galaxy(redshift=float(d.redshift), **{d.name: al.ps.Point(centre=c)})
         for d, c in zip(dataset_list, source_centres)
-    ]
+    ],
+    cosmology=cell["cosmology"],
 )
 
 # ---------------------------------------------------------------------------
@@ -470,6 +471,7 @@ def _analyses(variant: str, *, use_jax: bool):
             dataset=d,
             solver=solver,
             fit_positions_cls=fused_fit_cls[variant],
+            cosmology=cell["cosmology"],
             use_jax=use_jax,
         )
         for d in dataset_list

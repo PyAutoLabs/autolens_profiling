@@ -22,7 +22,7 @@ For timing, the main-galaxy centres, dispersions and cut radii, the shared membe
 
 ## Gallery check
 
-At the reference model, the source-plane chi-squared of `point_6` is 14,234.79. Its largest single-image term is 6,397.30. Both match the gallery's reported values to the second decimal place. The 6,397.30 term belongs to the first `point_6` row of `point_datasets.csv`, at (y, x) = (−35.79″, −16.41″). `scripts/misc/cells/test/test_pandora_cluster_fixture.py` keeps this check.
+At the reference model, the source-plane chi-squared of `point_6` is 14,234.82. Its largest single-image term is 6,397.07. The gallery reported 14,234.79 and 6,397.30, which this fixture reproduced until PyAutoGalaxy stopped rounding the matter density in `Ludlow16` (2026-12-25). With the halo's earlier `kappa_s` and `scale_radius` it still gives them to the second decimal place. The largest term belongs to the first `point_6` row of `point_datasets.csv`, at (y, x) = (−35.79″, −16.41″). `scripts/misc/cells/test/test_pandora_cluster_fixture.py` keeps this check.
 
 ## Image counts with the certified solver
 

@@ -162,6 +162,13 @@ class ClusterCase:
 
     # -- tracers -----------------------------------------------------------
 
+    @property
+    def cosmology(self):
+        """The cosmology every case was recorded with (``simple_cluster.cosmology``)."""
+        from simple_cluster import cosmology
+
+        return cosmology()
+
     def galaxies_from_instance(self, instance) -> list:
         galaxies = list(instance.galaxies)
         if hasattr(instance, "scaling_galaxies"):
@@ -172,7 +179,7 @@ class ClusterCase:
         import autolens as al
 
         instance = self.model.instance_from_vector(vector=vector, xp=xp)
-        return al.Tracer(galaxies=self.galaxies_from_instance(instance))
+        return al.Tracer(galaxies=self.galaxies_from_instance(instance), cosmology=self.cosmology)
 
     def mass_centres(self, vector) -> list[dict]:
         """Every lens galaxy's mass-profile centre for a draw: ``name``, ``kind``, ``centre``.
@@ -724,8 +731,11 @@ def viz_truth_galaxies() -> list:
 def viz_truth_tracer():
     import autolens as al
 
+    from simple_cluster import cosmology
+
     return al.Tracer(
-        galaxies=viz_truth_galaxies() + [al.Galaxy(redshift=z) for z in VIZ_SOURCE_REDSHIFTS]
+        galaxies=viz_truth_galaxies() + [al.Galaxy(redshift=z) for z in VIZ_SOURCE_REDSHIFTS],
+        cosmology=cosmology(),
     )
 
 

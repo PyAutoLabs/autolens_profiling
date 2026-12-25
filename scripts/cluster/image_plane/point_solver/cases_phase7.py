@@ -86,7 +86,7 @@ def catalogue():
 
 
 def kpc_per_arcsec():
-    return float(al.cosmo.FlatLambdaCDM(H0=H0, Om0=OM0).kpc_per_arcsec_from(redshift=Z_L))
+    return float(al.cosmo.FlatLambdaCDM(H0=H0, Om0=OM0, m_nu=0.0).kpc_per_arcsec_from(redshift=Z_L))
 
 
 def draw(rng):
@@ -122,7 +122,8 @@ def draw(rng):
 def model(d, n_members, core_kpc, cat=None):
     cat = cat or catalogue()
     kpc = kpc_per_arcsec()
-    common = dict(redshift_object=Z_L, redshift_source=Z_REF, H0=H0, Om0=OM0)
+    cosmo = al.cosmo.FlatLambdaCDM(H0=H0, Om0=OM0, m_nu=0.0)
+    common = dict(redshift_object=Z_L, redshift_source=Z_REF, cosmology=cosmo)
     c2 = BCG2 - BCG1
     h1, h2, b1, b2 = d["H1"], d["H2"], d["B1"], d["B2"]
     profs = [
@@ -176,7 +177,6 @@ def model(d, n_members, core_kpc, cat=None):
                 **common,
             )
         )
-    cosmo = al.cosmo.FlatLambdaCDM(H0=H0, Om0=OM0)
     gals = [al.Galaxy(redshift=Z_L, mass=p) for p in profs]
     tracer = al.Tracer(
         galaxies=gals + [al.Galaxy(redshift=1.5), al.Galaxy(redshift=3.0)], cosmology=cosmo

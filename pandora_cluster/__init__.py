@@ -44,7 +44,18 @@ FAMILY_SIZES = {
 
 #: The gallery's source-plane witness at the reference model with analytically solved source
 #: centres (``FitPositionsSourceSolved``): ``point_6`` chi-squared and its largest image term.
-WITNESS = {"family": "point_6", "chi_squared": 14234.79, "largest_image_chi_squared": 6397.30}
+#: The gallery reported 14234.79 and 6397.30. Since 2026-12-25 PyAutoGalaxy no longer rounds the
+#: matter density in ``Ludlow16`` to 0.3089, which moves the halo by 5e-6 and gives these values.
+WITNESS = {"family": "point_6", "chi_squared": 14234.82, "largest_image_chi_squared": 6397.07}
+
+
+def cosmology():
+    """The cosmology the gallery made this model with: PyAutoLens's default at the time. A mass in
+    solar masses gives a slightly different NFW halo in the current default, so the tracers and
+    analyses of this fixture are given it."""
+    import autolens as al
+
+    return al.cosmo.Planck15()
 
 
 def gaussian(value):
