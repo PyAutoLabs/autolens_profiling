@@ -1,0 +1,49 @@
+# Does the CPU block start help on every likelihood, or only where it was first tested?
+
+The follow-up the human asked for on 2026-12-25 ("its good research but not ready for merge it needs more
+expansive research"). The first tests are in [adaptation_nnls_block_start.md](adaptation_nnls_block_start.md);
+the change is PyAutoLabs/PyAutoArray#788, a draft, tested here at `cbb784d42`. This is the part of the
+PyAutoMind plan `draft/research/autoarray/nnls_block_start_wider_tests.md` that a cloud session can run.
+
+## Plan, written before the deciding runs
+
+A pilot of two draws per cell (seed 1) checked that every cell runs. It was too small and too noisy to
+decide anything, but it was seen before this rule was written: most Delaunay cells got faster, and some
+rectangular and several-galaxy cells looked slower. Its draws are not reused.
+
+**Experiment A, likelihoods.** Sixteen CPU cells: imaging Delaunay, DelaunayNN and rectangular (`euclid`);
+interferometer Delaunay and rectangular (`sma`); datacube Delaunay (4 channels); two-dataset Delaunay; and
+group, several-galaxy and many-galaxy with Delaunay, rectangular and MGE sources. Each in two streams:
+
+- `iid`, solver memo off: 12 draws from the central 20% of every prior, seed 1000;
+- `walk`, memo on (the library default): 12 neighbouring models, 1% of each prior apart, seed 2000.
+
+Old and new start on every draw, order swapped, value-keyed memos emptied before every call, one thread,
+two cells at a time on four cores.
+
+**Rule for A**, on the median over draws of the whole-call saving:
+
+- **Pass:** no cell in either stream more than 3% slower, and every log likelihood agrees to 1 part in 10^9.
+- **Fail:** any cell more than 3% slower, or a log likelihood outside that.
+- A cell that is more than 3% slower, or whose reference factorisation is noisy (90th percentile over 1.3
+  times the 10th), is repeated once with 24 new draws, alone on the machine. The repeat decides.
+  If the repeat is noisy too, that cell is unclear.
+
+**Experiment B, size.** Solver only, imaging Delaunay and rectangular at about 500, 1,250, 2,500 and 4,000
+source pixels: the old start against stopping limits of 5, 10, 20, 40, 80 and 160, on 6 draws, seed 3000.
+It says whether 20 is still a good limit at other sizes. Descriptive: no pass or fail.
+
+**Experiment C, poor fits.** `wide` draws from the central 90% of every prior, 30 each on six cells, seed
+4000. Pass: every log likelihood agrees to 1 part in 10^9, and a model one start rejects the other
+rejects in the same way. Failed factorisations are counted.
+
+**Experiment D, slow draws.** From the records of A: what the draws that got slower have in common.
+
+**What a pass would mean.** Only that the cloud half found no reason against merging. Threads on real
+hardware, a replayed Nautilus run and a whole fit still need the laptop or RAL. A fail means #788 should
+not be merged as it is.
+
+**Limits.** 90 minutes in all. No library change is made to rescue a result: an idea that comes out of
+this is tested on new draws, under a rule written first, and labelled as such.
+
+Script: `scripts/misc/likelihood_breakdown/nnls_block_start_wider.py`.
