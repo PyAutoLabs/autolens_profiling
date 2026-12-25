@@ -55,13 +55,16 @@ LIMITS = (5, 10, 20, 40, 80, 160)
 
 def imaging_cell(variant, instrument, memo, source_pixels):
     """The production cell's own set-up: everything in its script above the first timing helper."""
+    import _production_config
     import _profile_cli
 
     folder = "delaunay" if variant == "delaunay_nn" else variant
     path = ROOT / "scripts" / "imaging" / folder / "likelihood_breakdown_numba.py"
     source = path.read_text().split("def _f_block_scratch")[0]
     if source_pixels:
-        _profile_cli.STANDARD_SOURCE_PIXELS[folder] = source_pixels
+        # Sizes the profiling campaign does not declare, for the solver-only `--limits` runs.
+        _profile_cli.requested_source_pixels = lambda cli, variant: source_pixels
+        _production_config.STANDARD_HILBERT_PIXELS = source_pixels
     argv = sys.argv
     sys.argv = [str(path), "--instrument", instrument, "--standard-size", "--memo", memo]
     if variant == "delaunay_nn":
@@ -406,7 +409,7 @@ def main():
             np.percentile(reference, 90) / np.percentile(reference, 10)
         )
         print(result, flush=True)
-        result["rows"] = rows
+        result["calls"] = rows
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=1) + "\n")
 
