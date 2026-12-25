@@ -254,7 +254,9 @@ def main():
         begin = time.perf_counter()
         start = starts[now["name"]](ZTZ, ZTx, guess=guess)
         now["start_s"] = time.perf_counter() - begin
-        now["start"] = start
+        # Without the factor: the library frees it after the solve, and holding 10 MB of it here
+        # slowed the rest of the call.
+        now["start"] = start._replace(factor=None)
         return start
 
     def recorded(ZTZ, ZTx, *a, stats=None, **k):

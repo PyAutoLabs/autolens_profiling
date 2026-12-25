@@ -47,3 +47,35 @@ not be merged as it is.
 this is tested on new draws, under a rule written first, and labelled as such.
 
 Script: `scripts/misc/likelihood_breakdown/nnls_block_start_wider.py`.
+
+## A, for #788 as it stands (version 2): fail
+
+Every quiet `iid` cell was level or faster. But on the walk with the memo on, five cells stayed more than
+3% slower in quiet repeats of 24 draws: imaging Delaunay 6.7%, imaging rectangular 6.1%, datacube Delaunay
+5.3%, DelaunayNN 4.9%, interferometer Delaunay 3.4%. By the rule, #788 should not be merged as it is.
+
+**Why the first tests missed it.** Their walk drifted until the memo's seed was often poor, where the block
+start helps. With a good seed (about 20 values wrong) there is nothing to save, only overhead.
+
+**Cause,** found on pilot draws (walk, seed 3):
+
+1. `fnnls` lists its set in the order values were added, because the last ones are cheap to remove. The
+   block start sorted the memo's set even when it changed nothing. Cost: about 9 ms on Delaunay.
+2. The block step copied the matrix once more than it needed to. Cost: about 5 to 8 ms.
+
+**A fault in this script,** found at the same time: it kept the new start's factorisation in memory after
+the solve, which the library does not, and that slowed the rest of the call by a few ms. The runs above
+have that bias against the new start. On pilot draws without it, version 2 was still 4.7% slower on imaging
+Delaunay, and 2.7% on rectangular. The five cells are run again below without it.
+
+## Version 3, planned before its deciding runs
+
+**Change.** A seed that is good enough goes back in its own order, with a factorisation in that order, and
+the restricted matrix is factorised in place. The limits (20 and 40) are unchanged. Patch:
+`results/misc/likelihood_breakdown/nnls_block_start_wider/version_3/version_3.patch`.
+
+**Runs.** All 16 cells in both streams with version 3, 24 new draws each (seeds 1200 and 2200), two at a
+time. The five failing cells also with version 2, same draws, to separate the change from the script's fix.
+
+**Rule.** The rule for A, unchanged, including one repeat (24 new draws, seeds 1300 and 2300, alone) for a
+cell that is noisy or more than 3% slower. B and C are run with version 3.
