@@ -134,10 +134,10 @@ _LOCATIONS = [
     (1, 4, 1937, 15),  # 4  abstract.py:1937  log_det_regularization_matrix_term
     (2, 5, 586, 21),  # 5  convolver.py:586  the shared rfft2
     (4, 6, 136, 20),  # 6  imaging/abstract.py:136 operated_mapping_matrix_list
-    (3, 7, 306, 12),  # 7  delaunay.py:306   the visibility walk while_loop
+    (3, 7, 372, 12),  # 7  delaunay.py:372   the visibility walk while_loop
     (1, 8, 1043, 40),  # 8  abstract.py:1043  the edge-subset gather
     (2, 9, 660, 15),  # 9  convolver.py:660  _convolved_image_over_sampled_jax_from
-    (3, 10, 715, 18),  # 10 delaunay.py:715  pixel_weights_delaunay_from
+    (3, 10, 779, 18),  # 10 delaunay.py:779  pixel_weights_delaunay_from
 ]
 _STACK_FRAMES = [
     (1, 0),  # 1  F + lambda*H
@@ -932,12 +932,12 @@ def test_an_add_merely_CALLED_from_line_371_is_not_counted_as_the_sum(index):
     "F + lambda*H adds" on the real module whose innermost frames were in
     ``delaunay.py``, ``regularization_util.py`` and ``mapper_util.py``.
 
-    ``add.11`` is exactly that shape: written at ``delaunay.py:715``, called
+    ``add.11`` is exactly that shape: written at ``delaunay.py:779``, called
     from ``abstract.py:371``. It must not be counted, and its presence in the
     index proves the fixture really does carry the ambiguity.
     """
     assert index["add.11"].frames[0].file.endswith("delaunay.py")
-    assert index["add.11"].frames[0].line == 715
+    assert index["add.11"].frames[0].line == 779
     assert any(f.line == 410 for f in index["add.11"].frames), "fixture lost the outer frame"
 
     counted = {i["name"] for i in xa.hlo_census(index)["curvature_reg_add_nn"]["instructions"]}

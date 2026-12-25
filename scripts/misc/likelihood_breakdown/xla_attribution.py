@@ -640,7 +640,10 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: **Do not compare** a ``log_det_curvature_reg`` row from before #770 with one from after it: with no
 #: edge zeroing its Cholesky is now in ``constant_mode_solve``, so the old row falls to about zero
 #: without any speed-up. Compare the sum of the solver rows, ``constant_mode_solve`` and this row.
-LIBRARY_ANCHOR_REVISION = "PyAutoArray main 254d35e5 (2026-12-25)"
+#: Re-pinned 2026-12-25 again after PyAutoArray#787 (one tie-breaking rule for Delaunay mappings)
+#: moved ``delaunay.py`` by +7 from ``_jax_delaunay_tables`` to +64 at the end. Its two new functions
+#: (``nearest_vertex_kdtree_from``, ``simplex_indexes_from``) run on NumPy only, so they have no rule.
+LIBRARY_ANCHOR_REVISION = "PyAutoArray main 667d382f (2026-12-25)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
 _ABSTRACT_LOG_DET_BODY = (1639, 1683)
 #: ``log_det_curvature_reg_matrix_term`` (decorator to last line).
@@ -893,14 +896,14 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # --- mesh: the qhull callback, the walk, the weights ---------------------
     # Whole functions of ``delaunay.py``; the last range is ``split_points`` to
     # ``_mappings_sizes_weights_split``.
-    StageRule("mesh_qhull_callback", _ARRAY + _DELAUNAY_INTERP, (150, 183)),
-    StageRule("mesh_seed_argmin", _ARRAY + _DELAUNAY_INTERP, (184, 217)),
-    StageRule("mesh_locate_walk", _ARRAY + _DELAUNAY_INTERP, (218, 428)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (429, 452)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (493, 550)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (661, 671)),
-    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (672, 751)),
-    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (961, 1067)),
+    StageRule("mesh_qhull_callback", _ARRAY + _DELAUNAY_INTERP, (157, 190)),
+    StageRule("mesh_seed_argmin", _ARRAY + _DELAUNAY_INTERP, (191, 228)),
+    StageRule("mesh_locate_walk", _ARRAY + _DELAUNAY_INTERP, (284, 494)),
+    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (495, 518)),
+    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (559, 616)),
+    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (725, 735)),
+    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (736, 815)),
+    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (1025, 1131)),
     StageRule("mesh_construction", _ARRAY + _DELAUNAY_INTERP),
     # --- border relocator (cells force it on; the library default is off) ----
     # BEFORE the generic ``inversion/mesh/`` rule: ``inversion/mesh/`` is a

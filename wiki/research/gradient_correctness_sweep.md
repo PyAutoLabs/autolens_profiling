@@ -52,6 +52,8 @@ Duplicates folded in: items 2 and 3 of `unexplained_gradient_gaps_cpu_sparse_del
 
 ## Item 1 result: the gap lives at `ell_comps` = 0
 
+> **Resolved 2026-12-25: not a bug.** The likelihood has a real kink at `ell_comps` = 0, because the width of `lp.Gaussian` depends on |e|. Autodiff is the slope on one side and the central difference averages both. This replaces the "not a genuine kink" conclusion and the re-filed verdict below. Evidence: [`mge_circle_kink`](../../results/misc/gradient/mge_circle_kink/README.md).
+
 The probe (`item1_mge_probe.py`) rebuilds the exact cell and compares `grad . v` with the central FD along the harness's own seeded directions.
 
 | Variant (`imaging/mge/hst`) | Relative gap, h = 1e-4 … 1e-8 |
@@ -79,7 +81,7 @@ Verdict: **re-filed narrower** into PyAutoGalaxy with item 4 (near-round light-p
 |---|---|---|
 | 10 | fixed | `harness.run_gradient` now requires `point=` (constants `POINT_PRIOR_MEDIANS`, `POINT_IID_DRAW_0`); all 13 drivers pass their real point; 43 stored records relabelled in place (41 standard cells → iid draw 0, 2 weak → simulator truth; label only, values unchanged; catalogue `setups.json` rebuilt, 43 hash changes, nothing else) |
 | 11 | fixed | `gradient_campaign_impact_border_tie.md` row now says FD is zero and autodiff nonzero, with the stored values (cluster −7.6 / −4.07 / −0.85, point_source_image 415 / −622 / 1.4e3) |
-| 1 | re-filed narrower (PyAutoGalaxy, with item 4) | "Item 1 result" above; not NNLS, not the memo; autodiff correct off e = 0 |
+| 1 | **not a bug** (2026-12-25; was: re-filed narrower, PyAutoGalaxy, with item 4) | "Item 1 result" above; not NNLS, not the memo; autodiff correct off e = 0 |
 | 12 | already-fixed | PyAutoArray#490, commit 72fb01d1 (2026-08-26); verified at `rectangular.py:723-766`; Mind record `complete/2026/11/rectangular-mapper-bilinear-row-weights.md` |
 
 (Other items are filled in as each one closes.)
