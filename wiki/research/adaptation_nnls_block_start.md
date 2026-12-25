@@ -58,7 +58,7 @@ the order in which the memo stores the set. Values that `fnnls` added last are c
 the likeliest to leave. The block start stores them in index order, where removing one costs more. This
 was not tested on its own.
 
-Patch: `results/misc/nnls_block_start/version_1/version_1.patch`.
+Patch: `results/misc/likelihood_breakdown/nnls_block_start/version_1/version_1.patch`.
 
 ## Version 2, planned before its deciding runs
 
@@ -103,4 +103,4 @@ JAX uses a different solver and is unaffected. Interferometer and larger systems
 values) were not timed, and neither were the limits of 20 and 40 at other sizes.
 
 Script: `scripts/misc/likelihood_breakdown/nnls_block_start.py`. Results and the library patch:
-`results/misc/nnls_block_start/version_2/`.
+`results/misc/likelihood_breakdown/nnls_block_start/version_2/`.

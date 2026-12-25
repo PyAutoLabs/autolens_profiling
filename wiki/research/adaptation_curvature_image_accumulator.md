@@ -56,4 +56,4 @@ the memos have to be emptied before each call. Any paired test that evaluates on
 same problem. The final run used draws that none of the others had used.
 
 Script: `scripts/misc/likelihood_breakdown/curvature_kernel_candidates.py --skip 84`. Result:
-`results/misc/curvature_kernel_candidates/group_rectangular_euclid.json`.
+`results/misc/likelihood_breakdown/curvature_kernel_candidates/group_rectangular_euclid.json`.
