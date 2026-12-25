@@ -63,7 +63,7 @@ index e87b76bf..672df632 100644
  
          if use_memo:
 diff --git a/autoarray/util/fnnls.py b/autoarray/util/fnnls.py
-index 0fe51dd2..b0155ec6 100644
+index 0fe51dd2..df5c0b93 100644
 --- a/autoarray/util/fnnls.py
 +++ b/autoarray/util/fnnls.py
 @@ -1,6 +1,6 @@
@@ -74,7 +74,7 @@ index 0fe51dd2..b0155ec6 100644
  
  from autoarray.util.cholesky_funcs import (
      _cho_solve_buffer,
-@@ -24,12 +24,137 @@ from autoarray import exc
+@@ -24,12 +24,140 @@ from autoarray import exc
  """
  
  
@@ -180,6 +180,9 @@ index 0fe51dd2..b0155ec6 100644
 +    for _ in range(max_solves):
 +        solution, factor = _solve_on_set(ZTZ, ZTx, passive)
 +        if solution is None:
++            # Rounding can make a nearly singular set fail to factorise. The guess
++            # is where `fnnls_cholesky` would have started without this function.
++            passive = guess
 +            break
 +
 +        wrong = np.where(
@@ -212,7 +215,7 @@ index 0fe51dd2..b0155ec6 100644
  ):
      """
      Similar to fnnls, but use solving the lstsq problem by updating Cholesky factorisation.
-@@ -65,6 +190,10 @@ def fnnls_cholesky(
+@@ -65,6 +193,10 @@ def fnnls_cholesky(
  
          Like `stats` this is purely observational: nothing in the solve reads `factor`
          and the returned solution is byte-identical whether or not it is passed.
@@ -223,7 +226,7 @@ index 0fe51dd2..b0155ec6 100644
      """
      from scipy import linalg as slg
  
-@@ -130,7 +259,9 @@ def fnnls_cholesky(
+@@ -130,7 +262,9 @@ def fnnls_cholesky(
          # `slg.solve` here and the first outer iteration threw the result away
          # to rebuild the whole factor from scratch -- an O(k^3) factorisation
          # of ~1000 columns on every likelihood evaluation.
@@ -273,10 +276,10 @@ index 104f7d4b..8ca74695 100644
  
 diff --git a/test_autoarray/util/test_initial_passive_set.py b/test_autoarray/util/test_initial_passive_set.py
 new file mode 100644
-index 00000000..06b07d4b
+index 00000000..c8495906
 --- /dev/null
 +++ b/test_autoarray/util/test_initial_passive_set.py
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,143 @@
 +import numpy as np
 +import pytest
 +
@@ -375,6 +378,22 @@ index 00000000..06b07d4b
 +    start = fnnls.initial_passive_set_from(ZTZ, ZTx)
 +
 +    assert np.array_equal(start.passive_set, np.linalg.solve(ZTZ, ZTx) > 0)
++
++
++def test__a_later_set_that_does_not_factorise__falls_back_to_the_guess(monkeypatch):
++    ZTZ, ZTx = _system(0)
++    solve_on_set, calls = fnnls._solve_on_set, []
++
++    def fails_on_third(*args):
++        calls.append(None)
++        return (None, None) if len(calls) == 3 else solve_on_set(*args)
++
++    monkeypatch.setattr(fnnls, "_solve_on_set", fails_on_third)
++    start = fnnls.initial_passive_set_from(ZTZ, ZTx)
++
++    assert len(calls) == 3
++    assert np.array_equal(start.passive_set, start.guess)
++    assert start.factor is None
 +
 +
 +def test__singular_system__still_raises_inversion_exception():
