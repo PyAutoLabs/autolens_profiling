@@ -59,3 +59,21 @@ the likeliest to leave. The block start stores them in index order, where removi
 was not tested on its own.
 
 Patch: `results/misc/nnls_block_start/version_1.patch`.
+
+## Version 2, planned before its deciding runs
+
+**Change.** Improve the memo's seed in the same way as the sign start, and hand the last factorisation to
+`fnnls` so it is not repeated. A memo seed with 40 or fewer wrong values is used as it is; the sign start
+keeps its limit of 20. Both limits were picked on pilot draws (0 to 14, and walk steps 1 to 40).
+
+**Experiments.** Same deciding cell and same rule as version 1, on draws nobody has used: 20 for the
+deciding cell and 10 for each of the others, plus one new check.
+
+- **Deciding:** Delaunay `euclid`, memo off, 20 draws.
+- **Must not be more than 3% slower:** Delaunay `hst` and group rectangular `euclid` with the memo off;
+  Delaunay `euclid` with the memo on; and Delaunay `euclid` with the memo on over a random walk, 1% of
+  each prior per step, for 20 steps. The walk is what the memo was built for.
+
+**Noise.** The pilot saw this shared machine slow down by up to 70%. A fixed factorisation is now timed
+before every call. A run where its 90th percentile is more than 1.3 times its 10th does not count and is
+repeated on new draws, at most twice. If a cell never gets a quiet run, the outcome is unclear.
