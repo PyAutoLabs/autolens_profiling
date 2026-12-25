@@ -31,7 +31,8 @@ Sets (2 sources per model; tuning half = even model index, validation half = odd
                    (b U(0, 1)", within 25"), 20 scaling zero-core dPIEMassB0Sph (b0 = b_main1 L^0.5, rs = 5 L^0.7, L log-U(0.01,
                    1), within 40"), shear U(-0.1, 0.1); sources theta in r < 30" (z 1.5) and beta uniform in r < 10" (z 3.0).
 Cluster fields: 100" at (0, 0), start scale 2", oracle box +-60" h 0.1. Galaxy fields: 7" at (0, 0), scale 0.4", box +-4"
-h 0.02. Betas are frozen at first build in results/phase8/<set>__sources.json (cases_phase7.load's rule).
+h 0.02. The recorded nfwe_real_a2744 results converted the halo masses with Planck15; since 2026-12-25 PyAutoGalaxy converts
+them with the tracer's cosmology (that of cases_phase7), which moves these haloes by well under a per cent. Betas are frozen at first build in results/phase8/<set>__sources.json (cases_phase7.load's rule).
 """
 
 from __future__ import annotations
@@ -131,7 +132,8 @@ def _shear(rng, g):
 def _tracer(profs, zs, z_l=Z_L):
     return al.Tracer(
         galaxies=[al.Galaxy(redshift=z_l, mass=p) for p in profs]
-        + [al.Galaxy(redshift=z) for z in zs]
+        + [al.Galaxy(redshift=z) for z in zs],
+        cosmology=al.cosmo.Planck15(),  # the default when the sets were frozen
     )
 
 
@@ -250,7 +252,7 @@ def build(case):
                     )
                 )
             profs = halos + profs7[2:]
-            cosmo = al.cosmo.FlatLambdaCDM(H0=C7.H0, Om0=C7.OM0)
+            cosmo = al.cosmo.FlatLambdaCDM(H0=C7.H0, Om0=C7.OM0, m_nu=0.0)
             tr = al.Tracer(
                 galaxies=[al.Galaxy(redshift=C7.Z_L, mass=p) for p in profs]
                 + [al.Galaxy(redshift=1.5), al.Galaxy(redshift=3.0)],

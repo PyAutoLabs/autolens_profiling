@@ -7,6 +7,15 @@ GALLERY_REVISION = "017c8673aba5a579b2cba3318a3d1bae34b9b595"
 INPUTS = ("point_datasets.csv", "scaling_galaxies.csv", "tracer.json")
 
 
+def cosmology():
+    """The cosmology the gallery made this model with: PyAutoLens's default at the time. A mass in
+    solar masses gives a slightly different NFW halo in the current default, so the tracers and
+    analyses of this fixture are given it."""
+    import autolens as al
+
+    return al.cosmo.Planck15()
+
+
 def gaussian(value):
     import autofit as af
 

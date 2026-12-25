@@ -2,9 +2,10 @@
 # 72939f36 (the snapshot the point_solver_robust runs used from phase 6, 2026-11-30, on, including ral1). The live
 # _datasets.py has since replaced the ``simple`` model (82945470: velocity-dispersion model, no ``simple_model``), so
 # the harness's ``simple`` and ``viz_cluster`` sets, whose truth files and frozen sources were made with this code,
-# import this copy (cases.py, cases_targeted.py). One change from 72939f36: VIZ_PATH reads the committed
+# import this copy (cases.py, cases_targeted.py). Two changes from 72939f36: VIZ_PATH reads the committed
 # results/cluster/image_plane/point_solver/data/viz_cluster/positions.json (_paths.VIZ_DIR) instead of the gitignored
-# dataset/cluster/viz_cluster/. Do not edit otherwise.
+# dataset/cluster/viz_cluster/; and the cosmologies which were PyAutoLens's defaults when the truth files were made
+# and no longer are, Planck15 for the tracers and H0 67.66, Om0 0.30966 for the dPIEs, are input. Do not edit otherwise.
 """
 Cluster datasets, reference tracers and draw sets for the robust-settings sweep
 ==============================================================================
@@ -190,7 +191,9 @@ class ClusterCase:
         import autolens as al
 
         instance = self.model.instance_from_vector(vector=vector, xp=xp)
-        return al.Tracer(galaxies=self.galaxies_from_instance(instance))
+        return al.Tracer(
+            galaxies=self.galaxies_from_instance(instance), cosmology=al.cosmo.Planck15()
+        )
 
     def mass_centres(self, vector) -> list[dict]:
         """Every lens galaxy's mass-profile centre for a draw: ``name``, ``kind``, ``centre``.
@@ -760,6 +763,8 @@ def viz_truth_galaxies() -> list:
                     r_cut=r_cut,
                     redshift_object=VIZ_REDSHIFT_LENS,
                     redshift_source=z_src,
+                    H0=67.66,
+                    Om0=0.30966,
                 ),
             )
         )
@@ -774,6 +779,8 @@ def viz_truth_galaxies() -> list:
                     r_cut=VIZ_SCALING_R_CUT_REF * lum**VIZ_SCALING_RCUT_EXPONENT,
                     redshift_object=VIZ_REDSHIFT_LENS,
                     redshift_source=z_src,
+                    H0=67.66,
+                    Om0=0.30966,
                 ),
             )
         )
@@ -795,7 +802,8 @@ def viz_truth_tracer():
     import autolens as al
 
     return al.Tracer(
-        galaxies=viz_truth_galaxies() + [al.Galaxy(redshift=z) for z in VIZ_SOURCE_REDSHIFTS]
+        galaxies=viz_truth_galaxies() + [al.Galaxy(redshift=z) for z in VIZ_SOURCE_REDSHIFTS],
+        cosmology=al.cosmo.Planck15(),
     )
 
 

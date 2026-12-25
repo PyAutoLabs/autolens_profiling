@@ -242,10 +242,10 @@ def _smacs_members_stub():
 
 
 def smacs_model(rng):
-    cosmo = al.cosmo.FlatLambdaCDM(H0=70.0, Om0=0.3)
+    cosmo = al.cosmo.FlatLambdaCDM(H0=70.0, Om0=0.3, m_nu=0.0)
     kpc = float(cosmo.kpc_per_arcsec_from(redshift=0.39))
     H = _smacs_halos()
-    common = dict(redshift_object=0.39, redshift_source=3.0, H0=70.0, Om0=0.3)
+    common = dict(redshift_object=0.39, redshift_source=3.0, cosmology=cosmo)
     U = lambda a, b: float(rng.uniform(a, b))
     halos = {}
     halos["O1"] = al.mp.dPIEMass(

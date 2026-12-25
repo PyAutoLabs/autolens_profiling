@@ -168,7 +168,7 @@ def dataset_name(family: str) -> str:
 def cosmology():
     import autolens as al
 
-    return al.cosmo.FlatLambdaCDM(H0=H0, Om0=OM0)
+    return al.cosmo.FlatLambdaCDM(H0=H0, Om0=OM0, m_nu=0.0)
 
 
 def _mass(row: dict, zmax: float):
@@ -183,8 +183,6 @@ def _mass(row: dict, zmax: float):
         r_cut=row["cut_radius"],
         redshift_object=row["z_lens"],
         redshift_source=zmax,
-        H0=H0,
-        Om0=OM0,
     )
 
 
@@ -255,8 +253,6 @@ def lens_model(components, zmax: float):
             r_cut=row["cut_radius"],
             redshift_object=row["z_lens"],
             redshift_source=zmax,
-            H0=H0,
-            Om0=OM0,
         )
         galaxies[f"lens_{i:03d}"] = af.Model(al.Galaxy, redshift=row["z_lens"], mass=mass)
     return af.Collection(galaxies=af.Collection(**galaxies))

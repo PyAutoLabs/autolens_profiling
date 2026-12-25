@@ -226,7 +226,7 @@ print(f"Tracer: {len(tracer.planes)} planes, {n_mass_profiles} mass components."
 source_galaxies_solved = [
     al.Galaxy(redshift=float(d.redshift), **{d.name: al.ps.PointSolved()}) for d in dataset_list
 ]
-tracer_solved = al.Tracer(galaxies=lenses + source_galaxies_solved)
+tracer_solved = al.Tracer(galaxies=lenses + source_galaxies_solved, cosmology=cell["cosmology"])
 
 positions_list = cell["positions_list"]
 noise_list = [np.asarray(d.positions_noise_map) for d in dataset_list]

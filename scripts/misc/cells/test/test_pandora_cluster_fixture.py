@@ -77,7 +77,7 @@ def test_prior_medians_are_the_gallery_model_and_reproduce_its_witness():
     fitted = cluster_standard.model(cell, solved=True, point_centres=[None] * 7)
     assert fitted.prior_count == 11
     instance = fitted.instance_from_vector(vector=fitted.physical_values_from_prior_medians)
-    model_tracer = al.Tracer(galaxies=list(instance.galaxies))
+    model_tracer = al.Tracer(galaxies=list(instance.galaxies), cosmology=cell["cosmology"])
     sky = np.vstack([*cell["positions_list"], np.random.default_rng(1).uniform(-60, 60, (256, 2))])
     grid = al.Grid2DIrregular(sky)
     for expected, actual in zip(
