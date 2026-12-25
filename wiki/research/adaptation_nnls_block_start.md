@@ -39,3 +39,23 @@ kernel separately and only the other memos are emptied).
 - **Unclear:** anything else.
 
 **If yes:** a draft PR on PyAutoArray with the change, after its tests pass.
+
+## Version 1: unclear, because one check failed
+
+| Cell | Draws | Sign start | Block start | Median saving |
+|---|---:|---:|---:|---:|
+| Delaunay `euclid`, memo off (deciding) | 20 | 829 ms | 425 ms | **48.3%** |
+| Delaunay `hst`, memo off | 10 | 1,050 ms | 750 ms | 26.4% |
+| Group rectangular `euclid`, memo off | 10 | 751 ms | 678 ms | 7.3% |
+| Delaunay `euclid`, **memo on** | 10 | 583 ms | 558 ms | **-5.0%** |
+
+The savings are paired per draw, so they need not match the ratio of the two medians. Log likelihoods
+agree to 2 parts in 10^14 everywhere, and all 20 deciding draws got faster. But with the memo on, 9 of 10
+draws got slower, and the median passes the 3% limit. By the rule above version 1 is **unclear**.
+
+**Likely cause.** After the first draw, both kernels start from the memo, so the only difference left is
+the order in which the memo stores the set. Values that `fnnls` added last are cheap to remove and are
+the likeliest to leave. The block start stores them in index order, where removing one costs more. This
+was not tested on its own.
+
+Patch: `results/misc/nnls_block_start/version_1.patch`.
