@@ -1,0 +1,137 @@
+diff --git a/autoarray/inversion/inversion/inversion_util.py b/autoarray/inversion/inversion/inversion_util.py
+index e87b76bf..7fbebc0b 100644
+--- a/autoarray/inversion/inversion/inversion_util.py
++++ b/autoarray/inversion/inversion/inversion_util.py
+@@ -543,7 +543,7 @@ def reconstruction_positive_only_from(
+     # measured 3-7 % slower than fnnls and lost to its warm-start memo (PyAutoArray#566), so fnnls stays.
+     try:
+ 
+-        from autoarray.util.fnnls import fnnls_cholesky
++        from autoarray.util.fnnls import fnnls_cholesky, initial_passive_set_from
+         from autoarray.inversion.inversion import nnls_memo
+ 
+         use_memo = (
+@@ -600,14 +600,22 @@ def reconstruction_positive_only_from(
+             reconstruction = None
+ 
+         if reconstruction is None:
++            passive_set, dense_sign = initial_passive_set_from(
++                curvature_reg_matrix, data_vector
++            )
+             reconstruction = fnnls_cholesky(
+                 curvature_reg_matrix,
+                 (data_vector).T,
+-                P_initial=np.linalg.solve(curvature_reg_matrix, data_vector) > 0,
++                P_initial=passive_set,
+                 stats=stats,
+                 factor=factor,
+             )
+             stats["seed_source"] = "dense"
++            # The memo judges its seeds against how wrong the dense sign was, not
++            # against the better set the solve started from.
++            solved = np.zeros(dense_sign.shape[0], dtype=bool)
++            solved[stats["passive_set"]] = True
++            stats["warm_start_errors"] = int(np.count_nonzero(dense_sign != solved))
+ 
+         if use_memo:
+             error_fraction = stats["warm_start_errors"] / max(n, 1)
+diff --git a/autoarray/util/fnnls.py b/autoarray/util/fnnls.py
+index 0fe51dd2..bb967003 100644
+--- a/autoarray/util/fnnls.py
++++ b/autoarray/util/fnnls.py
+@@ -24,6 +24,95 @@ from autoarray import exc
+ """
+ 
+ 
++def _solve_on_set(ZTZ, ZTx, passive):
++    """
++    The unconstrained solution restricted to the values in `passive`, zero elsewhere, or `None` if the
++    restricted matrix is not positive definite to working precision.
++    """
++    from scipy.linalg import lapack
++
++    index = np.flatnonzero(passive)
++    solution = np.zeros(len(ZTx))
++    if index.size == 0:
++        return solution
++
++    restricted = ZTZ if index.size == len(ZTx) else ZTZ[np.ix_(index, index)]
++    factor, info = lapack.dpotrf(restricted, lower=1, clean=0)
++    if info != 0:
++        return None
++    solution[index] = lapack.dpotrs(factor, ZTx[index], lower=1)[0]
++    return solution if np.all(np.isfinite(solution)) else None
++
++
++def initial_passive_set_from(ZTZ, ZTx, stop_at=20, max_rises=3, max_solves=20):
++    """
++    A starting passive set for `fnnls_cholesky`, better than the sign of the unconstrained solution.
++
++    `fnnls_cholesky` corrects one value per iteration. When hundreds of values have the wrong sign in the
++    unconstrained solution, which is usual when linear light profiles and a pixelization are solved for
++    together, those iterations are most of a likelihood evaluation. This function instead moves every value
++    on the wrong side at once (a negative value in the passive set, or a positive gradient outside it) and
++    solves again.
++
++    It stops once `stop_at` or fewer values are wrong, because `fnnls_cholesky` corrects those faster than
++    another full factorisation. Moving every value at once is not guaranteed to converge, so it also stops
++    when the number of wrong values has failed to fall `max_rises` times, or after `max_solves` solves. The
++    set is only a starting guess: `fnnls_cholesky` corrects whatever is still wrong, so the solution does not
++    depend on it.
++
++    Parameters
++    ----------
++    ZTZ
++        The matrix of the normal equations (for an inversion, the curvature plus regularization matrix).
++    ZTx
++        The vector of the normal equations (for an inversion, the data vector).
++    stop_at
++        The number of wrong values at or below which the set is returned.
++    max_rises
++        How many times the number of wrong values may fail to fall.
++    max_solves
++        The maximum number of factorisations.
++
++    Returns
++    -------
++    The starting passive set and the sign of the unconstrained solution, both as boolean masks.
++    """
++    ZTZ = np.asarray(ZTZ, dtype=float)
++    ZTx = np.asarray(ZTx, dtype=float)
++
++    solution = _solve_on_set(ZTZ, ZTx, np.ones(len(ZTx), dtype=bool))
++    if solution is None:
++        dense_sign = np.linalg.solve(ZTZ, ZTx) > 0
++        return dense_sign, dense_sign
++
++    dense_sign = solution > 0
++    passive = dense_sign
++    wrong_count = np.count_nonzero(~dense_sign)
++    gradient_tolerance = 1.0e-12 * np.max(np.abs(ZTx), initial=0.0)
++    rises = 0
++
++    for _ in range(max_solves - 1):
++        if wrong_count <= stop_at:
++            break
++
++        trial = _solve_on_set(ZTZ, ZTx, passive)
++        if trial is None:
++            break
++        solution = trial
++
++        wrong = np.where(
++            passive, solution <= 0, ZTx - ZTZ @ solution > gradient_tolerance
++        )
++        previous_count, wrong_count = wrong_count, np.count_nonzero(wrong)
++        rises += wrong_count >= previous_count
++        if wrong_count <= stop_at or rises >= max_rises:
++            passive = passive & (solution > 0)
++            break
++        passive = passive ^ wrong
++
++    return passive, dense_sign
++
++
+ def fnnls_cholesky(
+     ZTZ,
+     ZTx,
