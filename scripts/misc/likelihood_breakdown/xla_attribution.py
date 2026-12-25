@@ -62,9 +62,9 @@ strictly *more* information: resolving a ``stack_frame_id`` and walking its
 
 This matters because the stages are not separable by the innermost frame alone.
 Both Bayesian-evidence log determinants are the *same* three lines of
-``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``, 1525-1569 at 73fe33df) and are
-told apart only by their caller — ``log_det_curvature_reg_matrix_term`` (1571-1668) or
-``log_det_regularization_matrix_term`` (1714-1815). So a :class:`StageRule` may declare
+``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``, 1639-1683 at 254d35e5) and are
+told apart only by their caller — ``log_det_curvature_reg_matrix_term`` (1685-1790) or
+``log_det_regularization_matrix_term`` (1836-1942). So a :class:`StageRule` may declare
 a ``requires`` frame that must also appear somewhere in the same stack.
 
 Fusions carry their constituents
@@ -629,42 +629,49 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: re-pinned 2026-12-22 after PyAutoArray#770 (constant mode of ``F + H`` separated) and #774: +10
 #: down to ``zeroed_ids_to_keep``, +3 to 670, then 464 lines of new methods before ``reconstruction``
 #: (669-780 -> 1135-1209), whose positive-only branch moved into ``_reconstruction_positive_only_from``.
-#: No other pinned PyAutoArray file changed.
+#: No other pinned PyAutoArray file changed;
+#: re-pinned 2026-12-25 after PyAutoArray#776 (evidence of the kernel schemes from their covariance)
+#: added an import, a block before ``regularization_row_sums`` and a branch in ``reconstruction`` and
+#: each evidence term (+1 at 409, +105 at 698, up to +127 at the end), and #785 (with the
+#: zero-weight tolerance) moved ``delaunay.py`` by +11 from ``_jax_delaunay_tables`` to +61 at the
+#: end; its last range had already been about 20 lines early, and all are now tested. The code pinned before is
+#: unchanged. #776's own code (``kernel_covariance.py`` and the ``_kernel_covariance_*`` properties)
+#: has no rule yet, so a fit with a kernel scheme that takes that route shows it in ``inversion_other``.
 #: **Do not compare** a ``log_det_curvature_reg`` row from before #770 with one from after it: with no
 #: edge zeroing its Cholesky is now in ``constant_mode_solve``, so the old row falls to about zero
 #: without any speed-up. Compare the sum of the solver rows, ``constant_mode_solve`` and this row.
-LIBRARY_ANCHOR_REVISION = "PyAutoArray main 73fe33df (2026-12-22)"
+LIBRARY_ANCHOR_REVISION = "PyAutoArray main 254d35e5 (2026-12-25)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
-_ABSTRACT_LOG_DET_BODY = (1525, 1569)
+_ABSTRACT_LOG_DET_BODY = (1639, 1683)
 #: ``log_det_curvature_reg_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1571, 1668)
+_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1685, 1790)
 #: ``log_det_regularization_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1714, 1815)
+_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1836, 1942)
 #: ``curvature_reg_matrix``'s single-line ``self._xp.add(F, H)``.
-_ABSTRACT_CURVATURE_ADD_LINE = 409
+_ABSTRACT_CURVATURE_ADD_LINE = 410
 #: ``curvature_reg_matrix_reduced`` (the ``mapper_indices`` gathers).
-_ABSTRACT_REDUCED_GATHER = (412, 435)
+_ABSTRACT_REDUCED_GATHER = (413, 436)
 #: ``_log_det_constant_mode``'s ``[ids][:, ids]``: the same gather, on the separated matrix.
-_ABSTRACT_SEPARATED_REDUCED_GATHER = (1693, 1693)
+_ABSTRACT_SEPARATED_REDUCED_GATHER = (1815, 1815)
 #: ``_reconstruction_positive_only_from``'s edge-zeroed branch: the ``[ids_to_keep]``
 #: subsets of ``D`` and ``F + H``.
-_ABSTRACT_EDGE_SUBSET = (936, 940)
+_ABSTRACT_EDGE_SUBSET = (1041, 1045)
 #: The same subsets taken again for the separated system: ``H``, its row sums and ``F``
 #: (``_constant_mode_kept_from``), and ``D`` (``_constant_mode_system_from``).
-_ABSTRACT_SEPARATED_EDGE_SUBSET = (869, 874)
-_ABSTRACT_SEPARATED_EDGE_SUBSET_DATA = (905, 905)
+_ABSTRACT_SEPARATED_EDGE_SUBSET = (974, 979)
+_ABSTRACT_SEPARATED_EDGE_SUBSET_DATA = (1010, 1010)
 #: ``regularization_term`` (decorator to last line).
-_ABSTRACT_REGULARIZATION_TERM = (1449, 1523)
+_ABSTRACT_REGULARIZATION_TERM = (1557, 1637)
 #: ``_log_det_constant_mode`` (decorator to last line), called by the curvature log det.
-_ABSTRACT_LOG_DET_CONSTANT_MODE = (1670, 1694)
+_ABSTRACT_LOG_DET_CONSTANT_MODE = (1792, 1816)
 #: ``_constant_mode_levels`` to ``_cho_solve_from``: helpers which the solve and the evidence
 #: terms share (levels, separated matrix, Cholesky factor), so only the caller names the stage.
-_ABSTRACT_CONSTANT_MODE_HELPERS = (762, 826)
+_ABSTRACT_CONSTANT_MODE_HELPERS = (867, 931)
 #: ``_constant_mode_cho_factor`` (decorator to last line): the factor the solve and the
 #: curvature log det share.
-_ABSTRACT_SHARED_CHO_FACTOR = (800, 806)
+_ABSTRACT_SHARED_CHO_FACTOR = (905, 911)
 #: ``_constant_mode_kept_from`` to ``_reconstruction_positive_only_constant_mode_from``: the solve.
-_ABSTRACT_CONSTANT_MODE_SOLVE = (828, 1104)
+_ABSTRACT_CONSTANT_MODE_SOLVE = (933, 1209)
 
 #: Ordered rules. **Order is the contract**: a stack is walked innermost frame
 #: first, and at each frame the rules are tried in this order, so the earliest
@@ -702,13 +709,13 @@ _ABSTRACT_CONSTANT_MODE_SOLVE = (828, 1104)
 #: JAX), so they land inside the spans that enclose them (``reconstruction_scatter``
 #: 714-830 -> 714-898, the curvature caller 1015-1096 -> 1083-1177) and never trace.
 #: Every span re-derived from the AST of both revisions; anchored lines identical.
-#: RE-PINNED 2026-12-22 against PyAutoArray ``main`` 73fe33df: see ``LIBRARY_ANCHOR_REVISION``,
+#: RE-PINNED 2026-12-22 (73fe33df) and 2026-12-25 (254d35e5) against PyAutoArray ``main``: see ``LIBRARY_ANCHOR_REVISION``,
 #: which names the revision in the provenance.
 STAGE_MAP: tuple[StageRule, ...] = (
     # --- the two log determinants: same lines, told apart by their caller ----
-    # ``_log_det_symmetric_from`` 1525-1569; its callers
-    # ``log_det_curvature_reg_matrix_term`` 1571-1668 (directly or through
-    # ``_log_det_constant_mode``) and ``log_det_regularization_matrix_term`` 1714-1815.
+    # ``_log_det_symmetric_from`` 1639-1683; its callers
+    # ``log_det_curvature_reg_matrix_term`` 1685-1790 (directly or through
+    # ``_log_det_constant_mode``) and ``log_det_regularization_matrix_term`` 1836-1942.
     StageRule(
         "log_det_curvature_reg",
         _ARRAY + _INVERSION_ABSTRACT,
@@ -738,8 +745,8 @@ STAGE_MAP: tuple[StageRule, ...] = (
     StageRule("certified_active_set_solve", _LOGDET_HARNESS, function="solve_certified_stashing"),
     StageRule("log_det_curvature_reg", _LOGDET_HARNESS),
     # --- the F + lambda*H add, and the two [ids][:, ids] gathers -------------
-    StageRule("curvature_reg_add", _ARRAY + _INVERSION_ABSTRACT, (388, 409)),
-    StageRule("curvature_reg_reduce_gather", _ARRAY + _INVERSION_ABSTRACT, (411, 435)),
+    StageRule("curvature_reg_add", _ARRAY + _INVERSION_ABSTRACT, (389, 410)),
+    StageRule("curvature_reg_reduce_gather", _ARRAY + _INVERSION_ABSTRACT, (412, 436)),
     StageRule(
         "curvature_reg_reduce_gather",
         _ARRAY + _INVERSION_ABSTRACT,
@@ -783,19 +790,19 @@ STAGE_MAP: tuple[StageRule, ...] = (
         _ABSTRACT_LOG_DET_REGULARIZATION_CALLER,
     ),
     # ``regularization_row_sums``: the analytic row sums of ``H``.
-    StageRule("regularization_H", _ARRAY + _INVERSION_ABSTRACT, (672, 698)),
-    # ``_reconstruction_positive_only_from`` 919-968 (its gathers matched above) dispatches,
-    # and 1106-1133 calls the positive-only solver, whose kernels have deeper frames and
+    StageRule("regularization_H", _ARRAY + _INVERSION_ABSTRACT, (777, 803)),
+    # ``_reconstruction_positive_only_from`` 1024-1073 (its gathers matched above) dispatches,
+    # and 1211-1238 calls the positive-only solver, whose kernels have deeper frames and
     # resolve to the solver's own row. Everything else in the solve's span is the exact solve
     # and the refinement of its zeros.
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (919, 968)),
+    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1024, 1073)),
     StageRule("constant_mode_solve", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_CONSTANT_MODE_SOLVE),
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1106, 1133)),
-    # ``reconstruction`` 1135-1209 scatters the partial solution back to full shape. 1327 runs on
+    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1211, 1238)),
+    # ``reconstruction`` 1240-1317 scatters the partial solution back to full shape. 1435 runs on
     # through ``_curvature_reg_matrix_cho_factor`` (NumPy-only) / ``reconstruction_reduced`` /
     # ``_dict`` / ``source_quantity_dict_from``, as the 2026-09-16 map's 615-721 did.
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1135, 1327)),
-    StageRule("mapped_reconstruction", _ARRAY + _INVERSION_ABSTRACT, (1329, 1447)),
+    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1240, 1435)),
+    StageRule("mapped_reconstruction", _ARRAY + _INVERSION_ABSTRACT, (1437, 1555)),
     StageRule("regularization_term", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_REGULARIZATION_TERM),
     # --- the PDIP / active-set solve ----------------------------------------
     # ``inversion_util.py`` ranges (re-anchored 2026-09-24, 681938ae; re-pinned
@@ -884,14 +891,16 @@ STAGE_MAP: tuple[StageRule, ...] = (
     StageRule("psf_convolution_image", _ARRAY + _CONVOLVER),
     StageRule("psf_convolution_mapping_matrix", _ARRAY + _IMAGING_ABSTRACT, (119, 150)),
     # --- mesh: the qhull callback, the walk, the weights ---------------------
-    StageRule("mesh_qhull_callback", _ARRAY + _DELAUNAY_INTERP, (139, 172)),
-    StageRule("mesh_seed_argmin", _ARRAY + _DELAUNAY_INTERP, (173, 207)),
-    StageRule("mesh_locate_walk", _ARRAY + _DELAUNAY_INTERP, (208, 372)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (373, 396)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (437, 494)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (605, 615)),
-    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (616, 695)),
-    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (896, 1000)),
+    # Whole functions of ``delaunay.py``; the last range is ``split_points`` to
+    # ``_mappings_sizes_weights_split``.
+    StageRule("mesh_qhull_callback", _ARRAY + _DELAUNAY_INTERP, (150, 183)),
+    StageRule("mesh_seed_argmin", _ARRAY + _DELAUNAY_INTERP, (184, 217)),
+    StageRule("mesh_locate_walk", _ARRAY + _DELAUNAY_INTERP, (218, 428)),
+    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (429, 452)),
+    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (493, 550)),
+    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (661, 671)),
+    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (672, 751)),
+    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (961, 1067)),
     StageRule("mesh_construction", _ARRAY + _DELAUNAY_INTERP),
     # --- border relocator (cells force it on; the library default is off) ----
     # BEFORE the generic ``inversion/mesh/`` rule: ``inversion/mesh/`` is a
@@ -1621,8 +1630,8 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
     earlier JSON stays comparable key-for-key (the keys, not every time: see the
     ``log_det_curvature_reg`` warning at ``LIBRARY_ANCHOR_REVISION``). The ranges actually matched are
     the re-anchored ``_ABSTRACT_*`` constants (``LIBRARY_ANCHOR_REVISION``):
-    the add is now line 409, the reduced gathers 412-435 and 1693, the edge
-    subset 936-940, 869-874 and 905 (the last two for the separated system).
+    the add is now line 410, the reduced gathers 413-436 and 1815, the edge
+    subset 1041-1045, 974-979 and 1010 (the last two for the separated system).
     """
 
     def _hits(predicate) -> list[Instruction]:
