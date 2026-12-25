@@ -32,3 +32,28 @@ draws to compile and warm up.
 
 **Stop** after the 20 pairs, or 30 minutes of running. The machine is a 4-core cloud container, so the
 times are for comparing the two kernels only and are not reference speeds.
+
+## Result: unclear, about 6% faster
+
+| 20 draws, one thread | Library kernel | Image-plane kernel |
+|---|---:|---:|
+| Curvature kernel, median | 182 ms | 140 ms |
+| Whole call, median | 716 ms | 680 ms |
+
+The median whole-call saving is **6.0%** (middle half of the draws: 5.0% to 7.3%). The largest change in
+log likelihood is 1.3 parts in 10^15. By the rule above that is **unclear**: a real gain, but smaller
+than the 10% asked for. No library change is proposed.
+
+**Why it isn't bigger.** Adding the PSF rows takes about 104 ms by itself. It touches six times as many
+numbers as the current kernel, because each image pixel maps to about six source pixels, so contiguous
+memory access wins back only part of that. Any faster version has to touch fewer stored pairs, which is
+what [the follow-up](adaptation_psf_precision_trim.md) tests.
+
+**The first three runs were discarded.** They gave 4.0%, 5.8% and 6.3%, but single draws ranged from 12%
+slower to 21% faster. The library remembers deflections and operated light matrices by parameter value,
+so whichever kernel saw a draw second was about 120 ms quicker. Copying the model does not avoid this;
+the memos have to be emptied before each call. Any paired test that evaluates one draw twice has the
+same problem. The final run used draws that none of the others had used.
+
+Script: `scripts/misc/likelihood_breakdown/curvature_kernel_candidates.py --skip 84`. Result:
+`results/misc/curvature_kernel_candidates/group_rectangular_euclid.json`.
