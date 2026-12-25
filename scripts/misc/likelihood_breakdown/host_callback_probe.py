@@ -23,11 +23,12 @@ Where the rebind goes, and why it takes
 
 ``autoarray/inversion/mesh/interpolator/delaunay.py`` builds the callback as::
 
-    jax.pure_callback(
-        lambda pts: scipy_delaunay_tri_only(np.asarray(pts)), ...
-    )
+    def _scipy_delaunay_tri_only_callback(points):
+        return scipy_delaunay_tri_only(np.asarray(points))
 
-The lambda resolves ``scipy_delaunay_tri_only`` as a **module global at call
+    jax.pure_callback(_scipy_delaunay_tri_only_callback, ...)
+
+The callback resolves ``scipy_delaunay_tri_only`` as a **module global at call
 time**, so rebinding the module attribute is picked up by the next callback
 execution — the rebind does *not* have to be in place before lowering, and a
 program lowered outside the context is still probed when it is *run* inside

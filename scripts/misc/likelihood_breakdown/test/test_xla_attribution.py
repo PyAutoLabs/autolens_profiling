@@ -113,7 +113,7 @@ def _encode_stack_frame_index(
 #:
 #: Ids are 1-based. The two log-determinant stacks (7 and 8) are the point of
 #: the fixture: identical innermost frames (``_log_det_symmetric_from``, line
-#: 1560) and different callers, which is the only thing that tells them apart.
+#: 1674) and different callers, which is the only thing that tells them apart.
 _FILES = [_ABSTRACT, _CONVOLVER, _DELAUNAY, _IMAGING_ABSTRACT]
 _FUNCTIONS = [
     "curvature_reg_matrix",  # 1
@@ -128,16 +128,16 @@ _FUNCTIONS = [
     "pixel_weights_delaunay_from",  # 10
 ]
 _LOCATIONS = [
-    (1, 1, 409, 15),  # 1  abstract.py:409   curvature_reg_matrix (F + lambda*H)
-    (1, 2, 1560, 20),  # 2  abstract.py:1560  _log_det_symmetric_from (the cholesky)
-    (1, 3, 1616, 15),  # 3  abstract.py:1616  log_det_curvature_reg_matrix_term
-    (1, 4, 1810, 15),  # 4  abstract.py:1810  log_det_regularization_matrix_term
+    (1, 1, 410, 15),  # 1  abstract.py:410   curvature_reg_matrix (F + lambda*H)
+    (1, 2, 1674, 20),  # 2  abstract.py:1674  _log_det_symmetric_from (the cholesky)
+    (1, 3, 1738, 15),  # 3  abstract.py:1738  log_det_curvature_reg_matrix_term
+    (1, 4, 1937, 15),  # 4  abstract.py:1937  log_det_regularization_matrix_term
     (2, 5, 586, 21),  # 5  convolver.py:586  the shared rfft2
     (4, 6, 136, 20),  # 6  imaging/abstract.py:136 operated_mapping_matrix_list
-    (3, 7, 295, 12),  # 7  delaunay.py:295   the visibility walk while_loop
-    (1, 8, 938, 40),  # 8  abstract.py:938   the edge-subset gather
+    (3, 7, 306, 12),  # 7  delaunay.py:306   the visibility walk while_loop
+    (1, 8, 1043, 40),  # 8  abstract.py:1043  the edge-subset gather
     (2, 9, 660, 15),  # 9  convolver.py:660  _convolved_image_over_sampled_jax_from
-    (3, 10, 659, 18),  # 10 delaunay.py:659  pixel_weights_delaunay_from
+    (3, 10, 715, 18),  # 10 delaunay.py:715  pixel_weights_delaunay_from
 ]
 _STACK_FRAMES = [
     (1, 0),  # 1  F + lambda*H
@@ -225,9 +225,9 @@ def test_frames_are_innermost_first_and_walk_the_parent_chain(stack_index):
     """Frame 4 is the Cholesky *called by* log_det_curvature_reg_matrix_term."""
     frames = stack_index.frames_for(4)
     assert len(frames) == 2
-    assert frames[0].line == 1560
+    assert frames[0].line == 1674
     assert frames[0].function == "_log_det_symmetric_from"
-    assert frames[1].line == 1616
+    assert frames[1].line == 1738
     assert frames[1].function == "log_det_curvature_reg_matrix_term"
 
 
@@ -270,7 +270,7 @@ def test_opcode_shape_and_metadata_are_read_off_each_instruction(index):
     assert add.dims == (1500, 1500)
     assert add.op_name == "jit(fn)/add"
     assert add.stack_frame_id == 1
-    assert add.source == f"{_ABSTRACT}:409"
+    assert add.source == f"{_ABSTRACT}:410"
 
     fft = index["fft.0"]
     assert fft.opcode == "fft"
@@ -382,7 +382,7 @@ def test_the_two_log_dets_are_told_apart_by_their_caller_alone(index):
     """The whole reason :class:`StageRule` has ``requires``.
 
     Both Choleskys have the *same* innermost frame (``_log_det_symmetric_from``,
-    abstract.py:1560). Nothing but the caller distinguishes them, so if this
+    abstract.py:1674). Nothing but the caller distinguishes them, so if this
     passes the map is reading the stack and not the innermost line.
     """
     curvature, _ = xa.stages_of_instruction(index["cholesky.0"], index)
@@ -470,7 +470,7 @@ def test_the_harness_logdet_candidate_splits_into_solver_and_log_det_rows():
     dense_body = xa.Frame(
         file=_LIB + "inversion/inversion/abstract.py",
         function="_log_det_symmetric_from",
-        line=1560,
+        line=1674,
     )
     patched = xa.Frame(file=_HARNESS_LOGDET, function="patched_log_det", line=400)
     assert xa.stage_for_frames((dense_body, patched)) == "log_det_curvature_reg"
@@ -528,6 +528,49 @@ def test_the_log_det_anchors_enclose_the_installed_library_functions():
     assert xa.census_anchor_status()["rows_excluded"] == []
 
 
+def test_the_delaunay_ranges_enclose_the_installed_library_functions():
+    """A moved ``delaunay.py`` range does not reach ``other``: it falls into the
+    neighbouring mesh row, or ``mesh_construction``, so no residual row grows."""
+    import ast
+    import importlib.util
+
+    spec = importlib.util.find_spec("autoarray")
+    if spec is None or spec.origin is None:
+        pytest.skip("autoarray is not importable")
+    path = _Path(spec.origin).parent / xa._DELAUNAY_INTERP
+    spans = {}
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.FunctionDef):
+            first = min([d.lineno for d in node.decorator_list] + [node.lineno])
+            spans[node.name] = (first, node.end_lineno)
+
+    ranges = [
+        (rule.label, rule.lines)
+        for rule in xa.STAGE_MAP
+        if rule.path == xa._ARRAY + xa._DELAUNAY_INTERP and rule.lines is not None
+    ]
+    expected = [
+        ("mesh_qhull_callback", "_jax_delaunay_tables", "_jax_delaunay_tables"),
+        ("mesh_seed_argmin", "_nearest_vertex_seed_from", "_nearest_vertex_seed_from"),
+        ("mesh_locate_walk", "_walk_from_seed", "pix_indexes_delaunay_walk_from"),
+        ("mesh_dual_areas", "_dual_areas_padded_jnp", "_dual_areas_padded_jnp"),
+        ("mesh_dual_areas", "barycentric_dual_area_from", "barycentric_dual_area_from"),
+        ("mesh_dual_areas", "triangle_area_xp", "triangle_area_xp"),
+        (
+            "mesh_interpolation_weights",
+            "pixel_weights_delaunay_from",
+            "pixel_weights_delaunay_from",
+        ),
+        ("mesh_interpolation_weights", "split_points", "_mappings_sizes_weights_split"),
+    ]
+    assert len(ranges) == len(expected)
+    for (label, (first, last)), (name, start, end) in zip(ranges, expected):
+        assert label == name
+        assert first == spans[start][0], (label, start)
+        # A range may run on through the blank lines after its last function.
+        assert spans[end][1] <= last <= spans[end][1] + 2, (label, end)
+
+
 _CONSTANT_MODE = _LIB + "inversion/inversion/constant_mode.py"
 _INVERSION = _LIB + "inversion/inversion/abstract.py"
 
@@ -541,17 +584,17 @@ def _stack(*frames) -> tuple[xa.Frame, ...]:
 
 #: ``reconstruction`` reaching the separated positive-only solve.
 _SOLVE = (
-    (_INVERSION, "_reconstruction_positive_only_constant_mode_from", 978),
-    (_INVERSION, "_reconstruction_positive_only_from", 964),
-    (_INVERSION, "reconstruction", 1165),
+    (_INVERSION, "_reconstruction_positive_only_constant_mode_from", 1083),
+    (_INVERSION, "_reconstruction_positive_only_from", 1069),
+    (_INVERSION, "reconstruction", 1273),
 )
 _CURVATURE_TERM = (
-    (_INVERSION, "_log_det_constant_mode", 1681),
-    (_INVERSION, "log_det_curvature_reg_matrix_term", 1616),
+    (_INVERSION, "_log_det_constant_mode", 1803),
+    (_INVERSION, "log_det_curvature_reg_matrix_term", 1738),
 )
 _FACTOR = (
-    (_INVERSION, "_cho_factor_from", 816),
-    (_INVERSION, "_constant_mode_cho_factor", 806),
+    (_INVERSION, "_cho_factor_from", 921),
+    (_INVERSION, "_constant_mode_cho_factor", 911),
 )
 
 
@@ -560,7 +603,7 @@ _FACTOR = (
     [
         # The shared factor is in the row of whichever stage built it ...
         (
-            (*_FACTOR, (_INVERSION, "_constant_mode_system_from", 900), *_SOLVE),
+            (*_FACTOR, (_INVERSION, "_constant_mode_system_from", 1005), *_SOLVE),
             "constant_mode_solve",
         ),
         ((*_FACTOR, *_CURVATURE_TERM), "log_det_curvature_reg"),
@@ -568,47 +611,47 @@ _FACTOR = (
         (
             (
                 *_FACTOR,
-                (_INVERSION, "_constant_mode_system_from", 900),
+                (_INVERSION, "_constant_mode_system_from", 1005),
                 *_SOLVE,
-                (_INVERSION, "regularization_term", 1510),
+                (_INVERSION, "regularization_term", 1624),
             ),
             "constant_mode_solve",
         ),
         # The dense body, called through ``_log_det_constant_mode``.
         (
             (
-                (_INVERSION, "_log_det_symmetric_from", 1560),
-                (_INVERSION, "_log_det_constant_mode", 1692),
+                (_INVERSION, "_log_det_symmetric_from", 1674),
+                (_INVERSION, "_log_det_constant_mode", 1814),
                 _CURVATURE_TERM[1],
             ),
             "log_det_curvature_reg",
         ),
         (
-            ((_INVERSION, "_log_det_constant_mode", 1683), _CURVATURE_TERM[1]),
+            ((_INVERSION, "_log_det_constant_mode", 1805), _CURVATURE_TERM[1]),
             "log_det_curvature_reg",
         ),
         # ``constant_mode.py`` is named by its caller.
-        (((_CONSTANT_MODE, "positive_only_refined_from", 553), *_SOLVE), "constant_mode_solve"),
+        (((_CONSTANT_MODE, "positive_only_refined_from", 581), *_SOLVE), "constant_mode_solve"),
         (
             (
-                (_CONSTANT_MODE, "separated_matrix_from", 189),
-                (_INVERSION, "_constant_mode_matrix_from", 791),
-                (_INVERSION, "_constant_mode_matrix", 780),
+                (_CONSTANT_MODE, "separated_matrix_from", 191),
+                (_INVERSION, "_constant_mode_matrix_from", 896),
+                (_INVERSION, "_constant_mode_matrix", 885),
                 *_CURVATURE_TERM,
             ),
             "log_det_curvature_reg",
         ),
         (
             (
-                (_CONSTANT_MODE, "grounded_matrix_from", 235),
-                (_INVERSION, "log_det_regularization_matrix_term", 1811),
+                (_CONSTANT_MODE, "grounded_matrix_from", 237),
+                (_INVERSION, "log_det_regularization_matrix_term", 1938),
             ),
             "log_det_regularization",
         ),
         (
             (
-                (_CONSTANT_MODE, "regularization_term_from", 340),
-                (_INVERSION, "regularization_term", 1509),
+                (_CONSTANT_MODE, "regularization_term_from", 342),
+                (_INVERSION, "regularization_term", 1623),
             ),
             "regularization_term",
         ),
@@ -617,30 +660,30 @@ _FACTOR = (
             (
                 (_LIB + "util/jax_nnls.py", "solve_nnls", 98),
                 (_UTIL, "reconstruction_positive_only_from", 511),
-                (_INVERSION, "_reconstruction_positive_only_solver_from", 1118),
+                (_INVERSION, "_reconstruction_positive_only_solver_from", 1223),
                 *_SOLVE,
             ),
             "pdip_solve",
         ),
         # The edge subsets, of ``F + H`` and of the separated system.
         (
-            ((_INVERSION, "_reconstruction_positive_only_from", 938), _SOLVE[2]),
+            ((_INVERSION, "_reconstruction_positive_only_from", 1043), _SOLVE[2]),
             "edge_subset_gather",
         ),
         (
             (
-                (_INVERSION, "_constant_mode_kept_from", 874),
-                (_INVERSION, "_constant_mode_system_from", 902),
+                (_INVERSION, "_constant_mode_kept_from", 979),
+                (_INVERSION, "_constant_mode_system_from", 1007),
                 *_SOLVE,
             ),
             "edge_subset_gather",
         ),
-        (((_INVERSION, "_constant_mode_system_from", 905), *_SOLVE), "edge_subset_gather"),
+        (((_INVERSION, "_constant_mode_system_from", 1010), *_SOLVE), "edge_subset_gather"),
         (
-            ((_INVERSION, "_log_det_constant_mode", 1693), _CURVATURE_TERM[1]),
+            ((_INVERSION, "_log_det_constant_mode", 1815), _CURVATURE_TERM[1]),
             "curvature_reg_reduce_gather",
         ),
-        (((_INVERSION, "regularization_row_sums", 698), *_CURVATURE_TERM), "regularization_H"),
+        (((_INVERSION, "regularization_row_sums", 803), *_CURVATURE_TERM), "regularization_H"),
     ],
 )
 def test_the_constant_mode_code_is_told_apart_by_its_caller(frames, label):
@@ -889,13 +932,13 @@ def test_an_add_merely_CALLED_from_line_371_is_not_counted_as_the_sum(index):
     "F + lambda*H adds" on the real module whose innermost frames were in
     ``delaunay.py``, ``regularization_util.py`` and ``mapper_util.py``.
 
-    ``add.11`` is exactly that shape: written at ``delaunay.py:659``, called
+    ``add.11`` is exactly that shape: written at ``delaunay.py:715``, called
     from ``abstract.py:371``. It must not be counted, and its presence in the
     index proves the fixture really does carry the ambiguity.
     """
     assert index["add.11"].frames[0].file.endswith("delaunay.py")
-    assert index["add.11"].frames[0].line == 659
-    assert any(f.line == 409 for f in index["add.11"].frames), "fixture lost the outer frame"
+    assert index["add.11"].frames[0].line == 715
+    assert any(f.line == 410 for f in index["add.11"].frames), "fixture lost the outer frame"
 
     counted = {i["name"] for i in xa.hlo_census(index)["curvature_reg_add_nn"]["instructions"]}
     assert "add.11" not in counted
