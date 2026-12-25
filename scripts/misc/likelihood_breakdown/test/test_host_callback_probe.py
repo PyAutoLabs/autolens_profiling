@@ -1,6 +1,6 @@
 """Unit tests for ``likelihood_breakdown.host_callback_probe`` (#273).
 
-**CPU only, no JAX, no GPU.** The probe re-implements the library's qhull
+**CPU only, no GPU** (one test compiles the callback with JAX). The probe re-implements the library's qhull
 callback body so ``scipy.spatial.Delaunay`` can be timed apart from the
 adjacency bookkeeping. A re-implementation that drifts from the library body
 would report a plausible split of the wrong work, so the central test here is
@@ -196,22 +196,29 @@ def test__probe_is_restored_on_exit_including_on_an_exception():
     assert delaunay_mod.scipy_delaunay_tri_only is original
 
 
-def test__the_library_callback_resolves_the_module_global_at_call_time():
-    """The rebind takes because ``_jax_delaunay_tables`` looks the name up late.
+def test__a_program_compiled_before_the_probe_is_still_probed():
+    """The rebind takes because the library callback looks the name up late.
 
     If the callback ever captures the function at lowering time instead (a
     default argument, a module-level alias, ``functools.partial``), a probe
-    entered after lowering would silently measure nothing — so this reads the
-    source rather than trusting the docstring.
+    entered after lowering would silently measure nothing — so this compiles the
+    library's own callback first and only then enters the probe.
     """
-    import inspect
+    jax = pytest.importorskip("jax")
 
-    source = inspect.getsource(delaunay_mod._jax_delaunay_tables)
-    assert "lambda pts: scipy_delaunay_tri_only(" in source, (
-        "the qhull callback no longer resolves scipy_delaunay_tri_only as a module "
-        "global inside a lambda — host_callback_probe's rebind may no longer be seen "
-        "by an already-lowered program"
+    points = _points(60)
+    compiled = jax.jit(delaunay_mod._jax_delaunay_tables).lower(points).compile()
+    expected = [np.asarray(a) for a in compiled(points)]
+
+    with hcp.qhull_probe() as probe:
+        got = [np.asarray(a) for a in compiled(points)]
+
+    assert probe.calls == 1, (
+        "an already-compiled program no longer calls the rebound "
+        "scipy_delaunay_tri_only — host_callback_probe would report 0.0 ms of qhull"
     )
+    for a, b in zip(got, expected, strict=True):
+        assert np.array_equal(a, b)
 
 
 def test__the_dotted_name_the_probe_rebinds_is_the_one_that_exists():
