@@ -105,5 +105,5 @@ values) were not timed, and neither were the limits of 20 and 40 at other sizes.
 Script: `scripts/misc/likelihood_breakdown/nnls_block_start.py`. Results and the library patch:
 `results/misc/likelihood_breakdown/nnls_block_start/version_2/`.
 
-Library change: PyAutoLabs/PyAutoArray#788, a draft PR. After the timings it also gained a fallback to the
-original guess if a block step fails to factorise, which these runs never needed to test.
+Library change: PyAutoLabs/PyAutoArray#788, a draft PR. It also falls back to the
+original guess if a block step fails to factorise; that was added after the timing runs.
