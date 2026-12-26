@@ -672,7 +672,7 @@ _FACTOR = (
         ),
         (
             (
-                (_INVERSION, "_constant_mode_kept_from", 993),
+                (_INVERSION, "_constant_mode_kept_from", 990),
                 (_INVERSION, "_constant_mode_system_from", 1022),
                 *_SOLVE,
             ),

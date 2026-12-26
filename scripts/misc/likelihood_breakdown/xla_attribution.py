@@ -646,10 +646,10 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: Re-pinned 2026-12-26 after PyAutoArray#794 (solver factor reused for ``log det(F + H)`` with linear
 #: light) added 43 lines inside ``log_det_curvature_reg_matrix_term`` (end 1790 -> 1833, +43 below it).
 #: The new code runs on NumPy only, so it has no rule; its ``inversion_util.py`` lines are below every range.
-#: Re-pinned 2026-12-26 again after PyAutoArray#792: ``abstract.py`` +13 inside ``_constant_mode_levels`` and +2 in
-#: ``_constant_mode_kept_from`` (+15 below it, +16 at the end), ``delaunay.py`` +72 from ``_jax_delaunay_tables``, +78
-#: from ``_walk_from_seed``. Its new ``hull_slivers_from`` and ``walk_tables_from`` run on NumPy only, so they have no
-#: rule. PyAutoArray#793 moved no range.
+#: Re-pinned 2026-12-26 again after PyAutoArray#792 (stable evidence at tiny coefficients, hull slivers)
+#: moved ``abstract.py`` by +13 from ``_constant_mode_levels`` to +16 at the end, and ``delaunay.py`` by
+#: +72 from ``_jax_delaunay_tables`` to +78 at the end. ``_regularization_level_indexes`` is new, inside
+#: the helpers' range; the new functions in ``delaunay.py`` run on NumPy only, so they have no rule.
 LIBRARY_ANCHOR_REVISION = "PyAutoArray main 2872ae68 (2026-12-26)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
 _ABSTRACT_LOG_DET_BODY = (1654, 1698)
@@ -668,7 +668,7 @@ _ABSTRACT_SEPARATED_REDUCED_GATHER = (1873, 1873)
 _ABSTRACT_EDGE_SUBSET = (1056, 1060)
 #: The same subsets taken again for the separated system: ``H``, its row sums and ``F``
 #: (``_constant_mode_kept_from``), and ``D`` (``_constant_mode_system_from``).
-_ABSTRACT_SEPARATED_EDGE_SUBSET = (988, 993)
+_ABSTRACT_SEPARATED_EDGE_SUBSET = (987, 990)
 _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA = (1025, 1025)
 #: ``regularization_term`` (decorator to last line).
 _ABSTRACT_REGULARIZATION_TERM = (1572, 1652)
@@ -801,14 +801,14 @@ STAGE_MAP: tuple[StageRule, ...] = (
     ),
     # ``regularization_row_sums``: the analytic row sums of ``H``.
     StageRule("regularization_H", _ARRAY + _INVERSION_ABSTRACT, (777, 803)),
-    # ``_reconstruction_positive_only_from`` 1024-1073 (its gathers matched above) dispatches,
-    # and 1211-1238 calls the positive-only solver, whose kernels have deeper frames and
+    # ``_reconstruction_positive_only_from`` 1039-1088 (its gathers matched above) dispatches,
+    # and 1226-1253 calls the positive-only solver, whose kernels have deeper frames and
     # resolve to the solver's own row. Everything else in the solve's span is the exact solve
     # and the refinement of its zeros.
     StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1039, 1088)),
     StageRule("constant_mode_solve", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_CONSTANT_MODE_SOLVE),
     StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1226, 1253)),
-    # ``reconstruction`` 1240-1317 scatters the partial solution back to full shape. 1435 runs on
+    # ``reconstruction`` 1255-1332 scatters the partial solution back to full shape. 1450 runs on
     # through ``_curvature_reg_matrix_cho_factor`` (NumPy-only) / ``reconstruction_reduced`` /
     # ``_dict`` / ``source_quantity_dict_from``, as the 2026-09-16 map's 615-721 did.
     StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1255, 1450)),
@@ -1641,7 +1641,7 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
     ``log_det_curvature_reg`` warning at ``LIBRARY_ANCHOR_REVISION``). The ranges actually matched are
     the re-anchored ``_ABSTRACT_*`` constants (``LIBRARY_ANCHOR_REVISION``):
     the add is now line 410, the reduced gathers 413-436 and 1873, the edge
-    subset 1041-1045, 974-979 and 1010 (the last two for the separated system).
+    subset 1056-1060, 987-990 and 1025 (the last two for the separated system).
     """
 
     def _hits(predicate) -> list[Instruction]:
