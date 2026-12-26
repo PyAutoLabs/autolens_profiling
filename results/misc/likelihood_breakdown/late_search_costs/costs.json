@@ -1,0 +1,45 @@
+{
+ "main": {
+  "mean_ms": 284.7532868333348,
+  "models": 48,
+  "parts_mean_ms": {
+   "curvature matrix: source block": 45.12655385416527,
+   "log det (F + H)": 40.91569458333666,
+   "log det H": 40.34363497916734,
+   "positive-only solve: start": 30.818407708331108,
+   "positive-only solve": 30.583153729175194,
+   "lens light images and their PSF": 28.11520889583008,
+   "curvature matrix: lens light blocks": 14.853303874999094,
+   "ray-tracing and mapper set-up": 11.595516729165922,
+   "Delaunay triangulation": 9.58625737499593,
+   "copy the solver's matrix": 8.088701687480437,
+   "data vector": 7.357292354178924,
+   "everything else": 6.896319062501988,
+   "regularization matrix": 5.3505490625068335,
+   "rest of the fit": 3.215400666665147,
+   "F + H: add": 1.9031015416679509
+  }
+ },
+ "both": {
+  "mean_ms": 235.63786918749705,
+  "models": 48,
+  "parts_mean_ms": {
+   "curvature matrix: source block": 46.03994339582229,
+   "positive-only solve: start": 32.07271574999856,
+   "positive-only solve": 31.890814854167594,
+   "lens light images and their PSF": 29.099640812503935,
+   "log det H": 17.33070425000231,
+   "curvature matrix: lens light blocks": 15.401356479176323,
+   "ray-tracing and mapper set-up": 11.898193187498407,
+   "Delaunay triangulation": 9.930680041665122,
+   "log det (F + H)": 8.79274058332887,
+   "copy the solver's matrix": 8.269178479168934,
+   "data vector": 7.5894840624973385,
+   "everything else": 6.512827687496762,
+   "regularization matrix": 5.484764916662499,
+   "rest of the fit": 3.3237642083368732,
+   "F + H: add": 1.997903062504728
+  }
+ },
+ "machine": "4-core cloud container, one thread; not a reference machine"
+}
