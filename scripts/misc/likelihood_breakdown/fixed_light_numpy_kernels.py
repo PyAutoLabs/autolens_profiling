@@ -362,6 +362,25 @@ KERNEL_DOTTED_NAMES = {
 
 
 @contextlib.contextmanager
+def pair_kernels_only():
+    """Keep the library on the kernels that sum stored pairs of image pixels.
+
+    A library with ``CurvatureTiles`` uses its tiles instead when they are less work, and then never
+    calls the dispatcher that :func:`curvature_kernel_injected` replaces. A library without them is
+    left alone.
+    """
+    name = "CURVATURE_TILES_MAX_WORK_SHARE"
+    original = getattr(inversion_imaging_numba_util, name, None)
+    if original is not None:
+        setattr(inversion_imaging_numba_util, name, -1.0)
+    try:
+        yield
+    finally:
+        if original is not None:
+            setattr(inversion_imaging_numba_util, name, original)
+
+
+@contextlib.contextmanager
 def curvature_kernel_injected(kernel_name: str, *, label: str):
     """Rebind the library's curvature-matrix dispatcher to one named kernel.
 
@@ -396,6 +415,9 @@ def curvature_kernel_injected(kernel_name: str, *, label: str):
     restore the library dispatcher over the injection and the row would measure
     the wrong kernel. ``__wrapped__``, ``__name__`` and ``__doc__`` are carried
     over so a site that introspects the callable still resolves it.
+
+    The library's tiles are off meanwhile (:func:`pair_kernels_only`), or the injected kernel would
+    not be called.
     """
     if kernel_name not in KERNELS:
         raise KeyError(
@@ -446,7 +468,8 @@ def curvature_kernel_injected(kernel_name: str, *, label: str):
 
     inversion_imaging_numba_util.curvature_matrix_via_sparse_operator_from = patched
     try:
-        yield counts
+        with pair_kernels_only():
+            yield counts
     finally:
         current = inversion_imaging_numba_util.curvature_matrix_via_sparse_operator_from
         if current is not patched:
