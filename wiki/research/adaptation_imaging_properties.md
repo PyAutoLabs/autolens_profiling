@@ -45,10 +45,12 @@ The rejected models have an ellipticity of 1 or more, which the profiles decline
 By the rule the answer is **no** for both, on smoothness alone.
 
 **The rectangular spike is one point.** In every narrow slice the log likelihood at the true model itself is
-0.3 to 0.5 higher than right beside it, on both sides. The true lens is symmetric about a diagonal of the
-image, so mirrored pixels tie in the source plane, and the mesh ranks them. The library documents this step
-(`create_transforms_rank`, PyAutoArray#781). A search would never draw that model, so this point says too
-little about the rectangular likelihood.
+0.3 to 0.5 higher than right beside it, on both sides. Only the lens centre matters: moving it by 1e-10 from
+exactly (0, 0) changes the log likelihood by 0.1 to 0.4, and no other parameter does. No ray moves by more
+than 1e-6. But a lens exactly at the centre gives 12 source coordinates that are equal, the mesh is placed by
+ranking those coordinates, and breaking the ties moves the mesh by up to 0.002. The library documents this
+step (`create_transforms_rank`, PyAutoArray#781). A search would never draw that model, so this point says
+too little about the rectangular likelihood.
 
 ## Follow-up, planned before its runs
 
@@ -58,3 +60,15 @@ widths (seed 0) to break the symmetry. The result above stands.
 **Rule.** The same. If the rectangular slices are then smooth, the answer is "no, but only at symmetric
 models". Report the size of any step in log likelihood, because a step far below 1 does not affect nested
 sampling but does affect a sampler that uses gradients.
+
+## What the Delaunay steps are
+
+The four largest steps of the wide slices were narrowed to models 2e-9 apart. The log evidence still jumps
+there, by 0.9 to 2.6. Each time, two of 1,029 triangles change: one edge of the triangulation flips. That
+moves the weights of 16 to 38 image pixels at once, and most of the jump is in chi-squared.
+
+## Delaunay natural neighbour, planned before its run
+
+`check-imaging-delaunay-nn`, chosen because of the result above. Its weights blend neighbouring source
+pixels, so an edge flip should not make them jump. **Prediction:** no step above 0.1 in log evidence.
+Same checks, same rule, near the truth (seed 0), through `--mesh-class delaunay_nn`.

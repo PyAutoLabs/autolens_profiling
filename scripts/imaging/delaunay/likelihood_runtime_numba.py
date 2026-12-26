@@ -410,7 +410,7 @@ if _property_cell.properties_requested():
         point_description="The true lens of the simulated image, each parameter moved by about "
         "0.003 prior widths to break its symmetry",
         dataset_type="imaging",
-        variant="delaunay",
+        variant=MESH_CLASS,
         instrument=instrument,
         setup_id="numba_cpu_sparse_fp64",
         path=_cli.output_path,
