@@ -113,7 +113,7 @@ def _encode_stack_frame_index(
 #:
 #: Ids are 1-based. The two log-determinant stacks (7 and 8) are the point of
 #: the fixture: identical innermost frames (``_log_det_symmetric_from``, line
-#: 1674) and different callers, which is the only thing that tells them apart.
+#: 1689) and different callers, which is the only thing that tells them apart.
 _FILES = [_ABSTRACT, _CONVOLVER, _DELAUNAY, _IMAGING_ABSTRACT]
 _FUNCTIONS = [
     "curvature_reg_matrix",  # 1
@@ -225,9 +225,9 @@ def test_frames_are_innermost_first_and_walk_the_parent_chain(stack_index):
     """Frame 4 is the Cholesky *called by* log_det_curvature_reg_matrix_term."""
     frames = stack_index.frames_for(4)
     assert len(frames) == 2
-    assert frames[0].line == 1674
+    assert frames[0].line == 1689
     assert frames[0].function == "_log_det_symmetric_from"
-    assert frames[1].line == 1742
+    assert frames[1].line == 1757
     assert frames[1].function == "log_det_curvature_reg_matrix_term"
 
 
@@ -470,7 +470,7 @@ def test_the_harness_logdet_candidate_splits_into_solver_and_log_det_rows():
     dense_body = xa.Frame(
         file=_LIB + "inversion/inversion/abstract.py",
         function="_log_det_symmetric_from",
-        line=1674,
+        line=1689,
     )
     patched = xa.Frame(file=_HARNESS_LOGDET, function="patched_log_det", line=400)
     assert xa.stage_for_frames((dense_body, patched)) == "log_det_curvature_reg"
@@ -937,7 +937,7 @@ def test_an_add_merely_CALLED_from_line_371_is_not_counted_as_the_sum(index):
     index proves the fixture really does carry the ambiguity.
     """
     assert index["add.11"].frames[0].file.endswith("delaunay.py")
-    assert index["add.11"].frames[0].line == 779
+    assert index["add.11"].frames[0].line == 857
     assert any(f.line == 410 for f in index["add.11"].frames), "fixture lost the outer frame"
 
     counted = {i["name"] for i in xa.hlo_census(index)["curvature_reg_add_nn"]["instructions"]}
