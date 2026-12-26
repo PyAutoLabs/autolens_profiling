@@ -92,3 +92,27 @@ source coordinate, so it steps whenever two rays swap order.
 The library has a version of the same mesh that replaces the ranks with a smooth function
 (`RectangularRTUAdaptImage`). It is slower on CPU, so ranks are the default. **Prediction:** no step above 0.01.
 Same checks and rule, near the truth, through `--rect-mesh rtu`. Stop it if it has not finished by 17:06 UTC.
+
+## Delaunay natural neighbour: not smooth, but from one fault
+
+Repeatable and finite, as before. Four slices of six hold a step of 0.43 and one a step of 0.15, so the
+prediction was wrong. At an edge flip no image pixel changes its weights and chi-squared is continuous, as
+expected. The whole step is in the regularization matrix.
+
+**Why.** Split regularization puts a cross around each source pixel, with arms set by the pixel's area. The
+library takes a third of the triangles around it (`barycentric_dual_area_from`), and that jumps when an edge
+flips. The area of the pixel's Voronoi cell does not. A trial at the four steps, with only that swapped,
+brought them to 0, 0, 0 and 2e-5.
+
+**What was known.** JAX gradients on HST were already known to be unreliable for Delaunay, natural neighbour
+and the ranked rectangular mesh, and edge flips to coincide with the jumps (RAL, November 2026). That work
+did not separate the natural-neighbour cause from the Delaunay one.
+
+## Voronoi areas, planned before the run
+
+**Question.** With Voronoi areas in the split regularization, is the natural-neighbour likelihood smooth?
+Same point, checks and rule. **Yes** only if all six slices are `smooth` or `below_rounding`.
+Script: `scripts/misc/hazards/delaunay_nn_voronoi_areas.py`.
+
+This changes the regularization, so it changes the evidence. A "yes" is a case for a human to consider, not
+for a library change now.
