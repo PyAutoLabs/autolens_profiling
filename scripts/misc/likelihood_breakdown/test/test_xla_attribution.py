@@ -131,7 +131,7 @@ _LOCATIONS = [
     (1, 1, 410, 15),  # 1  abstract.py:410   curvature_reg_matrix (F + lambda*H)
     (1, 2, 1674, 20),  # 2  abstract.py:1674  _log_det_symmetric_from (the cholesky)
     (1, 3, 1738, 15),  # 3  abstract.py:1738  log_det_curvature_reg_matrix_term
-    (1, 4, 1937, 15),  # 4  abstract.py:1937  log_det_regularization_matrix_term
+    (1, 4, 1980, 15),  # 4  abstract.py:1980  log_det_regularization_matrix_term
     (2, 5, 586, 21),  # 5  convolver.py:586  the shared rfft2
     (4, 6, 136, 20),  # 6  imaging/abstract.py:136 operated_mapping_matrix_list
     (3, 7, 372, 12),  # 7  delaunay.py:372   the visibility walk while_loop
@@ -589,7 +589,7 @@ _SOLVE = (
     (_INVERSION, "reconstruction", 1273),
 )
 _CURVATURE_TERM = (
-    (_INVERSION, "_log_det_constant_mode", 1803),
+    (_INVERSION, "_log_det_constant_mode", 1846),
     (_INVERSION, "log_det_curvature_reg_matrix_term", 1738),
 )
 _FACTOR = (
@@ -621,13 +621,13 @@ _FACTOR = (
         (
             (
                 (_INVERSION, "_log_det_symmetric_from", 1674),
-                (_INVERSION, "_log_det_constant_mode", 1814),
+                (_INVERSION, "_log_det_constant_mode", 1857),
                 _CURVATURE_TERM[1],
             ),
             "log_det_curvature_reg",
         ),
         (
-            ((_INVERSION, "_log_det_constant_mode", 1805), _CURVATURE_TERM[1]),
+            ((_INVERSION, "_log_det_constant_mode", 1848), _CURVATURE_TERM[1]),
             "log_det_curvature_reg",
         ),
         # ``constant_mode.py`` is named by its caller.
@@ -644,7 +644,7 @@ _FACTOR = (
         (
             (
                 (_CONSTANT_MODE, "grounded_matrix_from", 237),
-                (_INVERSION, "log_det_regularization_matrix_term", 1938),
+                (_INVERSION, "log_det_regularization_matrix_term", 1981),
             ),
             "log_det_regularization",
         ),
@@ -680,7 +680,7 @@ _FACTOR = (
         ),
         (((_INVERSION, "_constant_mode_system_from", 1010), *_SOLVE), "edge_subset_gather"),
         (
-            ((_INVERSION, "_log_det_constant_mode", 1815), _CURVATURE_TERM[1]),
+            ((_INVERSION, "_log_det_constant_mode", 1858), _CURVATURE_TERM[1]),
             "curvature_reg_reduce_gather",
         ),
         (((_INVERSION, "regularization_row_sums", 803), *_CURVATURE_TERM), "regularization_H"),
