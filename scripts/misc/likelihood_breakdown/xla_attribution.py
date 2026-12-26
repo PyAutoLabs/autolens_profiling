@@ -643,8 +643,9 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: Re-pinned 2026-12-25 again after PyAutoArray#787 (one tie-breaking rule for Delaunay mappings)
 #: moved ``delaunay.py`` by +7 from ``_jax_delaunay_tables`` to +64 at the end. Its two new functions
 #: (``nearest_vertex_kdtree_from``, ``simplex_indexes_from``) run on NumPy only, so they have no rule.
-#: Re-pinned 2026-12-26 after PyAutoArray#794 (the solver's factor reused for ``log det(F + H)`` with linear
-#: light, NumPy only) grew ``log_det_curvature_reg_matrix_term`` by 43 lines; everything below it moved by +43.
+#: Re-pinned 2026-12-26 after PyAutoArray#794 (solver factor reused for ``log det(F + H)`` with linear
+#: light) added 43 lines inside ``log_det_curvature_reg_matrix_term`` (end 1790 -> 1833, +43 below it).
+#: The new code runs on NumPy only, so it has no rule; its ``inversion_util.py`` lines are below every range.
 LIBRARY_ANCHOR_REVISION = "PyAutoArray main a5d4f5e2 (2026-12-26)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
 _ABSTRACT_LOG_DET_BODY = (1639, 1683)
@@ -714,7 +715,7 @@ _ABSTRACT_CONSTANT_MODE_SOLVE = (933, 1209)
 #: JAX), so they land inside the spans that enclose them (``reconstruction_scatter``
 #: 714-830 -> 714-898, the curvature caller 1015-1096 -> 1083-1177) and never trace.
 #: Every span re-derived from the AST of both revisions; anchored lines identical.
-#: RE-PINNED 2026-12-22 (73fe33df) and 2026-12-25 (254d35e5) against PyAutoArray ``main``: see ``LIBRARY_ANCHOR_REVISION``,
+#: RE-PINNED 2026-12-22 (73fe33df) and 2026-12-25 (254d35e5) against PyAutoArray ``main``, and since: see ``LIBRARY_ANCHOR_REVISION``,
 #: which names the revision in the provenance.
 STAGE_MAP: tuple[StageRule, ...] = (
     # --- the two log determinants: same lines, told apart by their caller ----

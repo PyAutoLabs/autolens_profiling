@@ -130,7 +130,7 @@ _FUNCTIONS = [
 _LOCATIONS = [
     (1, 1, 410, 15),  # 1  abstract.py:410   curvature_reg_matrix (F + lambda*H)
     (1, 2, 1674, 20),  # 2  abstract.py:1674  _log_det_symmetric_from (the cholesky)
-    (1, 3, 1738, 15),  # 3  abstract.py:1738  log_det_curvature_reg_matrix_term
+    (1, 3, 1742, 15),  # 3  abstract.py:1742  log_det_curvature_reg_matrix_term
     (1, 4, 1980, 15),  # 4  abstract.py:1980  log_det_regularization_matrix_term
     (2, 5, 586, 21),  # 5  convolver.py:586  the shared rfft2
     (4, 6, 136, 20),  # 6  imaging/abstract.py:136 operated_mapping_matrix_list
@@ -227,7 +227,7 @@ def test_frames_are_innermost_first_and_walk_the_parent_chain(stack_index):
     assert len(frames) == 2
     assert frames[0].line == 1674
     assert frames[0].function == "_log_det_symmetric_from"
-    assert frames[1].line == 1738
+    assert frames[1].line == 1742
     assert frames[1].function == "log_det_curvature_reg_matrix_term"
 
 
@@ -590,7 +590,7 @@ _SOLVE = (
 )
 _CURVATURE_TERM = (
     (_INVERSION, "_log_det_constant_mode", 1846),
-    (_INVERSION, "log_det_curvature_reg_matrix_term", 1738),
+    (_INVERSION, "log_det_curvature_reg_matrix_term", 1742),
 )
 _FACTOR = (
     (_INVERSION, "_cho_factor_from", 921),
