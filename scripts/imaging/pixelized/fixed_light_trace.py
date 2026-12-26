@@ -303,7 +303,7 @@ relaxed after seeing A100 data — this was fixed before submission.
 then the cell raises ``AssertionError`` if any gated fp64 pin failed, if ``|reconciliation_pct| > 5`` or if ``unjoined_ms > 0``. It never gates
 on speed. The census also gains ``status`` / ``anchors`` /
 ``rows_excluded`` from ``xla_attribution.census_anchor_status()`` — the census
-line anchors checked against the INSTALLED PyAutoArray — and a
+anchors looked up in the INSTALLED PyAutoArray — and a
 ``conv_mapping_matrix`` count for the real-space candidates.
 
 The log-det mode (phase 4, autolens_profiling#303)
@@ -2277,7 +2277,7 @@ if VMAP_BATCH is None:
             # Phase 3: the census anchors are CHECKED against the installed
             # PyAutoArray rather than assumed (phase 2 had to exclude the whole
             # census when they moved). ``status`` covers the PSF rows; any other
-            # row whose anchor moved is listed in ``rows_excluded``.
+            # row whose anchor is gone is listed in ``rows_excluded``.
             census_block.update(xla_attribution.census_anchor_status())
 
         # The qhull pure_callback is a host round-trip. Look for it by name on the
@@ -3804,7 +3804,7 @@ if LOGDET_CANDIDATE is not None:
             "max_rel_diff_vs_b_pdip": max(_r["rel_diff_vs_b_pdip"] for _r in logdet_gated_rows),
         },
         "census_status": census_block.get("status"),
-        "library_anchor_revision": xla_attribution.LIBRARY_ANCHOR_REVISION,
+        "stage_map_names_missing": xla_attribution.missing_library_names(),
         "library_revisions": {
             "PyAutoNerves": _ld_revision(_ld_autonerves),
             "PyAutoArray": _ld_revision(_ld_autoarray),
