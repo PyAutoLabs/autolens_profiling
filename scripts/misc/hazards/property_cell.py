@@ -113,6 +113,19 @@ def imaging_truth_vector(model) -> list[float]:
     return vector
 
 
+def imaging_point(model, offset: float = 0.003, seed: int = 0) -> list[float]:
+    """A model near the true one, each lens parameter moved by about ``offset`` prior widths.
+
+    The true lens is symmetric about a diagonal of the image, so mirrored pixels tie in the source
+    plane. A rectangular mesh that ranks them steps there, which no model a search draws would see.
+    """
+    truth = np.array(imaging_truth_vector(model))
+    widths = np.array(parameters_from(model).widths)
+    moved = truth + offset * widths * np.random.default_rng(seed).normal(size=len(truth))
+    fixed = ["regularization" in path for path in model.unique_prior_paths]
+    return np.where(fixed, truth, moved).tolist()
+
+
 def _accepts(model, build: bool = False):
     """The model's own assertions, which ``Fitness`` applies outside the likelihood on JAX.
 

@@ -36,3 +36,12 @@ def test_imaging_truth_vector_refuses_a_parameter_it_does_not_know():
     model = af.Collection(galaxies=af.Collection(source=af.Model(al.lp.Sersic)))
     with pytest.raises(ValueError, match="no true value"):
         property_cell.imaging_truth_vector(model)
+
+
+def test_imaging_point_is_near_the_truth_but_not_symmetric():
+    model = shared_model()
+    truth = property_cell.imaging_truth_vector(model)
+    point = property_cell.imaging_point(model)
+    assert point == property_cell.imaging_point(model)
+    assert point == pytest.approx(truth, abs=0.02)
+    assert all(a != b for a, b in zip(point, truth))

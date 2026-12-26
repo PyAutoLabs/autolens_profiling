@@ -30,3 +30,31 @@ a human needs to agree it for imaging.
 depend on the one before it.
 
 **Stop** after one run of each, or 25 minutes.
+
+## At the exact truth: not smooth, for both
+
+| Check | Rectangular | Delaunay |
+|---|---|---|
+| Same model again, 24 calls | identical | identical |
+| 256 prior draws | 254 finite, 2 rejected, 0 failed | 254 finite, 2 rejected, 0 failed |
+| At and just inside the prior limits, 36 models | 24 finite, 12 rejected, 0 failed | 24 finite, 12 rejected, 0 failed |
+| Six slices | 3 spikes, 2 rough, 1 jump | 4 jumps, 2 spikes |
+
+The rejected models have an ellipticity of 1 or more, which the profiles decline on purpose.
+
+By the rule the answer is **no** for both, on smoothness alone.
+
+**The rectangular spike is one point.** In every narrow slice the log likelihood at the true model itself is
+0.3 to 0.5 higher than right beside it, on both sides. The true lens is symmetric about a diagonal of the
+image, so mirrored pixels tie in the source plane, and the mesh ranks them. The library documents this step
+(`create_transforms_rank`, PyAutoArray#781). A search would never draw that model, so this point says too
+little about the rectangular likelihood.
+
+## Follow-up, planned before its runs
+
+**Change.** The same checks at a model near the truth, with each lens parameter moved by about 0.003 prior
+widths (seed 0) to break the symmetry. The result above stands.
+
+**Rule.** The same. If the rectangular slices are then smooth, the answer is "no, but only at symmetric
+models". Report the size of any step in log likelihood, because a step far below 1 does not affect nested
+sampling but does affect a sampler that uses gradients.

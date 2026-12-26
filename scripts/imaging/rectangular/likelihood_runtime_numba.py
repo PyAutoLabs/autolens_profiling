@@ -371,10 +371,10 @@ if _property_cell.properties_requested():
     _property_cell.run_properties(
         model,
         _property_cell.PerModelAnalysis(analysis_for),
-        _property_cell.imaging_truth_vector(model),
-        point="simulator_truth",
-        point_description="The true lens mass and shear of the simulated image, with the lens "
-        "light centred on the lens and as elongated as the simulated bulge",
+        _property_cell.imaging_point(model),
+        point="near_simulator_truth",
+        point_description="The true lens of the simulated image, each parameter moved by about "
+        "0.003 prior widths to break its symmetry",
         dataset_type="imaging",
         variant="rectangular",
         instrument=instrument,
