@@ -8,8 +8,8 @@ pairs) with the pairwise kernel it had before (`old`). The plan and the rule are
 `nnls_block_start_wider.py`.
 
 Every draw is evaluated with both, the order swapped every draw. The library remembers some results by
-parameter value, so those memos are emptied before every call. The curvature step is also timed on its own
-inside each call.
+parameter value, so those memos are emptied before every call. The curvature matrix is also timed on its
+own inside each call.
 
     python scripts/misc/likelihood_breakdown/curvature_tiles.py --cell imaging_rectangular \
         --instrument hst --draws 20 --seed 5000 --output out.json
@@ -51,17 +51,25 @@ def main():
     library = operator.curvature_matrix_mapper_diag_from
     now = {}
 
-    def pairwise(self, **mappings):
+    def chosen(self, operated_mapping_matrix_list=None, **mappings):
+        """The library's choice, or the pairs, which leave the lens-light block to the caller."""
+        if now["arm"] == "new":
+            return library(
+                self, operated_mapping_matrix_list=operated_mapping_matrix_list, **mappings
+            )
         return util.curvature_matrix_via_sparse_operator_from(
             psf_precision_operator=self.psf_precision_operator_sparse,
             psf_precision_indexes=self.indexes,
             psf_precision_lengths=self.lengths,
             **mappings,
-        )
+        ), None
 
-    def timed(self, **mappings):
+    blocks = sparse.InversionImagingSparseNumba._curvature_matrix_func_list_and_mapper.fget
+
+    def timed(self):
+        self.linear_func_operated_mapping_matrix_dict  # noqa: B018 — cached, and not part of `F`
         begin = time.perf_counter()
-        out = {"old": pairwise, "new": library}[now["arm"]](self, **mappings)
+        out = blocks(self)
         now["kernel_s"] += time.perf_counter() - begin
         return out
 
@@ -71,7 +79,8 @@ def main():
 
     tiled = util.CurvatureTiles.curvature_matrix_from
     util.CurvatureTiles.curvature_matrix_from = counted
-    operator.curvature_matrix_mapper_diag_from = timed
+    operator.curvature_matrix_mapper_diag_from = chosen
+    sparse.InversionImagingSparseNumba._curvature_matrix_func_list_and_mapper = property(timed)
 
     model, likelihood = wider.build(args)
     vectors = wider.unit_vectors("iid", args.draws + 1, model.prior_count, args.seed)

@@ -60,3 +60,41 @@ more than 3% slower is repeated once in the same way with 24 draws, and the repe
 container, so the times only compare the two kernels and are not reference speeds.
 
 **If yes:** a draft PR on PyAutoArray, after its tests pass.
+
+## Version 1: unclear on both cells
+
+| Cell | Draws | Pairs | New | Median saving | Slowest draw | `F` step |
+|---|---:|---:|---:|---:|---:|---:|
+| Rectangular `hst` (deciding) | 20 | 857 ms | 787 ms | **9.97%** | 5.8% slower | 171 -> 102 ms |
+| Delaunay `hst` (deciding) | 20 | 837 ms | 772 ms | **6.5%** | 3.1% faster | 148 -> 98 ms |
+| Rectangular `jwst` | 12 | 1,596 ms | 1,301 ms | 17.3% | 14.5% faster | 389 -> 130 ms |
+| Rectangular `euclid` (pairs chosen) | 12 | 337 ms | 349 ms | -1.2% | 7.9% slower | 42 -> 45 ms |
+| Delaunay `euclid` (pairs chosen) | 12 | 426 ms | 419 ms | 0.6% | 2.5% slower | 41 -> 42 ms |
+| Group rectangular | 12 | 736 ms | 670 ms | 9.1% | 7.9% faster | 185 -> 118 ms |
+| Group Delaunay | 12 | 703 ms | 661 ms | 5.8% | 1.6% faster | 170 -> 134 ms |
+| Several-galaxy rectangular | 12 | 533 ms | 516 ms | 2.5% | 1.7% slower | 129 -> 109 ms |
+| Several-galaxy Delaunay | 12 | 628 ms | 613 ms | 1.3% | 2.6% slower | 123 -> 115 ms |
+| Two-dataset Delaunay | 12 | 1,658 ms | 1,569 ms | 5.5% | 4.2% faster | 287 -> 197 ms |
+| Rectangular `hst`, 4 threads (repeat) | 12 | 1,036 ms | 872 ms | 13.4% | 57% slower | 156 -> 102 ms |
+
+No cell got more than 3% slower and every log likelihood agrees to 5 parts in 10^14. But neither deciding
+cell reaches 10%, so by the rule both are **unclear**. The first four-thread run was too noisy to count
+(1.37 against a limit of 1.3), so the table shows its repeat. Even that one varies a lot between draws.
+Patch: `results/misc/likelihood_breakdown/curvature_tiles/version_1/version_1.patch`.
+
+## Version 2, planned before its deciding runs
+
+**Change.** The tiles also give the block of `F` between the source and the lens-light Gaussians, which the
+library gets by convolving every Gaussian again with an FFT. The Gaussians' images, divided by the noise,
+become more rows of each tile's matrix, so the one BLAS call gives both blocks. And BLAS now writes into
+one buffer, instead of about 1 MB of new memory per tile. The limit of 0.2 is unchanged.
+
+This goes beyond the step the suggestion named, because the tiles are what make the second block cheap.
+The timed step is now the whole of `F`.
+
+**Pilot,** four draws, seed 1: a first form of this saved 20% on rectangular `hst` and 9% on Delaunay
+`hst`. Moving the Gaussians into the one BLAS call then took another 7 to 13 ms off the step, timed on its
+own. These draws are not reused.
+
+**Runs and rule.** The same cells, numbers of draws, rule and noise limits as version 1, on new draws: seed
+5200 for the two deciding cells and 5300 for the others.
