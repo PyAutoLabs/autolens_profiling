@@ -62,9 +62,9 @@ strictly *more* information: resolving a ``stack_frame_id`` and walking its
 
 This matters because the stages are not separable by the innermost frame alone.
 Both Bayesian-evidence log determinants are the *same* three lines of
-``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``, 1639-1683 at 254d35e5) and are
-told apart only by their caller — ``log_det_curvature_reg_matrix_term`` (1685-1790) or
-``log_det_regularization_matrix_term`` (1836-1942). So a :class:`StageRule` may declare
+``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``, 1639-1683 at a5d4f5e2) and are
+told apart only by their caller — ``log_det_curvature_reg_matrix_term`` (1685-1833) or
+``log_det_regularization_matrix_term`` (1879-1985). So a :class:`StageRule` may declare
 a ``requires`` frame that must also appear somewhere in the same stack.
 
 Fusions carry their constituents
@@ -643,19 +643,21 @@ _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 #: Re-pinned 2026-12-25 again after PyAutoArray#787 (one tie-breaking rule for Delaunay mappings)
 #: moved ``delaunay.py`` by +7 from ``_jax_delaunay_tables`` to +64 at the end. Its two new functions
 #: (``nearest_vertex_kdtree_from``, ``simplex_indexes_from``) run on NumPy only, so they have no rule.
-LIBRARY_ANCHOR_REVISION = "PyAutoArray main 667d382f (2026-12-25)"
+#: Re-pinned 2026-12-26 after PyAutoArray#794 (the solver's factor reused for ``log det(F + H)`` with linear
+#: light, NumPy only) grew ``log_det_curvature_reg_matrix_term`` by 43 lines; everything below it moved by +43.
+LIBRARY_ANCHOR_REVISION = "PyAutoArray main a5d4f5e2 (2026-12-26)"
 #: ``_log_det_symmetric_from`` — the shared body of both log determinants.
 _ABSTRACT_LOG_DET_BODY = (1639, 1683)
 #: ``log_det_curvature_reg_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1685, 1790)
+_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1685, 1833)
 #: ``log_det_regularization_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1836, 1942)
+_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1879, 1985)
 #: ``curvature_reg_matrix``'s single-line ``self._xp.add(F, H)``.
 _ABSTRACT_CURVATURE_ADD_LINE = 410
 #: ``curvature_reg_matrix_reduced`` (the ``mapper_indices`` gathers).
 _ABSTRACT_REDUCED_GATHER = (413, 436)
 #: ``_log_det_constant_mode``'s ``[ids][:, ids]``: the same gather, on the separated matrix.
-_ABSTRACT_SEPARATED_REDUCED_GATHER = (1815, 1815)
+_ABSTRACT_SEPARATED_REDUCED_GATHER = (1858, 1858)
 #: ``_reconstruction_positive_only_from``'s edge-zeroed branch: the ``[ids_to_keep]``
 #: subsets of ``D`` and ``F + H``.
 _ABSTRACT_EDGE_SUBSET = (1041, 1045)
@@ -666,7 +668,7 @@ _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA = (1010, 1010)
 #: ``regularization_term`` (decorator to last line).
 _ABSTRACT_REGULARIZATION_TERM = (1557, 1637)
 #: ``_log_det_constant_mode`` (decorator to last line), called by the curvature log det.
-_ABSTRACT_LOG_DET_CONSTANT_MODE = (1792, 1816)
+_ABSTRACT_LOG_DET_CONSTANT_MODE = (1835, 1859)
 #: ``_constant_mode_levels`` to ``_cho_solve_from``: helpers which the solve and the evidence
 #: terms share (levels, separated matrix, Cholesky factor), so only the caller names the stage.
 _ABSTRACT_CONSTANT_MODE_HELPERS = (867, 931)
@@ -717,8 +719,8 @@ _ABSTRACT_CONSTANT_MODE_SOLVE = (933, 1209)
 STAGE_MAP: tuple[StageRule, ...] = (
     # --- the two log determinants: same lines, told apart by their caller ----
     # ``_log_det_symmetric_from`` 1639-1683; its callers
-    # ``log_det_curvature_reg_matrix_term`` 1685-1790 (directly or through
-    # ``_log_det_constant_mode``) and ``log_det_regularization_matrix_term`` 1836-1942.
+    # ``log_det_curvature_reg_matrix_term`` 1685-1833 (directly or through
+    # ``_log_det_constant_mode``) and ``log_det_regularization_matrix_term`` 1879-1985.
     StageRule(
         "log_det_curvature_reg",
         _ARRAY + _INVERSION_ABSTRACT,
@@ -1633,7 +1635,7 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
     earlier JSON stays comparable key-for-key (the keys, not every time: see the
     ``log_det_curvature_reg`` warning at ``LIBRARY_ANCHOR_REVISION``). The ranges actually matched are
     the re-anchored ``_ABSTRACT_*`` constants (``LIBRARY_ANCHOR_REVISION``):
-    the add is now line 410, the reduced gathers 413-436 and 1815, the edge
+    the add is now line 410, the reduced gathers 413-436 and 1858, the edge
     subset 1041-1045, 974-979 and 1010 (the last two for the separated system).
     """
 
