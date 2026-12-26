@@ -93,6 +93,9 @@ The library has a version of the same mesh that replaces the ranks with a smooth
 (`RectangularRTUAdaptImage`). It is slower on CPU, so ranks are the default. **Prediction:** no step above 0.01.
 Same checks and rule, near the truth, through `--rect-mesh rtu`. Stop it if it has not finished by 17:06 UTC.
 
+**Not finished.** The run was still going at 17:06, after 27 minutes, and was stopped as planned. It left no
+result, so whether the kernel mesh is smooth on CPU is still open.
+
 ## Delaunay natural neighbour: not smooth, but from one fault
 
 Repeatable and finite, as before. All six slices hold a step: four of about 0.43, one of 0.15 and one of 0.04. So the
