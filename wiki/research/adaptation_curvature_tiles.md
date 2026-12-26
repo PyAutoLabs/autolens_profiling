@@ -122,6 +122,8 @@ quantity as in version 1's table.
 The first four-thread run was too noisy to count (1.34 against a limit of 1.3), so the table shows its
 repeat, which only just counts (1.297). Single draws with four threads vary by tens of percent either way.
 
+Library change: PyAutoLabs/PyAutoArray#793, a draft PR.
+
 **What this answers beyond the two questions.** The group rectangular curvature matrix, which
 [the image-plane sum](adaptation_curvature_image_accumulator.md) left as unclear at 6%, is now 16.9% faster
 on the whole call.

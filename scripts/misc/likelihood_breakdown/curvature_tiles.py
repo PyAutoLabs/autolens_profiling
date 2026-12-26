@@ -140,11 +140,11 @@ def main():
             np.max(np.abs(column("new", "log_likelihood") / values - 1.0))
         ),
         "reference_p90_over_p10": float(np.divide(*np.percentile(reference, [90, 10]))),
-        "rows": rows,
+        "calls": rows,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps({k: v for k, v in result.items() if k != "rows"}))
+    print(json.dumps({k: v for k, v in result.items() if k != "calls"}))
 
 
 if __name__ == "__main__":

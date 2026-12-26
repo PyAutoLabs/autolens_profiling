@@ -244,7 +244,8 @@ def test_the_kernel_seam_fires_once_per_fit_and_reaches_the_same_evidence(
             xp=np,
         )
 
-    fom_b = float(one_fit().figure_of_merit)
+    with flnk.pair_kernels_only():
+        fom_b = float(one_fit().figure_of_merit)
 
     with flnk.curvature_kernel_injected(kernel_name, label=f"b_{kernel_name}") as counts:
         fom_injected = float(one_fit().figure_of_merit)
