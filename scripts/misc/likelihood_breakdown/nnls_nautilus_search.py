@@ -66,6 +66,15 @@ def fit(args):
     batches = []
     evaluate = Sampler.evaluate_likelihood
 
+    def save():
+        np.savez_compressed(
+            args.output.with_suffix(".npz"),
+            points=np.concatenate([b[0] for b in batches]),
+            log_likelihood=np.concatenate([b[1] for b in batches]),
+            seconds=np.concatenate([b[2] for b in batches]),
+            sampling=np.concatenate([np.full(len(b[1]), b[4]) for b in batches]),
+        )
+
     def recorded(self, points):
         begin = time.perf_counter()
         log_l, blobs = evaluate(self, points)
@@ -73,6 +82,7 @@ def fit(args):
         batches.append((np.array(points), log_l, np.array(blobs), wall, self.explored))
         if len(batches) % 10 == 0:
             print(len(batches), self.n_like, len(self.bounds), self.explored, flush=True)
+            save()
         return log_l, blobs
 
     Sampler.evaluate_likelihood = recorded
@@ -113,13 +123,7 @@ def fit(args):
         "cores": args.cores,
         "machine": "4-core cloud container; not a reference machine",
     }
-    np.savez_compressed(
-        args.output.with_suffix(".npz"),
-        points=np.concatenate([b[0] for b in batches]),
-        log_likelihood=np.concatenate([b[1] for b in batches]),
-        seconds=np.concatenate([b[2] for b in batches]),
-        sampling=np.concatenate([np.full(len(b[1]), b[4]) for b in batches]),
-    )
+    save()
     return result
 
 
