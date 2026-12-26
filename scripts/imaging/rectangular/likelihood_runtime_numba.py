@@ -364,6 +364,26 @@ def analysis_for(one_instance):
 
 analysis = analysis_for(instance)
 
+# ``--properties`` runs the six likelihood checks (scripts/misc/hazards) and exits before any timing.
+from hazards import property_cell as _property_cell  # noqa: E402
+
+if _property_cell.properties_requested():
+    _property_cell.run_properties(
+        model,
+        _property_cell.PerModelAnalysis(analysis_for),
+        _property_cell.imaging_truth_vector(model),
+        point="simulator_truth",
+        point_description="The true lens mass and shear of the simulated image, with the lens "
+        "light centred on the lens and as elongated as the simulated bulge",
+        dataset_type="imaging",
+        variant="rectangular",
+        instrument=instrument,
+        setup_id="numba_cpu_sparse_fp64",
+        path=_cli.output_path,
+        configuration={"preset": preset.name, "variant": preset.variant, "memo": memo},
+    )
+    _sys.exit(0)
+
 # Guard: prove the fit actually routes through the numba sparse inversion —
 # otherwise this script silently profiles the dense mapping path.
 from autoarray.inversion.inversion.imaging_numba.sparse import (  # noqa: E402

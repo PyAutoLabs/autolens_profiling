@@ -54,11 +54,63 @@ def parameters_from(model) -> Parameters:
     if not np.isfinite([low, middle, high]).all():
         raise ValueError("a prior has no finite width")
     return Parameters(
-        names=tuple(".".join(path) for path in model.paths),
+        # One name per free parameter: ``model.paths`` repeats a prior that profiles share (an MGE).
+        names=tuple(".".join(path) for path in model.unique_prior_paths),
         limits=tuple(tuple(map(float, p.limits)) for p in model.priors_ordered_by_id),
         widths=tuple(((high - low) / 2.0).tolist()),
         from_unit=model.vector_from_unit_vector,
     )
+
+
+class PerModelAnalysis:
+    """The likelihood of a cell that builds a new analysis for every model.
+
+    The pixelized imaging cells do, because their adapt images are keyed on the model's own source
+    galaxy. ``analysis_for`` is the cell's function from an instance to its analysis.
+    """
+
+    def __init__(self, analysis_for):
+        self.analysis_for = analysis_for
+
+    def log_likelihood_function(self, instance):
+        return self.analysis_for(instance).log_likelihood_function(instance=instance)
+
+
+#: The lens the simulated images have (``simulators/imaging.py``), by the end of each path. The
+#: lens light is fitted by an MGE, so its centre and shape are those of the simulated bulge.
+IMAGING_TRUTH = {
+    "bulge.centre.0": 0.0,
+    "bulge.centre.1": 0.0,
+    "bulge.ell_comps.0": 0.05263157894736842,
+    "bulge.ell_comps.1": 0.0,
+    "mass.centre.0": 0.0,
+    "mass.centre.1": 0.0,
+    "mass.einstein_radius": 1.6,
+    "mass.ell_comps.0": 0.05263157894736842,
+    "mass.ell_comps.1": 0.0,
+    "shear.gamma_1": 0.05,
+    "shear.gamma_2": 0.05,
+}
+
+
+def imaging_truth_vector(model) -> list[float]:
+    """The true lens of the simulated images. Regularization has no truth, so it stays at the
+    median of its prior."""
+    vector = []
+    medians = model.physical_values_from_prior_medians
+    for path, median in zip(model.unique_prior_paths, medians, strict=True):
+        profile = next((p for p in ("bulge", "mass", "shear") if p in path), None)
+        if profile is None:
+            if "regularization" not in path:
+                raise ValueError(f"no true value for {'.'.join(path)}")
+            vector.append(float(median))
+            continue
+        # A tuple's path is ("ell_comps", "ell_comps_0"), a single value's ("einstein_radius",).
+        name = path[-1]
+        pair, _, index = name.rpartition("_")
+        key = f"{pair}.{index}" if pair in ("centre", "ell_comps") else name
+        vector.append(IMAGING_TRUTH[f"{profile}.{key}"])
+    return vector
 
 
 def _accepts(model, build: bool = False):
