@@ -98,3 +98,81 @@ own. These draws are not reused.
 
 **Runs and rule.** The same cells, numbers of draws, rule and noise limits as version 1, on new draws: seed
 5200 for the two deciding cells and 5300 for the others.
+
+## Version 2: yes on both cells
+
+| Cell | Draws | Pairs | New | Median saving | Slowest draw | `F` step |
+|---|---:|---:|---:|---:|---:|---:|
+| Rectangular `hst` (deciding) | 20 | 728 ms | 623 ms | **16.1%** | 11.5% faster | 238 -> 112 ms |
+| Delaunay `hst` (deciding) | 20 | 787 ms | 676 ms | **14.6%** | 4.9% faster | 232 -> 118 ms |
+| Rectangular `jwst` | 12 | 1,503 ms | 1,073 ms | 29.2% | 25.8% faster | 607 -> 168 ms |
+| Group rectangular | 12 | 711 ms | 595 ms | 16.9% | 12.8% faster | 244 -> 123 ms |
+| Two-dataset Delaunay | 12 | 1,483 ms | 1,286 ms | 12.8% | 7.5% faster | 445 -> 229 ms |
+| Group Delaunay | 12 | 692 ms | 602 ms | 12.4% | 7.5% faster | 218 -> 136 ms |
+| Several-galaxy rectangular | 12 | 555 ms | 503 ms | 9.4% | 8.2% faster | 162 -> 106 ms |
+| Several-galaxy Delaunay | 12 | 584 ms | 544 ms | 6.1% | 2.6% faster | 147 -> 115 ms |
+| Rectangular `euclid` (pairs chosen) | 12 | 321 ms | 322 ms | -0.3% | 5.3% slower | 61 -> 62 ms |
+| Delaunay `euclid` (pairs chosen) | 12 | 421 ms | 421 ms | -0.5% | 2.9% slower | 60 -> 59 ms |
+| Rectangular `hst`, 4 threads (repeat) | 12 | 862 ms | 755 ms | 12.8% | 27% slower | 247 -> 128 ms |
+
+Both deciding cells pass 10%, no cell is more than 3% slower, and every log likelihood agrees to 2 parts in
+10^14. By the rule the outcome is **yes** for both. The `F` step here is all of `F`, so it is not the same
+quantity as in version 1's table.
+
+The first four-thread run was too noisy to count (1.34 against a limit of 1.3), so the table shows its
+repeat, which only just counts (1.297). Single draws with four threads vary by tens of percent either way.
+
+**What this answers beyond the two questions.** The group rectangular curvature matrix, which
+[the image-plane sum](adaptation_curvature_image_accumulator.md) left as unclear at 6%, is now 16.9% faster
+on the whole call.
+
+**What this does not cover.**
+
+- One AVX-512 cloud machine. The gain rests on BLAS speed, so the limit of 0.2 should be checked on RAL's
+  CPUs, and with many processes sharing memory, before anyone quotes a speed-up.
+- Two sources at once. Each source's own block uses the tiles; the block between two sources still uses pairs.
+- `ao`, the largest dataset, was not run. Its many pixels per source pixel should suit the tiles best.
+- Memory. The stored pairs are still built, because other code reads them. A single-source likelihood that
+  always uses tiles would not need them, and they are the largest array in each process.
+- JAX, which has its own route and is unchanged.
+
+**The breakdown scripts now need care.** They time the source x source block and the source x lens-light
+block separately. The likelihood computes both at once when it uses tiles, so those two rows add up to more
+than it spends.
+
+Script: `scripts/misc/likelihood_breakdown/curvature_tiles.py`. Results and patches:
+`results/misc/likelihood_breakdown/curvature_tiles/`.
+
+## Found on the way: a PSF with negative values gives a wrong answer today
+
+`psf_precision_operator_sparse_from` stores a pair of image pixels only if its value is above zero. A PSF
+with negative values has negative pairs, and they are dropped without a warning. The library builds this
+operator by default for CPU fits. On the simulated `euclid` lens with a 20 x 20 rectangular source, adding
+oscillating wings to the PSF changes the log evidence, against the dense route, by:
+
+| Wings, as a share of the peak | Error in log evidence |
+|---:|---:|
+| none | 0 |
+| 1e-5 | -0.002 |
+| 1e-4 | -0.31 |
+| 1e-3 | -33 |
+| 3e-3 | -289 |
+
+The tiles do not have this fault, but they are switched off for such a PSF so that this change alters no
+answer. The bug is filed in PyAutoMind. Script:
+`scripts/misc/likelihood_breakdown/negative_psf_pairs.py`.
+
+## Five other suggestions that already had an answer
+
+The planner still suggested speeding up the positive-only solve in five likelihoods. The block start
+(PyAutoLabs/PyAutoArray#788, merged 2026-12-26) had already been measured in all five, so nothing was run
+again. The savings are those of the merged version, from
+[the solver tests](adaptation_nnls_tolerance.md), judged by the usual 10%:
+
+| Likelihood | Unrelated models | Similar models | Outcome |
+|---|---:|---:|---|
+| Several-galaxy Delaunay | 32% | 23% | yes |
+| Two-dataset Delaunay | 27% | 14% | yes |
+| Several-galaxy rectangular | 11% | 3% | yes, for unrelated models only |
+| Group Delaunay | 3% | 9% | unclear |
+| Imaging rectangular | 7% | -1% | unclear |
