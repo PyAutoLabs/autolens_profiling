@@ -72,3 +72,23 @@ moves the weights of 16 to 38 image pixels at once, and most of the jump is in c
 `check-imaging-delaunay-nn`, chosen because of the result above. Its weights blend neighbouring source
 pixels, so an edge flip should not make them jump. **Prediction:** no step above 0.1 in log evidence.
 Same checks, same rule, near the truth (seed 0), through `--mesh-class delaunay_nn`.
+
+## Near the truth: still not smooth, for both
+
+Repeatability, the prior draws and the prior limits gave the same result as at the truth. "Steps" are
+changes over 0.01 beyond the local trend, in a slice of 41 models whose parameters are 1e-5 apart.
+
+| Likelihood | Slices | Steps per narrow slice | Largest | Largest single step in the wide slices |
+|---|---|---:|---:|---:|
+| Rectangular | 6 rough | 18 to 30 | 0.34 | 0.3 |
+| Delaunay | 4 jumps, 2 spikes | 6 to 13 | 0.09 | 2.6 |
+
+So the rectangular prediction was wrong: it is rough everywhere tried, with many small steps, and the
+symmetry only added one more. The library says why (`rectangular.py`): the mesh is placed by the rank of each
+source coordinate, so it steps whenever two rays swap order.
+
+## Rectangular kernel mesh, planned before its run
+
+The library has a version of the same mesh that replaces the ranks with a smooth function
+(`RectangularRTUAdaptImage`). It is slower on CPU, so ranks are the default. **Prediction:** no step above 0.01.
+Same checks and rule, near the truth, through `--rect-mesh rtu`. Stop it if it has not finished by 17:06 UTC.
