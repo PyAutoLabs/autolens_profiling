@@ -946,7 +946,8 @@ V3_LIMITATIONS = [
     "inherit the role as class secondary with an 'undesignated_regime_or_host' limitation and "
     "no decision_id. The held datacube/delaunay hpc_a100 group (catalogue/designation_holds.json) "
     "keeps its provisional label: class secondary with 'provisional_optimal: true' (or "
-    "provisional_secondary), and its planned_cells carry the provisional class.",
+    "provisional_secondary), and its planned_cells carry the provisional class. A hold marked "
+    "unmeasured plans the cells of a likelihood which has no rows yet.",
     "Standard source-pixel counts are Delaunay 1250 and rectangular 1225 (35x35). No committed "
     "row is at the standard size; current pixelized rows carry a size_fallback limitation.",
     "Records whose key has no current row (laptop-only, experiment-only, or outside the "
@@ -1707,18 +1708,21 @@ def build_lifecycle(root, generated, revision, dates=None):
             for sid, cls in lc.planned_setups(
                 dataset_type, variant, host_class, instrument
             ).items():
-                for measurement in ("runtime", "breakdown"):
-                    planned_cells.append(
-                        {
-                            "likelihood": {"dataset_type": dataset_type, "variant": variant},
-                            "instrument": instrument,
-                            "setup_id": sid,
-                            "host_class": host_class,
-                            "model_variant": "default",
-                            "measurement": measurement,
-                            "class": cls,
-                        }
-                    )
+                for model_variant, measurements in lc.planned_model_variants(
+                    dataset_type, variant, host_class
+                ).items():
+                    for measurement in measurements:
+                        planned_cells.append(
+                            {
+                                "likelihood": {"dataset_type": dataset_type, "variant": variant},
+                                "instrument": instrument,
+                                "setup_id": sid,
+                                "host_class": host_class,
+                                "model_variant": model_variant,
+                                "measurement": measurement,
+                                "class": cls,
+                            }
+                        )
     counts = {s: sum(r["status"] == s for r in records) for s in ("current", "superseded")}
     doc = {
         "schema": "profiling-summary",

@@ -848,6 +848,8 @@ iteration counts, budgets in iterations, geometry or formatting, not a measured 
   S1 is the gate. `scripts/misc/campaigns/test/test_multi_galaxy_group_p2d.py::test_the_jax_runtime_cells_take_the_headline_median_in_the_wall_gate`
   is a count of scripts (the six 2d JAX runtime scripts are in `HEADLINE_MEDIAN_SCRIPTS`), not a
   timing comparison.
+- `scripts/misc/campaigns/multi_dataset_joint.py::WALL_HEADROOM` (autolens_profiling#568, #572): the
+  joint cells' submit sizing, a 3x floor on declared, unmeasured wall guesses.
 - `scripts/misc/campaigns/multi_galaxy_hard_p2.py::WALL_HEADROOM`,
   `scripts/misc/campaigns/multi_galaxy_hard_p2.py::MEM_HEADROOM` and
   `scripts/misc/campaigns/multi_galaxy_hard_p2.py::mem_gb` (autolens_profiling#540): the N = 40

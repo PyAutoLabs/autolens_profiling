@@ -13,6 +13,7 @@ the same list.
 | [`interferometer_p2b.py`](interferometer_p2b.py) | Phase 2b, `interferometer/{mge, rectangular, delaunay}` at the standard size on 2026.10.25.1 (autolens_profiling#469), plus the dense parity references and the matrix-free experiment | `hpc/batch_cpu/submit_campaign_p2b_*`, `hpc/batch_gpu/submit_campaign_p2b_*` |
 | [`point_source_p2c.py`](point_source_p2c.py) | Phase 2c, `point_source_image/image_plane` and `point_source_source/source_plane` (instrument `simple`) on 2026.10.25.1 (autolens_profiling#472), plus the free-centre (plain) runtime experiments | `hpc/batch_cpu/submit_campaign_p2c_point_source_ral_cpu_fp64`, `hpc/batch_gpu/submit_campaign_p2c_point_source_a100_fp64` |
 | [`multi_dataset_datacube_p2f.py`](multi_dataset_datacube_p2f.py) | Phase 2f, `multi_dataset/delaunay` and `datacube/delaunay` at the standard size on 2026.10.25.1 (autolens_profiling#475); batch 1 run 2026-10-30, its 32 rows committed | `hpc/batch_cpu/submit_campaign_p2f_*`, `hpc/batch_gpu/submit_campaign_p2f_*` |
+| [`multi_dataset_joint.py`](multi_dataset_joint.py) | Joint inversion 4b and 8b, `multi_dataset/{delaunay_joint, delaunay_joint_colour}` on 2026.12.25.1 (autolens_profiling#568, #572), the colour cell with and without its colour regularization; draft submits, not run | `hpc/batch_cpu/submit_campaign_delaunay_joint*`, `hpc/batch_gpu/submit_campaign_delaunay_joint*` |
 | [`weak_p2g.py`](weak_p2g.py) | Phase 2g, `weak/isothermal/simple` (new weak cells) on 2026.10.25.1 (autolens_profiling#476); batch 0 run 2026-10-29; its rows are the campaign's rows (D9), committed under `results/weak/` | `hpc/batch_cpu/submit_campaign_p2g_*`, `hpc/batch_gpu/submit_campaign_p2g_*` |
 | [`multi_galaxy_group_p2d.py`](multi_galaxy_group_p2d.py) | Phase 2d, `{multi_galaxy,group}/{mge, rectangular, delaunay}` at the standard size on 2026.10.25.1 (autolens_profiling#473); batch 1 run 2026-10-30, its 48 rows committed | `hpc/batch_cpu/submit_campaign_p2d_*`, `hpc/batch_gpu/submit_campaign_p2d_*` |
 | [`cluster_p2e.py`](cluster_p2e.py) | Phase 2e, `cluster/{image_plane, source_plane}` on 2026.10.25.1 (autolens_profiling#474); batch 1 run 2026-10-30, its 10 rows committed | `hpc/batch_cpu/submit_campaign_p2e_*`, `hpc/batch_gpu/submit_campaign_p2e_*` |
@@ -32,6 +33,9 @@ python scripts/misc/campaigns/point_source_p2c.py --check
 python scripts/misc/campaigns/multi_dataset_datacube_p2f.py --list    # the 32 cells (D1) and 2 references
 python scripts/misc/campaigns/multi_dataset_datacube_p2f.py --write   # re-render the 2f submits
 python scripts/misc/campaigns/multi_dataset_datacube_p2f.py --check
+python scripts/misc/campaigns/multi_dataset_joint.py --list    # the 28 joint legs
+python scripts/misc/campaigns/multi_dataset_joint.py --write   # re-render the joint submits
+python scripts/misc/campaigns/multi_dataset_joint.py --check
 python scripts/misc/campaigns/weak_p2g.py --list    # the 6 planned weak cells, all runnable
 python scripts/misc/campaigns/weak_p2g.py --write
 python scripts/misc/campaigns/weak_p2g.py --check

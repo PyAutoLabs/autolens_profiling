@@ -5,7 +5,9 @@
     "The Pulse designation records (catalogue/pulse_designations.json, mirrored from PyAutoPulse decisions.yaml kind: designation) are the source of class optimal/secondary. This file holds only what they do not: likelihood x hardware-class groups the human held provisional, and planning metadata kept from the retired catalogue/provisional_designations.json (autolens_profiling#497).",
     "A held cell keeps its lifecycle report section 3.3 provisional label: records are class secondary with provisional_optimal / provisional_secondary in limitations and no decision_id; its planned cells carry the provisional class itself.",
     "regime_only_suffixes: designated routes that run only in a non-standard regime (_dft below 10,000 visibilities, _streaming at n_vis >= 1e7) are never planned in the standard regime.",
-    "instrument_scoped_setups: a setup planned only on the named instruments for the named dataset types."
+    "instrument_scoped_setups: a setup planned only on the named instruments for the named dataset types.",
+    "unmeasured: true marks a likelihood added after day zero whose cells are planned before any row exists, so that Pulse lists them as not measured. It has no day-zero page.",
+    "model_variants: {model variant: measurements} planned for the group; without it, runtime and breakdown of the default model variant."
   ],
   "holds": [
     {
@@ -22,6 +24,80 @@
       ],
       "decision": "Human 2026-10-31 (AskUserQuestion, 'Hold, keep provisional'): does not separate at sma, jax_gpu_sparse_fp64_wtilde 3.46 vs jax_gpu_dense_fp64_nufft 3.37 calls/s/node (1.03x, inside the 9 % tolerance); alma and alma_high measured only W~ sparse.",
       "record": "PyAutoMind complete/2026/10/likelihood-lifecycle-p3-designation-records.md"
+    },
+    {
+      "likelihood": "multi_dataset/delaunay_joint",
+      "host_class": "hpc_a100",
+      "hardware_class": "gpu_a100",
+      "optimal": [
+        "jax_gpu_dense_fp64"
+      ],
+      "secondary": [
+        "jax_gpu_sparse_fp64"
+      ],
+      "unmeasured": true,
+      "decision": "Nothing is measured yet. Planned with the setups multi_dataset/delaunay is designated for (joint-inversion design D12); a Pulse designation from the measured rows replaces this entry.",
+      "record": "PyAutoMind draft/feature/autolens_profiling/joint_inversion_p4b_rows_of_record.md"
+    },
+    {
+      "likelihood": "multi_dataset/delaunay_joint",
+      "host_class": "hpc_ral_cpu",
+      "hardware_class": "cpu_many_core",
+      "optimal": [
+        "numba_cpu_sparse_fp64"
+      ],
+      "secondary": [
+        "jax_cpu_sparse_fp64"
+      ],
+      "unmeasured": true,
+      "decision": "Nothing is measured yet. Planned with the setups multi_dataset/delaunay is designated for (joint-inversion design D12); a Pulse designation from the measured rows replaces this entry.",
+      "record": "PyAutoMind draft/feature/autolens_profiling/joint_inversion_p4b_rows_of_record.md"
+    },
+    {
+      "likelihood": "multi_dataset/delaunay_joint_colour",
+      "host_class": "hpc_a100",
+      "hardware_class": "gpu_a100",
+      "optimal": [
+        "jax_gpu_dense_fp64"
+      ],
+      "secondary": [
+        "jax_gpu_sparse_fp64"
+      ],
+      "unmeasured": true,
+      "model_variants": {
+        "default": [
+          "runtime",
+          "breakdown"
+        ],
+        "independent_bands": [
+          "runtime"
+        ]
+      },
+      "decision": "Nothing is measured yet. Planned with the setups multi_dataset/delaunay is designated for (joint-inversion design D12); a Pulse designation from the measured rows replaces this entry.",
+      "record": "PyAutoMind draft/feature/autolens_profiling/joint_inversion_p8b_rows_of_record.md"
+    },
+    {
+      "likelihood": "multi_dataset/delaunay_joint_colour",
+      "host_class": "hpc_ral_cpu",
+      "hardware_class": "cpu_many_core",
+      "optimal": [
+        "numba_cpu_sparse_fp64"
+      ],
+      "secondary": [
+        "jax_cpu_sparse_fp64"
+      ],
+      "unmeasured": true,
+      "model_variants": {
+        "default": [
+          "runtime",
+          "breakdown"
+        ],
+        "independent_bands": [
+          "runtime"
+        ]
+      },
+      "decision": "Nothing is measured yet. Planned with the setups multi_dataset/delaunay is designated for (joint-inversion design D12); a Pulse designation from the measured rows replaces this entry.",
+      "record": "PyAutoMind draft/feature/autolens_profiling/joint_inversion_p8b_rows_of_record.md"
     }
   ],
   "gpu_hosts": [

@@ -1,5 +1,5 @@
 {
- "catalogue_generated_at": "2026-12-25T20:20:48Z",
+ "catalogue_generated_at": "2026-12-26T13:32:01Z",
  "catalogue_release_pin": "2026.10.25.1",
  "cells": [
   {
@@ -2603,6 +2603,266 @@
    "state": "current"
   },
   {
+   "cell": "multi_dataset/delaunay_joint/euclid jax_cpu_sparse_fp64@hpc_ral_cpu [breakdown]",
+   "class": "secondary",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint/euclid jax_cpu_sparse_fp64@hpc_ral_cpu [runtime]",
+   "class": "secondary",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint/euclid jax_gpu_dense_fp64@hpc_a100 [breakdown]",
+   "class": "optimal",
+   "host_class": "hpc_a100",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_dense_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint/euclid jax_gpu_dense_fp64@hpc_a100 [runtime]",
+   "class": "optimal",
+   "host_class": "hpc_a100",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_dense_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint/euclid jax_gpu_sparse_fp64@hpc_a100 [breakdown]",
+   "class": "secondary",
+   "host_class": "hpc_a100",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint/euclid jax_gpu_sparse_fp64@hpc_a100 [runtime]",
+   "class": "secondary",
+   "host_class": "hpc_a100",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint/euclid numba_cpu_sparse_fp64@hpc_ral_cpu [breakdown]",
+   "class": "optimal",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "numba_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint/euclid numba_cpu_sparse_fp64@hpc_ral_cpu [runtime]",
+   "class": "optimal",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "euclid",
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "numba_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_cpu_sparse_fp64@hpc_ral_cpu [breakdown]",
+   "class": "secondary",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_cpu_sparse_fp64@hpc_ral_cpu [runtime]",
+   "class": "secondary",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_cpu_sparse_fp64@hpc_ral_cpu independent_bands [runtime]",
+   "class": "secondary",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "independent_bands",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_dense_fp64@hpc_a100 [breakdown]",
+   "class": "optimal",
+   "host_class": "hpc_a100",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_dense_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_dense_fp64@hpc_a100 [runtime]",
+   "class": "optimal",
+   "host_class": "hpc_a100",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_dense_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_dense_fp64@hpc_a100 independent_bands [runtime]",
+   "class": "optimal",
+   "host_class": "hpc_a100",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "independent_bands",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_dense_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_sparse_fp64@hpc_a100 [breakdown]",
+   "class": "secondary",
+   "host_class": "hpc_a100",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_sparse_fp64@hpc_a100 [runtime]",
+   "class": "secondary",
+   "host_class": "hpc_a100",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_sparse_fp64@hpc_a100 independent_bands [runtime]",
+   "class": "secondary",
+   "host_class": "hpc_a100",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "independent_bands",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "jax_gpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w numba_cpu_sparse_fp64@hpc_ral_cpu [breakdown]",
+   "class": "optimal",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "breakdown",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "numba_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w numba_cpu_sparse_fp64@hpc_ral_cpu [runtime]",
+   "class": "optimal",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "default",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "numba_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
+   "cell": "multi_dataset/delaunay_joint_colour/hst_f160w numba_cpu_sparse_fp64@hpc_ral_cpu independent_bands [runtime]",
+   "class": "optimal",
+   "host_class": "hpc_ral_cpu",
+   "instrument": "hst_f160w",
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "model_variant": "independent_bands",
+   "reason": "no record",
+   "record": null,
+   "setup_id": "numba_cpu_sparse_fp64",
+   "state": "missing"
+  },
+  {
    "cell": "multi_galaxy/delaunay/hst jax_cpu_sparse_fp64@hpc_ral_cpu [breakdown]",
    "class": "secondary",
    "host_class": "hpc_ral_cpu",
@@ -3437,6 +3697,78 @@
   },
   {
    "class": "optimal",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "breakdown",
+   "missing": 2,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "optimal",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "runtime",
+   "missing": 2,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "secondary",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "breakdown",
+   "missing": 2,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "secondary",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint",
+   "measurement": "runtime",
+   "missing": 2,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "optimal",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "breakdown",
+   "missing": 2,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "optimal",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "missing": 4,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "secondary",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "breakdown",
+   "missing": 2,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "secondary",
+   "current": 0,
+   "likelihood": "multi_dataset/delaunay_joint_colour",
+   "measurement": "runtime",
+   "missing": 4,
+   "stale": 0,
+   "superseded": 0
+  },
+  {
+   "class": "optimal",
    "current": 2,
    "likelihood": "multi_galaxy/delaunay",
    "measurement": "breakdown",
@@ -4183,6 +4515,78 @@
     "state": "match"
    },
    {
+    "cell": "multi_dataset/delaunay_joint/euclid jax_cpu_sparse_fp64@hpc_ral_cpu [parity]",
+    "class": "secondary",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint/euclid jax_gpu_dense_fp64@hpc_a100 [parity]",
+    "class": "optimal",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint/euclid jax_gpu_sparse_fp64@hpc_a100 [parity]",
+    "class": "secondary",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint/euclid numba_cpu_sparse_fp64@hpc_ral_cpu [parity]",
+    "class": "optimal",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_cpu_sparse_fp64@hpc_ral_cpu [parity]",
+    "class": "secondary",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_cpu_sparse_fp64@hpc_ral_cpu independent_bands [parity]",
+    "class": "secondary",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_dense_fp64@hpc_a100 [parity]",
+    "class": "optimal",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_dense_fp64@hpc_a100 independent_bands [parity]",
+    "class": "optimal",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_sparse_fp64@hpc_a100 [parity]",
+    "class": "secondary",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w jax_gpu_sparse_fp64@hpc_a100 independent_bands [parity]",
+    "class": "secondary",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w numba_cpu_sparse_fp64@hpc_ral_cpu [parity]",
+    "class": "optimal",
+    "record": null,
+    "state": "missing"
+   },
+   {
+    "cell": "multi_dataset/delaunay_joint_colour/hst_f160w numba_cpu_sparse_fp64@hpc_ral_cpu independent_bands [parity]",
+    "class": "optimal",
+    "record": null,
+    "state": "missing"
+   },
+   {
     "cell": "multi_galaxy/delaunay/hst jax_cpu_sparse_fp64@hpc_ral_cpu [parity]",
     "class": "secondary",
     "record": "lifecycle/844f80aec856dd9e86ff",
@@ -4467,6 +4871,38 @@
    {
     "class": "optimal",
     "diverged": 0,
+    "likelihood": "multi_dataset/delaunay_joint",
+    "match": 0,
+    "missing": 2,
+    "not_assessed": 0
+   },
+   {
+    "class": "secondary",
+    "diverged": 0,
+    "likelihood": "multi_dataset/delaunay_joint",
+    "match": 0,
+    "missing": 2,
+    "not_assessed": 0
+   },
+   {
+    "class": "optimal",
+    "diverged": 0,
+    "likelihood": "multi_dataset/delaunay_joint_colour",
+    "match": 0,
+    "missing": 4,
+    "not_assessed": 0
+   },
+   {
+    "class": "secondary",
+    "diverged": 0,
+    "likelihood": "multi_dataset/delaunay_joint_colour",
+    "match": 0,
+    "missing": 4,
+    "not_assessed": 0
+   },
+   {
+    "class": "optimal",
+    "diverged": 0,
     "likelihood": "multi_galaxy/delaunay",
     "match": 2,
     "missing": 0,
@@ -4532,9 +4968,9 @@
   "totals": {
    "diverged": 0,
    "match": 116,
-   "missing": 0,
+   "missing": 12,
    "not_assessed": 0,
-   "setup_cells": 116
+   "setup_cells": 128
   }
  },
  "release_pin_source": "envelope",
@@ -4554,9 +4990,9 @@
  "totals": {
   "current": 228,
   "current_records_unplanned": 333,
-  "missing": 0,
+  "missing": 20,
   "missing_size_fallback": 0,
-  "planned_cells": 232,
+  "planned_cells": 252,
   "records_superseded": 957,
   "stale": 4,
   "superseded": 0

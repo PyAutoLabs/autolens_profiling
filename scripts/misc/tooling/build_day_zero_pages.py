@@ -238,7 +238,12 @@ def render(root: Path = ROOT) -> dict[str, str]:
     """{repo-relative path: text} for every page and the index."""
     mirror = _load(root, DESIGNATIONS)["designations"]
     designations = {(r["likelihood"], r["hardware_class"]): r for r in mirror}
-    holds = {(h["likelihood"], h["host_class"]): h for h in _load(root, HOLDS)["holds"]}
+    # An unmeasured hold plans a likelihood added after day zero, so it has no day-zero page.
+    holds = {
+        (h["likelihood"], h["host_class"]): h
+        for h in _load(root, HOLDS)["holds"]
+        if not h.get("unmeasured")
+    }
     tag = _load(root, DAY_ZERO)["tag"]
     records = _load(root, CATALOGUE)["records"]
     by_likelihood = {}
