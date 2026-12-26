@@ -10,11 +10,16 @@ and runs the numba imaging script's property checks (`wiki/research/adaptation_i
     python scripts/misc/hazards/delaunay_nn_voronoi_areas.py --output-path <folder>/properties.json
 """
 
+import os
 import runpy
 import sys
 from pathlib import Path
 
-import numpy as np
+# One thread, as the cell runs. It is set here because NumPy and numba read it when they load.
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ[_name] = "1"
+
+import numpy as np  # noqa: E402
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "ruff.toml").exists())
 CELL = ROOT / "scripts" / "imaging" / "delaunay" / "likelihood_runtime_numba.py"
@@ -49,7 +54,6 @@ if __name__ == "__main__":
     sys.argv[1:1] = ["--instrument", "euclid", "--mesh-class", "delaunay_nn", "--properties"]
     sys.argv[0] = str(CELL)
 
-    # The cell pins its threads before NumPy loads, but this script has loaded it. No time is measured here.
     from autoarray.inversion.mesh.interpolator import sibson
 
     sibson.barycentric_dual_area_from = voronoi_dual_area_from

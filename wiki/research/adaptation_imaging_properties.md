@@ -95,7 +95,7 @@ Same checks and rule, near the truth, through `--rect-mesh rtu`. Stop it if it h
 
 ## Delaunay natural neighbour: not smooth, but from one fault
 
-Repeatable and finite, as before. Four slices of six hold a step of 0.43 and one a step of 0.15, so the
+Repeatable and finite, as before. All six slices hold a step: four of about 0.43, one of 0.15 and one of 0.04. So the
 prediction was wrong. At an edge flip no image pixel changes its weights and chi-squared is continuous, as
 expected. The whole step is in the regularization matrix.
 
@@ -116,3 +116,28 @@ Script: `scripts/misc/hazards/delaunay_nn_voronoi_areas.py`.
 
 This changes the regularization, so it changes the evidence. A "yes" is a case for a human to consider, not
 for a library change now.
+
+## Voronoi areas: much smoother, but still a no
+
+| Natural neighbour, near the truth | Triangle areas (library) | Voronoi areas |
+|---|---|---|
+| Three narrow slices (1e-5 apart) | 3 jumps | **3 smooth** |
+| Three wide slices (1e-3 apart) | 3 spikes | 2 jumps, 1 spike |
+| Largest single step found | 0.43 | 0.42 |
+| Median roughness in a narrow slice | 4e-6 to 3e-3 | 5e-7 to 1e-5 |
+
+By the rule the answer is **no**, because the wide slices still hold a few steps. They have another cause. At
+the four largest left (0.42, 0.09, 0.07 and one that was not a step) no triangle changes. In one, a single
+image pixel crosses the outer edge of the mesh and goes from three weights to one, because outside the mesh the
+library uses the nearest vertex. The others change 8 or 9 entries of the regularization matrix and no image
+pixel, which fits a point of one cross doing the same. That was not checked directly.
+
+**So natural neighbour is not rough by nature.** Two choices make it so: the area used for the crosses, and
+what happens at the edge of the mesh. The first is a small change. Points to settle before making it:
+
+- It changes the evidence, because the regularization changes. No fit was compared here.
+- The library had an option for Voronoi areas until February 2026 (`f60bb2fa`), and cells at the edge of the
+  mesh can be very large. In this formula six of 530 were negative, and their size was used.
+- JAX was not run. Its gradients are what would gain most.
+
+The ordinary Delaunay mesh would gain little: most of its steps are in chi-squared, from the image pixels.
