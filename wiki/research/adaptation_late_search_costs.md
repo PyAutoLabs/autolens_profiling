@@ -30,3 +30,62 @@ models, no likelihood is more than 3% slower at the median, every log likelihood
 A cell over a limit is repeated once, alone on the machine, with 24 models (seed 7200); the repeat decides.
 
 Script: `scripts/misc/likelihood_breakdown/late_search_costs.py`.
+
+# Results, 2026-12-26: both changes pass
+
+**The two determinants are the best next target.** They take 81 of 285 ms per late model, and 55 ms of that is
+avoidable without changing the answer.
+
+| Part, ms per late model | `main` | Both changes |
+|---|---:|---:|
+| Positive-only solve, including its start | 61 | 64 |
+| Curvature matrix, source block | 45 | 46 |
+| `log det(F + H)` | 41 | 9 |
+| `log det H` | 40 | 17 |
+| Lens light images and their PSF | 28 | 29 |
+| Curvature matrix, lens light blocks | 15 | 15 |
+| Everything else | 54 | 55 |
+| **Whole likelihood** | **285** | **236** |
+
+**Late models, median time saved:**
+
+| Models | `reuse` | `layout` | Both |
+|---|---:|---:|---:|
+| First set of 48 | 11.2% | 7.6% | 18.7% |
+| Second set of 48 | 11.2% | 8.0% | 19.7% |
+
+**Every likelihood, 16 similar models each, median time saved with both:**
+
+| Likelihood | Both | Likelihood | Both |
+|---|---:|---|---:|
+| Imaging Delaunay | 17.1% | Many-galaxy rectangular | 1.0% |
+| Imaging Delaunay NN | 14.9% | Several-galaxy rectangular | 1.3% |
+| Two-dataset Delaunay | 11.7% | Group MGE | 0.5% |
+| Group Delaunay | 8.8% | Several-galaxy MGE | 0.4% |
+| Many-galaxy Delaunay | 7.5% | Many-galaxy MGE | 0.1% |
+| Imaging rectangular | 6.0% | Interferometer rectangular | 0.1% |
+| Group rectangular | 5.1% | Interferometer Delaunay | -0.9% |
+| Several-galaxy Delaunay | 2.8% | Datacube Delaunay | -1.6% |
+
+No single change is more than 1.9% slower at the median anywhere, so no cell was repeated.
+
+- **The answer is the same.** Log likelihoods agree to 8 parts in 10^12 on late models and 5 parts in 10^14 on
+  the 120 poor ones. No model was rejected by either version.
+- **The PyAutoArray tests pass** with the patch: 3,448 passed, 8 skipped. They do not test the new function
+  directly; a library change needs tests of its own.
+
+## What to do next
+
+1. **Propose the patch as a PyAutoArray change,** with tests of the new determinant.
+2. **Then the positive-only solve,** the largest cost left at about 64 of 236 ms. Nothing here shows how much
+   of it is avoidable.
+3. The source block of the curvature matrix has had several rounds of work already (`numba_curvature_matrix_f_split`).
+
+## Limits
+
+- **Exploring came first.** The changes were found on models of the same search; the rules were committed
+  before the deciding runs, which include some of the same models.
+- **The 16 likelihoods and the poor models ran two at a time,** the late models alone. The plan set no noise
+  limit. The noise check was 1.35 and 1.36 on the late models, and up to 1.80 on the others, so differences of a
+  few percent in the second table are not reliable.
+- **One search, one thread, one cloud machine.** JAX and GPU fits do not use this code path.
