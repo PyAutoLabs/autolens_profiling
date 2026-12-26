@@ -1,0 +1,320 @@
+diff --git a/autoarray/util/cholesky_funcs.py b/autoarray/util/cholesky_funcs.py
+index e4e59c90..c8d85f4a 100644
+--- a/autoarray/util/cholesky_funcs.py
++++ b/autoarray/util/cholesky_funcs.py
+@@ -175,6 +175,26 @@ def _solve_upper_transposed_buffer(Ubuf, k, b):
+     return b
+ 
+ 
++def _solve_upper_transposed_block(Ubuf, k, B):
++    """
++    Solve ``U^T Y = B`` for the active k x k upper factor ``Ubuf[:k, :k]`` and a matrix ``B`` of k rows.
++
++    BLAS solves for all columns together, which is much faster than one at a time. It is given the whole buffer
++    rather than the k x k view, which SciPy would copy: ``U^T`` is lower triangular, so the first k rows of the
++    solution do not depend on what the rest of the buffer holds, only on its diagonal not being zero.
++    """
++    from scipy.linalg import blas
++
++    n = Ubuf.shape[0]
++    rest = np.arange(k, n)
++    Ubuf[rest, rest] = 1.0
++    padded = np.zeros((n, B.shape[1]), order="F")
++    padded[:k] = B
++    solution = blas.dtrsm(1.0, Ubuf.T, padded, lower=1, overwrite_b=1)
++    Ubuf[rest, rest] = 0.0
++    return solution[:k]
++
++
+ @numba_util.jit()
+ def _cho_solve_buffer(Ubuf, k, b):
+     """
+@@ -214,9 +234,7 @@ def cholinsertlast_inplace(Ubuf, k, x):
+ 
+     Ubuf[:k, k] = S12
+ 
+-    Ubuf[k, k] = _pivot_from_schur(
+-        schur=x[k] - S12.dot(S12), diagonal=x[k], index=k
+-    )
++    Ubuf[k, k] = _pivot_from_schur(schur=x[k] - S12.dot(S12), diagonal=x[k], index=k)
+ 
+     return k + 1
+ 
+diff --git a/autoarray/util/fnnls.py b/autoarray/util/fnnls.py
+index 978e2396..e1e247e5 100644
+--- a/autoarray/util/fnnls.py
++++ b/autoarray/util/fnnls.py
+@@ -4,6 +4,7 @@ from typing import NamedTuple, Optional
+ 
+ from autoarray.util.cholesky_funcs import (
+     _cho_solve_buffer,
++    _solve_upper_transposed_block,
+     cholinsertlast_inplace,
+     choldeleteindexes_inplace,
+ )
+@@ -96,7 +97,7 @@ def initial_passive_set_from(
+         The set to improve, as a boolean mask or an array of indices. If omitted, the sign of the
+         unconstrained solution.
+     stop_at
+-        The number of wrong values at or below which the set is returned. If omitted, 20 when starting from
++        The number of wrong values at or below which the set is returned, If omitted, 20 when starting from
+         the unconstrained solution and 40 when improving a guess, the best of the values timed on Delaunay
+         imaging systems of about 1300 values.
+     max_rises
+@@ -179,6 +180,79 @@ def value_tolerance_from(ZTZ) -> np.ndarray:
+     return 2.2204e-16 * len(diagonal) / scale
+ 
+ 
++def _move_wrong_values_together(
++    ZTZ, ZTx, P_inorder, U_buffer, k_active, value_tolerance, max_rises=3, max_rounds=20
++):
++    """
++    Correct a passive set by moving every value on the wrong side at once, updating its Cholesky factor.
++
++    `fnnls_cholesky` corrects one value per iteration, and each iteration solves the whole system again. Here
++    one such solve corrects all of them: values of the passive set which are not positive leave it, and values
++    outside it with a positive gradient join it as one block of columns. This is `initial_passive_set_from`
++    without a new factorisation in every round, so it is used once few values are wrong.
++
++    It is not guaranteed to converge, so it stops when the number of wrong values has failed to fall `max_rises`
++    times, or after `max_rounds`. The caller checks the result and corrects what is left one value at a time, so
++    the solution does not depend on this function.
++
++    Returns the passive set, the size of its factor (which is in `U_buffer`), the solution on that set and the
++    number of rounds.
++    """
++    from scipy.linalg import lapack
++
++    n = len(ZTx)
++    gradient_tolerance = 1.0e-12 * np.max(np.abs(ZTx), initial=0.0)
++    previous_count = n + 1
++    rises = 0
++
++    for rounds in range(max_rounds + 1):
++        solution = np.zeros(n)
++        solution[P_inorder] = _cho_solve_buffer(U_buffer, k_active, ZTx[P_inorder])
++
++        gradient = ZTx - ZTZ @ solution
++        gradient[P_inorder] = 0.0
++
++        leaving = np.flatnonzero(solution[P_inorder] <= value_tolerance[P_inorder])
++        joining = np.flatnonzero(gradient > gradient_tolerance)
++        wrong_count = leaving.size + joining.size
++
++        rises += wrong_count >= previous_count
++        previous_count = wrong_count
++
++        if (
++            wrong_count == 0
++            or rises >= max_rises
++            or rounds == max_rounds
++            or not np.all(np.isfinite(solution))
++        ):
++            break
++
++        if leaving.size > 0:
++            k_active = choldeleteindexes_inplace(U_buffer, k_active, leaving)
++            P_inorder = np.delete(P_inorder, leaving)
++
++        if joining.size > 0:
++            cross = ZTZ[:, joining][P_inorder]
++            cross = _solve_upper_transposed_block(U_buffer, k_active, cross)
++            corner, info = lapack.dpotrf(
++                ZTZ[np.ix_(joining, joining)] - cross.T @ cross, lower=0, clean=1
++            )
++            if info != 0:
++                # Not positive definite to working precision with all of them: leave them to the caller.
++                solution = np.zeros(n)
++                solution[P_inorder] = _cho_solve_buffer(
++                    U_buffer, k_active, ZTx[P_inorder]
++                )
++                break
++            k_new = k_active + joining.size
++            U_buffer[:k_active, k_active:k_new] = cross
++            U_buffer[k_active:k_new, k_active:k_new] = corner
++            k_active = k_new
++            P_inorder = np.append(P_inorder, joining)
++
++    return P_inorder, k_active, solution, rounds
++
++
+ def fnnls_cholesky(
+     ZTZ,
+     ZTx,
+@@ -197,7 +271,7 @@ def fnnls_cholesky(
+         production dense-sign start hands over) or as an integer index array.
+     stats
+         If a dict is passed it is filled on return with the solve's diagnostics:
+-        `outer_iterations`, `inner_iterations`, `passive_set` (the final passive
++        `block_rounds` (see `_move_wrong_values_together`), `outer_iterations`, `inner_iterations`, `passive_set` (the final passive
+         indices, in the order they were added), `n_passive` and
+         `warm_start_errors` (how many entries the warm start got wrong). Purely
+         observational -- the returned solution is unaffected.
+@@ -250,6 +324,7 @@ def fnnls_cholesky(
+     no_update = 0
+     loop_count = 0
+     loop_count2 = 0
++    block_rounds = 0
+ 
+     # `P_initial` arrives either as a boolean mask (the production dense-sign
+     # start, and the memo's re-seeded passive set once expanded) or as an
+@@ -297,7 +372,16 @@ def fnnls_cholesky(
+         k_active = U.shape[0]
+         U_buffer[:k_active, :k_active] = U
+ 
+-        s_chol[P_inorder] = _cho_solve_buffer(U_buffer, k_active, ZTx[P_inorder])
++        P_inorder, k_active, s_chol, block_rounds = _move_wrong_values_together(
++            ZTZ=ZTZ,
++            ZTx=ZTx,
++            P_inorder=P_inorder,
++            U_buffer=U_buffer,
++            k_active=k_active,
++            value_tolerance=value_tolerance,
++        )
++        P[:] = False
++        P[P_inorder] = True
+ 
+         # A warm start whose passive set contains entries with a non-positive
+         # unconstrained solution must be repaired BEFORE the outer loop: the
+@@ -417,6 +501,7 @@ def fnnls_cholesky(
+     if stats is not None:
+         stats["outer_iterations"] = loop_count
+         stats["inner_iterations"] = loop_count2
++        stats["block_rounds"] = block_rounds
+         stats["passive_set"] = P_inorder.copy()
+         stats["n_passive"] = int(P_inorder.size)
+         stats["warm_start_errors"] = int(np.count_nonzero(P_initial_mask != P))
+diff --git a/test_autoarray/util/test_cholesky_inplace.py b/test_autoarray/util/test_cholesky_inplace.py
+index fb73d42e..db15dbcb 100644
+--- a/test_autoarray/util/test_cholesky_inplace.py
++++ b/test_autoarray/util/test_cholesky_inplace.py
+@@ -95,9 +95,7 @@ def test__choldeleteindexes_inplace__matches_out_of_place(indexes):
+     _assert_factors_match(L, buffer[:k_active, :k_active])
+ 
+     keep = [i for i in range(k) if i not in indexes]
+-    _assert_is_cholesky_of(
+-        buffer[:k_active, :k_active], A[np.ix_(keep, keep)]
+-    )
++    _assert_is_cholesky_of(buffer[:k_active, :k_active], A[np.ix_(keep, keep)])
+ 
+ 
+ def test__interleaved_inserts_and_deletes__match():
+@@ -213,6 +211,7 @@ def test__fnnls_cholesky__stats_are_self_consistent(seed):
+     d = fnnls_cholesky(ZTZ, ZTx, stats=stats)
+ 
+     assert set(stats) == {
++        "block_rounds",
+         "outer_iterations",
+         "inner_iterations",
+         "passive_set",
+@@ -227,6 +226,88 @@ def test__fnnls_cholesky__stats_are_self_consistent(seed):
+     assert stats["warm_start_errors"] == stats["n_passive"]
+ 
+ 
++@pytest.mark.parametrize("seed", range(8))
++@pytest.mark.parametrize("wrong", [1, 6, 15])
++def test__fnnls_cholesky__wrong_start__values_move_together_to_the_same_solution(
++    seed, wrong
++):
++    """
++    A start with several wrong values on both sides is corrected in rounds, each moving all of them, and the
++    published factor is that of the final set.
++    """
++    ZTZ, ZTx = _mixed_sign_normal_equations(seed)
++    d_cold = fnnls_cholesky(ZTZ, ZTx)
++
++    start = d_cold > 0
++    flip = np.random.default_rng(seed).choice(len(ZTx), size=wrong, replace=False)
++    start[flip] = ~start[flip]
++
++    stats, factor = {}, {}
++    d = fnnls_cholesky(ZTZ, ZTx, P_initial=start, stats=stats, factor=factor)
++
++    assert stats["block_rounds"] > 0
++    assert d == pytest.approx(d_cold, rel=1e-10, abs=1e-12)
++
++    k, passive_set = factor["k_active"], factor["passive_set"]
++    upper = np.triu(factor["U_buffer"][:k, :k])
++
++    assert np.array_equal(np.sort(passive_set), np.flatnonzero(d > 0))
++    assert upper.T @ upper == pytest.approx(
++        ZTZ[np.ix_(passive_set, passive_set)], abs=1e-9
++    )
++
++
++@pytest.mark.parametrize("fails", ["not_positive_definite", "no_rounds"])
++def test__fnnls_cholesky__values_cannot_move_together__one_at_a_time_solves_it(
++    monkeypatch, fails
++):
++    from autoarray.util import fnnls
++
++    ZTZ, ZTx = _mixed_sign_normal_equations(0)
++    d_cold = fnnls_cholesky(ZTZ, ZTx)
++    start = d_cold > 0
++    start[np.flatnonzero(start)[:5]] = False
++
++    if fails == "no_rounds":
++        together = fnnls._move_wrong_values_together
++        monkeypatch.setattr(
++            fnnls,
++            "_move_wrong_values_together",
++            lambda **kwargs: together(**kwargs, max_rounds=0),
++        )
++    else:
++        # A block far too large leaves a corner which is not positive definite.
++        monkeypatch.setattr(
++            fnnls,
++            "_solve_upper_transposed_block",
++            lambda U_buffer, k_active, block: 1.0e6 * np.ones_like(block),
++        )
++
++    stats = {}
++    d = fnnls_cholesky(ZTZ, ZTx, P_initial=start, stats=stats)
++
++    assert stats["outer_iterations"] > 0
++    assert d == pytest.approx(d_cold, rel=1e-10, abs=1e-12)
++
++
++@pytest.mark.parametrize("k", [1, 7, 12])
++def test__solve_upper_transposed_block__matches_scipy_and_keeps_the_buffer(k):
++    from scipy.linalg import solve_triangular
++
++    from autoarray.util.cholesky_funcs import _solve_upper_transposed_block
++
++    rng = np.random.default_rng(k)
++    buffer = np.zeros((12, 12))
++    buffer[:k, :k] = np.triu(rng.normal(size=(k, k))) + 5.0 * np.eye(k)
++    before = buffer.copy()
++    block = rng.normal(size=(k, 3))
++
++    assert _solve_upper_transposed_block(buffer, k, block) == pytest.approx(
++        solve_triangular(buffer[:k, :k], block, trans=1), rel=1e-12
++    )
++    assert np.array_equal(buffer, before)
++
++
+ @pytest.mark.parametrize("seed", [0, 1, 2])
+ def test__fnnls_cholesky__warm_start_from_the_true_support__reports_no_errors(seed):
+     ZTZ, ZTx = _mixed_sign_normal_equations(seed)
+@@ -279,9 +360,7 @@ def test__fnnls_cholesky__badly_wrong_warm_start__still_converges(seed):
+         d_warm = fnnls_cholesky(ZTZ, ZTx, P_initial=P_initial, stats=stats)
+ 
+         assert d_warm == pytest.approx(d_cold, rel=1e-8, abs=1e-10)
+-        assert stats["warm_start_errors"] == np.count_nonzero(
+-            P_initial != (d_warm > 0)
+-        )
++        assert stats["warm_start_errors"] == np.count_nonzero(P_initial != (d_warm > 0))
+ 
+ 
+ def test__fnnls_cholesky__all_true_warm_start_with_negative_components():
+@@ -310,9 +389,7 @@ def test__fnnls_cholesky__mask_and_index_warm_starts_are_equivalent(seed):
+     d_mask = fnnls_cholesky(ZTZ, ZTx, P_initial=mask, stats=stats_mask)
+ 
+     stats_index = {}
+-    d_index = fnnls_cholesky(
+-        ZTZ, ZTx, P_initial=np.where(mask)[0], stats=stats_index
+-    )
++    d_index = fnnls_cholesky(ZTZ, ZTx, P_initial=np.where(mask)[0], stats=stats_index)
+ 
+     assert d_mask == pytest.approx(d_index, rel=1e-12, abs=1e-14)
+     assert stats_mask["warm_start_errors"] == stats_index["warm_start_errors"]
