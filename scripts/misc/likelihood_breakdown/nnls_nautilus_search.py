@@ -75,14 +75,27 @@ def fit(args):
             sampling=np.concatenate([np.full(len(b[1]), b[4]) for b in batches]),
         )
 
+    # A seeded search is deterministic, so an interrupted one is resumed by giving it the results it
+    # already had. Models are only taken from the file while they are exactly the ones it asks for.
+    known = dict(np.load(args.resume)) if args.resume else None
+    resumed = {"models": 0}
+
     def recorded(self, points):
         begin = time.perf_counter()
-        log_l, blobs = evaluate(self, points)
+        done = slice(resumed["models"], resumed["models"] + len(points))
+        if known is not None and np.array_equal(known["points"][done], points):
+            log_l, blobs = known["log_likelihood"][done], known["seconds"][done]
+            self.blobs_dtype = blobs.dtype
+            self.n_like += len(points)
+            resumed["models"] += len(points)
+        else:
+            log_l, blobs = evaluate(self, points)
         wall = time.perf_counter() - begin
         batches.append((np.array(points), log_l, np.array(blobs), wall, self.explored))
         if len(batches) % 10 == 0:
             print(len(batches), self.n_like, len(self.bounds), self.explored, flush=True)
-            save()
+            if self.n_like > resumed["models"]:
+                save()
         return log_l, blobs
 
     Sampler.evaluate_likelihood = recorded
@@ -114,8 +127,8 @@ def fit(args):
         "max_log_likelihood": float(log_l.max()),
         "posterior_mean_unit_cube": mean.tolist(),
         "posterior_sigma_unit_cube": np.sqrt(weights @ (points - mean) ** 2).tolist(),
-        "wall_seconds": wall,
-        "likelihood_batches_wall_seconds": float(sum(b[3] for b in batches)),
+        "models_from_an_interrupted_run": resumed["models"],
+        "wall_seconds": None if args.resume else wall,
         "likelihood_cpu_seconds": float(sum(b[2].sum() for b in batches)),
         "models_before_sampling_phase": int(sum(len(b[1]) for b in batches if not b[4])),
         "n_live": args.n_live,
@@ -238,6 +251,7 @@ def main():
     parser.add_argument("--n-like-max", type=float, default=np.inf)
     parser.add_argument("--cores", type=int, default=2)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--resume", type=Path, help="fit: the .npz of an interrupted run")
     parser.add_argument("--models", type=Path, help="replay: the .npz a fit wrote")
     parser.add_argument("--blocks", type=int, default=16)
     parser.add_argument("--block", type=int, default=8)
@@ -246,6 +260,7 @@ def main():
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.models = args.models and args.models.resolve()
+    args.resume = args.resume and args.resume.resolve()
     os.chdir(wider.ROOT)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result = fit(args) if args.step == "fit" else replay(args)
