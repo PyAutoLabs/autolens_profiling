@@ -75,3 +75,12 @@ def test_a_swap_moves_the_library_mesh_and_not_the_fixed_order():
 def test_swaps_between_counts_rays_that_changed_place():
     assert rank_order.swaps_between(_at_gap(1e-9), _at_gap(2e-9)) == 0
     assert rank_order.swaps_between(_at_gap(1e-9), _at_gap(-1e-9)) == 2
+
+
+def test_smooth_weights_keep_the_sum_and_the_ends_and_flatten_the_slope():
+    t = np.array([0.0, 1e-6, 0.5, 1.0])
+    straight = np.stack([t * 0.7, t * 0.3, (1 - t) * 0.7, (1 - t) * 0.3], axis=1)
+    smooth = rank_order.smooth_weights(straight, np)
+    row = smooth[:, 0] + smooth[:, 1]
+    assert smooth.sum(axis=1) == pytest.approx(1.0)
+    assert row == pytest.approx([0.0, 0.0, 0.5, 1.0], abs=1e-11)

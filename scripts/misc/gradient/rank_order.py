@@ -15,8 +15,12 @@ with that one thing changed, in this process only::
 * ``fixed_order``: the rays keep the order they have at the point being checked. A ray that would overtake its
   neighbour waits beside it, so the mesh still moves with the rays, but no two of them swap.
 * ``fixed_mesh``: the mesh is placed by the rays of the point being checked and does not move.
+* ``smooth_weights``: a ray's share of its four mesh pixels follows a smooth step, not a straight line, so its slope
+  does not change suddenly when the ray crosses into the next pixel.
 
-Pass the cell ``--rect-mesh rtu`` with ``library`` for the kernel mesh. ``--slice HALF_WIDTH N`` also records the
+``--mesh`` gives the cell any of the library's five rectangular meshes, whatever its preset asks for.
+``--near-truth`` starts from the lens the data were simulated with, moved by 0.2 prior widths times a normal draw
+(seed 0), so that it sits on no grid point. ``--slice HALF_WIDTH N`` also records the
 log likelihood on ``N`` even steps along the first direction, with the number of neighbouring rays that
 swapped order between consecutive models. ``--points 1`` skips the second point.
 """
@@ -34,7 +38,15 @@ _MISC = Path(__file__).resolve().parents[1]
 if str(_MISC) not in sys.path:
     sys.path.insert(0, str(_MISC))
 
-VARIANTS = ("library", "fixed_order", "fixed_mesh")
+VARIANTS = ("library", "fixed_order", "fixed_mesh", "smooth_weights")
+FIXED = VARIANTS[1:3]
+MESHES = {
+    "rtu_image": "RectangularRTUAdaptImage",
+    "rtu_density": "RectangularRTUAdaptDensity",
+    "bilinear_image": "RectangularBilinearAdaptImage",
+    "bilinear_density": "RectangularBilinearAdaptDensity",
+    "uniform": "RectangularUniform",
+}
 
 
 def transforms_in_order(points, order, weights, tolerance, rectangular):
@@ -60,6 +72,42 @@ def transforms_in_order(points, order, weights, tolerance, rectangular):
         partial(rectangular.forward_interp, forward_points, forward_t),
         partial(rectangular.reverse_interp, t, table),
     )
+
+
+def smooth_weights(weights, xp):
+    """The bilinear weights ``[tl, tr, bl, br]`` with each axis' straight line replaced by ``t^2 (3 - 2 t)``."""
+    row, col = weights[:, 0] + weights[:, 1], weights[:, 1] + weights[:, 3]
+    row, col = (t * t * (3.0 - 2.0 * t) for t in (row, col))
+    return xp.stack([row * (1 - col), row * col, (1 - row) * (1 - col), (1 - row) * col], axis=1)
+
+
+def near_truth(params):
+    """``params`` with the simulated lens and shear, each moved by 0.2 prior widths times a normal draw."""
+    import copy
+
+    import jax.numpy as jnp
+    import numpy as np
+
+    moved = copy.deepcopy(params)
+    draw = 0.2 * np.random.default_rng(0).normal(size=7)
+    mass, shear = moved.galaxies.lens.mass, moved.fields.shear
+    mass.centre = tuple(jnp.asarray(0.005 * d) for d in draw[:2])
+    mass.einstein_radius = jnp.asarray(1.6 + 0.05 * draw[2])
+    mass.ell_comps = tuple(jnp.asarray(e + 0.01 * d) for e, d in zip((1.0 / 19.0, 0.0), draw[3:5]))
+    shear.gamma_1, shear.gamma_2 = (jnp.asarray(0.05 + 0.005 * d) for d in draw[5:])
+    return moved
+
+
+def use_mesh(name: str) -> None:
+    """Make an imaging cell build ``name`` of :data:`MESHES`, and an interferometer cell too if it adapts to an image."""
+    import autolens as al
+
+    import _profile_cli
+
+    mesh = getattr(al.mesh, MESHES[name])
+    _profile_cli.rect_mesh_classes = lambda _cli: (mesh, mesh)
+    if name == "rtu_image":
+        al.mesh.RectangularBilinearAdaptImage = mesh
 
 
 def swaps_between(first, second) -> int:
@@ -89,7 +137,7 @@ class Likelihood:
             if not xp.__name__.startswith("jax"):
                 return shipped(points, *args, xp=xp, **kwargs)
             self.seen.append(points)
-            if self.used is None or variant == "library":
+            if self.used is None or variant not in FIXED:
                 return shipped(points, *args, xp=xp, **kwargs)
             if variant == "fixed_mesh":
                 return shipped(self.used, *args, xp=xp, **kwargs)
@@ -102,11 +150,24 @@ class Likelihood:
             )
 
         setattr(rectangular, name, patched)
+        self.has_points = not type(params.galaxies.source.pixelization.mesh).__name__.endswith(
+            "Uniform"
+        )
+        if variant == "smooth_weights":
+            mappings = "adaptive_rectangular_mappings_weights_via_interpolation_from"
+            straight = getattr(rectangular, mappings)
+
+            def smoothed(*args, xp, **kwargs):
+                indices, weights = straight(*args, xp=xp, **kwargs)
+                return indices, smooth_weights(weights, xp)
+
+            setattr(rectangular, mappings, smoothed)
 
         def with_points(theta, reference):
             self.seen, self.used = [], reference
             value = f(unravel(theta))
-            points, self.seen, self.used = self.seen[0], [], None
+            points = self.seen[0] if self.has_points else theta[:0].reshape(0, 2)
+            self.seen, self.used = [], None
             return value, points
 
         self._trace = jax.jit(lambda theta: with_points(theta, None))
@@ -179,6 +240,8 @@ def run(f, params, args) -> dict:
     from gradient import harness
 
     gw = harness.gw
+    if args.near_truth:
+        params = near_truth(params)
     likelihood = Likelihood(f, params, args.variant)
     first = np.asarray(likelihood.theta, dtype=np.float64)
     skip = harness.ForwardMode(likelihood.value, enabled=False)
@@ -196,7 +259,8 @@ def run(f, params, args) -> dict:
         value, grad = likelihood.value_and_grad(theta)
         forward = likelihood.value(theta)
         if name == "first":
-            doc["mesh"] = "kernel" if likelihood._is_kernel(params) else "ranked"
+            doc["mesh"] = type(params.galaxies.source.pixelization.mesh).__name__
+            doc["start"] = "near truth" if args.near_truth else "iid draw 0"
             doc["rays"] = int(likelihood.points(theta).shape[0])
             doc["forward_s"] = _median_s(lambda: likelihood.value(first))
             doc["value_and_grad_s"] = _median_s(lambda: likelihood.value_and_grad(first), 3)
@@ -239,6 +303,8 @@ def main() -> None:
     parser.add_argument("--points", type=int, choices=(1, 2), default=2)
     parser.add_argument("--slice", nargs=2, type=float, action="append", default=[])
     parser.add_argument("--no-check", action="store_true")
+    parser.add_argument("--mesh", choices=tuple(MESHES))
+    parser.add_argument("--near-truth", action="store_true")
     parser.add_argument("script", type=Path)
     args, cell = parser.parse_known_args()
 
@@ -252,6 +318,9 @@ def main() -> None:
         raise SystemExit(0)
 
     harness.measure = replacement
+    if args.mesh:
+        sys.path.insert(0, str(_MISC.parents[1]))
+        use_mesh(args.mesh)
     script = args.script.resolve()
     sys.argv = [str(script), *cell, *([] if "--gradient" in cell else ["--gradient"])]
     runpy.run_path(str(script), run_name="__main__")
