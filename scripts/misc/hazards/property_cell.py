@@ -44,6 +44,11 @@ def properties_requested(argv=None) -> bool:
     return "--properties" in (sys.argv if argv is None else argv)
 
 
+def at_truth(argv=None) -> bool:
+    """Whether ``--at-truth`` asked for the exact truth instead of the cell's ordinary point."""
+    return "--at-truth" in (sys.argv if argv is None else argv)
+
+
 def parameters_from(model) -> Parameters:
     """The free parameters of a PyAutoFit model, in the order of its parameter vector."""
     n = model.total_free_parameters
@@ -91,6 +96,13 @@ IMAGING_TRUTH = {
     "shear.gamma_1": 0.05,
     "shear.gamma_2": 0.05,
 }
+#: The light of the simulated source, for the cells that fit it with an MGE.
+IMAGING_SOURCE_TRUTH = {
+    "bulge.centre.0": 0.0,
+    "bulge.centre.1": 0.0,
+    "bulge.ell_comps.0": 0.09622504486493764,
+    "bulge.ell_comps.1": -0.05555555555555551,
+}
 
 
 def imaging_truth_vector(model) -> list[float]:
@@ -109,7 +121,8 @@ def imaging_truth_vector(model) -> list[float]:
         name = path[-1]
         pair, _, index = name.rpartition("_")
         key = f"{pair}.{index}" if pair in ("centre", "ell_comps") else name
-        vector.append(IMAGING_TRUTH[f"{profile}.{key}"])
+        truth = IMAGING_SOURCE_TRUTH if "source" in path else IMAGING_TRUTH
+        vector.append(truth[f"{profile}.{key}"])
     return vector
 
 
@@ -194,6 +207,37 @@ def host_likelihood(model, analysis) -> Likelihood:
         accepts=_accepts(model),
         rejection_types=(FitException,),
     )
+
+
+#: The unit of the prior-width slices: a slice's step of 1 moves a parameter by this many prior
+#: widths, so the wide and narrow windows reach up to 0.2 and 0.002 of a width.
+PRIOR_WIDTH_UNIT = 10.0
+
+
+def prior_width_slices(likelihood: Likelihood, parameters: Parameters, theta, *, point) -> dict:
+    """The smoothness check along directions that move every parameter in proportion to its prior.
+
+    The standard directions scale with a parameter's value, so one large parameter (a velocity
+    dispersion of 212) takes nearly all of the move and the others are hardly tested.
+    """
+    theta = np.asarray(theta, dtype=np.float64)
+    scale = PRIOR_WIDTH_UNIT * np.asarray(parameters.widths)
+    batch = likelihood.batch
+    scaled = Likelihood(
+        call=lambda u: likelihood.call(theta + scale * np.asarray(u)),
+        batch=batch and (lambda us: batch(theta + scale * np.asarray(us))),
+        accepts=likelihood.accepts and (lambda u: likelihood.accepts(theta + scale * u)),
+        rejection_types=likelihood.rejection_types,
+        accepts_types=likelihood.accepts_types,
+    )
+    n = len(theta)
+    units = Parameters(
+        names=parameters.names,
+        limits=((-np.inf, np.inf),) * n,
+        widths=(1.0 / PRIOR_WIDTH_UNIT,) * n,
+        from_unit=parameters.from_unit,
+    )
+    return properties.smoothness(scaled, units, np.zeros(n), point=point)
 
 
 def witness(
@@ -346,4 +390,9 @@ def run_properties(
     target = cell / pw.FILENAME
     target.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
     print(f"  {pw.FILENAME}: {target}")
+    if "--prior-width-slices" in sys.argv:
+        slices = prior_width_slices(likelihood, parameters, theta, point=point)
+        extra = target.with_name(f"{target.stem}_prior_width_slices.json")
+        extra.write_text(json.dumps({"points": doc["points"], "smoothness": slices}, indent=1))
+        print(f"  prior-width slices: {[s['class'] for s in slices['details']['slices']]}: {extra}")
     return target
