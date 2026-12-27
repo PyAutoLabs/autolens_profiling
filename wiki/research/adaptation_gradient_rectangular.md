@@ -3,6 +3,38 @@
 Adaptation shift, 2026-12-27. Cards: `gradient-imaging-rectangular`, `gradient-interferometer-rectangular`.
 Each plan below was committed before its deciding runs.
 
+## Result
+
+**RTU gradients are correct, but its likelihood still has steps that no gradient can see.** On Euclid imaging the
+repo's check passes for `RectangularRTUAdaptImage` at both points tried: near the truth and 1% away. Autodiff matches
+finite differences to about 1 part in 10^8. But the check looks at very small moves. Over a move of 0.002 near the
+truth, the log likelihood also steps once by 2.8, between two models 8e-10 apart.
+
+**The step comes from the `Adapt` regularization, not from the mesh.** `Adapt` divides the signal in each mesh pixel
+by the number of rays that touch it. When one ray crosses into the next pixel, that whole number changes. If it changes
+the brightest pixel, every regularization weight moves with it. With the counts kept fixed, the same two models differ
+by 1e-6. With the change removed, the step is back. So a gradient search on RTU can trust the slope but not the surface:
+between steps it is smooth, and a step of 2.8 is large enough to matter to a sampler (a change of 0.5 is one sigma).
+
+### Euclid imaging, five meshes, same parameters and directions
+
+TABLE
+
+- *Best agreement* is the largest error among the three directions at the best step size near the truth. *Agrees from* is
+  the range of step sizes where all three are within the check's 1e-4.
+- *Largest change* is between 21 models 1e-4 apart near the truth, beyond the usual change between them.
+- Every autodiff gradient matched the finest differences, so no failure here is a wrong derivative. Scatter between
+  models with nothing changing was below 1e-7, so none is rounding noise either.
+- Costs were measured on a busy four-core machine, on one core. They are rough.
+
+### Why the ranked (Bilinear) mesh fails
+
+BOTH
+
+### Interferometer (SMA)
+
+SMA
+
 ## Imaging: plan, written before the deciding runs
 
 **Question.** The gradient check fails on `imaging/rectangular` for all four instruments. What causes it?
