@@ -305,13 +305,12 @@ def summary(doc: dict) -> str:
 def floor_mge_widths(model, floor: float, galaxy: str | None = None) -> None:
     """Space the Gaussian widths of every MGE from ``floor`` instead of its smallest width.
 
-    ``galaxy`` limits it to the galaxies of that name (``lens`` or ``source``).
+    ``galaxy`` limits it to the galaxy of that name (such as ``lens`` or ``source``).
     """
     import autogalaxy as ag
 
-    for path, basis in model.model_tuples_with_type(ag.lp_basis.Basis):
-        if galaxy is not None and galaxy not in path:
-            continue
+    part = model if galaxy is None else getattr(model.galaxies, galaxy)
+    for _, basis in part.model_tuples_with_type(ag.lp_basis.Basis):
         gaussians = list(basis.profile_list)
         # Bases that share one ladder repeat it, so each distinct width is moved once.
         ladder = sorted({float(g.sigma) for g in gaussians})
@@ -404,7 +403,10 @@ def run_properties(
     )
     if floor is not None:
         only = [a.split("=")[1] for a in sys.argv if a.startswith("--sigma-floor-galaxy=")]
-        floor_mge_widths(model, floor, galaxy=only[0] if only else None)
+        galaxy = only[0] if only else None
+        floor_mge_widths(model, floor, galaxy=galaxy)
+        changed = {"sigma_floor_arcsec": floor, "sigma_floor_galaxy": galaxy or "every galaxy"}
+        configuration = {**(configuration or {}), **changed}
     parameters = parameters_from(model)
     likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
     if "--step-hunt" in sys.argv:
@@ -459,6 +461,16 @@ def run_properties(
     if "--prior-width-slices" in sys.argv:
         slices = prior_width_slices(likelihood, parameters, theta, point=point)
         extra = target.with_name(f"{target.stem}_prior_width_slices.json")
-        extra.write_text(json.dumps({"points": doc["points"], "smoothness": slices}, indent=1))
+        extra.write_text(
+            json.dumps(
+                {
+                    "points": doc["points"],
+                    "configuration": doc["configuration"],
+                    "smoothness": slices,
+                },
+                indent=1,
+            )
+            + "\n"
+        )
         print(f"  prior-width slices: {[s['class'] for s in slices['details']['slices']]}: {extra}")
     return target

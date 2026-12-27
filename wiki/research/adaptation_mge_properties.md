@@ -141,3 +141,29 @@ cause, or not the only one.
 **Prediction.** Smooth with both, and with the source only.
 
 **Stop** after these three runs.
+
+## The bends come from the narrow source Gaussians
+
+Run 11:27 to 11:30 UTC. Records: `results/misc/hazards/mge_properties/at_truth_floor/`.
+
+| Narrowest Gaussian | Standard slices | Prior-width slices | Log likelihood at the truth |
+|---|---|---|---:|
+| 0.0001 arcsec, lens and source (as shipped) | 1 bend, 5 smooth | 1 bend, 5 smooth | 8020.7 |
+| 0.01 arcsec, lens and source | 6 smooth | 6 smooth | 8021.7 |
+| 0.01 arcsec, source only | 6 smooth | 6 smooth | 8020.0 |
+| 0.01 arcsec, lens only | 2 bends, 4 smooth | 1 bend, 5 smooth | 8022.6 |
+
+By the rule the narrow Gaussians are the cause, and the source's are the ones. (The two single-galaxy rows were
+first run with a switch that did nothing. A unit test caught it, and those runs were thrown away and repeated.)
+
+**How big is a bend?** In the narrow slice the slope falls from 22,000 to 11,000 within 0.0002 prior widths, but
+the log likelihood moves by less than 0.01 from a smooth curve. That is far too small for nested sampling to
+notice. A sampler that uses gradients sees its slope halve, and curvature is unreliable: at the ordinary point the
+Hessian of the shipped likelihood is asymmetric by 11%, against 0.02% at the truth with the source floor.
+
+**For a human to weigh.** Source Gaussians keep the 0.0001 default on purpose (decision of 2026-08-04: lensing
+samples the source more finely than the pixels). This is a cost of that choice. A floor for sources between
+the two was not tried, and one fixed image pair says nothing about real sources with small bright cores.
+
+**Not covered.** Only the Euclid imaging cell showed bends, and only it was tested for the cause. The two points
+differ between the Hessian numbers above, so that comparison is an indication, not a test.
