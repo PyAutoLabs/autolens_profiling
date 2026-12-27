@@ -157,3 +157,8 @@ itself move the log likelihood by 1e-6.
 - RTU passes when the check passes at both points.
 
 **Stop** after these three runs, or at 12:35 UTC.
+
+**Follow-up, planned at 12:13 UTC after run 1 and before the others.** In run 1 the scatter near the truth is not noise.
+Over 21 models 1e-10 apart the log likelihood takes two values, 1.15e-7 apart, and each change comes with a new
+count of rays in 8 mesh pixels. Without that it scatters by 1e-12. So run 4 is Bilinear with `fixed_counts`, near the
+truth. **Yes** (the "noise" is the ray counts) if the 1.15e-7 changes vanish, to below 1e-10. **No** if they stay.
