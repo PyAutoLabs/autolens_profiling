@@ -302,20 +302,22 @@ def summary(doc: dict) -> str:
     )
 
 
-def floor_mge_widths(model, floor: float) -> None:
-    """Space the Gaussian widths of every MGE from ``floor`` instead of its smallest width."""
-    import autofit as af
+def floor_mge_widths(model, floor: float, galaxy: str | None = None) -> None:
+    """Space the Gaussian widths of every MGE from ``floor`` instead of its smallest width.
+
+    ``galaxy`` limits it to the galaxies of that name (``lens`` or ``source``).
+    """
     import autogalaxy as ag
 
-    for _, basis in model.model_tuples_with_type(ag.lp_basis.Basis):
+    for path, basis in model.model_tuples_with_type(ag.lp_basis.Basis):
+        if galaxy is not None and galaxy not in path:
+            continue
         gaussians = list(basis.profile_list)
-        widths = [float(g.sigma) for g in gaussians]
         # Bases that share one ladder repeat it, so each distinct width is moved once.
-        ladder = sorted(set(widths))
+        ladder = sorted({float(g.sigma) for g in gaussians})
         moved = dict(zip(ladder, np.geomspace(floor, ladder[-1], len(ladder)).tolist()))
-        for gaussian, width in zip(gaussians, widths):
-            gaussian.sigma = moved[width]
-        assert isinstance(basis, af.Model)
+        for gaussian in gaussians:
+            gaussian.sigma = moved[float(gaussian.sigma)]
 
 
 #: The parameters walked in the slower cells, one of each kind.
@@ -401,7 +403,8 @@ def run_properties(
         else None
     )
     if floor is not None:
-        floor_mge_widths(model, floor)
+        only = [a.split("=")[1] for a in sys.argv if a.startswith("--sigma-floor-galaxy=")]
+        floor_mge_widths(model, floor, galaxy=only[0] if only else None)
     parameters = parameters_from(model)
     likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
     if "--step-hunt" in sys.argv:

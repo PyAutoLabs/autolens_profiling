@@ -105,3 +105,39 @@ with the floor.
 **Not covered.** Only three places per walk are followed, so the hunt gives examples of steps, not their number.
 
 **Stop** after these six runs, or 30 minutes of running.
+
+## The hunt found no steps: the prediction was wrong
+
+Run 10:57 to 11:24 UTC. Records: `results/misc/hazards/mge_properties/step_hunt/`.
+
+| Likelihood | Parameters walked | Places followed | Steps of 0.01 or more | Largest change inside 1e-5 prior widths |
+|---|---:|---:|---:|---:|
+| Imaging | 8 | 24 | 0 | 4e-4 |
+| Group | 5 | 15 | 0 | 1e-10 |
+| Several galaxies | 5 | 15 | 0 | 6e-7 |
+
+The walks spanned up to 64,000 in log likelihood. So the answers above stand: **yes** for all three. With the
+0.01 floor there are none either. The group run with the floor was cut off by its time limit after two of its
+five parameters. It was not repeated, because there was no group step to explain.
+
+**But the imaging likelihood does bend sharply.** Along the source centre its slope changes within 2e-4 prior
+widths (0.00006 arcsec), which left 2.4 in log likelihood beyond the local trend at one place, far from the
+best fit. With the floor the most at that width was 0.02. A pilot look at that place showed one narrow source
+Gaussian, about 0.001 arcsec wide, whose brightness rises from 59 to 192.
+
+The two imaging "kinks" at the truth look the same. Sampled more finely their slope change keeps shrinking, or
+takes many samples to complete, where the group's kink at the circle keeps its full 0.67 at every spacing.
+
+## Second follow-up, planned before its runs: do the narrow Gaussians make the sharp bends?
+
+**Method.** The standard checks and the prior-width slices again, imaging, at the exact truth, where the two
+bends are. Three runs that differ only in the narrowest Gaussian: 0.01 arcsec for lens and source, for the
+source only, and for the lens only.
+
+**Rule.** The narrow Gaussians are the cause if all twelve slices are smooth with both floored. Whichever single
+floor also gives twelve smooth slices names the galaxy. If a bend stays with both floored, they are not the
+cause, or not the only one.
+
+**Prediction.** Smooth with both, and with the source only.
+
+**Stop** after these three runs.

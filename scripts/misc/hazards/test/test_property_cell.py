@@ -62,6 +62,20 @@ def test_prior_width_slices_test_a_small_parameter_beside_a_large_one():
     assert any(s["class"] == "jump" for s in wide)
 
 
+def test_floor_mge_widths_moves_one_galaxy_and_no_parameter():
+    from cell_builders.imaging_mge import build_model
+
+    model = build_model()
+    free, vector = model.total_free_parameters, property_cell.imaging_truth_vector(model)
+    property_cell.floor_mge_widths(model, 0.01, galaxy="source")
+    assert model.total_free_parameters == free
+    galaxies = model.instance_from_vector(vector).galaxies
+    source = [g.sigma for g in galaxies.source.bulge.profile_list]
+    assert min(source) == pytest.approx(0.01) and max(source) == pytest.approx(3.5)
+    assert len(set(source)) == 20
+    assert min(g.sigma for g in galaxies.lens.bulge.profile_list) == pytest.approx(1e-4)
+
+
 def test_imaging_truth_vector_refuses_a_parameter_it_does_not_know():
     model = af.Collection(galaxies=af.Collection(source=af.Model(al.lp.Sersic)))
     with pytest.raises(ValueError, match="no true value"):
