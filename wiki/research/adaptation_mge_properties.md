@@ -174,8 +174,8 @@ By the rule the narrow Gaussians are the cause, and the source's are the ones. (
 first run with a switch that did nothing. A unit test caught it, and those runs were thrown away and repeated.)
 
 **How big is a bend?** In the narrow slice the slope falls from 22,000 to 11,000 within 0.0002 prior widths, but
-the log likelihood moves by less than 0.01 from a smooth curve. That is far too small for nested sampling to
-notice. A sampler that uses gradients sees its slope halve, and curvature is unreliable: at the ordinary point the
+the log likelihood moves by less than 0.01 from a smooth curve. In the wide slice, between models 44 times
+further apart in prior widths, it is 0.3. Changes that small should not matter to nested sampling. A sampler that uses gradients sees its slope halve, and curvature is unreliable: at the ordinary point the
 Hessian of the shipped likelihood is asymmetric by 11%, against 0.02% at the truth with the source floor.
 
 **For a human to weigh.** Source Gaussians keep the 0.0001 default on purpose (decision of 2026-08-04: lensing

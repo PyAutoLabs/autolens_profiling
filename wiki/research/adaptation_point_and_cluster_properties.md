@@ -79,8 +79,8 @@ that image then costs about 100. That pairing was not looked at directly.
 ## The one large step is real lensing
 
 Both solvers give the point source a step of 580 at the same place, 1.5 prior widths from the test point. There
-the source crosses the caustic: two images of magnification 17,600 merge and vanish, and only two of the four
-observed images are left to explain. No solver can remove it. A sampler sees a cliff there.
+the source crosses the caustic: two images of magnification 17,600 merge and vanish, and only two model
+images are left for the four observed ones. No solver can remove it. A sampler sees a cliff there.
 
 Just before the crossing, within 6e-7 along the slice, the certified solver finds both images but the log
 likelihood is NaN. None of the 256 prior draws hit so thin a strip. Script:
