@@ -1,0 +1,39 @@
+{
+ "variant": "fixed_counts",
+ "cell": [
+  "--instrument",
+  "euclid",
+  "--standard-size",
+  "--sparse",
+  "--config-name",
+  "hpc_ral_cpu_fp64",
+  "--gradient"
+ ],
+ "n_parameters": 172,
+ "points": {
+  "first": {
+   "log_likelihood": 7049.078580161801,
+   "gradient_l2_norm": 42854.26326224505,
+   "gradient": null
+  }
+ },
+ "mesh": "RectangularBilinearAdaptImage",
+ "start": "near truth",
+ "rays": 3841,
+ "forward_s": 1.2497171539998817,
+ "value_and_grad_s": 4.160024411999984,
+ "slices": [],
+ "pinned_step": {
+  "t": -0.0005218376159667969,
+  "width": 7.62939453150327e-10,
+  "library": -3.5367510510377542,
+  "variant": -3.537508631559831,
+  "rays_moved": 2,
+  "brightest_pixel": [
+   750,
+   573
+  ],
+  "recounted": []
+ },
+ "elapsed_s": 148.27048448000005
+}

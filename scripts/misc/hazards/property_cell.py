@@ -44,6 +44,17 @@ def properties_requested(argv=None) -> bool:
     return "--properties" in (sys.argv if argv is None else argv)
 
 
+def at_truth(argv=None) -> bool:
+    """Whether ``--at-truth`` asked for the exact truth instead of the cell's ordinary point."""
+    return "--at-truth" in (sys.argv if argv is None else argv)
+
+
+def point_seed(default: int, argv=None) -> int:
+    """The seed of the ordinary point: ``--point-seed=N``, or the cell's own ``default``."""
+    given = [a.split("=")[1] for a in (sys.argv if argv is None else argv) if "--point-seed=" in a]
+    return int(given[0]) if given else default
+
+
 def parameters_from(model) -> Parameters:
     """The free parameters of a PyAutoFit model, in the order of its parameter vector."""
     n = model.total_free_parameters
@@ -91,6 +102,13 @@ IMAGING_TRUTH = {
     "shear.gamma_1": 0.05,
     "shear.gamma_2": 0.05,
 }
+#: The light of the simulated source, for the cells that fit it with an MGE.
+IMAGING_SOURCE_TRUTH = {
+    "bulge.centre.0": 0.0,
+    "bulge.centre.1": 0.0,
+    "bulge.ell_comps.0": 0.09622504486493764,
+    "bulge.ell_comps.1": -0.05555555555555551,
+}
 
 
 def imaging_truth_vector(model) -> list[float]:
@@ -109,21 +127,33 @@ def imaging_truth_vector(model) -> list[float]:
         name = path[-1]
         pair, _, index = name.rpartition("_")
         key = f"{pair}.{index}" if pair in ("centre", "ell_comps") else name
-        vector.append(IMAGING_TRUTH[f"{profile}.{key}"])
+        truth = IMAGING_SOURCE_TRUTH if "source" in path else IMAGING_TRUTH
+        vector.append(truth[f"{profile}.{key}"])
     return vector
 
 
-def imaging_point(model, offset: float = 0.003, seed: int = 0) -> list[float]:
+def imaging_point(model, offset: float = 0.003, seed: int | None = None) -> list[float]:
     """A model near the true one, each lens parameter moved by about ``offset`` prior widths.
 
     The true lens is exactly at the centre of the image, which makes some source coordinates equal. A
     rectangular mesh that ranks them steps there, which no model a search draws would see.
     """
+    seed = point_seed(0) if seed is None else seed
     truth = np.array(imaging_truth_vector(model))
     widths = np.array(parameters_from(model).widths)
     moved = truth + offset * widths * np.random.default_rng(seed).normal(size=len(truth))
     fixed = ["regularization" in path for path in model.unique_prior_paths]
     return np.where(fixed, truth, moved).tolist()
+
+
+def central_draw(model, seed: int | None = None) -> list[float]:
+    """A model from the central 20% of every prior, as draw 0 of the group cells is.
+
+    Where the priors sit on a symmetric truth, their medians are a special point that no search draws.
+    """
+    seed = point_seed(235) if seed is None else seed
+    unit = np.random.default_rng(seed).uniform(0.4, 0.6, size=model.total_free_parameters)
+    return [float(v) for v in model.vector_from_unit_vector(unit.tolist())]
 
 
 def _accepts(model, build: bool = False):
@@ -183,6 +213,20 @@ def jax_likelihood(model, analysis) -> Likelihood:
     )
 
 
+class SummedAnalysis:
+    """The analyses of several datasets as one, summed as a factor graph sums its factors."""
+
+    def __init__(self, analyses):
+        self.analyses = list(analyses)
+
+    def log_likelihood_function(self, instance):
+        shared = next(
+            (s for a in self.analyses if (s := a.shared_state_from(instance)) is not None), None
+        )
+        extra = {} if shared is None else {"shared": shared}
+        return sum(a.log_likelihood_function(instance=instance, **extra) for a in self.analyses)
+
+
 def host_likelihood(model, analysis) -> Likelihood:
     """The NumPy or numba ``analysis.log_likelihood_function``, one model at a time."""
     from autofit.exc import FitException
@@ -194,6 +238,37 @@ def host_likelihood(model, analysis) -> Likelihood:
         accepts=_accepts(model),
         rejection_types=(FitException,),
     )
+
+
+#: The unit of the prior-width slices: a slice's step of 1 moves a parameter by this many prior
+#: widths, so the wide and narrow windows reach up to 0.2 and 0.002 of a width.
+PRIOR_WIDTH_UNIT = 10.0
+
+
+def prior_width_slices(likelihood: Likelihood, parameters: Parameters, theta, *, point) -> dict:
+    """The smoothness check along directions that move every parameter in proportion to its prior.
+
+    The standard directions scale with a parameter's value, so one large parameter (a velocity
+    dispersion of 212) takes nearly all of the move and the others are hardly tested.
+    """
+    theta = np.asarray(theta, dtype=np.float64)
+    scale = PRIOR_WIDTH_UNIT * np.asarray(parameters.widths)
+    batch = likelihood.batch
+    scaled = Likelihood(
+        call=lambda u: likelihood.call(theta + scale * np.asarray(u)),
+        batch=batch and (lambda us: batch(theta + scale * np.asarray(us))),
+        accepts=likelihood.accepts and (lambda u: likelihood.accepts(theta + scale * u)),
+        rejection_types=likelihood.rejection_types,
+        accepts_types=likelihood.accepts_types,
+    )
+    n = len(theta)
+    units = Parameters(
+        names=parameters.names,
+        limits=((-np.inf, np.inf),) * n,
+        widths=(1.0 / PRIOR_WIDTH_UNIT,) * n,
+        from_unit=parameters.from_unit,
+    )
+    return properties.smoothness(scaled, units, np.zeros(n), point=point)
 
 
 def witness(
@@ -258,6 +333,74 @@ def summary(doc: dict) -> str:
     )
 
 
+def floor_mge_widths(model, floor: float, galaxy: str | None = None) -> None:
+    """Space the Gaussian widths of every MGE from ``floor`` instead of its smallest width.
+
+    ``galaxy`` limits it to the galaxy of that name (such as ``lens`` or ``source``).
+    """
+    import autogalaxy as ag
+
+    part = model if galaxy is None else getattr(model.galaxies, galaxy)
+    for _, basis in part.model_tuples_with_type(ag.lp_basis.Basis):
+        gaussians = list(basis.profile_list)
+        # Bases that share one ladder repeat it, so each distinct width is moved once.
+        ladder = sorted({float(g.sigma) for g in gaussians})
+        moved = dict(zip(ladder, np.geomspace(floor, ladder[-1], len(ladder)).tolist()))
+        for gaussian in gaussians:
+            gaussian.sigma = moved[float(gaussian.sigma)]
+
+
+#: The parameters walked in the slower cells, one of each kind.
+STEP_HUNT_KINDS = (
+    ("source", "centre_0"),
+    ("source", "ell_comps_0"),
+    ("lens_0.bulge", "centre_0"),
+    ("lens_0.mass", "einstein_radius"),
+    ("shear", "gamma_1"),
+)
+
+
+def _run_step_hunt(likelihood, parameters, theta, *, point, floor, path) -> Path:
+    """``--step-hunt``: ``step_hunt.py`` along the parameters, written to ``path``."""
+    from . import step_hunt
+
+    def evaluate(models):
+        return [np.nan if o.value is None else o.value for o in likelihood.evaluate_many(models)]
+
+    along = [a.split("=")[1] for a in sys.argv if a.startswith("--along-direction=")]
+    if along:
+        # One of the standard slices' directions, over the wide window.
+        d, reach = int(along[0]), properties.fd_sweep.SLICE_WINDOWS["wide"][0]
+        theta_np = np.asarray(theta, dtype=float)
+        v = list(harness.unit_directions(theta_np, harness.gw.FD_SEED))[d]
+        rows = step_hunt.hunt(
+            lambda xs: evaluate(theta_np + xs * v), [0.0], [reach], [f"direction {d}"]
+        )
+    else:
+        only = None
+        if len(parameters.names) > 10:
+            only = [
+                name
+                for name in parameters.names
+                if any(part in name and name.endswith(end) for part, end in STEP_HUNT_KINDS)
+            ]
+        # A cell without those parameters (a cluster) is walked along all of them.
+        rows = step_hunt.hunt(
+            evaluate, theta, parameters.widths, parameters.names, only=only or None
+        )
+    doc = {
+        "point": point,
+        "values": dict(zip(parameters.names, map(float, theta))),
+        "sigma_floor_arcsec": floor,
+        "rule": {k: getattr(step_hunt, k) for k in ("REACH", "POINTS", "STEP", "SHARP", "FINEST")},
+        "parameters": rows,
+    }
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
+    return path
+
+
 def run_properties(
     model,
     analysis,
@@ -297,8 +440,21 @@ def run_properties(
         if not jax.config.x64_enabled:
             raise SystemExit("--properties measures fp64 only: export JAX_ENABLE_X64=True")
     print(f"\n--- Likelihood properties [{dataset_type}/{variant}, {instrument}, {backend}] ---")
+    floor = (
+        float(sys.argv[sys.argv.index("--sigma-floor") + 1])
+        if "--sigma-floor" in sys.argv
+        else None
+    )
+    if floor is not None:
+        only = [a.split("=")[1] for a in sys.argv if a.startswith("--sigma-floor-galaxy=")]
+        galaxy = only[0] if only else None
+        floor_mge_widths(model, floor, galaxy=galaxy)
+        changed = {"sigma_floor_arcsec": floor, "sigma_floor_galaxy": galaxy or "every galaxy"}
+        configuration = {**(configuration or {}), **changed}
     parameters = parameters_from(model)
     likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
+    if "--step-hunt" in sys.argv:
+        return _run_step_hunt(likelihood, parameters, theta, point=point, floor=floor, path=path)
     probes = properties.run_checks(
         likelihood,
         parameters,
@@ -346,4 +502,19 @@ def run_properties(
     target = cell / pw.FILENAME
     target.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
     print(f"  {pw.FILENAME}: {target}")
+    if "--prior-width-slices" in sys.argv:
+        slices = prior_width_slices(likelihood, parameters, theta, point=point)
+        extra = target.with_name(f"{target.stem}_prior_width_slices.json")
+        extra.write_text(
+            json.dumps(
+                {
+                    "points": doc["points"],
+                    "configuration": doc["configuration"],
+                    "smoothness": slices,
+                },
+                indent=1,
+            )
+            + "\n"
+        )
+        print(f"  prior-width slices: {[s['class'] for s in slices['details']['slices']]}: {extra}")
     return target

@@ -391,8 +391,17 @@ def test_mapper_block_log_dets_are_unchanged(tiny_systems):
         a = getattr(s0, name)
         b = getattr(s3, name)
         assert a.shape == b.shape
-        log_det_a = float(reconstruction_steps.log_det_cholesky(jnp.asarray(a)))
-        log_det_b = float(reconstruction_steps.log_det_cholesky(jnp.asarray(b)))
+        # H alone is singular (its rows sum to zero), so its log-det needs the library's grounding.
+        ground_a, ground_b = (
+            (s0.reg_grounding, s3.reg_grounding) if name == "reg_reduced" else (None, None)
+        )
+        log_det_a = float(
+            reconstruction_steps.log_det_regularization_from(jnp.asarray(a), ground_a)
+        )
+        log_det_b = float(
+            reconstruction_steps.log_det_regularization_from(jnp.asarray(b), ground_b)
+        )
+        assert np.isfinite(log_det_a)
         assert log_det_b == pytest.approx(log_det_a, rel=1e-9)
 
 

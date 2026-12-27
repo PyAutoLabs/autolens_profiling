@@ -1,0 +1,84 @@
+{
+ "variant": "fixed_counts",
+ "cell": [
+  "--instrument",
+  "euclid",
+  "--standard-size",
+  "--sparse",
+  "--config-name",
+  "hpc_ral_cpu_fp64",
+  "--gradient"
+ ],
+ "n_parameters": 172,
+ "points": {
+  "first": {
+   "log_likelihood": 6914.242599264005,
+   "gradient_l2_norm": 25679.040582093363,
+   "gradient": null
+  }
+ },
+ "mesh": "RectangularRTUAdaptImage",
+ "start": "near truth",
+ "rays": 3841,
+ "forward_s": 3.936555573000078,
+ "value_and_grad_s": 11.836990045000675,
+ "slices": [],
+ "pinned_step": {
+  "t": -0.0007463203430175781,
+  "width": 7.62939453150327e-10,
+  "library": -2.7892301379179116,
+  "variant": -9.896648407448083e-07,
+  "rays_moved": 0,
+  "brightest_pixel": [
+   577,
+   682
+  ],
+  "recounted": [
+   {
+    "pixel": 612,
+    "rays": [
+     24,
+     25
+    ],
+    "share_of_brightest": [
+     0.8426370174995491,
+     0.7772276971042457
+    ]
+   },
+   {
+    "pixel": 613,
+    "rays": [
+     20,
+     21
+    ],
+    "share_of_brightest": [
+     0.7076007403031699,
+     0.6474935985020817
+    ]
+   },
+   {
+    "pixel": 682,
+    "rays": [
+     22,
+     21
+    ],
+    "share_of_brightest": [
+     0.9934822498333682,
+     1.0
+    ]
+   },
+   {
+    "pixel": 683,
+    "rays": [
+     21,
+     20
+    ],
+    "share_of_brightest": [
+     0.476651042014968,
+     0.4808685206428503
+    ]
+   }
+  ]
+ },
+ "elapsed_s": 328.3004831880007
+}

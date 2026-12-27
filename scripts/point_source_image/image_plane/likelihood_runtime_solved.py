@@ -132,7 +132,7 @@ from _profile_cli import (
     write_parity_json,
 )
 
-#: ``--point-solver certified`` measures the gradient only (#579). The certified timing row of this
+#: ``--point-solver certified`` measures the gradient or the properties only (#579). The certified timing row of this
 #: cell comes from ``likelihood_runtime.py``.
 POINT_CELL = "point_source_image/image_plane"
 _cli = point_solvers.resolve(parse_profile_cli(), POINT_CELL)
@@ -140,10 +140,11 @@ _point_solver = point_solvers.solver_kind(_cli)
 if (
     _point_solver != point_solvers.canonical(POINT_CELL)
     and not _gradient_harness.gradient_requested()
+    and "--properties" not in sys.argv
 ):
     raise SystemExit(
         f"--point-solver {_point_solver}: this script times the cell's canonical solver only; add "
-        "--gradient to check this solver's gradient (no row written)"
+        "--gradient or --properties to check this solver (no row written)"
     )
 point_solvers.refuse_if_needed(_cli)
 
@@ -372,6 +373,31 @@ if _gradient_harness.gradient_requested():
             "point_solver": point_solvers.record(_point_solver, solver),
         },
         model_variant=point_solvers.model_variant(_point_solver, POINT_CELL),
+    )
+    sys.exit(0)
+
+# ``--properties`` runs the six likelihood checks (scripts/misc/hazards) on the same likelihood.
+from hazards import property_cell as _property_cell  # noqa: E402
+
+if _property_cell.properties_requested():
+    _truth = _property_cell.at_truth()
+    _property_cell.run_properties(
+        model,
+        analysis_jax,
+        param_vector if _truth else _property_cell.central_draw(model),
+        point="prior_medians" if _truth else "central_draw",
+        point_description="The medians of the priors, which are the simulated truth"
+        if _truth
+        else "A draw from the central 20% of every prior (seed 235)",
+        dataset_type="point_source_image",
+        variant="image_plane",
+        instrument=instrument,
+        setup_id=f"jax_{'gpu' if jax.default_backend() in ('gpu', 'cuda') else 'cpu'}_na_fp64",
+        path=getattr(_cli, "output_path", None),
+        configuration={
+            "fit_positions_cls": "FitPositionsImagePairAllSolved",
+            "point_solver": _point_solver,
+        },
     )
     sys.exit(0)
 

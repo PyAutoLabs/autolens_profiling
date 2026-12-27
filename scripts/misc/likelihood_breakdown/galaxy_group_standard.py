@@ -363,6 +363,32 @@ def run_jax_runtime(dataset_type, variant, cli, args, *, script_file, root) -> P
             point=gradient_harness.POINT_IID_DRAW_0,
         )
 
+    from hazards import property_cell
+
+    if property_cell.properties_requested():
+        # The six likelihood checks (scripts/misc/hazards), instead of the row. Only the MGE cells:
+        # the adapt images of a pixelized one belong to this instance.
+        if variant != "mge":
+            raise SystemExit("--properties is built for the mge variant only")
+        truth = property_cell.at_truth()
+        return property_cell.run_properties(
+            model,
+            analysis,
+            model.physical_values_from_prior_medians
+            if truth
+            else property_cell.central_draw(model),
+            point="prior_medians" if truth else "iid_draw_0",
+            point_description="The medians of the priors, which sit on the simulated truth"
+            if truth
+            else "Draw 0 of the seeded sequence, from the central 20% of every prior",
+            dataset_type=dataset_type,
+            variant=variant,
+            instrument=cell["spec"].instrument,
+            setup_id=_setup_id("jax", cli),
+            path=getattr(cli, "output_path", None),
+            configuration=_configuration(cell),
+        )
+
     print("\n--- Full pipeline: jax.jit(AnalysisImaging.log_likelihood_function) ---")
     compiled, full_result = timing.jit_profile(
         full_pipeline,
