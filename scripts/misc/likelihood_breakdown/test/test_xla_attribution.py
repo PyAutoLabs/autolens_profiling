@@ -53,6 +53,16 @@ _ABSTRACT = _ARRAY + "inversion/inversion/abstract.py"
 _CONVOLVER = _ARRAY + "operators/convolver.py"
 _DELAUNAY = _ARRAY + "inversion/mesh/interpolator/delaunay.py"
 _IMAGING_ABSTRACT = _ARRAY + "inversion/inversion/imaging/abstract.py"
+_ADD = xa.Statement(calls="add")
+_KEPT = xa.Statement(gathers="ids_to_keep")
+
+
+def _line(path: str, function: str, statement: xa.Statement) -> int:
+    """First line of *statement* in the installed library, where a rule looks at the line.
+
+    ``test_every_library_name_in_the_rules_is_installed`` is what fails when it is gone.
+    """
+    return next((first for first, _ in xa.statement_lines(path, (function,), statement)), 1)
 
 
 # ---------------------------------------------------------------------------
@@ -112,8 +122,8 @@ def _encode_stack_frame_index(
 #: Frames the fixture HLO below refers to by ``stack_frame_id``.
 #:
 #: Ids are 1-based. The two log-determinant stacks (7 and 8) are the point of
-#: the fixture: identical innermost frames (``_log_det_symmetric_from``, line
-#: 1689) and different callers, which is the only thing that tells them apart.
+#: the fixture: identical innermost frames (``_log_det_symmetric_from``)
+#: and different callers, which is the only thing that tells them apart.
 _FILES = [_ABSTRACT, _CONVOLVER, _DELAUNAY, _IMAGING_ABSTRACT]
 _FUNCTIONS = [
     "curvature_reg_matrix",  # 1
@@ -127,17 +137,29 @@ _FUNCTIONS = [
     "_convolved_image_over_sampled_jax_from",  # 9
     "pixel_weights_delaunay_from",  # 10
 ]
+#: ``(file, function, line, column)``. Only the lines of 1 and 8 matter: the others are in
+#: rules that name whole functions, so their numbers are arbitrary.
 _LOCATIONS = [
-    (1, 1, 410, 15),  # 1  abstract.py:410   curvature_reg_matrix (F + lambda*H)
-    (1, 2, 1689, 20),  # 2  abstract.py:1689  _log_det_symmetric_from (the cholesky)
-    (1, 3, 1757, 15),  # 3  abstract.py:1757  log_det_curvature_reg_matrix_term
-    (1, 4, 1996, 15),  # 4  abstract.py:1996  log_det_regularization_matrix_term
-    (2, 5, 586, 21),  # 5  convolver.py:586  the shared rfft2
-    (4, 6, 136, 20),  # 6  imaging/abstract.py:136 operated_mapping_matrix_list
-    (3, 7, 450, 12),  # 7  delaunay.py:450   the visibility walk while_loop
-    (1, 8, 1058, 40),  # 8  abstract.py:1058  the edge-subset gather
-    (2, 9, 660, 15),  # 9  convolver.py:660  _convolved_image_over_sampled_jax_from
-    (3, 10, 857, 18),  # 10 delaunay.py:857  pixel_weights_delaunay_from
+    (
+        1,
+        1,
+        _line(_ABSTRACT, "curvature_reg_matrix", _ADD),
+        15,
+    ),  # 1  curvature_reg_matrix (F + lambda*H)
+    (1, 2, 1689, 20),  # 2  _log_det_symmetric_from (the cholesky)
+    (1, 3, 1757, 15),  # 3  log_det_curvature_reg_matrix_term
+    (1, 4, 1996, 15),  # 4  log_det_regularization_matrix_term
+    (2, 5, 586, 21),  # 5  the shared rfft2
+    (4, 6, 136, 20),  # 6  operated_mapping_matrix_list
+    (3, 7, 450, 12),  # 7  the visibility walk while_loop
+    (
+        1,
+        8,
+        _line(_ABSTRACT, "_reconstruction_positive_only_from", _KEPT),
+        40,
+    ),  # 8  the edge-subset gather
+    (2, 9, 660, 15),  # 9  _convolved_image_over_sampled_jax_from
+    (3, 10, 857, 18),  # 10 pixel_weights_delaunay_from
 ]
 _STACK_FRAMES = [
     (1, 0),  # 1  F + lambda*H
@@ -152,7 +174,7 @@ _STACK_FRAMES = [
     (5, 9),  # 10 the rfft2 under the IMAGE convolution
     (7, 0),  # 11 the Delaunay walk
     (8, 0),  # 12 the edge-subset gather
-    (10, 1),  # 13 written in delaunay.py, CALLED from abstract.py:371
+    (10, 1),  # 13 written in delaunay.py, CALLED from the F + lambda*H add
 ]
 
 STACK_INDEX_BLOB = _encode_stack_frame_index(_FILES, _FUNCTIONS, _LOCATIONS, _STACK_FRAMES)
@@ -270,7 +292,8 @@ def test_opcode_shape_and_metadata_are_read_off_each_instruction(index):
     assert add.dims == (1500, 1500)
     assert add.op_name == "jit(fn)/add"
     assert add.stack_frame_id == 1
-    assert add.source == f"{_ABSTRACT}:410"
+    line = _line(_ABSTRACT, "curvature_reg_matrix", _ADD)
+    assert add.source == f"{_ABSTRACT}:{line}"
 
     fft = index["fft.0"]
     assert fft.opcode == "fft"
@@ -355,10 +378,10 @@ ENTRY %main.3 (x.1: f64[4,4]) -> f64[4,4] {
 
 
 def test_the_census_locates_the_sum_by_its_consumers(index):
-    """``cholesky.0`` (the log-det reached from :894) consumes ``fusion.mixed``.
+    """``cholesky.0`` (the curvature log det) consumes ``fusion.mixed``.
 
-    ``fusion.mixed`` is the kernel whose body holds the ``add`` at
-    ``abstract.py:371`` — so walking one operand back from the consumer finds
+    ``fusion.mixed`` is the kernel whose body holds the ``add`` of
+    ``curvature_reg_matrix`` — so walking one operand back from the consumer finds
     the materialised matrix even though no standalone add survives.
     """
     where = xa.hlo_census(index)["curvature_reg_add_nn"]["where_the_sum_lives"]
@@ -381,8 +404,8 @@ def test_constituents_of_a_fusion_are_its_fused_computation_members(index):
 def test_the_two_log_dets_are_told_apart_by_their_caller_alone(index):
     """The whole reason :class:`StageRule` has ``requires``.
 
-    Both Choleskys have the *same* innermost frame (``_log_det_symmetric_from``,
-    abstract.py:1689). Nothing but the caller distinguishes them, so if this
+    Both Choleskys have the *same* innermost frame (``_log_det_symmetric_from``).
+    Nothing but the caller distinguishes them, so if this
     passes the map is reading the stack and not the innermost line.
     """
     curvature, _ = xa.stages_of_instruction(index["cholesky.0"], index)
@@ -393,7 +416,7 @@ def test_the_two_log_dets_are_told_apart_by_their_caller_alone(index):
 
 
 def test_the_two_psf_convolutions_are_told_apart_by_their_caller_alone(index):
-    """Same shared FFT body (convolver.py:586), different caller."""
+    """Same shared FFT body, different caller."""
     mapping_matrix, _ = xa.stages_of_instruction(index["fft.0"], index)
     image, _ = xa.stages_of_instruction(index["fft.1"], index)
     assert mapping_matrix == "psf_convolution_mapping_matrix"
@@ -428,8 +451,7 @@ def test_the_border_relocator_is_not_swallowed_by_the_generic_mesh_rule():
 def test_the_harness_certified_solver_has_its_own_stage():
     """It is this repo's code, not PyAutoArray's, and it is the solver row.
 
-    Without a rule its kernels walk outward to ``abstract.py:642`` (the library
-    call site) and land in ``reconstruction_scatter``, where the shakeout's
+    Without a rule its kernels walk outward to the library's call site and land in ``reconstruction_scatter``, where the shakeout's
     5.2 ms solve was hiding.
     """
     frame = xa.Frame(
@@ -456,8 +478,19 @@ def test_the_library_certified_solver_is_the_certified_row_not_pdip():
     assert xa.stage_for_frames((caller,)) == "certified_active_set_solve"
     fallback = xa.Frame(file=_UTIL, function="pdip_fn", line=266)
     assert xa.stage_for_frames((fallback, caller)) == "pdip_solve"
-    jacobi = xa.Frame(file=_UTIL, function="reconstruction_positive_only_from", line=491)
+    jacobi = xa.Frame(
+        file=_UTIL,
+        function="reconstruction_positive_only_from",
+        line=_line(
+            _ARRAY + "inversion/inversion/inversion_util.py",
+            "reconstruction_positive_only_from",
+            xa.Statement(branch="use_jacobi"),
+        ),
+    )
     assert xa.stage_for_frames((jacobi,)) == "nnls_jacobi_preconditioning"
+    assert xa.stage_for_frames((xa.Frame(jacobi.file, jacobi.function, line=1),)) == "pdip_solve", (
+        "only the preconditioning branch is its own row"
+    )
 
 
 def test_the_harness_logdet_candidate_splits_into_solver_and_log_det_rows():
@@ -476,99 +509,64 @@ def test_the_harness_logdet_candidate_splits_into_solver_and_log_det_rows():
     assert xa.stage_for_frames((dense_body, patched)) == "log_det_curvature_reg"
 
 
-def test_the_log_det_anchors_enclose_the_installed_library_functions():
-    """The re-anchored ranges must name the functions they claim to, in the
-    PyAutoArray this process imports — or the log-det rows join the wrong code."""
-    import ast
-    import importlib.util
+def test_every_library_name_in_the_rules_is_installed():
+    """The only library edits that can break the map: a rename, or a statement that is gone.
 
-    spec = importlib.util.find_spec("autoarray")
-    if spec is None or spec.origin is None:
-        pytest.skip("autoarray is not importable")
-    path = _Path(spec.origin).parent / "inversion" / "inversion" / "abstract.py"
-    spans = {}
-    for node in ast.walk(ast.parse(path.read_text())):
-        if isinstance(node, ast.FunctionDef):
-            first = min([d.lineno for d in node.decorator_list] + [node.lineno])
-            spans[node.name] = (first, node.end_lineno)
-    assert spans["_log_det_symmetric_from"] == xa._ABSTRACT_LOG_DET_BODY
-    assert spans["log_det_curvature_reg_matrix_term"] == xa._ABSTRACT_LOG_DET_CURVATURE_CALLER
-    assert spans["log_det_regularization_matrix_term"] == xa._ABSTRACT_LOG_DET_REGULARIZATION_CALLER
-    assert spans["_log_det_constant_mode"] == xa._ABSTRACT_LOG_DET_CONSTANT_MODE
-    assert spans["_constant_mode_cho_factor"] == xa._ABSTRACT_SHARED_CHO_FACTOR
-    assert spans["regularization_term"] == xa._ABSTRACT_REGULARIZATION_TERM
-    assert xa._ABSTRACT_CONSTANT_MODE_HELPERS == (
-        spans["_constant_mode_levels"][0],
-        spans["_cho_solve_from"][1],
-    )
-    assert xa._ABSTRACT_CONSTANT_MODE_SOLVE == (
-        spans["_constant_mode_kept_from"][0],
-        spans["_reconstruction_positive_only_constant_mode_from"][1],
-    )
-    # The ranges written as literals in the stage map.
-    ranges = {
-        (rule.label, rule.lines)
-        for rule in xa.STAGE_MAP
-        if rule.path == xa._ARRAY + xa._INVERSION_ABSTRACT and rule.requires is None
-    }
-    scatter = "reconstruction_scatter"
-    assert {
-        ("curvature_reg_add", spans["curvature_reg_matrix"]),
-        ("curvature_reg_reduce_gather", spans["curvature_reg_matrix_reduced"]),
-        ("regularization_H", spans["regularization_row_sums"]),
-        (scatter, spans["_reconstruction_positive_only_from"]),
-        (scatter, spans["_reconstruction_positive_only_solver_from"]),
-        (scatter, (spans["reconstruction"][0], spans["source_quantity_dict_from"][1])),
-        (
-            "mapped_reconstruction",
-            (spans["mapped_reconstructed_data_dict_from"][0], spans["data_subtracted_dict"][1]),
-        ),
-    } <= ranges
-    # The census anchors carry the same check for the lines inside a function.
+    Its kernels would then fall into a neighbouring row, so no residual row need grow.
+    """
+    pytest.importorskip("autolens")
+    assert xa.missing_library_names() == []
     assert xa.census_anchor_status()["rows_excluded"] == []
 
 
-def test_the_delaunay_ranges_enclose_the_installed_library_functions():
-    """A moved ``delaunay.py`` range does not reach ``other``: it falls into the
-    neighbouring mesh row, or ``mesh_construction``, so no residual row grows."""
+def test_a_renamed_function_and_a_removed_statement_are_reported():
+    pytest.importorskip("autoarray")
+    renamed = xa.StageRule("a", _ABSTRACT, ("reconstruction", "no_such_function"))
+    caller = xa.StageRule(
+        "b", _ABSTRACT, requires=(_CONVOLVER, None), requires_functions=("no_such_caller",)
+    )
+    statement = xa.StageRule("c", _ABSTRACT, ("reconstruction",), xa.Statement(calls="no_call"))
+    assert xa.missing_library_names((renamed, caller, statement)) == [
+        f"{_ABSTRACT}: no_such_function",
+        f"{_ABSTRACT}: reconstruction: {xa.Statement(calls='no_call')}",
+        f"{_CONVOLVER}: no_such_caller",
+    ]
+
+
+def test_a_statement_is_found_by_what_it_does():
     import ast
-    import importlib.util
 
-    spec = importlib.util.find_spec("autoarray")
-    if spec is None or spec.origin is None:
-        pytest.skip("autoarray is not importable")
-    path = _Path(spec.origin).parent / xa._DELAUNAY_INTERP
-    spans = {}
-    for node in ast.walk(ast.parse(path.read_text())):
-        if isinstance(node, ast.FunctionDef):
-            first = min([d.lineno for d in node.decorator_list] + [node.lineno])
-            spans[node.name] = (first, node.end_lineno)
+    source = """
+def f(self, x, ids):
+    \"\"\"Not here: x[ids], add(x), use.\"\"\"
+    # nor here: x[ids]
+    x[ids] = 0.0
+    x = x.at[ids].set(0.0)
+    y = x[ids][
+        :, ids
+    ]
+    if use:
+        z = self._xp.add(
+            y, 1
+        )
 
-    ranges = [
-        (rule.label, rule.lines)
-        for rule in xa.STAGE_MAP
-        if rule.path == xa._ARRAY + xa._DELAUNAY_INTERP and rule.lines is not None
-    ]
-    expected = [
-        ("mesh_qhull_callback", "_jax_delaunay_tables", "_jax_delaunay_tables"),
-        ("mesh_seed_argmin", "_nearest_vertex_seed_from", "_nearest_vertex_seed_from"),
-        ("mesh_locate_walk", "_walk_from_seed", "pix_indexes_delaunay_walk_from"),
-        ("mesh_dual_areas", "_dual_areas_padded_jnp", "_dual_areas_padded_jnp"),
-        ("mesh_dual_areas", "barycentric_dual_area_from", "barycentric_dual_area_from"),
-        ("mesh_dual_areas", "triangle_area_xp", "triangle_area_xp"),
-        (
-            "mesh_interpolation_weights",
-            "pixel_weights_delaunay_from",
-            "pixel_weights_delaunay_from",
-        ),
-        ("mesh_interpolation_weights", "split_points", "_mappings_sizes_weights_split"),
-    ]
-    assert len(ranges) == len(expected)
-    for (label, (first, last)), (name, start, end) in zip(ranges, expected):
-        assert label == name
-        assert first == spans[start][0], (label, start)
-        # A range may run on through the blank lines after its last function.
-        assert spans[end][1] <= last <= spans[end][1] + 2, (label, end)
+        return z
+    if use and y:
+        return add(y, x[0])
+"""
+    function = ast.parse(source).body[0]
+    assert xa.Statement(gathers="ids").lines_in(function) == [(7, 7), (7, 9)]
+    assert xa.Statement(calls="add").lines_in(function) == [(11, 13), (17, 17)]
+    assert xa.Statement(branch="use").lines_in(function) == [(11, 15)]
+
+
+def test_a_rule_names_a_method_or_anything_nested_in_it():
+    rule = xa.StageRule("a", "x.py", ("walk",))
+    assert rule.matches_frame(xa.Frame("x.py", "walk", 1))
+    assert rule.matches_frame(xa.Frame("x.py", "Mesh.walk", 1))
+    assert rule.matches_frame(xa.Frame("x.py", "Mesh.walk.<locals>.step", 1))
+    assert not rule.matches_frame(xa.Frame("x.py", "Mesh.walk_back", 1))
+    assert not rule.matches_frame(xa.Frame("y.py", "walk", 1))
 
 
 _CONSTANT_MODE = _LIB + "inversion/inversion/constant_mode.py"
@@ -576,25 +574,33 @@ _INVERSION = _LIB + "inversion/inversion/abstract.py"
 
 
 def _stack(*frames) -> tuple[xa.Frame, ...]:
-    """``(file, function, line)`` triples, innermost first, as a stack of frames."""
+    """``(file, function)`` pairs, innermost first, as a stack of frames.
+
+    A third member is the :class:`Statement` of the function that the frame is at.
+    """
     return tuple(
-        xa.Frame(file=file, function=function, line=line) for file, function, line in frames
+        xa.Frame(
+            file=file,
+            function=function,
+            line=_line(file.removeprefix("/x/"), function, *statement) if statement else 1,
+        )
+        for file, function, *statement in frames
     )
 
 
 #: ``reconstruction`` reaching the separated positive-only solve.
 _SOLVE = (
-    (_INVERSION, "_reconstruction_positive_only_constant_mode_from", 1098),
-    (_INVERSION, "_reconstruction_positive_only_from", 1084),
-    (_INVERSION, "reconstruction", 1288),
+    (_INVERSION, "_reconstruction_positive_only_constant_mode_from"),
+    (_INVERSION, "_reconstruction_positive_only_from"),
+    (_INVERSION, "reconstruction"),
 )
 _CURVATURE_TERM = (
-    (_INVERSION, "_log_det_constant_mode", 1861),
-    (_INVERSION, "log_det_curvature_reg_matrix_term", 1757),
+    (_INVERSION, "_log_det_constant_mode"),
+    (_INVERSION, "log_det_curvature_reg_matrix_term"),
 )
 _FACTOR = (
-    (_INVERSION, "_cho_factor_from", 934),
-    (_INVERSION, "_constant_mode_cho_factor", 924),
+    (_INVERSION, "_cho_factor_from"),
+    (_INVERSION, "_constant_mode_cho_factor"),
 )
 
 
@@ -603,7 +609,7 @@ _FACTOR = (
     [
         # The shared factor is in the row of whichever stage built it ...
         (
-            (*_FACTOR, (_INVERSION, "_constant_mode_system_from", 1020), *_SOLVE),
+            (*_FACTOR, (_INVERSION, "_constant_mode_system_from"), *_SOLVE),
             "constant_mode_solve",
         ),
         ((*_FACTOR, *_CURVATURE_TERM), "log_det_curvature_reg"),
@@ -611,79 +617,79 @@ _FACTOR = (
         (
             (
                 *_FACTOR,
-                (_INVERSION, "_constant_mode_system_from", 1020),
+                (_INVERSION, "_constant_mode_system_from"),
                 *_SOLVE,
-                (_INVERSION, "regularization_term", 1639),
+                (_INVERSION, "regularization_term"),
             ),
             "constant_mode_solve",
         ),
         # The dense body, called through ``_log_det_constant_mode``.
         (
             (
-                (_INVERSION, "_log_det_symmetric_from", 1689),
-                (_INVERSION, "_log_det_constant_mode", 1872),
+                (_INVERSION, "_log_det_symmetric_from"),
+                (_INVERSION, "_log_det_constant_mode"),
                 _CURVATURE_TERM[1],
             ),
             "log_det_curvature_reg",
         ),
         (
-            ((_INVERSION, "_log_det_constant_mode", 1863), _CURVATURE_TERM[1]),
+            ((_INVERSION, "_log_det_constant_mode"), _CURVATURE_TERM[1]),
             "log_det_curvature_reg",
         ),
         # ``constant_mode.py`` is named by its caller.
-        (((_CONSTANT_MODE, "positive_only_refined_from", 581), *_SOLVE), "constant_mode_solve"),
+        (((_CONSTANT_MODE, "positive_only_refined_from"), *_SOLVE), "constant_mode_solve"),
         (
             (
-                (_CONSTANT_MODE, "separated_matrix_from", 191),
-                (_INVERSION, "_constant_mode_matrix_from", 909),
-                (_INVERSION, "_constant_mode_matrix", 898),
+                (_CONSTANT_MODE, "separated_matrix_from"),
+                (_INVERSION, "_constant_mode_matrix_from"),
+                (_INVERSION, "_constant_mode_matrix"),
                 *_CURVATURE_TERM,
             ),
             "log_det_curvature_reg",
         ),
         (
             (
-                (_CONSTANT_MODE, "grounded_matrix_from", 237),
-                (_INVERSION, "log_det_regularization_matrix_term", 1997),
+                (_CONSTANT_MODE, "grounded_matrix_from"),
+                (_INVERSION, "log_det_regularization_matrix_term"),
             ),
             "log_det_regularization",
         ),
         (
             (
-                (_CONSTANT_MODE, "regularization_term_from", 342),
-                (_INVERSION, "regularization_term", 1638),
+                (_CONSTANT_MODE, "regularization_term_from"),
+                (_INVERSION, "regularization_term"),
             ),
             "regularization_term",
         ),
         # The solver the refinement starts from keeps its own row.
         (
             (
-                (_LIB + "util/jax_nnls.py", "solve_nnls", 98),
-                (_UTIL, "reconstruction_positive_only_from", 511),
-                (_INVERSION, "_reconstruction_positive_only_solver_from", 1238),
+                (_LIB + "util/jax_nnls.py", "solve_nnls"),
+                (_UTIL, "reconstruction_positive_only_from"),
+                (_INVERSION, "_reconstruction_positive_only_solver_from"),
                 *_SOLVE,
             ),
             "pdip_solve",
         ),
         # The edge subsets, of ``F + H`` and of the separated system.
         (
-            ((_INVERSION, "_reconstruction_positive_only_from", 1058), _SOLVE[2]),
+            ((_INVERSION, "_reconstruction_positive_only_from", _KEPT), _SOLVE[2]),
             "edge_subset_gather",
         ),
         (
             (
-                (_INVERSION, "_constant_mode_kept_from", 990),
-                (_INVERSION, "_constant_mode_system_from", 1022),
+                (_INVERSION, "_constant_mode_kept_from", _KEPT),
+                (_INVERSION, "_constant_mode_system_from"),
                 *_SOLVE,
             ),
             "edge_subset_gather",
         ),
-        (((_INVERSION, "_constant_mode_system_from", 1025), *_SOLVE), "edge_subset_gather"),
+        (((_INVERSION, "_constant_mode_system_from", _KEPT), *_SOLVE), "edge_subset_gather"),
         (
-            ((_INVERSION, "_log_det_constant_mode", 1873), _CURVATURE_TERM[1]),
+            ((_INVERSION, "_log_det_constant_mode", _KEPT), _CURVATURE_TERM[1]),
             "curvature_reg_reduce_gather",
         ),
-        (((_INVERSION, "regularization_row_sums", 803), *_CURVATURE_TERM), "regularization_H"),
+        (((_INVERSION, "regularization_row_sums"), *_CURVATURE_TERM), "regularization_H"),
     ],
 )
 def test_the_constant_mode_code_is_told_apart_by_its_caller(frames, label):
@@ -719,7 +725,10 @@ def test_every_stage_map_label_appears_in_stage_order():
 def test_stage_map_provenance_is_serialisable_and_complete():
     provenance = xa.stage_map_provenance()
     assert len(provenance) == len(xa.STAGE_MAP)
-    assert all(set(row) == {"label", "path", "lines", "requires", "function"} for row in provenance)
+    assert all(
+        set(row) == {"label", "path", "functions", "statement", "lines", "requires"}
+        for row in provenance
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -922,23 +931,24 @@ def test_census_counts_the_curvature_reg_adds_and_keeps_their_callers(index):
     assert set(adds["callers"]) == {"add.5", "add.7"}
 
 
-def test_an_add_merely_CALLED_from_line_371_is_not_counted_as_the_sum(index):
+def test_an_add_merely_CALLED_from_the_sums_line_is_not_counted_as_the_sum(index):
     """The bug that made the first real census meaningless.
 
     ``curvature_reg_matrix`` is ``self._xp.add(self.curvature_matrix,
     self.regularization_matrix)`` on ONE line, and Python evaluates both
-    arguments *at that line*. So ``abstract.py:371`` appears in the stack of
+    arguments *at that line*. So that line appears in the stack of
     every instruction downstream of it. Scanning the whole stack counted 15
     "F + lambda*H adds" on the real module whose innermost frames were in
     ``delaunay.py``, ``regularization_util.py`` and ``mapper_util.py``.
 
-    ``add.11`` is exactly that shape: written at ``delaunay.py:857``, called
-    from ``abstract.py:371``. It must not be counted, and its presence in the
+    ``add.11`` is exactly that shape: written in ``delaunay.py``, called
+    from the line of the sum. It must not be counted, and its presence in the
     index proves the fixture really does carry the ambiguity.
     """
     assert index["add.11"].frames[0].file.endswith("delaunay.py")
-    assert index["add.11"].frames[0].line == 857
-    assert any(f.line == 410 for f in index["add.11"].frames), "fixture lost the outer frame"
+    assert any(f.function == "curvature_reg_matrix" for f in index["add.11"].frames), (
+        "fixture lost the outer frame"
+    )
 
     counted = {i["name"] for i in xa.hlo_census(index)["curvature_reg_add_nn"]["instructions"]}
     assert "add.11" not in counted
@@ -948,7 +958,7 @@ def test_an_add_merely_CALLED_from_line_371_is_not_counted_as_the_sum(index):
 def test_the_curvature_verdict_is_read_off_computations_not_the_raw_count():
     """XLA tiles the sum, so counting adds cannot answer "once or twice".
 
-    The real shakeout found **13** adds traced at ``abstract.py:371`` and **zero**
+    The real shakeout found **13** adds traced at the line of the sum and **zero**
     of them square. A verdict keyed on the raw count would have read that as "the
     JAX path rebuilds F + lambda*H thirteen times"; keyed on distinct
     computations it reads it as one tiled sum and says to check the callers.
@@ -964,26 +974,26 @@ def test_the_curvature_verdict_is_read_off_computations_not_the_raw_count():
 
 
 def test_no_add_at_the_line_is_not_the_same_as_no_line():
-    """Two different "zero"s, and only one of them is a broken line number.
+    """Two different "zero"s, and only one of them is the census looking in the wrong place.
 
-    The RTX leg found ``abstract.py:371`` carrying exactly one instruction — a
+    The RTX leg found the line of the sum carrying exactly one instruction — a
     ``transpose`` — and no ``add``: XLA fused the F + lambda*H sum into its
     consumers, which IS the answer to the curvature draft. Reporting that as
-    "check the line number" would have thrown the finding away.
+    "the census looks in the wrong place" would have thrown the finding away.
     """
     fused_away = xa._curvature_verdict([], {"transpose": 1})
     assert "NO add survives" in fused_away
     assert "transpose x1" in fused_away
     assert "fused the F + lambda*H sum into its consumers" in fused_away
 
-    line_moved = xa._curvature_verdict([], {})
-    assert "line number has moved" in line_moved
+    not_there = xa._curvature_verdict([], {})
+    assert "no longer has it there" in not_there
 
 
 def test_census_reports_square_adds_separately_from_every_add_at_the_line():
     """Both numbers, because XLA slices.
 
-    ``count`` is every add traced at :371 — a fused constituent can carry a tile
+    ``count`` is every add written at the line — a fused constituent can carry a tile
     shape rather than (n,n), and filtering on (n,n) first reported *zero* adds on
     a shakeout whose mixed fusions plainly contained the sum. ``count_square_nn``
     is the strict (n,n) reading, kept beside it.
@@ -1062,7 +1072,7 @@ def test_a_harness_psf_candidate_kernel_is_the_mapping_matrix_convolution():
 
 
 def test_a_candidate_calling_back_into_the_real_space_path_is_the_mapping_convolution():
-    """``real_space_direct`` runs convolver.py:1418+, outside the 1170-1347 range."""
+    """``real_space_direct`` runs a function of its own, outside ``convolved_mapping_matrix_from``."""
     frames = (
         xa.Frame(
             file=_CONVOLVER, function="convolved_mapping_matrix_via_real_space_from", line=1428
@@ -1161,23 +1171,22 @@ def test_census_anchors_verify_against_the_installed_pyautoarray():
     }
 
 
-def test_a_moved_anchor_excludes_its_rows_with_a_reason(tmp_path):
+def test_moved_code_is_found_and_renamed_code_excludes_its_rows_with_a_reason(tmp_path):
     root = tmp_path / "autoarray"
     (root / "operators").mkdir(parents=True)
     (root / "inversion/inversion/imaging").mkdir(parents=True)
-    (root / "operators/convolver.py").write_text(
-        "\n" * 2000 + "def convolved_mapping_matrix_from(self):\n    return 1\n"
-    )
+    (root / "operators/convolver.py").write_text("def renamed(self):\n    return 1\n")
     (root / "inversion/inversion/imaging/abstract.py").write_text(
-        "\n" * 120 + "def operated_mapping_matrix_list(self):\n    return 1\n"
+        "\n" * 2000 + "def operated_mapping_matrix_list(self):\n    return 1\n"
     )
-    anchors = xa.CENSUS_ANCHORS[:1] + xa.CENSUS_ANCHORS[2:3]
+    names = ("convolved_mapping_matrix_from", "operated_mapping_matrix_list")
+    anchors = [a for a in xa.CENSUS_ANCHORS if a.function in names]
     status = xa.census_anchor_status(root, anchors=anchors)
     assert status["status"] == "excluded"
     assert "fft_mapping_matrix" in status["rows_excluded"]
-    moved = [a for a in status["anchors"] if not a["ok"]]
-    assert [a["function"] for a in moved] == ["convolved_mapping_matrix_from"]
-    assert "not enclosed" in moved[0]["reason"]
+    gone = [a for a in status["anchors"] if not a["ok"]]
+    assert [a["function"] for a in gone] == ["convolved_mapping_matrix_from"]
+    assert "not found" in gone[0]["reason"]
 
 
 # ---------------------------------------------------------------------------

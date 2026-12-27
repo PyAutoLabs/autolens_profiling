@@ -106,14 +106,19 @@ def _library_solve(ZTZ, ZTx):
 
 
 @pytest.mark.parametrize(("n", "n_negative", "seed"), [(8, 3, 0), (25, 7, 1), (60, 19, 2)])
-def test_factor_reuse_equals_the_library_fnnls(n, n_negative, seed):
+def test_factor_reuse_equals_the_library_fnnls(n, n_negative, seed, monkeypatch):
     """Same solution, same passive set, same iteration counts as ``fnnls_cholesky``.
 
     The kernel differs from the library in exactly one place — where the factor
     it starts from comes from — so anything else differing is a bug, not a
     tolerance question. The passive sets are compared as sets: the library's
     ``P_inorder`` records insertion order, which the two need not share.
+
+    Since PyAutoArray#795 the library first moves all wrong values together, which the
+    kernel does not. The iteration counts are therefore compared with that step off.
     """
+    from autoarray.util import fnnls
+
     ZTZ, ZTx, _x_target = _spd_system(n, n_negative, seed)
 
     x_library, stats_library = _library_solve(ZTZ, ZTx)
@@ -125,7 +130,17 @@ def test_factor_reuse_equals_the_library_fnnls(n, n_negative, seed):
     assert np.all(x_kernel >= 0.0), "an NNLS solution with a negative entry is not one"
     assert set(stats["passive_set"].tolist()) == set(stats_library["passive_set"].tolist())
     assert stats["n_passive"] == stats_library["n_passive"]
-    assert stats["outer_iterations"] == stats_library["outer_iterations"]
+
+    together = fnnls._move_wrong_values_together
+    monkeypatch.setattr(
+        fnnls,
+        "_move_wrong_values_together",
+        lambda **kwargs: together(**{**kwargs, "max_rounds": 0}),
+    )
+    _x, stats_one_at_a_time = _library_solve(ZTZ, ZTx)
+
+    assert stats_one_at_a_time["block_rounds"] == 0
+    assert stats["outer_iterations"] == stats_one_at_a_time["outer_iterations"]
 
 
 @pytest.mark.parametrize(("n", "n_negative", "seed"), [(8, 3, 0), (25, 7, 1), (60, 19, 2)])

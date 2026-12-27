@@ -62,10 +62,21 @@ strictly *more* information: resolving a ``stack_frame_id`` and walking its
 
 This matters because the stages are not separable by the innermost frame alone.
 Both Bayesian-evidence log determinants are the *same* three lines of
-``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``, 1654-1698 at 2872ae68) and are
-told apart only by their caller — ``log_det_curvature_reg_matrix_term`` (1700-1848) or
-``log_det_regularization_matrix_term`` (1894-2001). So a :class:`StageRule` may declare
+``inversion/inversion/abstract.py`` (``_log_det_symmetric_from``) and are told
+apart only by their caller — ``log_det_curvature_reg_matrix_term`` or
+``log_det_regularization_matrix_term``. So a :class:`StageRule` may declare
 a ``requires`` frame that must also appear somewhere in the same stack.
+
+Library code is named, never numbered
+-------------------------------------
+
+Each frame carries the name of its function, so the rules below name functions.
+A few need one statement inside a function (the edge-subset gathers, the
+``F + lambda*H`` add): a :class:`Statement` describes it, and its lines are read
+from the installed library when they are needed. Until 2026-12-26 the rules held
+line ranges, which every PyAutoArray edit above them moved. Now an edit that only
+moves code changes nothing here. A renamed function or a removed statement does:
+:func:`missing_library_names` lists it, and a test fails on it.
 
 Fusions carry their constituents
 --------------------------------
@@ -104,6 +115,8 @@ importing TensorFlow's ``hlo_pb2`` beside a live JAX GPU backend was rejected).
 
 from __future__ import annotations
 
+import ast
+import functools
 import glob
 import os
 import re
@@ -541,38 +554,141 @@ def constituents_of(
 
 
 @dataclass(frozen=True)
+class Statement:
+    """Some lines of a library function, found by what they do.
+
+    Exactly one of these is set:
+
+    ``gathers`` — every ``x[name]`` read whose index uses this variable. Writes
+    (``x[name] = 0``, ``x.at[name].set(0)``) are not gathers.
+    ``calls`` — every call of a function or method with this name.
+    ``branch`` — the body of every ``if`` which tests exactly this expression.
+    """
+
+    gathers: str | None = None
+    calls: str | None = None
+    branch: str | None = None
+
+    def lines_in(self, function: ast.AST) -> list[tuple[int, int]]:
+        """The inclusive line ranges of the statement in *function*, a parsed ``def``."""
+        ranges = []
+        for node in ast.walk(function):
+            if self.gathers is not None:
+                if (
+                    isinstance(node, ast.Subscript)
+                    and isinstance(node.ctx, ast.Load)
+                    and getattr(node.value, "attr", None) != "at"
+                    and any(
+                        isinstance(n, ast.Name) and n.id == self.gathers
+                        for n in ast.walk(node.slice)
+                    )
+                ):
+                    ranges.append((node.lineno, node.end_lineno))
+            elif self.calls is not None:
+                if isinstance(node, ast.Call) and self.calls == getattr(
+                    node.func, "attr", getattr(node.func, "id", None)
+                ):
+                    ranges.append((node.lineno, node.end_lineno))
+            elif isinstance(node, ast.If) and ast.unparse(node.test) == self.branch:
+                ranges.append((node.body[0].lineno, node.body[-1].end_lineno))
+        return sorted(set(ranges))
+
+
+def _package_root(package: str) -> str | None:
+    """The directory of an installed *package* (without importing it), or ``None``."""
+    import importlib.util
+
+    spec = importlib.util.find_spec(package)
+    return None if spec is None or spec.origin is None else os.path.dirname(spec.origin)
+
+
+@functools.cache
+def _functions_of(source_path: str) -> dict[str, list[ast.AST]]:
+    """``{function name: [parsed def, ...]}`` of a source file, empty when it cannot be read."""
+    try:
+        with open(source_path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
+    except OSError:
+        return {}
+    functions: dict[str, list[ast.AST]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            functions.setdefault(node.name, []).append(node)
+    return functions
+
+
+def _installed_source(path: str) -> str | None:
+    """The installed file of a rule's *path* (``PyAutoArray/autoarray/...``), or ``None``."""
+    _repo, package, inside = path.split("/", 2)
+    root = _package_root(package)
+    return None if root is None else os.path.join(root, inside)
+
+
+@functools.cache
+def statement_lines(
+    path: str, functions: tuple[str, ...], statement: Statement
+) -> tuple[tuple[int, int], ...]:
+    """Lines of *statement* in the INSTALLED library, empty when it is not there."""
+    source = _installed_source(path)
+    found = {} if source is None else _functions_of(source)
+    return tuple(
+        lines
+        for name in functions
+        for node in found.get(name, ())
+        for lines in statement.lines_in(node)
+    )
+
+
+def _in_function(frame: Frame, functions: Sequence[str]) -> bool:
+    """Is *frame* in one of *functions*, or in a function nested in one?
+
+    A frame's name is qualified (``Class.method``, ``outer.<locals>.inner``), so any part of
+    it may be the match.
+    """
+    return not set(functions).isdisjoint(frame.function.split("."))
+
+
+@dataclass(frozen=True)
 class StageRule:
-    """One ordered rule: a source-file fragment, optionally narrowed by lines.
+    """One ordered rule: a source-file fragment, optionally narrowed to some of its code.
 
     ``path`` is matched as a substring of a frame's file path with ``/``
     separators, so ``"inversion/mesh/interpolator/delaunay.py"`` cannot be
     satisfied by ``inversion/pixelization/delaunay.py``.
 
-    ``lines`` is an inclusive ``(first, last)`` range on the frame's line.
+    ``functions`` narrows to the named functions, and ``statement`` to one
+    statement inside them (see :class:`Statement`).
+
+    ``lines`` is an inclusive ``(first, last)`` range on the frame's line, for a map
+    which reads its ranges from the installed source itself (the point-solver map).
 
     ``requires`` is a second ``(path, lines)`` pair that must match **some other
-    frame of the same stack**. It exists because the two Bayesian log
+    frame of the same stack**, and ``requires_functions`` narrows that frame to the
+    named functions. It exists because the two Bayesian log
     determinants are literally the same three lines of the same function and
     differ only in their caller; nothing else can tell them apart, and guessing
     from the representative ``op_name`` would silently merge them.
-
-    ``function`` further narrows on the frame's Python function name.
     """
 
     label: str
     path: str
+    functions: tuple[str, ...] = ()
+    statement: Statement | None = None
     lines: tuple[int, int] | None = None
     requires: tuple[str, tuple[int, int] | None] | None = None
-    function: str | None = None
+    requires_functions: tuple[str, ...] = ()
 
     def matches_frame(self, frame: Frame) -> bool:
         if self.path not in frame.file.replace("\\", "/"):
             return False
         if self.lines is not None and not self.lines[0] <= frame.line <= self.lines[1]:
             return False
-        if self.function is not None and self.function != frame.function:
+        if self.functions and not _in_function(frame, self.functions):
             return False
-        return True
+        return self.statement is None or any(
+            first <= frame.line <= last
+            for first, last in statement_lines(self.path, self.functions, self.statement)
+        )
 
     def satisfied_by(self, frames: Sequence[Frame]) -> bool:
         if self.requires is None:
@@ -582,6 +698,8 @@ class StageRule:
             if req_path not in frame.file.replace("\\", "/"):
                 continue
             if req_lines is not None and not req_lines[0] <= frame.line <= req_lines[1]:
+                continue
+            if self.requires_functions and not _in_function(frame, self.requires_functions):
                 continue
             return True
         return False
@@ -604,6 +722,7 @@ _GALAXY = "PyAutoGalaxy/autogalaxy/"
 
 _INVERSION_ABSTRACT = "inversion/inversion/abstract.py"
 _DELAUNAY_INTERP = "inversion/mesh/interpolator/delaunay.py"
+_INVERSION_UTIL = "inversion/inversion/inversion_util.py"
 _CONVOLVER = "operators/convolver.py"
 _CONSTANT_MODE = "inversion/inversion/constant_mode.py"
 _IMAGING_ABSTRACT = "inversion/inversion/imaging/abstract.py"
@@ -613,75 +732,45 @@ _PSF_CUBE_HARNESS = "likelihood_breakdown/psf_cube_injection.py"
 #: The phase-4 log-det candidate (autolens_profiling#303) — harness code.
 _LOGDET_HARNESS = "likelihood_breakdown/logdet_reuse_injection.py"
 
-#: The PyAutoArray ``main`` the ``abstract.py`` / ``inversion_util.py`` ranges
-#: below were read from (re-anchored 2026-09-24, phase 4, #303; re-pinned
-#: 2026-09-25 after PyAutoArray#571 moved everything below line 602; re-pinned
-#: 2026-09-30 after PyAutoArray#586 moved everything below line 305 by +9; re-pinned
-#: 2026-09-30 again after PyAutoArray#591 inserted one import line at 10 (+1 below it)
-#: and eight lines in ``data_subtracted_dict`` at old 880 (+9 below it); re-pinned
-#: 2026-10-16 after PyAutoArray#634 inserted 81 lines at 763/770/1022/1094 (+12, +68, +70, +81));
-#: re-pinned 2026-11-09 after PyAutoArray#682 (pseudo-determinant ``ln det H``) grew
-#: ``log_det_regularization_matrix_term`` by 19 lines (end 1258 -> 1277); nothing above 1253 moved;
-#: re-pinned 2026-12-20 after PyAutoArray dd06e7de (``aa.JointInversion``) replaced the 3-line
-#: ``mapped_reconstructed_operated_data_dict`` at 900 with four ``*_dict_from`` / ``*_dict``
-#: methods (+48 below 900; ``mapped_reconstruction`` 900-970 -> 900-1018). Spans re-derived from
-#: the AST of both revisions; nothing above 900 moved;
-#: re-pinned 2026-12-22 after PyAutoArray#770 (constant mode of ``F + H`` separated) and #774: +10
-#: down to ``zeroed_ids_to_keep``, +3 to 670, then 464 lines of new methods before ``reconstruction``
-#: (669-780 -> 1135-1209), whose positive-only branch moved into ``_reconstruction_positive_only_from``.
-#: No other pinned PyAutoArray file changed;
-#: re-pinned 2026-12-25 after PyAutoArray#776 (evidence of the kernel schemes from their covariance)
-#: added an import, a block before ``regularization_row_sums`` and a branch in ``reconstruction`` and
-#: each evidence term (+1 at 409, +105 at 698, up to +127 at the end), and #785 (with the
-#: zero-weight tolerance) moved ``delaunay.py`` by +11 from ``_jax_delaunay_tables`` to +61 at the
-#: end; its last range had already been about 20 lines early, and all are now tested. The code pinned before is
-#: unchanged. #776's own code (``kernel_covariance.py`` and the ``_kernel_covariance_*`` properties)
-#: has no rule yet, so a fit with a kernel scheme that takes that route shows it in ``inversion_other``.
-#: **Do not compare** a ``log_det_curvature_reg`` row from before #770 with one from after it: with no
-#: edge zeroing its Cholesky is now in ``constant_mode_solve``, so the old row falls to about zero
-#: without any speed-up. Compare the sum of the solver rows, ``constant_mode_solve`` and this row.
-#: Re-pinned 2026-12-25 again after PyAutoArray#787 (one tie-breaking rule for Delaunay mappings)
-#: moved ``delaunay.py`` by +7 from ``_jax_delaunay_tables`` to +64 at the end. Its two new functions
-#: (``nearest_vertex_kdtree_from``, ``simplex_indexes_from``) run on NumPy only, so they have no rule.
-#: Re-pinned 2026-12-26 after PyAutoArray#794 (solver factor reused for ``log det(F + H)`` with linear
-#: light) added 43 lines inside ``log_det_curvature_reg_matrix_term`` (end 1790 -> 1833, +43 below it).
-#: The new code runs on NumPy only, so it has no rule; its ``inversion_util.py`` lines are below every range.
-#: Re-pinned 2026-12-26 again after PyAutoArray#792 (stable evidence at tiny coefficients, hull slivers)
-#: moved ``abstract.py`` by +13 from ``_constant_mode_levels`` to +16 at the end, and ``delaunay.py`` by
-#: +72 from ``_jax_delaunay_tables`` to +78 at the end. ``_regularization_level_indexes`` is new, inside
-#: the helpers' range; the new functions in ``delaunay.py`` run on NumPy only, so they have no rule.
-LIBRARY_ANCHOR_REVISION = "PyAutoArray main 2872ae68 (2026-12-26)"
-#: ``_log_det_symmetric_from`` — the shared body of both log determinants.
-_ABSTRACT_LOG_DET_BODY = (1654, 1698)
-#: ``log_det_curvature_reg_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_CURVATURE_CALLER = (1700, 1848)
-#: ``log_det_regularization_matrix_term`` (decorator to last line).
-_ABSTRACT_LOG_DET_REGULARIZATION_CALLER = (1894, 2001)
-#: ``curvature_reg_matrix``'s single-line ``self._xp.add(F, H)``.
-_ABSTRACT_CURVATURE_ADD_LINE = 410
-#: ``curvature_reg_matrix_reduced`` (the ``mapper_indices`` gathers).
-_ABSTRACT_REDUCED_GATHER = (413, 436)
-#: ``_log_det_constant_mode``'s ``[ids][:, ids]``: the same gather, on the separated matrix.
-_ABSTRACT_SEPARATED_REDUCED_GATHER = (1873, 1873)
-#: ``_reconstruction_positive_only_from``'s edge-zeroed branch: the ``[ids_to_keep]``
-#: subsets of ``D`` and ``F + H``.
-_ABSTRACT_EDGE_SUBSET = (1056, 1060)
-#: The same subsets taken again for the separated system: ``H``, its row sums and ``F``
-#: (``_constant_mode_kept_from``), and ``D`` (``_constant_mode_system_from``).
-_ABSTRACT_SEPARATED_EDGE_SUBSET = (987, 990)
-_ABSTRACT_SEPARATED_EDGE_SUBSET_DATA = (1025, 1025)
-#: ``regularization_term`` (decorator to last line).
-_ABSTRACT_REGULARIZATION_TERM = (1572, 1652)
-#: ``_log_det_constant_mode`` (decorator to last line), called by the curvature log det.
-_ABSTRACT_LOG_DET_CONSTANT_MODE = (1850, 1874)
-#: ``_constant_mode_levels`` to ``_cho_solve_from``: helpers which the solve and the evidence
-#: terms share (levels, separated matrix, Cholesky factor), so only the caller names the stage.
-_ABSTRACT_CONSTANT_MODE_HELPERS = (867, 944)
-#: ``_constant_mode_cho_factor`` (decorator to last line): the factor the solve and the
-#: curvature log det share.
-_ABSTRACT_SHARED_CHO_FACTOR = (918, 924)
-#: ``_constant_mode_kept_from`` to ``_reconstruction_positive_only_constant_mode_from``: the solve.
-_ABSTRACT_CONSTANT_MODE_SOLVE = (946, 1224)
+# Functions of ``abstract.py`` that more than one rule or census row names.
+_LOG_DET_BODY = ("_log_det_symmetric_from",)
+_LOG_DET_CURVATURE = ("log_det_curvature_reg_matrix_term",)
+_LOG_DET_REGULARIZATION = ("log_det_regularization_matrix_term",)
+_LOG_DET_CONSTANT_MODE = ("_log_det_constant_mode",)
+_REGULARIZATION_TERM = ("regularization_term",)
+#: Helpers which the solve and the evidence terms share (levels, separated matrix, Cholesky
+#: factor), so only the caller names the stage.
+_CONSTANT_MODE_HELPERS = (
+    "_constant_mode_levels",
+    "_regularization_level_indexes",
+    "_constant_mode_matrix",
+    "_constant_mode_matrix_from",
+    "_constant_mode_cho_factor",
+    "_cho_factor_from",
+    "_cho_solve_from",
+)
+#: The factor the solve and the curvature log det share.
+_SHARED_CHO_FACTOR = ("_constant_mode_cho_factor",)
+_CONSTANT_MODE_SOLVE = (
+    "_constant_mode_kept_from",
+    "_constant_mode_system_from",
+    "_reconstruction_constant_mode_from",
+    "_reconstruction_positive_only_from",
+    "_reconstruction_positive_only_constant_mode_from",
+)
+#: The ``[ids_to_keep]`` subsets with edge zeroing: ``D`` and ``F + H``, then the same again
+#: for the separated system (``H``, its row sums, ``F`` and ``D``).
+_EDGE_SUBSET = (
+    "_reconstruction_positive_only_from",
+    "_constant_mode_kept_from",
+    "_constant_mode_system_from",
+)
+_KEPT = Statement(gathers="ids_to_keep")
+#: ``self._xp.add(F, H)`` in ``curvature_reg_matrix``: the functions and the statement.
+_CURVATURE_ADD = (("curvature_reg_matrix",), Statement(calls="add"))
+_MAPPING_CONVOLUTION = ("convolved_mapping_matrix_from",)
+_MAPPING_CONVOLUTION_OVER_SAMPLED = ("_convolved_mapping_matrix_over_sampled_jax_from",)
+_OPERATED_MAPPING = ("operated_mapping_matrix_list",)
 
 #: Ordered rules. **Order is the contract**: a stack is walked innermost frame
 #: first, and at each frame the rules are tried in this order, so the earliest
@@ -690,53 +779,30 @@ _ABSTRACT_CONSTANT_MODE_SOLVE = (946, 1224)
 #: they appear as outer frames on almost every instruction and would otherwise
 #: swallow the inner stages.
 #:
-#: Line numbers are read from the installed PyAutoArray / PyAutoLens ``main``
-#: and are recorded in each leg's JSON under ``stage_map_provenance`` so a later
-#: library edit that moves them shows up as a growing ``other`` row rather than
-#: as a silently wrong table. The ``abstract.py`` / ``inversion_util.py`` ranges
-#: were first read 2026-09-16 and RE-ANCHORED 2026-09-24 against PyAutoArray
-#: ``main`` 681938ae (phase 4, autolens_profiling#303): #566's certified solver
-#: and the 2026-09-16 factor-reuse edits had moved every range below
-#: ``curvature_reg_matrix`` by 17-81 lines, so the log-det rules pointed into
-#: ``regularization_term`` and ``reconstruction`` started 51 lines early.
-#: RE-PINNED 2026-09-25 against PyAutoArray ``main`` 5f8a8dee: #571 inserted
-#: ``positive_only_preconditioning_used`` (abstract.py +25..+27 from line 603)
-#: and the raw-forward PDIP branch (inversion_util.py Jacobi block +56).
-#: RE-PINNED 2026-09-30 against PyAutoArray ``main`` 1b0cc5f0: #586 grew
-#: ``operated_mapping_matrix`` (abstract.py +9 from line 305); every abstract.py
-#: range below shifted +9, content identical.
-#: RE-PINNED 2026-09-30 against PyAutoArray ``main`` d4298445: #591 added one import
-#: line at abstract.py:10 (every range +1) and an eight-line ``data=None`` guard in
-#: ``data_subtracted_dict`` at old line 880 (every range below it a further +8, so
-#: +9; ``mapped_reconstruction``'s 831-893, which ends in that function, became
-#: 832-902). Every span re-derived from the AST of both revisions; content identical.
-#: RE-PINNED 2026-10-16 against PyAutoArray ``main`` 02aa2e48: #634 added the shared
-#: Cholesky ``cho_solve`` route inside ``reconstruction`` (+12 at old 763), the new
-#: ``_curvature_reg_matrix_cho_factor`` before ``reconstruction_reduced`` (+56 at old 770),
-#: two docstring lines in ``log_det_curvature_reg_matrix_term`` (old 1022) and its
-#: shared-factor branch (+11 at old 1094). Every range below 763 is unchanged; every
-#: range below 1096 shifted +81. The NEW lines are NumPy-only (the factor is ``None`` on
-#: JAX), so they land inside the spans that enclose them (``reconstruction_scatter``
-#: 714-830 -> 714-898, the curvature caller 1015-1096 -> 1083-1177) and never trace.
-#: Every span re-derived from the AST of both revisions; anchored lines identical.
-#: RE-PINNED 2026-12-22 (73fe33df) and 2026-12-25 (254d35e5) against PyAutoArray ``main``, and since: see ``LIBRARY_ANCHOR_REVISION``,
-#: which names the revision in the provenance.
+#: **Do not compare** a ``log_det_curvature_reg`` row from before PyAutoArray#770 (2026-12-22)
+#: with one from after it: with no edge zeroing its Cholesky is now in ``constant_mode_solve``,
+#: so the old row falls to about zero without any speed-up. Compare the sum of the solver rows,
+#: ``constant_mode_solve`` and this row.
+#:
+#: PyAutoArray#776's kernel-covariance route (``kernel_covariance.py`` and the
+#: ``_kernel_covariance_*`` properties) has no rule yet, so a fit with a kernel scheme that
+#: takes it shows it in ``inversion_other``.
 STAGE_MAP: tuple[StageRule, ...] = (
     # --- the two log determinants: same lines, told apart by their caller ----
-    # ``_log_det_symmetric_from`` 1654-1698; its callers
-    # ``log_det_curvature_reg_matrix_term`` 1700-1848 (directly or through
-    # ``_log_det_constant_mode``) and ``log_det_regularization_matrix_term`` 1894-2001.
+    # The first is called directly or through ``_log_det_constant_mode``.
     StageRule(
         "log_det_curvature_reg",
         _ARRAY + _INVERSION_ABSTRACT,
-        _ABSTRACT_LOG_DET_BODY,
-        requires=(_ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_LOG_DET_CURVATURE_CALLER),
+        _LOG_DET_BODY,
+        requires=(_ARRAY + _INVERSION_ABSTRACT, None),
+        requires_functions=_LOG_DET_CURVATURE,
     ),
     StageRule(
         "log_det_regularization",
         _ARRAY + _INVERSION_ABSTRACT,
-        _ABSTRACT_LOG_DET_BODY,
-        requires=(_ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_LOG_DET_REGULARIZATION_CALLER),
+        _LOG_DET_BODY,
+        requires=(_ARRAY + _INVERSION_ABSTRACT, None),
+        requires_functions=_LOG_DET_REGULARIZATION,
     ),
     # Phase 4 (#303): the harness log-det candidate (``logdet_reuse_injection``)
     # REPLACES ``log_det_curvature_reg_matrix_term``, so on its overflow branch the
@@ -746,27 +812,28 @@ STAGE_MAP: tuple[StageRule, ...] = (
     StageRule(
         "log_det_curvature_reg",
         _ARRAY + _INVERSION_ABSTRACT,
-        _ABSTRACT_LOG_DET_BODY,
+        _LOG_DET_BODY,
         requires=(_LOGDET_HARNESS, None),
     ),
     # The candidate's own kernels: the solver-side wrapper (search + the
     # masked-matrix Cholesky it keeps) is the certified solve; everything else
     # the module writes is the Schur-complement log det.
-    StageRule("certified_active_set_solve", _LOGDET_HARNESS, function="solve_certified_stashing"),
+    StageRule("certified_active_set_solve", _LOGDET_HARNESS, ("solve_certified_stashing",)),
     StageRule("log_det_curvature_reg", _LOGDET_HARNESS),
     # --- the F + lambda*H add, and the two [ids][:, ids] gathers -------------
-    StageRule("curvature_reg_add", _ARRAY + _INVERSION_ABSTRACT, (389, 410)),
-    StageRule("curvature_reg_reduce_gather", _ARRAY + _INVERSION_ABSTRACT, (412, 436)),
+    StageRule("curvature_reg_add", _ARRAY + _INVERSION_ABSTRACT, ("curvature_reg_matrix",)),
     StageRule(
         "curvature_reg_reduce_gather",
         _ARRAY + _INVERSION_ABSTRACT,
-        _ABSTRACT_SEPARATED_REDUCED_GATHER,
+        ("curvature_reg_matrix_reduced",),
     ),
-    StageRule("edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_EDGE_SUBSET),
-    StageRule("edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_SEPARATED_EDGE_SUBSET),
     StageRule(
-        "edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA
+        "curvature_reg_reduce_gather",
+        _ARRAY + _INVERSION_ABSTRACT,
+        _LOG_DET_CONSTANT_MODE,
+        _KEPT,
     ),
+    StageRule("edge_subset_gather", _ARRAY + _INVERSION_ABSTRACT, _EDGE_SUBSET, _KEPT),
     # --- the constant mode of F + H (PyAutoArray#770) ------------------------
     # ``constant_mode.py`` and the helpers in ``abstract.py`` serve four stages, so the
     # caller names the stage. The solve comes first: ``regularization_term`` and
@@ -779,51 +846,74 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # the sum over its diagonal. With edge zeroing the solve factorizes its own subset, and
     # the full factor is built by, and used only for, the log determinant.
     *(
-        StageRule(label, _ARRAY + path, lines, requires=(_ARRAY + _INVERSION_ABSTRACT, caller))
-        for path, lines in (
-            (_CONSTANT_MODE, None),
-            (_INVERSION_ABSTRACT, _ABSTRACT_CONSTANT_MODE_HELPERS),
+        StageRule(
+            label,
+            _ARRAY + path,
+            functions,
+            requires=(_ARRAY + _INVERSION_ABSTRACT, None),
+            requires_functions=caller,
+        )
+        for path, functions in (
+            (_CONSTANT_MODE, ()),
+            (_INVERSION_ABSTRACT, _CONSTANT_MODE_HELPERS),
         )
         for label, caller in (
-            ("constant_mode_solve", _ABSTRACT_CONSTANT_MODE_SOLVE),
-            ("log_det_curvature_reg", _ABSTRACT_LOG_DET_CURVATURE_CALLER),
-            ("log_det_regularization", _ABSTRACT_LOG_DET_REGULARIZATION_CALLER),
-            ("regularization_term", _ABSTRACT_REGULARIZATION_TERM),
+            ("constant_mode_solve", _CONSTANT_MODE_SOLVE),
+            ("log_det_curvature_reg", _LOG_DET_CURVATURE),
+            ("log_det_regularization", _LOG_DET_REGULARIZATION),
+            ("regularization_term", _REGULARIZATION_TERM),
         )
     ),
-    StageRule(
-        "log_det_curvature_reg", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_LOG_DET_CONSTANT_MODE
-    ),
+    StageRule("log_det_curvature_reg", _ARRAY + _INVERSION_ABSTRACT, _LOG_DET_CONSTANT_MODE),
     StageRule(
         "log_det_regularization",
         _ARRAY + _INVERSION_ABSTRACT,
-        _ABSTRACT_LOG_DET_REGULARIZATION_CALLER,
+        _LOG_DET_REGULARIZATION,
     ),
     # ``regularization_row_sums``: the analytic row sums of ``H``.
-    StageRule("regularization_H", _ARRAY + _INVERSION_ABSTRACT, (777, 803)),
-    # ``_reconstruction_positive_only_from`` 1039-1088 (its gathers matched above) dispatches,
-    # and 1226-1253 calls the positive-only solver, whose kernels have deeper frames and
-    # resolve to the solver's own row. Everything else in the solve's span is the exact solve
-    # and the refinement of its zeros.
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1039, 1088)),
-    StageRule("constant_mode_solve", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_CONSTANT_MODE_SOLVE),
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1226, 1253)),
-    # ``reconstruction`` 1255-1332 scatters the partial solution back to full shape. 1450 runs on
-    # through ``_curvature_reg_matrix_cho_factor`` (NumPy-only) / ``reconstruction_reduced`` /
-    # ``_dict`` / ``source_quantity_dict_from``, as the 2026-09-16 map's 615-721 did.
-    StageRule("reconstruction_scatter", _ARRAY + _INVERSION_ABSTRACT, (1255, 1450)),
-    StageRule("mapped_reconstruction", _ARRAY + _INVERSION_ABSTRACT, (1452, 1570)),
-    StageRule("regularization_term", _ARRAY + _INVERSION_ABSTRACT, _ABSTRACT_REGULARIZATION_TERM),
+    StageRule("regularization_H", _ARRAY + _INVERSION_ABSTRACT, ("regularization_row_sums",)),
+    # ``_reconstruction_positive_only_from`` (its gathers matched above) dispatches, and
+    # ``_reconstruction_positive_only_solver_from`` calls the positive-only solver, whose
+    # kernels have deeper frames and resolve to the solver's own row. Everything else in the
+    # solve is the exact solve and the refinement of its zeros.
+    StageRule(
+        "reconstruction_scatter",
+        _ARRAY + _INVERSION_ABSTRACT,
+        ("_reconstruction_positive_only_from",),
+    ),
+    StageRule("constant_mode_solve", _ARRAY + _INVERSION_ABSTRACT, _CONSTANT_MODE_SOLVE),
+    # ``reconstruction`` scatters the partial solution back to full shape.
+    StageRule(
+        "reconstruction_scatter",
+        _ARRAY + _INVERSION_ABSTRACT,
+        (
+            "_reconstruction_positive_only_solver_from",
+            "reconstruction",
+            "_curvature_reg_matrix_cho_factor",
+            "reconstruction_reduced",
+            "reconstruction_dict",
+            "source_quantity_dict_from",
+        ),
+    ),
+    StageRule(
+        "mapped_reconstruction",
+        _ARRAY + _INVERSION_ABSTRACT,
+        (
+            "mapped_reconstructed_data_dict_from",
+            "mapped_reconstructed_operated_data_dict_from",
+            "mapped_reconstructed_data_dict",
+            "mapped_reconstructed_operated_data_dict",
+            "mapped_reconstructed_data",
+            "mapped_reconstructed_operated_data",
+            "data_subtracted_dict",
+        ),
+    ),
+    StageRule("regularization_term", _ARRAY + _INVERSION_ABSTRACT, _REGULARIZATION_TERM),
     # --- the PDIP / active-set solve ----------------------------------------
-    # ``inversion_util.py`` ranges (re-anchored 2026-09-24, 681938ae; re-pinned
-    # 2026-09-25, 5f8a8dee, after #571): 12-93
-    # curvature diag/added/mirrored helpers, 96-148 curvature_matrix_via_
-    # mapping_matrix_from (F), 151-193 mapped_reconstructed_data_* (the mapped
-    # reconstruction, NOT D), 196-248 reconstruction_positive_negative_from,
-    # 251-288 _certified_positive_only_from (the library certified solve, #566;
-    # its nested ``pdip_fn`` 265-272 is the PDIP fallback), 291-644
-    # reconstruction_positive_only_from, whose Jacobi preconditioning block is
-    # 489-516 (shared by BOTH solvers, so it is its own row).
+    # ``_certified_positive_only_from`` is the library certified solve (#566); its nested
+    # ``pdip_fn`` is the PDIP fallback. ``mapped_reconstructed_data_*`` is the mapped
+    # reconstruction, NOT D. The Jacobi preconditioning is shared by BOTH solvers, so it is
+    # its own row.
     # The harness certified active set (``library_solver_injection``) rebinds the
     # library's positive-only entry point, so its kernels trace to this repo, not
     # to PyAutoArray. Without these rules they walk outward to the
@@ -834,50 +924,59 @@ STAGE_MAP: tuple[StageRule, ...] = (
     StageRule("pdip_solve", _ARRAY + "util/jax_nnls.py"),
     # The LIBRARY certified solve (#566, phase B's adopted scalar-jit default).
     StageRule("certified_active_set_solve", _ARRAY + "util/jax_active_set.py"),
-    StageRule("pdip_solve", _ARRAY + "inversion/inversion/inversion_util.py", (265, 272)),
+    StageRule("pdip_solve", _ARRAY + _INVERSION_UTIL, ("pdip_fn",)),
     StageRule(
-        "certified_active_set_solve", _ARRAY + "inversion/inversion/inversion_util.py", (251, 288)
+        "certified_active_set_solve", _ARRAY + _INVERSION_UTIL, ("_certified_positive_only_from",)
     ),
-    # 489-492 build D = 1/sqrt(diag M), Q_pc = D M D and q_pc = D q; 495-506 and
-    # 508-516 are the ``(...) * D`` that maps each solver's answer back. The
-    # solver calls inside them have deeper innermost frames and resolve above.
+    # D = 1/sqrt(diag M), Q_pc = D M D, q_pc = D q, and the ``(...) * D`` that maps each
+    # solver's answer back. The solver calls inside have deeper innermost frames and
+    # resolve above.
     StageRule(
         "nnls_jacobi_preconditioning",
-        _ARRAY + "inversion/inversion/inversion_util.py",
-        (489, 506),
+        _ARRAY + _INVERSION_UTIL,
+        ("reconstruction_positive_only_from",),
+        Statement(branch="use_jacobi"),
+    ),
+    StageRule("pdip_solve", _ARRAY + _INVERSION_UTIL, ("reconstruction_positive_only_from",)),
+    StageRule(
+        "mapped_reconstruction",
+        _ARRAY + _INVERSION_UTIL,
+        (
+            "mapped_reconstructed_data_via_mapping_matrix_from",
+            "mapped_reconstructed_data_via_psf_weighted_noise_from",
+        ),
     ),
     StageRule(
-        "nnls_jacobi_preconditioning",
-        _ARRAY + "inversion/inversion/inversion_util.py",
-        (508, 516),
+        "curvature_matrix_F",
+        _ARRAY + _INVERSION_UTIL,
+        (
+            "curvature_matrix_diag_via_psf_weighted_noise_from",
+            "curvature_matrix_with_added_to_diag_from",
+            "curvature_matrix_mirrored_from",
+            "curvature_matrix_via_mapping_matrix_from",
+        ),
     ),
-    StageRule("pdip_solve", _ARRAY + "inversion/inversion/inversion_util.py", (291, 644)),
     StageRule(
-        "mapped_reconstruction", _ARRAY + "inversion/inversion/inversion_util.py", (151, 193)
-    ),
-    StageRule("curvature_matrix_F", _ARRAY + "inversion/inversion/inversion_util.py", (12, 148)),
-    StageRule(
-        "reconstruction_scatter", _ARRAY + "inversion/inversion/inversion_util.py", (196, 248)
+        "reconstruction_scatter",
+        _ARRAY + _INVERSION_UTIL,
+        ("reconstruction_positive_negative_from",),
     ),
     # --- D and F, at their library entry points ------------------------------
-    StageRule("data_vector_D", _ARRAY + _IMAGING_MAPPING, (54, 73)),
-    StageRule("curvature_matrix_F", _ARRAY + _IMAGING_MAPPING, (74, 110)),
+    StageRule("data_vector_D", _ARRAY + _IMAGING_MAPPING, ("data_vector",)),
+    StageRule("curvature_matrix_F", _ARRAY + _IMAGING_MAPPING, ("curvature_matrix",)),
     StageRule(
         "data_vector_D",
         _ARRAY + "inversion/inversion/imaging/inversion_imaging_util.py",
-        function="data_vector_via_blurred_mapping_matrix_from",
+        ("data_vector_via_blurred_mapping_matrix_from",),
     ),
     StageRule(
         "curvature_matrix_F", _ARRAY + "inversion/inversion/imaging/inversion_imaging_util.py"
     ),
     # --- PSF convolution: the image, and the mapping-matrix cube -------------
-    # The FFT body (convolver.py 616-666) is shared; the caller says which of the
-    # two convolutions it is, exactly as the log dets do.
-    # ``Convolver.convolved_mapping_matrix_from`` (1170-1347) convolves the
-    # mapping-matrix CUBE; ``convolved_image_from`` / the over-sampled image
-    # helpers (583-729, 1006-1151) convolve the 2D image. Both reach the same
-    # rfft2/irfft2, so which one it is comes from the caller, exactly as the two
-    # log determinants do.
+    # ``Convolver.convolved_mapping_matrix_from`` convolves the mapping-matrix CUBE;
+    # ``convolved_image_from`` / the over-sampled image helpers convolve the 2D image. Both
+    # reach the same rfft2/irfft2, so which one it is comes from the caller, exactly as the
+    # two log determinants do.
     # Phase 3 (#295): the candidate convolutions are HARNESS code
     # (``psf_cube_injection`` rebinds ``Convolver.convolved_mapping_matrix_from``),
     # so the scatter / FFT / conv kernels a candidate writes trace to this repo.
@@ -885,32 +984,52 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # convolver.py (``real_space_direct``, ``mp_cube_c64``) has its innermost frame
     # in convolver.py and resolves there through the ``requires`` rules below.
     StageRule("psf_convolution_mapping_matrix", _PSF_CUBE_HARNESS),
-    StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (1170, 1347)),
-    StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (693, 702)),
-    StageRule("psf_convolution_mapping_matrix", _ARRAY + _CONVOLVER, (731, 750)),
     StageRule(
         "psf_convolution_mapping_matrix",
         _ARRAY + _CONVOLVER,
-        requires=(_ARRAY + _CONVOLVER, (1170, 1347)),
+        (
+            *_MAPPING_CONVOLUTION,
+            "_convolved_mapping_matrix_over_sampled_np_from",
+            *_MAPPING_CONVOLUTION_OVER_SAMPLED,
+        ),
     ),
     StageRule(
         "psf_convolution_mapping_matrix",
         _ARRAY + _CONVOLVER,
-        requires=(_ARRAY + _IMAGING_ABSTRACT, (119, 150)),
+        requires=(_ARRAY + _CONVOLVER, None),
+        requires_functions=_MAPPING_CONVOLUTION,
+    ),
+    StageRule(
+        "psf_convolution_mapping_matrix",
+        _ARRAY + _CONVOLVER,
+        requires=(_ARRAY + _IMAGING_ABSTRACT, None),
+        requires_functions=_OPERATED_MAPPING,
     ),
     StageRule("psf_convolution_image", _ARRAY + _CONVOLVER),
-    StageRule("psf_convolution_mapping_matrix", _ARRAY + _IMAGING_ABSTRACT, (119, 150)),
+    StageRule("psf_convolution_mapping_matrix", _ARRAY + _IMAGING_ABSTRACT, _OPERATED_MAPPING),
     # --- mesh: the qhull callback, the walk, the weights ---------------------
-    # Whole functions of ``delaunay.py``; the last range is ``split_points`` to
-    # ``_mappings_sizes_weights_split``.
-    StageRule("mesh_qhull_callback", _ARRAY + _DELAUNAY_INTERP, (229, 262)),
-    StageRule("mesh_seed_argmin", _ARRAY + _DELAUNAY_INTERP, (263, 300)),
-    StageRule("mesh_locate_walk", _ARRAY + _DELAUNAY_INTERP, (362, 572)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (573, 596)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (637, 694)),
-    StageRule("mesh_dual_areas", _ARRAY + _DELAUNAY_INTERP, (803, 813)),
-    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (814, 893)),
-    StageRule("mesh_interpolation_weights", _ARRAY + _DELAUNAY_INTERP, (1103, 1209)),
+    StageRule("mesh_qhull_callback", _ARRAY + _DELAUNAY_INTERP, ("_jax_delaunay_tables",)),
+    StageRule("mesh_seed_argmin", _ARRAY + _DELAUNAY_INTERP, ("_nearest_vertex_seed_from",)),
+    StageRule(
+        "mesh_locate_walk",
+        _ARRAY + _DELAUNAY_INTERP,
+        ("_walk_from_seed", "_seed_and_walk_jax", "pix_indexes_delaunay_walk_from"),
+    ),
+    StageRule(
+        "mesh_dual_areas",
+        _ARRAY + _DELAUNAY_INTERP,
+        ("_dual_areas_padded_jnp", "barycentric_dual_area_from", "triangle_area_xp"),
+    ),
+    StageRule(
+        "mesh_interpolation_weights",
+        _ARRAY + _DELAUNAY_INTERP,
+        (
+            "pixel_weights_delaunay_from",
+            "split_points",
+            "_mappings_sizes_weights",
+            "_mappings_sizes_weights_split",
+        ),
+    ),
     StageRule("mesh_construction", _ARRAY + _DELAUNAY_INTERP),
     # --- border relocator (cells force it on; the library default is off) ----
     # BEFORE the generic ``inversion/mesh/`` rule: ``inversion/mesh/`` is a
@@ -1486,17 +1605,17 @@ def resolve_producer(
 def _where_the_sum_lives(index: Mapping[str, Instruction], written_at, abstract: str) -> dict:
     """Locate ``F + lambda*H`` by its CONSUMERS, once XLA has fused the sum away.
 
-    No standalone ``add`` survives at ``abstract.py:371`` on the GPU leg, so the
+    No standalone ``add`` of ``curvature_reg_matrix`` survives on the GPU leg, so the
     matrix cannot be found by looking for the sum. It can be found by looking for
     the two things that consume it — the edge subset
-    (``_ABSTRACT_EDGE_SUBSET``) and the log-determinant Cholesky
+    (``_EDGE_SUBSET``) and the log-determinant Cholesky
     (called from ``log_det_curvature_reg_matrix_term``, or the factor it shares with the solve)
     — and walking one operand back. That names the fusion that actually
     materialises ``F + lambda*H``, and whether the two consumers share it.
     """
     consumers: list[Instruction] = []
     for instruction in index.values():
-        if written_at(instruction, abstract, _ABSTRACT_EDGE_SUBSET) and instruction.opcode in (
+        if written_at(instruction, abstract, _EDGE_SUBSET[:1], _KEPT) and instruction.opcode in (
             "gather",
             "fusion",
             "slice",
@@ -1508,12 +1627,8 @@ def _where_the_sum_lives(index: Mapping[str, Instruction], written_at, abstract:
             and instruction.name.split(".")[0] == "cholesky"
             and any(
                 "inversion/inversion/abstract.py" in f.file.replace("\\", "/")
-                and first <= f.line <= last
+                and _in_function(f, _LOG_DET_CURVATURE + _SHARED_CHO_FACTOR)
                 for f in instruction.frames
-                for first, last in (
-                    _ABSTRACT_LOG_DET_CURVATURE_CALLER,
-                    _ABSTRACT_SHARED_CHO_FACTOR,
-                )
             )
         ):
             consumers.append(instruction)
@@ -1554,9 +1669,9 @@ def _where_the_sum_lives(index: Mapping[str, Instruction], written_at, abstract:
         "producers_shared_by_more_than_one_consumer": shared,
         "note": (
             "The F + lambda*H matrix is located by its consumers (the edge subset at "
-            "abstract.py:606-614 and the log-det Cholesky reached from "
+            "_reconstruction_positive_only_from and the log-det Cholesky reached from "
             "log_det_curvature_reg_matrix_term) and one step back along their operands, "
-            "because XLA leaves no standalone add at abstract.py:371 to find. A producer "
+            "because XLA leaves no standalone add of curvature_reg_matrix to find. A producer "
             "listed under producers_shared_by_more_than_one_consumer is ONE materialisation "
             "serving both, which is the JAX-side answer to "
             "curvature_reg_matrix_rebuilt_every_access; distinct producers per consumer "
@@ -1570,23 +1685,23 @@ def _curvature_verdict(adds: Sequence[Instruction], opcodes_at_line: Mapping[str
 
     Three different situations produce "no add", and only one of them is a bug:
 
-    - **Nothing at all resolves to the line.** The line number has moved in
-      PyAutoArray and the census is measuring nothing, or XLA kept the identical
+    - **Nothing at all resolves to the line.** PyAutoArray no longer writes the sum
+      in ``curvature_reg_matrix`` and the census is measuring nothing, or XLA kept the identical
       sum of ``constant_mode.separated_matrix_from`` instead. Say so.
     - **The line resolves but no ``add`` survives.** XLA fused the sum into its
       consumers; no standalone ``F + lambda*H`` matrix is ever materialised. On
-      the RTX leg ``abstract.py:371`` carried exactly one instruction — a
+      the RTX leg the line carried exactly one instruction — a
       ``transpose`` — and no add. That is the JAX-side answer to the
       ``curvature_reg_matrix_rebuilt_every_access`` draft, and it is not the
-      same as "the line number is wrong".
+      same as "the census looks in the wrong place".
     - **Adds survive.** Then the question is how many distinct computations they
       live in, because XLA tiles: counting instructions cannot tell one tiled sum
       from two sums.
     """
     if not adds and not opcodes_at_line:
         return (
-            "NO instruction of any opcode resolves to abstract.py:371 — either the line number has "
-            "moved in the installed PyAutoArray and this census is measuring nothing "
+            "NO instruction of any opcode resolves to the add of curvature_reg_matrix — either the "
+            "installed PyAutoArray no longer has it there and this census is measuring nothing "
             "(census_anchor_status says so), or XLA merged the sum with the identical one in "
             "constant_mode.separated_matrix_from, as it does with no edge zeroing since "
             "PyAutoArray#770. Rule out the first before reading anything into it."
@@ -1594,7 +1709,7 @@ def _curvature_verdict(adds: Sequence[Instruction], opcodes_at_line: Mapping[str
     if not adds:
         seen = ", ".join(f"{op} x{n}" for op, n in sorted(opcodes_at_line.items()))
         return (
-            f"NO add survives at abstract.py:371, though the line does resolve ({seen}). XLA "
+            f"NO add survives in curvature_reg_matrix, though the line does resolve ({seen}). XLA "
             f"fused the F + lambda*H sum into its consumers: no standalone (n,n) sum is ever "
             f"materialised on the JAX path, so 'the matrix is rebuilt on every access' has no "
             f"cost to measure here. Its arithmetic is inside the mixed_fusion and "
@@ -1604,12 +1719,12 @@ def _curvature_verdict(adds: Sequence[Instruction], opcodes_at_line: Mapping[str
     callers = sorted({tuple(str(f) for f in i.frames[1:4]) for i in adds})
     if len(computations) == 1:
         return (
-            f"{len(adds)} add instruction(s) written at abstract.py:371, all in ONE computation "
+            f"{len(adds)} add instruction(s) written in curvature_reg_matrix, all in ONE computation "
             f"({computations[0]}) reached from {len(callers)} distinct caller chain(s) — XLA "
             f"tiles the sum, so this is ONE F + lambda*H, not one per access"
         )
     return (
-        f"{len(adds)} add instruction(s) written at abstract.py:371 across "
+        f"{len(adds)} add instruction(s) written in curvature_reg_matrix across "
         f"{len(computations)} distinct computations ({', '.join(computations[:4])}) and "
         f"{len(callers)} distinct caller chain(s) — inspect 'callers' before concluding the "
         f"matrix is built more than once; separate computations can still be one sum tiled "
@@ -1620,13 +1735,13 @@ def _curvature_verdict(adds: Sequence[Instruction], opcodes_at_line: Mapping[str
 def hlo_census(index: Mapping[str, Instruction]) -> dict:
     """Count the instructions phase 1 was commissioned to count.
 
-    - **(n,n) ``add`` at ``inversion/inversion/abstract.py:371``** — the
+    - **(n,n) ``add`` in ``curvature_reg_matrix``** — the
       ``F + lambda*H`` sum. ``curvature_reg_matrix`` is a plain property reached
-      twice per evaluation (once at :613 through the edge subset, once at :397
+      twice per evaluation (once through the edge subset, once
       through ``curvature_reg_matrix_reduced``), so 1 means XLA's CSE collapsed
       the two and 2 means it did not. This is the JAX-side verdict on the
       ``curvature_reg_matrix_rebuilt_every_access`` draft.
-    - **gathers at :613 and :397** — the two ``[ids][:, ids]`` subsets.
+    - **the edge-subset and reduced gathers** — the two ``[ids][:, ids]`` subsets.
     - **FFT instructions sourced at ``operators/convolver.py``**, split by whether
       the stack reaches the mapping-matrix convolution or the image one. Two
       mapping-matrix FFT groups would mean ``operated_mapping_matrix_list`` (a
@@ -1635,13 +1750,11 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
     Every count carries the instruction names it counted, so the number can be
     checked against the HLO rather than trusted.
 
-    The line numbers in this docstring and in the row KEYS (``..._613``,
+    The line numbers in the row KEYS (``..._613``,
     ``..._397``, ``opcodes_at_line_371``) are the 2026-09-16 names, kept so every
     earlier JSON stays comparable key-for-key (the keys, not every time: see the
-    ``log_det_curvature_reg`` warning at ``LIBRARY_ANCHOR_REVISION``). The ranges actually matched are
-    the re-anchored ``_ABSTRACT_*`` constants (``LIBRARY_ANCHOR_REVISION``):
-    the add is now line 410, the reduced gathers 413-436 and 1873, the edge
-    subset 1056-1060, 987-990 and 1025 (the last two for the separated system).
+    ``log_det_curvature_reg`` warning at ``STAGE_MAP``). What is actually matched is
+    named in ``CENSUS_ANCHORS``.
     """
 
     def _hits(predicate) -> list[Instruction]:
@@ -1649,80 +1762,64 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
             (i for i in index.values() if predicate(i)), key=lambda i: (i.computation, i.name)
         )
 
-    def _called_from(instruction: Instruction, path: str, lines: tuple[int, int]) -> bool:
-        """Does ANY frame of the stack sit at *path* within *lines*? (caller identity)"""
-        return any(
-            path in f.file.replace("\\", "/") and lines[0] <= f.line <= lines[1]
-            for f in instruction.frames
-        )
+    def _called_from(instruction: Instruction, path: str, functions: tuple[str, ...]) -> bool:
+        """Does ANY frame of the stack sit at *path* in *functions*? (caller identity)"""
+        rule = StageRule("", path, functions)
+        return any(rule.matches_frame(f) for f in instruction.frames)
 
-    def _written_at(instruction: Instruction, path: str, lines: tuple[int, int]) -> bool:
-        """Is the INNERMOST frame at *path* within *lines*? (where the op was written)
+    def _written_at(
+        instruction: Instruction,
+        path: str,
+        functions: tuple[str, ...] = (),
+        statement: Statement | None = None,
+    ) -> bool:
+        """Is the INNERMOST frame at *path*, in *functions*? (where the op was written)
 
         This distinction is the whole census. ``curvature_reg_matrix`` is
         ``self._xp.add(self.curvature_matrix, self.regularization_matrix)`` on
         ONE line, and Python evaluates both arguments *at that line* — so
-        ``abstract.py:371`` appears in the stack of every instruction downstream
+        that line appears in the stack of every instruction downstream
         of it: the Delaunay interpolation weights, the split regularization
         matrix, the adaptive pixel signals, all of it. Scanning the whole stack
-        for :371 counted 15 "F + lambda*H adds" whose innermost frames were in
+        for it counted 15 "F + lambda*H adds" whose innermost frames were in
         ``delaunay.py``, ``regularization_util.py`` and ``mapper_util.py``.
         Only the innermost frame says where an instruction was actually written.
         """
-        if not instruction.frames:
-            return False
-        frame = instruction.frames[0]
-        return path in frame.file.replace("\\", "/") and lines[0] <= frame.line <= lines[1]
+        return bool(instruction.frames) and StageRule("", path, functions, statement).matches_frame(
+            instruction.frames[0]
+        )
 
     abstract = _ARRAY + _INVERSION_ABSTRACT
 
-    # Every add traced at :371, square or not. XLA fuses and slices, so a
+    # Every add written at that line, square or not. XLA fuses and slices, so a
     # constituent of the F + lambda*H sum can carry a tile shape rather than
     # (n,n); filtering on (n,n) first made the count 0 on a shakeout whose mixed
     # fusions plainly contained the add. The square ones are reported separately.
     curvature_reg_adds = _hits(
-        lambda i: (
-            i.opcode == "add"
-            and _written_at(
-                i, abstract, (_ABSTRACT_CURVATURE_ADD_LINE, _ABSTRACT_CURVATURE_ADD_LINE)
-            )
-        )
+        lambda i: i.opcode == "add" and _written_at(i, abstract, *_CURVATURE_ADD)
     )
-    # Every opcode written at :371, so "no add survives" can be told apart from
-    # "the line number has moved". They are different findings.
+    # Every opcode written there, so "no add survives" can be told apart from
+    # "the sum is no longer there". They are different findings.
     opcodes_at_371: dict[str, int] = {}
     for _instruction in index.values():
-        if _written_at(
-            _instruction, abstract, (_ABSTRACT_CURVATURE_ADD_LINE, _ABSTRACT_CURVATURE_ADD_LINE)
-        ):
+        if _written_at(_instruction, abstract, *_CURVATURE_ADD):
             opcodes_at_371[_instruction.opcode] = opcodes_at_371.get(_instruction.opcode, 0) + 1
-    instructions_at_371 = _hits(
-        lambda i: _written_at(
-            i, abstract, (_ABSTRACT_CURVATURE_ADD_LINE, _ABSTRACT_CURVATURE_ADD_LINE)
-        )
-    )
+    instructions_at_371 = _hits(lambda i: _written_at(i, abstract, *_CURVATURE_ADD))
     curvature_reg_adds_square = [
         i for i in curvature_reg_adds if len(i.dims) == 2 and i.dims[0] == i.dims[1]
     ]
     edge_gathers = _hits(
         lambda i: (
             i.opcode in ("gather", "dynamic-slice", "slice", "concatenate")
-            and any(
-                _written_at(i, abstract, lines)
-                for lines in (
-                    _ABSTRACT_EDGE_SUBSET,
-                    _ABSTRACT_SEPARATED_EDGE_SUBSET,
-                    _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA,
-                )
-            )
+            and _written_at(i, abstract, _EDGE_SUBSET, _KEPT)
         )
     )
     reduced_gathers = _hits(
         lambda i: (
             i.opcode in ("gather", "dynamic-slice", "slice", "concatenate")
-            and any(
-                _written_at(i, abstract, lines)
-                for lines in (_ABSTRACT_REDUCED_GATHER, _ABSTRACT_SEPARATED_REDUCED_GATHER)
+            and (
+                _written_at(i, abstract, ("curvature_reg_matrix_reduced",))
+                or _written_at(i, abstract, _LOG_DET_CONSTANT_MODE, _KEPT)
             )
         )
     )
@@ -1731,16 +1828,17 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
     # phase-3 harness (``psf_cube_injection``, #295): a candidate's own rfft2 /
     # lax.conv has its innermost frame in the harness, not in the library.
     def _written_at_convolution_source(i: Instruction) -> bool:
-        return _written_at(i, _ARRAY + _CONVOLVER, (1, 10**6)) or _written_at(
-            i, _PSF_CUBE_HARNESS, (1, 10**6)
-        )
+        return _written_at(i, _ARRAY + _CONVOLVER) or _written_at(i, _PSF_CUBE_HARNESS)
 
     def _is_mapping_convolution(i: Instruction) -> bool:
         return (
-            _called_from(i, _ARRAY + _IMAGING_ABSTRACT, (119, 150))
-            or _called_from(i, _ARRAY + _CONVOLVER, (731, 750))
-            or _called_from(i, _ARRAY + _CONVOLVER, (1170, 1347))
-            or _called_from(i, _PSF_CUBE_HARNESS, (1, 10**6))
+            _called_from(i, _ARRAY + _IMAGING_ABSTRACT, _OPERATED_MAPPING)
+            or _called_from(
+                i,
+                _ARRAY + _CONVOLVER,
+                _MAPPING_CONVOLUTION + _MAPPING_CONVOLUTION_OVER_SAMPLED,
+            )
+            or _called_from(i, _PSF_CUBE_HARNESS, ())
         )
 
     fft_all = _hits(lambda i: i.opcode == "fft" and _written_at_convolution_source(i))
@@ -1801,7 +1899,7 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
             "callers": {i.name: [str(f) for f in i.frames[:6]] for i in curvature_reg_adds},
             "question": (
                 "How many (n,n) adds of F + lambda*H survive XLA? curvature_reg_matrix is a plain "
-                "property reached twice per evaluation (abstract.py:613 and :397). 1 = CSE "
+                "property reached twice per evaluation (the edge subset and curvature_reg_matrix_reduced). 1 = CSE "
                 "collapsed them; 2 = the matrix is built twice on the JAX path."
             ),
             "opcodes_at_line_371": dict(sorted(opcodes_at_371.items())),
@@ -1860,21 +1958,12 @@ def hlo_census(index: Mapping[str, Instruction]) -> dict:
 
 @dataclass(frozen=True)
 class CensusAnchor:
-    """A PyAutoArray source-line anchor the census reads, and the rows it backs.
-
-    ``mode="encloses"``: the census range must ENCLOSE the whole ``function``
-    (def line to last line), the shape of the convolver / imaging-abstract ranges.
-    ``mode="inside"``: the census range must lie INSIDE ``function``, and when
-    ``contains`` is given some line of the range must contain that text — the
-    shape of the single-line ``F + lambda*H`` anchor.
-    """
+    """PyAutoArray code the census reads, and the rows it backs."""
 
     rows: tuple[str, ...]
     path: str
     function: str
-    lines: tuple[int, int]
-    mode: str = "encloses"
-    contains: str | None = None
+    statement: Statement | None = None
 
 
 _PSF_CENSUS_ROWS = (
@@ -1884,153 +1973,86 @@ _PSF_CENSUS_ROWS = (
     "conv_mapping_matrix",
 )
 
-#: Every PyAutoArray line anchor ``hlo_census`` reads. The PSF anchors back the
+#: Every piece of PyAutoArray code ``hlo_census`` reads. The PSF anchors back the
 #: rows phase 3 reads; the ``abstract.py`` anchors back the phase-1 curvature and
-#: gather rows (which is why phase 2 excluded the whole census when they moved).
+#: gather rows.
 CENSUS_ANCHORS: tuple[CensusAnchor, ...] = (
-    CensusAnchor(_PSF_CENSUS_ROWS, _CONVOLVER, "convolved_mapping_matrix_from", (1170, 1347)),
-    CensusAnchor(
-        _PSF_CENSUS_ROWS, _CONVOLVER, "_convolved_mapping_matrix_over_sampled_jax_from", (731, 750)
+    *(
+        CensusAnchor(_PSF_CENSUS_ROWS, _CONVOLVER, name)
+        for name in _MAPPING_CONVOLUTION + _MAPPING_CONVOLUTION_OVER_SAMPLED
     ),
-    CensusAnchor(_PSF_CENSUS_ROWS, _IMAGING_ABSTRACT, "operated_mapping_matrix_list", (119, 150)),
+    *(CensusAnchor(_PSF_CENSUS_ROWS, _IMAGING_ABSTRACT, name) for name in _OPERATED_MAPPING),
     CensusAnchor(
-        ("curvature_reg_add_nn",),
-        _INVERSION_ABSTRACT,
-        "curvature_reg_matrix",
-        (_ABSTRACT_CURVATURE_ADD_LINE, _ABSTRACT_CURVATURE_ADD_LINE),
-        mode="inside",
-        contains="add(",
+        ("curvature_reg_add_nn",), _INVERSION_ABSTRACT, _CURVATURE_ADD[0][0], _CURVATURE_ADD[1]
     ),
-    CensusAnchor(
-        ("curvature_reg_reduced_gathers_397",),
-        _INVERSION_ABSTRACT,
-        "curvature_reg_matrix_reduced",
-        _ABSTRACT_REDUCED_GATHER,
-        mode="inside",
+    *(
+        CensusAnchor(("curvature_reg_add_nn",), _INVERSION_ABSTRACT, name)
+        for name in _LOG_DET_CURVATURE + _SHARED_CHO_FACTOR
     ),
     CensusAnchor(
-        ("curvature_reg_reduced_gathers_397",),
-        _INVERSION_ABSTRACT,
-        "_log_det_constant_mode",
-        _ABSTRACT_SEPARATED_REDUCED_GATHER,
-        mode="inside",
-        contains="ids_to_keep]",
+        ("curvature_reg_reduced_gathers_397",), _INVERSION_ABSTRACT, "curvature_reg_matrix_reduced"
     ),
-    CensusAnchor(
-        ("edge_subset_gathers_613",),
-        _INVERSION_ABSTRACT,
-        "_reconstruction_positive_only_from",
-        _ABSTRACT_EDGE_SUBSET,
-        mode="inside",
-        contains="ids_to_keep]",
+    *(
+        CensusAnchor(("curvature_reg_reduced_gathers_397",), _INVERSION_ABSTRACT, name, _KEPT)
+        for name in _LOG_DET_CONSTANT_MODE
     ),
-    CensusAnchor(
-        ("edge_subset_gathers_613",),
-        _INVERSION_ABSTRACT,
-        "_constant_mode_kept_from",
-        _ABSTRACT_SEPARATED_EDGE_SUBSET,
-        mode="inside",
-        contains="ids_to_keep]",
-    ),
-    CensusAnchor(
-        ("edge_subset_gathers_613",),
-        _INVERSION_ABSTRACT,
-        "_constant_mode_system_from",
-        _ABSTRACT_SEPARATED_EDGE_SUBSET_DATA,
-        mode="inside",
-        contains="ids_to_keep]",
+    *(
+        CensusAnchor(("edge_subset_gathers_613",), _INVERSION_ABSTRACT, name, _KEPT)
+        for name in _EDGE_SUBSET
     ),
 )
-
-
-def _function_spans(source: str) -> dict[str, list[tuple[int, int]]]:
-    """``{function name: [(def line, last line), ...]}`` for every def in *source*."""
-    import ast
-
-    spans: dict[str, list[tuple[int, int]]] = {}
-    for node in ast.walk(ast.parse(source)):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            spans.setdefault(node.name, []).append((node.lineno, node.end_lineno or node.lineno))
-    return spans
 
 
 def census_anchor_status(
     package_root: str | os.PathLike | None = None,
     anchors: Sequence[CensusAnchor] = CENSUS_ANCHORS,
 ) -> dict:
-    """Check the census's line anchors against the INSTALLED PyAutoArray source.
+    """Check that the INSTALLED PyAutoArray still has the code the census names.
 
-    Phase 2 had to mark the whole census ``excluded`` because the anchors had
+    Phase 2 had to mark the whole census ``excluded`` because its line numbers had
     moved and nothing noticed. This makes the check a measurement: each anchor
-    is resolved against the source file the running process imports (or the
+    is looked up in the source the running process imports (or the
     ``autoarray`` package directory *package_root*), and the census status is
-    ``ok`` only when every anchor backing the PSF rows holds. Rows whose anchors
-    have moved are listed under ``rows_excluded`` with the reason — never
+    ``ok`` only when every anchor backing the PSF rows is found. Rows whose anchors
+    are gone are listed under ``rows_excluded`` with the reason — never
     silently reported.
     """
     if package_root is None:
-        import importlib.util
-
-        spec = importlib.util.find_spec("autoarray")
-        if spec is None or spec.origin is None:
+        package_root = _package_root("autoarray")
+        if package_root is None:
             return {
                 "status": "excluded",
                 "reason": "autoarray is not importable; no anchor can be verified",
                 "anchors": [],
                 "rows_excluded": sorted({r for a in anchors for r in a.rows}),
             }
-        package_root = os.path.dirname(spec.origin)
 
     results = []
-    sources: dict[str, tuple[list[str], dict]] = {}
     for anchor in anchors:
-        path = os.path.join(str(package_root), anchor.path)
-        if path not in sources:
-            try:
-                with open(path, encoding="utf-8") as handle:
-                    text = handle.read()
-                sources[path] = (text.splitlines(), _function_spans(text))
-            except OSError as error:
-                sources[path] = ([], {"__error__": str(error)})
-        lines, spans = sources[path]
-        found = spans.get(anchor.function, [])
-        first, last = anchor.lines
-        ok = False
-        reason = ""
+        found = _functions_of(os.path.join(str(package_root), anchor.path)).get(anchor.function, [])
+        lines = [
+            span
+            for node in found
+            for span in (
+                [(node.lineno, node.end_lineno)]
+                if anchor.statement is None
+                else anchor.statement.lines_in(node)
+            )
+        ]
+        reason = "ok"
         if not found:
             reason = f"def {anchor.function} not found in {anchor.path}"
-        elif anchor.mode == "encloses":
-            ok = any(first <= a <= b <= last for a, b in found)
-            if not ok:
-                reason = (
-                    f"def {anchor.function} spans {found}, not enclosed by the census range "
-                    f"{first}-{last}"
-                )
-        else:
-            ok = any(a <= first and last <= b for a, b in found)
-            if not ok:
-                reason = (
-                    f"the census range {first}-{last} is not inside def {anchor.function} "
-                    f"(spans {found})"
-                )
-            elif anchor.contains is not None:
-                window = lines[first - 1 : last]
-                ok = any(anchor.contains in line for line in window)
-                if not ok:
-                    reason = (
-                        f"no line in {first}-{last} of {anchor.path} contains "
-                        f"{anchor.contains!r}; the anchored instruction has moved"
-                    )
+        elif not lines:
+            reason = f"{anchor.statement} not found in def {anchor.function} of {anchor.path}"
         results.append(
             {
                 "rows": list(anchor.rows),
                 "path": anchor.path,
                 "function": anchor.function,
-                "lines": [first, last],
-                "mode": anchor.mode,
-                "found_spans": [list(span) for span in found],
-                "ok": ok,
-                "reason": reason or "ok",
+                "statement": None if anchor.statement is None else str(anchor.statement),
+                "lines": [list(span) for span in lines],
+                "ok": bool(lines),
+                "reason": reason,
             }
         )
 
@@ -2040,12 +2062,12 @@ def census_anchor_status(
         "status": "ok" if psf_ok else "excluded",
         "status_scope": (
             "the PSF rows (fft_convolver_total, fft_mapping_matrix, fft_image, "
-            "conv_mapping_matrix); any other row whose anchor moved is in rows_excluded"
+            "conv_mapping_matrix); any other row whose code is not found is in rows_excluded"
         ),
         "reason": (
-            "every PSF census anchor verified against the installed PyAutoArray"
+            "every PSF census anchor found in the installed PyAutoArray"
             if psf_ok
-            else "a PSF census anchor moved in the installed PyAutoArray: "
+            else "a PSF census anchor is not in the installed PyAutoArray: "
             + "; ".join(r["reason"] for r in results if not r["ok"])
         ),
         "package_root": str(package_root),
@@ -2054,28 +2076,61 @@ def census_anchor_status(
     }
 
 
+def missing_library_names(stage_map: Sequence[StageRule] = STAGE_MAP) -> list[str]:
+    """What the rules name and the INSTALLED libraries do not have, as readable lines.
+
+    A name that is gone matches nothing, so its kernels fall to a later rule: usually
+    ``inversion_other`` or ``mesh_construction``, but it can be a specific row. Every
+    trace records this list, and a test requires it to be empty.
+    """
+    missing = set()
+    for rule in stage_map:
+        for path, functions in (
+            (rule.path, rule.functions),
+            (rule.requires[0] if rule.requires else "", rule.requires_functions),
+        ):
+            if not path.startswith((_ARRAY, _LENS, _GALAXY)):
+                continue
+            found = _functions_of(_installed_source(path) or "") if functions else {}
+            missing |= {f"{path}: {name}" for name in functions if name not in found}
+        if rule.statement is not None:
+            for name in rule.functions:
+                if not statement_lines(rule.path, (name,), rule.statement):
+                    missing.add(f"{rule.path}: {name}: {rule.statement}")
+    return sorted(missing)
+
+
 def stage_map_provenance(stage_map: Sequence[StageRule] = STAGE_MAP) -> list[dict]:
     """The stage map as data, written into every leg's JSON.
 
-    Line numbers are read from a specific PyAutoArray / PyAutoLens revision. A
-    later library edit that moves them does not silently produce a wrong table —
-    it produces a growing ``other`` row — but only if the map that produced a
-    number is recoverable from the number's own JSON.
+    ``lines`` holds the inclusive ranges a rule was narrowed to: those of its ``statement`` in
+    the library that ran, or its own ``lines``. A rule that names whole functions has none.
     """
     return [
         {
             "label": rule.label,
             "path": rule.path,
-            "lines": list(rule.lines) if rule.lines else None,
+            "functions": list(rule.functions),
+            "statement": None if rule.statement is None else str(rule.statement),
+            "lines": [
+                list(span)
+                for span in (
+                    statement_lines(rule.path, rule.functions, rule.statement)
+                    if rule.statement is not None
+                    else [rule.lines]
+                    if rule.lines
+                    else []
+                )
+            ],
             "requires": (
                 {
                     "path": rule.requires[0],
+                    "functions": list(rule.requires_functions),
                     "lines": list(rule.requires[1]) if rule.requires[1] else None,
                 }
                 if rule.requires
                 else None
             ),
-            "function": rule.function,
         }
         for rule in stage_map
     ]
