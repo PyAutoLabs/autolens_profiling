@@ -46,6 +46,18 @@ Each script measures **one** quantity per run: the steady-state cost of the enti
 4. **Correctness assertions** — eager ≡ JIT and JIT ≡ vmap log-likelihoods agree at `rtol=1e-4`. Mp paths shift the inversion compute dtype to fp32, which loosens the rtol to `1e-3` for the JIT/vmap checks.
 5. **Static memory analysis** — XLA's compiled-program memory footprint (output + temp) is recorded in `memory_mb`.
 
+### Batch sweep: how much can batching gain?
+
+`scripts/imaging/rectangular/likelihood_runtime.py` can time several batch sizes instead of writing its row:
+
+```bash
+python3 scripts/imaging/rectangular/likelihood_runtime.py --instrument hst --standard-size \
+  --vmap-batches 1,2,4,8,16 --vmap-holdout 6,12 \
+  --output-path <cell>/experiments/vmap_sweep/vmap_sweep.json
+```
+
+It fits the median batch time as `fixed + extra * B` and reports the gain, `(fixed + extra) / extra`: the most that batching can speed up one likelihood. Held-out sizes are timed but not fitted, and `fit_error` compares every size with the line. Every batch copies one model into all its lanes. `--vmap-draws 16` also times one compiled batch of 16 on copies of a model and on different models, because a solver loop runs until its slowest lane finishes. `--vmap-timed` sets the timed calls per size (default 50). The sweep applies no pass or fail rule, needs `--output-path`, and refuses to write a cell's row of record. The code is [`vmap_sweep.py`](vmap_sweep.py), which other cells can call.
+
 ## The 6-config matrix
 
 The sweep harness drives every in-scope cell through this matrix:
