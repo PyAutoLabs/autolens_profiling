@@ -82,9 +82,31 @@ Both solvers give the point source a step of 580 at the same place, 1.5 prior wi
 the source crosses the caustic: two images of magnification 17,600 merge and vanish, and only two model
 images are left for the four observed ones. No solver can remove it. A sampler sees a cliff there.
 
-Just before the crossing, within 6e-7 along the slice, the certified solver finds both images but the log
-likelihood is NaN. None of the 256 prior draws hit so thin a strip. Script:
-`scripts/misc/hazards/point_source_image_loss.py`.
+Just before the crossing, within 6e-7 along the slice, the log likelihood is NaN with the certified solver. **This is
+deliberate, not a bug** (corrected the same evening). The solver cannot prove it has every image there and raises its flag,
+its fallback flags too, and a flagged solve gives NaN so that the search draws again. None of the 256 prior draws hit so thin
+a strip. Script: `scripts/misc/hazards/point_source_image_loss.py`.
+
+## A finer triangle grid removes the steps for much less than the certified solver
+
+Run after the shift, 19:55 to 20:00 UTC, because the choice of solver depends on its cost. No rule was written beforehand.
+One change to the triangle solver: `pixel_scale_precision`, 0.001 arcsec in this cell.
+
+| Solver | Largest step | One call | Per call, batch of 3 | Log likelihood at the prior medians |
+|---|---:|---:|---:|---:|
+| Triangle, 0.001 (now) | 0.16 | 2.3 ms | 2.6 ms | 7.1966 |
+| Triangle, 1e-4 | 0.023 | 2.5 ms | 3.0 ms | 7.2214 |
+| Triangle, 1e-5 | 0.002 | 2.8 to 3.4 ms | 3.2 ms | 7.2227 |
+| Certified | none | 17 to 18 ms | 22 ms | 7.2228 |
+
+- The certified solver costs 7 to 8 times the present one here. The stored A100 rows say 3 times (0.076 against 0.025 ms
+  per call, batches of 64). The stored RAL CPU rows say 17 times, but they ran under different machine loads.
+- So a precision of 1e-5 gives the smoothness for about 25 % more time per batched call. The certified solver's other
+  promise, that no image is missed, is not matched by it. On the cluster the triangle solver does miss an image.
+- Steps are the largest of the step hunt, one parameter at a time around one model. Timings: one core of a cloud machine,
+  two runs each, other jobs running on other cores. Not tried on a GPU or on a harder lens.
+- To repeat: change `pixel_scale_precision` in `likelihood_runtime_solved.py` (`--properties --step-hunt`) and
+  `likelihood_runtime.py`. The hunts are `point_triangle_1e-4_step_hunt.json` and `point_triangle_1e-5_step_hunt.json`.
 
 ## Second point, planned before its runs
 

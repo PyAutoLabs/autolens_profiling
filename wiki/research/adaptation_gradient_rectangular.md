@@ -38,6 +38,27 @@ was not measured. The 2.8 step was also run a second time, and came out the same
   follow a smooth curve to 1e-8, so it is not rounding noise either.
 - Costs were measured on a busy four-core machine, on one core. They are rough.
 
+### A smooth count removes the step on RTU
+
+Run after the shift, 20:00 to 20:22 UTC, once the human had said that `Adapt` should count rays smoothly. No rule was written
+beforehand. `weight_counts` divides each pixel's signal by the summed interpolation weights of its rays, not by their number.
+RTU, Euclid, near the truth:
+
+| | Library | Summed weights |
+|---|---:|---:|
+| Largest unusual change, 21 models 1e-4 apart | 2.7 | 0.08 |
+| The same place narrowed to 8e-10 | 2.8 | 4e-7 |
+| Gradient check | pass | pass |
+| Agrees within 1e-4 from | 1e-8 to 1e-6 | 1e-8 to 3e-6 |
+| Log likelihood at this model | 6914.2 | 6944.4 |
+
+- The error of the finite differences now shrinks steadily with the step size, from 0.23 at 0.003 to 4e-5 at 3e-6. With the
+  library it is still 0.3 at 3e-6.
+- **It changes the likelihood:** by +30 here, with the regularization coefficients left as they were. A fit would choose
+  new ones, so this is not the change in evidence.
+- One mesh, one model and one slice, JAX only. A pixel that a ray first touches goes from no signal to that ray's
+  signal, which could still step. None was found on this slice.
+
 ### Why the ranked (Bilinear) mesh fails
 
 Not settled. Putting the smooth kernel in place of the rank table makes the check pass at both points, and going back to

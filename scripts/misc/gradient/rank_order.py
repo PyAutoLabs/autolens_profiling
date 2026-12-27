@@ -17,6 +17,8 @@ with that one thing changed, in this process only::
 * ``fixed_mesh``: the mesh is placed by the rays of the point being checked and does not move.
 * ``fixed_counts``: the adaptive regularization divides each mesh pixel's signal by the number of rays that touch the
   pixel. That number is kept as it is at the point being checked.
+* ``weight_counts``: the adaptive regularization divides by the summed weights of those rays, not by their number.
+  It replaces the library's count everywhere, so ``--pin`` then finds the largest step with it in place.
 * ``smooth_weights``: a ray's share of its four mesh pixels follows a smooth step, not a straight line, so its slope
   does not change suddenly when the ray crosses into the next pixel.
 * ``tight_solver``: the positive-only solver stops at a hundredth of its usual tolerance.
@@ -52,6 +54,7 @@ VARIANTS = (
     "fixed_order",
     "fixed_mesh",
     "fixed_counts",
+    "weight_counts",
     "smooth_weights",
     "tight_solver",
 )
@@ -185,6 +188,11 @@ class Likelihood:
             self.counts, self.signals = counts, signals
             if self.used is not None and "fixed_counts" in variant:
                 return signals, self.used["counts"]
+            if "weight_counts" in variant:
+                import jax.numpy as jnp
+
+                ones = jnp.ones_like(kwargs["adapt_data"])
+                return signals, shipped_sums(**{**kwargs, "adapt_data": ones})[0]
             return signals, counts
 
         mapper_util._pixel_signal_sums_jax = patched_sums
