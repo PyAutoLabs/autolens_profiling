@@ -504,6 +504,31 @@ if _gradient_harness.gradient_requested():
     )
     sys.exit(0)
 
+# ``--vmap-batches`` times this cell's likelihood at several batch sizes and writes its own JSON
+# instead of the row (#596; misc/likelihood_runtime/README.md).
+from likelihood_runtime import vmap_sweep as _vmap_sweep  # noqa: E402
+
+if _vmap_sweep.sweep_requested():
+    _vmap_sweep.run_sweep(
+        full_pipeline_from_params,
+        params_tree,
+        model=model,
+        instrument=instrument,
+        configuration={
+            "pixel_scale_arcsec": pixel_scale,
+            "mask_radius_arcsec": mask_radius,
+            "image_pixels_masked": int(n_image_pixels),
+            "over_sampled_pixels": int(n_over_sampled_pixels),
+            "rect_mesh": _cli.rect_mesh,
+            "source_pixels": int(n_source_pixels),
+            "inversion_path": "sparse" if _cli.use_sparse_operator else "dense",
+            "use_mixed_precision": bool(_cli.use_mixed_precision),
+            **_size_record,
+        },
+        output_path=_cli.output_path,
+    )
+    sys.exit(0)
+
 full_compiled, full_result = jit_profile(full_pipeline_from_params, "full_pipeline", params_tree)
 full_pipeline_per_call = timer.records[-1][1] / 10
 # Timing-noise audit P8 (#362): ``full_pipeline_single_jit`` above stays the legacy block mean;
