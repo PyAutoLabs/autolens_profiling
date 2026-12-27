@@ -196,3 +196,29 @@ not the whole cause here.
 **Prediction.** A bend, and gone with the floor.
 
 **Stop** after these three runs.
+
+## Same cause, and a bend rather than a step
+
+Run 11:57 to 12:02 UTC. Records: `results/misc/hazards/mge_properties/second_point/`.
+
+- **Not a step.** The hunt found nothing left above 1e-9 in either likelihood.
+- **Same cause.** With the source Gaussians starting at 0.01 arcsec, all twelve slices are smooth, and the largest
+  irregularity of the slice that failed falls from 45 to 0.2 in log likelihood.
+
+So the narrow source Gaussians bend both likelihoods that were tested for it: imaging at the exact truth, and
+several galaxies at the second point. The imaging answer stays **yes** by the rule, which only the ordinary points
+decide. But its two bends are at a model 0.003 prior widths from one of those points, and not at a circle, so that
+yes means "smooth at the two points tried", not "smooth".
+
+## Fourth follow-up, planned before its runs: how low can the source floor be?
+
+**Why.** Sources keep the 0.0001 default so that a magnified source is not blurred. A lower floor would cost less.
+
+**Method.** The standard checks and prior-width slices at the two places that bend, with the source Gaussians
+starting at 0.003 and at 0.001 arcsec. Four runs.
+
+**Rule.** A floor is enough if all twelve slices are smooth in both likelihoods.
+
+**Prediction.** 0.003 is enough and 0.001 is not: the bend looked at earlier came from a Gaussian 0.001 wide.
+
+**Stop** after these four runs. No default is proposed from two datasets.
