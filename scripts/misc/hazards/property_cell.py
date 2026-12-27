@@ -302,6 +302,60 @@ def summary(doc: dict) -> str:
     )
 
 
+def floor_mge_widths(model, floor: float) -> None:
+    """Space the Gaussian widths of every MGE from ``floor`` instead of its smallest width."""
+    import autofit as af
+    import autogalaxy as ag
+
+    for _, basis in model.model_tuples_with_type(ag.lp_basis.Basis):
+        gaussians = list(basis.profile_list)
+        widths = [float(g.sigma) for g in gaussians]
+        # Bases that share one ladder repeat it, so each distinct width is moved once.
+        ladder = sorted(set(widths))
+        moved = dict(zip(ladder, np.geomspace(floor, ladder[-1], len(ladder)).tolist()))
+        for gaussian, width in zip(gaussians, widths):
+            gaussian.sigma = moved[width]
+        assert isinstance(basis, af.Model)
+
+
+#: The parameters walked in the slower cells, one of each kind.
+STEP_HUNT_KINDS = (
+    ("source", "centre_0"),
+    ("source", "ell_comps_0"),
+    ("lens_0.bulge", "centre_0"),
+    ("lens_0.mass", "einstein_radius"),
+    ("shear", "gamma_1"),
+)
+
+
+def _run_step_hunt(likelihood, parameters, theta, *, point, floor, path) -> Path:
+    """``--step-hunt``: ``step_hunt.py`` along the parameters, written to ``path``."""
+    from . import step_hunt
+
+    def evaluate(models):
+        return [np.nan if o.value is None else o.value for o in likelihood.evaluate_many(models)]
+
+    only = None
+    if len(parameters.names) > 10:
+        only = [
+            name
+            for name in parameters.names
+            if any(part in name and name.endswith(end) for part, end in STEP_HUNT_KINDS)
+        ]
+    rows = step_hunt.hunt(evaluate, theta, parameters.widths, parameters.names, only=only)
+    doc = {
+        "point": point,
+        "values": dict(zip(parameters.names, map(float, theta))),
+        "sigma_floor_arcsec": floor,
+        "rule": {k: getattr(step_hunt, k) for k in ("REACH", "POINTS", "STEP", "SHARP", "FINEST")},
+        "parameters": rows,
+    }
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
+    return path
+
+
 def run_properties(
     model,
     analysis,
@@ -341,8 +395,17 @@ def run_properties(
         if not jax.config.x64_enabled:
             raise SystemExit("--properties measures fp64 only: export JAX_ENABLE_X64=True")
     print(f"\n--- Likelihood properties [{dataset_type}/{variant}, {instrument}, {backend}] ---")
+    floor = (
+        float(sys.argv[sys.argv.index("--sigma-floor") + 1])
+        if "--sigma-floor" in sys.argv
+        else None
+    )
+    if floor is not None:
+        floor_mge_widths(model, floor)
     parameters = parameters_from(model)
     likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
+    if "--step-hunt" in sys.argv:
+        return _run_step_hunt(likelihood, parameters, theta, point=point, floor=floor, path=path)
     probes = properties.run_checks(
         likelihood,
         parameters,

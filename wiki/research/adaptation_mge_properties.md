@@ -51,3 +51,57 @@ cell, which fixes it. The group and several-galaxy cells have narrow priors cent
 "finite across the priors" is a weaker statement for them than for a first fit.
 
 **Stop** after one run of each likelihood at each point, or 30 minutes of running.
+
+## At the ordinary point: yes for all three
+
+Run 2026-12-27, 10:42 to 10:55 UTC. Records: `results/misc/hazards/mge_properties/`.
+
+| Check | Imaging | Group | Several galaxies |
+|---|---|---|---|
+| Same model again (second call, fresh compile, two batches) | 3e-11 | 7e-12 | 3e-11 |
+| 256 prior draws | 255 finite, 1 rejected, 0 failed | 256 finite | 256 finite |
+| At and just inside the prior limits | 10 finite, 14 rejected, 0 failed | no limits | no limits |
+| Six standard slices | 6 smooth | 6 smooth | 6 smooth |
+| Six prior-width slices | 6 smooth | 6 smooth | 6 smooth |
+
+By the rule the answer is **yes** for all three. The rejected models have an ellipticity of 1 or more.
+
+**At the exact truth** the several-galaxy likelihood is smooth in all twelve slices. The group has one kink,
+at the circle, as predicted. **The imaging likelihood has two kinks that are not at a circle**: its lens and
+source there have |e| of 0.05 and 0.11, and the kinks are 0.0005 and 0.00004 away from the truth along the
+slice. That was not predicted.
+
+**What the check cannot see.** It compares an irregularity with the range of the slice. The wide slices span
+up to 15,000 in log likelihood, so a step of 1 or more would pass as smooth.
+
+## Follow-up, planned before its runs: are there steps the check misses?
+
+**Why.** The two unexplained kinks, and the blind spot above.
+
+**Suspected cause, a guess.** The narrowest Gaussian of an MGE is 0.0001 arcsec wide by default
+(`mge_model_from`, `sigma_min`), against 0.025 to 0.1 arcsec between the points where light is evaluated. It
+is zero unless its centre falls almost on one of those points. So as a centre moves, the Gaussian should
+switch on and off. The imaging cell has this default for lens and source. The group and several-galaxy cells
+have it for the source only. Their lens light starts at a tenth of a pixel, as the workspace has done for
+lens light since August 2026.
+
+**Method.** `scripts/misc/hazards/step_hunt.py`, from the ordinary point. Each parameter is walked over one
+prior width either side in 320 models. The three most irregular intervals are divided by 31 again and again
+down to 1e-8 widths. Imaging: all 8 parameters. Group and several galaxies: five each, one of each kind
+(source centre, source ellipticity, lens light centre, Einstein radius, shear). Then the same with every MGE
+starting at 0.01 arcsec (`--sigma-floor 0.01`), and nothing else changed.
+
+**Rule.** A step is a change of at least 0.01 in log likelihood, beyond the local trend, inside an interval of
+1e-5 prior widths.
+
+- A step in a likelihood as shipped turns its answer above into **no**: the card asks whether it is smooth, and
+  the first check missed it.
+- The cause is confirmed if the likelihoods with steps have none with the 0.01 floor. It is refuted if the
+  steps stay. Anything between is reported as partly explained.
+
+**Prediction.** Steps along the source centre in all three, and along the lens centre in imaging only. None
+with the floor.
+
+**Not covered.** Only three places per walk are followed, so the hunt gives examples of steps, not their number.
+
+**Stop** after these six runs, or 30 minutes of running.
