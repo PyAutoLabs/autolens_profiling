@@ -16,16 +16,19 @@ the brightest pixel, every regularization weight moves with it. With the counts 
 by 1e-6. With the change removed, the step is back. So a gradient search on RTU can trust the slope but not the surface:
 between steps it is smooth, and a step of 2.8 is large enough to matter to a sampler (a change of 0.5 is one sigma).
 
-### Euclid imaging, four of the five meshes, same parameters and directions
+### Euclid imaging, all five meshes, same parameters and directions
 
 | Mesh | Near truth | 1% away | Best agreement | Agrees from | Largest change | Log likelihood | Likelihood | With gradient |
 |---|---|---|---:|---|---:|---:|---:|---:|
 | `RectangularRTUAdaptImage` | **pass** | **pass** | 5e-8 | 1e-8 to 1e-6 | 2.7 | 6914.2 | 3.8 s | 11.7 s |
+| `RectangularRTUAdaptDensity` | **pass** | not run | 4e-8 | 1e-8 to 3e-6 | not run | 4676.2 | 3.1 s | 8.4 s |
 | `RectangularBilinearAdaptImage` | **fail** (steps) | **fail** (steps) | 6e-5 | 1e-8 only | 3.2 | 7049.1 | 1.3 s | 4.3 s |
 | `RectangularBilinearAdaptDensity` | **fail** (steps) | not run | 3e-6 | 1e-8 only | 0.73 | 4677.2 | 1.2 s | 4.1 s |
 | `RectangularUniform` | **pass** | **fail** (steps) | 5e-9 | 1e-8 to 3e-5 | 0.18 | 4566.5 | 1.3 s | 4.3 s |
 
-`RectangularRTUAdaptDensity` has no result: its check was stopped unfinished at the shift's deadline.
+`RectangularRTUAdaptDensity` was run after the agents' deadline, 13:00 to 13:06 UTC, as cut down in the plan below: near the
+truth only, and without the 21 models. It uses `Adapt` too. Whether its likelihood steps as much as `RectangularRTUAdaptImage`
+was not measured. The 2.8 step was also run a second time, and came out the same.
 
 - *Best agreement* is the largest error among the three directions at the best step size near the truth. *Agrees from* is
   the range of step sizes where all three are within the check's 1e-4.
