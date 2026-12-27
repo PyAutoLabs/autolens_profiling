@@ -4,6 +4,23 @@ Three cards from `pyauto-brain adaptation suggest`: `check-imaging-mge`, `check-
 `check-multi-galaxy-mge`, worked in the shift of 2026-12-27. The plan below was committed before any of
 the three likelihoods was checked.
 
+## Answer
+
+| Likelihood | Repeatable | Finite in 256 prior draws | Smooth at the ordinary points | By the rule |
+|---|---|---|---|---|
+| Imaging (Euclid) | yes, 3e-11 | yes | yes, both | **yes**, but it bends at the exact truth |
+| Group (Euclid) | yes, 7e-12 | yes | yes, both | **yes** |
+| Several galaxies (HST) | yes, 3e-11 | yes | first yes, second no | **no** |
+
+- **No steps.** Nothing jumps, so nested sampling is unlikely to be affected (not tested with a sampler).
+- **There are sharp bends,** where the slope changes by a large factor within a tiny move. They matter to a
+  sampler or an error estimate that uses gradients.
+- **Cause: the narrowest source Gaussians,** which start at 0.0001 arcsec by default. Starting them at 0.003
+  arcsec or more removed every bend found. 0.001 did not.
+
+The plans and runs follow in the order they happened. The first plan was committed before any likelihood was run,
+and each follow-up before its own runs.
+
 ## Plan, written before the runs
 
 **Question.** Is each likelihood repeatable, finite across its priors and smooth? A search assumes all
@@ -222,3 +239,22 @@ starting at 0.003 and at 0.001 arcsec. Four runs.
 **Prediction.** 0.003 is enough and 0.001 is not: the bend looked at earlier came from a Gaussian 0.001 wide.
 
 **Stop** after these four runs. No default is proposed from two datasets.
+
+## A source floor of 0.003 arcsec is enough here, 0.001 is not
+
+Run 12:02 to 12:14 UTC. Records: `results/misc/hazards/mge_properties/source_floor/`. The table counts the slices,
+of twelve, that are not smooth.
+
+| Source Gaussians start at | Imaging, at the truth | Several galaxies, second point |
+|---|---:|---:|
+| 0.0001 arcsec (as shipped) | 2 | 1 |
+| 0.001 arcsec | 2 | 1 |
+| 0.003 arcsec | 0 | 0 |
+| 0.01 arcsec | 0 | 0 |
+
+As predicted. The last run was cut off by a time limit the first time, before it gave a result, and was run again
+with a longer one.
+
+**What this does not show.** Two simulated datasets, one point each. The spacing of the light grid sets which
+Gaussians are too narrow, so another instrument, over-sampling or magnification may need another floor. No fit was
+run, so neither the gain for a gradient sampler nor the cost for a compact source is measured.

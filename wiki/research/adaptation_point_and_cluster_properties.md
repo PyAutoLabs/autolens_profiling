@@ -4,6 +4,17 @@ Three cards from `pyauto-brain adaptation suggest`: `check-point-source-image-im
 `check-cluster-source-plane` and `check-cluster-image-plane`, worked in the shift of 2026-12-27. The plan
 below was committed before any of them was checked.
 
+## Answer
+
+| Likelihood | Repeatable | Finite in 256 prior draws | Smooth | By the rule |
+|---|---|---|---|---|
+| Point source, image plane (triangle solver) | yes | yes | no, steps up to 0.16 | **no** |
+| Cluster, source plane | yes | yes | yes, at two points | **yes** |
+| Cluster, image plane (certified solver) | yes | yes | yes, at two points | **yes** |
+
+The solver makes the difference. With the certified solver the point source has no solver steps, only one cliff
+where images really disappear. With the triangle solver the cluster has steps of about 100.
+
 ## Plan, written before the runs
 
 **What was known.** Finite differences of both image-plane likelihoods are zero at small steps, while autodiff
@@ -86,3 +97,8 @@ five likelihoods that passed: the three MGE ones and the two cluster ones. No st
 answer becomes **no**, with "at some ordinary points" added.
 
 **Stop** after these five runs.
+
+## The second point agrees for the clusters
+
+Run 11:49 to 11:57 UTC. Both cluster likelihoods are smooth in all twelve slices again, so both stay **yes**. The
+MGE results are in [adaptation_mge_properties.md](adaptation_mge_properties.md): one of the three changed to no.
