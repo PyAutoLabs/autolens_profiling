@@ -1,0 +1,311 @@
+From 2a36fe860ebbe72696e0e0340f972df7b710e997 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 11:05:52 +0000
+Subject: [PATCH] Blur light-profile images on JAX with a smaller FFT frame and
+ single gathers
+
+The FFT frame no longer holds the full linear convolution, only the unmasked region
+plus a kernel half-width and a one-pixel buffer, because only unmasked pixels are read
+back. The JAX image blur fills the frame with one gather in place of two scatters, and
+reads it with one gather in place of a roll, a slice and a gather. Results are unchanged
+to rounding. A blurring image of the wrong length now raises.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016nhQ8QuwkJubUJ11ekq2Wb
+---
+ autoarray/operators/convolver.py           | 105 ++++++++++++++------
+ test_autoarray/operators/test_convolver.py | 109 +++++++++++++++++++++
+ 2 files changed, 182 insertions(+), 32 deletions(-)
+
+diff --git a/autoarray/operators/convolver.py b/autoarray/operators/convolver.py
+index c71fc595..edcfee0a 100644
+--- a/autoarray/operators/convolver.py
++++ b/autoarray/operators/convolver.py
+@@ -49,19 +49,23 @@ class ConvolverState:
+             lose flux near the mask boundary.
+ 
+         ``full_shape``
+-            The minimal array shape required for exact linear convolution, defined as::
++            The shape that holds the convolution of every pixel of ``mask_shape``, defined
++            as::
+ 
+                 full_shape = mask_shape + kernel_shape - 1
+ 
+-            Padding to this size guarantees that FFT-based convolution is mathematically
+-            equivalent to direct spatial convolution, with no wrap-around artefacts.
++            This is more than the FFT needs, because only the unmasked pixels are read
++            back. It is used only if the smaller frames below cannot hold the mask.
+ 
+         ``fft_shape``
+             The FFT-efficient shape actually used for computation. Each dimension is the
+-            larger of ``full_shape`` and the frame the unmasked (and blurring) pixels need
++            frame the unmasked (and blurring) pixels need
+             (``mask_2d_util.trimmed_shape_for_kernel``: the region plus a kernel half-width
+             and a one-pixel buffer, centred on the mask's central pixel), rounded up to the
+-            next fast length for real FFTs using ``scipy.fft.next_fast_len``. The frame is
++            next fast length for real FFTs using ``scipy.fft.next_fast_len``. An FFT wraps
++            flux around the edge of the frame, but only onto pixels within a kernel
++            half-width of that edge. Every unmasked pixel is further in than that, so the
++            values read back are those of the linear convolution. The frame is
+             sized from the mask, not the native array, so a small mask on a large stamp
+             runs its FFTs over the region around the mask rather than the whole stamp. It
+             is never larger than the frame the native array would be padded to
+@@ -164,11 +168,12 @@ class ConvolverState:
+ 
+         # Cropping is centred, so it only removes masked rows and columns and the
+         # row-major slim ordering of the unmasked and blurring pixels is unchanged. If
+-        # the crop ever lost one of those pixels, fall back to the padded frame.
+-        for frame_shape in (min_frame_shape, padded_shape):
++        # the crop ever lost one of those pixels, fall back to the padded frame, then to
++        # one that also holds `full_shape`.
++        largest_shape = tuple(max(s, r) for s, r in zip(full_shape, padded_shape))
++        for frame_shape in (min_frame_shape, padded_shape, largest_shape):
+             fft_shape = tuple(
+-                scipy.fft.next_fast_len(max(s, r), real=True)
+-                for s, r in zip(full_shape, frame_shape)
++                scipy.fft.next_fast_len(int(r), real=True) for r in frame_shape
+             )
+             resized = self._resized_masks_from(
+                 mask=mask,
+@@ -231,6 +236,39 @@ class ConvolverState:
+             kernel_shape_native=self.kernel.shape_native
+         )
+ 
++    @cached_property
++    def gather_index(self) -> np.ndarray:
++        """
++        For every pixel of the flattened FFT frame, where its value sits in the 1D array
++        ``[0.0, *image, *blurring_image]``.
++
++        The JAX image convolution builds the frame with one gather through this index. Two
++        scatters into an array of zeros give the same frame, but XLA runs a scatter on a CPU as
++        a loop over the pixels.
++        """
++        index = np.zeros(self.fft_shape, dtype=np.int32)
++        rows, cols = self.mask.slim_to_native_tuple
++        index[rows, cols] = 1 + np.arange(len(rows))
++        blurring_rows, blurring_cols = self.blurring_mask.slim_to_native_tuple
++        index[blurring_rows, blurring_cols] = (
++            1 + len(rows) + np.arange(len(blurring_rows))
++        )
++        return index.ravel()
++
++    @cached_property
++    def blurred_index(self) -> np.ndarray:
++        """
++        For every unmasked pixel, the index of its blurred value in the flattened inverse FFT.
++
++        The kernel's centre is not at the corner of the frame, so the inverse FFT holds the
++        convolved image shifted by half the kernel's width. The index includes that shift.
++        """
++        rows, cols = self.mask.slim_to_native_tuple
++        off_y, off_x = ((k - 1) // 2 for k in self.kernel.shape_native)
++        return np.ravel_multi_index(
++            (np.asarray(rows) + off_y, np.asarray(cols) + off_x), self.fft_shape
++        ).astype(np.int32)
++
+     def is_for_mask(self, mask) -> bool:
+         """
+         Whether this state was built from the input mask, and can therefore be reused
+@@ -1104,7 +1142,6 @@ class Convolver:
+                 image=image, blurring_image=blurring_image, jax_method=jax_method, xp=xp
+             )
+ 
+-        import jax
+         import jax.numpy as jnp
+         from autoarray.structures.arrays.uniform_2d import Array2D
+ 
+@@ -1116,23 +1153,38 @@ class Convolver:
+         # returns float32 natively. No trailing astype is needed.
+         real_dtype = jnp.float32 if use_mixed_precision else jnp.float64
+ 
+-        # Build combined native image in the FFT dtype
+-        image_both_native = xp.zeros(state.fft_shape, dtype=real_dtype)
++        # Build the combined native image in the FFT dtype with one gather. The indexes are
++        # known to be in bounds and not negative, so JAX is told not to check them.
++        gather = dict(mode="promise_in_bounds", wrap_negative_indices=False)
+ 
+-        image_both_native = image_both_native.at[state.mask.slim_to_native_tuple].set(
+-            jnp.asarray(image.array, dtype=real_dtype)
+-        )
++        values = [
++            jnp.zeros(1, dtype=real_dtype),
++            jnp.asarray(image.array, dtype=real_dtype),
++        ]
++        gather_index = state.gather_index
+ 
+         if blurring_image is not None:
+-            image_both_native = image_both_native.at[
+-                state.blurring_mask.slim_to_native_tuple
+-            ].set(jnp.asarray(blurring_image.array, dtype=real_dtype))
++            values.append(jnp.asarray(blurring_image.array, dtype=real_dtype))
+         else:
++            gather_index = np.where(gather_index > image.shape_slim, 0, gather_index)
+             warnings.warn(
+                 "No blurring_image provided. Only the direct image will be convolved. "
+                 "This may change the correctness of the PSF convolution."
+             )
+ 
++        values = jnp.concatenate(values)
++
++        # The gather does not check its bounds, so a wrong length would be read silently.
++        if values.shape != (gather_index.max() + 1,):
++            raise exc.KernelException(
++                f"The image and blurring image hold {values.shape[0] - 1} values, but the "
++                f"mask and its blurring region have {gather_index.max()} pixels."
++            )
++
++        image_both_native = (
++            values.at[gather_index].get(**gather).reshape(state.fft_shape)
++        )
++
+         # FFT the combined image
+         fft_image_native = xp.fft.rfft2(
+             image_both_native, s=state.fft_shape, axes=(0, 1)
+@@ -1147,23 +1199,12 @@ class Convolver:
+         blurred_image_full = xp.fft.irfft2(
+             fft_kernel * fft_image_native, s=state.fft_shape, axes=(0, 1)
+         )
+-        ky, kx = self.kernel.shape_native  # (21, 21)
+-        off_y = (ky - 1) // 2
+-        off_x = (kx - 1) // 2
+-
+-        blurred_image_full = xp.roll(
+-            blurred_image_full, shift=(-off_y, -off_x), axis=(0, 1)
+-        )
+-
+-        start_indices = (off_y, off_x)
+-
+-        blurred_image_native = jax.lax.dynamic_slice(
+-            blurred_image_full, start_indices, state.fft_shape
+-        )
+ 
+         # Return slim form; dtype already matches use_mixed_precision via the
+         # FFT path, so no explicit downcast.
+-        blurred_slim = blurred_image_native[state.mask.slim_to_native_tuple]
++        blurred_slim = (
++            blurred_image_full.reshape(-1).at[state.blurred_index].get(**gather)
++        )
+ 
+         return Array2D(values=blurred_slim, mask=image.mask)
+ 
+diff --git a/test_autoarray/operators/test_convolver.py b/test_autoarray/operators/test_convolver.py
+index 42a7d93d..43763d8f 100644
+--- a/test_autoarray/operators/test_convolver.py
++++ b/test_autoarray/operators/test_convolver.py
+@@ -1100,3 +1100,112 @@ def test__convolve_over_sample_size__large_stamp_equals_tight_stamp(
+     assert all(n <= o for n, o in zip(fft_large, fft_old))
+     assert image_large == pytest.approx(image_old, abs=1.0e-10)
+     assert mapping_large == pytest.approx(mapping_old, abs=1.0e-10)
++
++
++# ---------------------------------------------------------------------------------------
++# The FFT frame holds the unmasked region plus one kernel half-width on each side, and the
++# JAX image convolution fills and reads it with one gather each. The FFT wraps flux around
++# the edge of so small a frame, so these compare with a convolution that cannot wrap.
++# ---------------------------------------------------------------------------------------
++
++
++def _tight_frame_scene(kernel_shape, stamp_shape):
++    rng = np.random.default_rng(7)
++    kernel = aa.Array2D.no_mask(values=rng.random(kernel_shape), pixel_scales=1.0)
++    mask = _mask_on_stamp(_frame_pattern(), stamp_shape)
++    blurring_mask = mask.derive_mask.blurring_from(kernel_shape_native=kernel_shape)
++    image = aa.Array2D(values=rng.random(mask.pixels_in_mask), mask=mask)
++    blurring_image = aa.Array2D(
++        values=rng.random(blurring_mask.pixels_in_mask), mask=blurring_mask
++    )
++    return kernel, mask, image, blurring_image
++
++
++def _linear_convolution(kernel, mask, images):
++    from scipy.signal import convolve2d
++
++    native = sum(np.array(image.native.array) for image in images)
++    full = convolve2d(native, np.array(kernel.native.array), mode="full")
++    off_y, off_x = ((k - 1) // 2 for k in kernel.shape_native)
++    rows, cols = np.where(~np.array(mask))
++    return full[rows + off_y, cols + off_x]
++
++
++@pytest.mark.parametrize("kernel_shape", [(5, 5), (3, 7), (4, 6)])
++@pytest.mark.parametrize("stamp_shape", [(41, 41), (40, 38)])
++@pytest.mark.parametrize("use_blurring_image", [True, False])
++def test__convolved_image_from__jax_fft__tight_frame_matches_linear_convolution(
++    kernel_shape, stamp_shape, use_blurring_image
++):
++    import scipy.fft
++
++    from autoarray.mask.mask_2d_util import trimmed_shape_for_kernel
++
++    jnp = pytest.importorskip("jax.numpy")
++
++    kernel, mask, image, blurring_image = _tight_frame_scene(kernel_shape, stamp_shape)
++    convolver = aa.Convolver(kernel=kernel, use_fft=True)
++
++    assert convolver.state_from(mask=mask).fft_shape == tuple(
++        scipy.fft.next_fast_len(int(n), real=True)
++        for n in trimmed_shape_for_kernel(np.array(mask), kernel_shape, buffer=1)
++    )
++
++    convolved = convolver.convolved_image_from(
++        image=image,
++        blurring_image=blurring_image if use_blurring_image else None,
++        xp=jnp,
++    )
++
++    images = [image, blurring_image] if use_blurring_image else [image]
++
++    assert np.array(convolved.array) == pytest.approx(
++        _linear_convolution(kernel, mask, images), rel=1.0e-10
++    )
++
++
++def test__convolved_image_from__jax_fft__gradient_is_the_transposed_convolution():
++    jax = pytest.importorskip("jax")
++    import jax.numpy as jnp
++
++    kernel, mask, image, blurring_image = _tight_frame_scene((3, 5), (41, 41))
++    convolver = aa.Convolver(kernel=kernel, use_fft=True)
++    weights = np.random.default_rng(8).random(mask.pixels_in_mask)
++
++    def weighted_sum(values, blurring_values):
++        convolved = convolver.convolved_image_from(
++            image=aa.Array2D(values=values, mask=mask),
++            blurring_image=aa.Array2D(values=blurring_values, mask=blurring_image.mask),
++            xp=jnp,
++        )
++        return jnp.sum(weights * convolved.array)
++
++    gradients = jax.grad(weighted_sum, argnums=(0, 1))(
++        jnp.array(image.array), jnp.array(blurring_image.array)
++    )
++
++    # The sum is linear in the images, so its gradient is the weights convolved with the
++    # reversed kernel, read at the pixels of each image.
++    reversed_kernel = aa.Array2D.no_mask(
++        values=np.array(kernel.native.array)[::-1, ::-1], pixel_scales=1.0
++    )
++    weight_image = aa.Array2D(values=weights, mask=mask)
++
++    for gradient, region in zip(gradients, (mask, blurring_image.mask)):
++        assert np.array(gradient) == pytest.approx(
++            _linear_convolution(reversed_kernel, region, [weight_image]), rel=1.0e-10
++        )
++
++
++def test__convolved_image_from__jax_fft__blurring_image_of_wrong_length_raises():
++    jnp = pytest.importorskip("jax.numpy")
++
++    kernel, mask, image, _ = _tight_frame_scene((5, 5), (41, 41))
++    wrong = mask.derive_mask.blurring_from(kernel_shape_native=(3, 3))
++
++    with pytest.raises(aa.exc.KernelException):
++        aa.Convolver(kernel=kernel, use_fft=True).convolved_image_from(
++            image=image,
++            blurring_image=aa.Array2D(values=np.ones(wrong.pixels_in_mask), mask=wrong),
++            xp=jnp,
++        )
+-- 
+2.43.0
+

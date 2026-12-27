@@ -62,3 +62,46 @@ component.
 cloud container, so the times only compare the two versions. They are not reference speeds.
 
 **If yes:** a unit test and a patch for PyAutoArray.
+
+## Result: yes
+
+Run on 2026-12-27, all seven rows in one quiet window of three minutes. Every row counted at the first
+attempt. The noise ratio was between 1.05 and 1.25, against a limit of 1.3.
+
+| Call | Draws | Old | New | Median saving | Slowest draw |
+|---|---:|---:|---:|---:|---:|
+| `jwst`, as a search calls it (deciding) | 20 | 109 ms | 76 ms | **29.3%** | 24.7% faster |
+| `jwst`, as the breakdown calls it (deciding) | 20 | 149 ms | 123 ms | **18.3%** | 11.8% faster |
+| `hst` | 12 | 39.4 ms | 25.3 ms | 35.0% | 29.2% faster |
+| `euclid` | 12 | 8.2 ms | 6.2 ms | 24.7% | 14.5% faster |
+| `jwst`, four models under `vmap` | 12 | 447 ms | 347 ms | 22.7% | 21.7% faster |
+| `jwst`, value and gradient | 12 | 629 ms | 560 ms | 10.7% | 8.2% faster |
+| `hst`, blur of a 400-column mapping matrix only | 12 | 340 ms | 248 ms | 26.2% | 22.1% faster |
+
+Both deciding calls pass 10% and no row is slower. Every log likelihood agrees to 2 parts in 10^15, and
+every gradient to 2 parts in 10^15 of its largest component. By the rule the outcome is **yes**.
+
+**The neighbour, `speed-imaging-mge-cpu-mapping-matrix`, is not answered.** Its own work is evaluating the
+Gaussians and averaging their sub-pixels, which this change leaves alone. In a pilot of 25 calls, five
+other ways to average the sub-pixels changed the whole call from 83 ms to between 82 and 90 ms. None was
+worth pursuing, but it was not a deciding run.
+
+**Library change.** Branch `adaptation/psf-image-fft` of PyAutoArray, with unit tests, saved here as
+`results/misc/likelihood_breakdown/psf_image_fft/psf_image_fft.patch`. It touches these paths:
+
+- **JAX blur of a light-profile image,** its gradient included: all three parts of the change.
+- **JAX blur of a mapping matrix, and of over-sampled images:** the smaller frame only.
+- **NumPy blurs:** the smaller frame only. SciPy still does the convolution.
+- A blurring image of the wrong length raises an error, because the gather does not check its bounds.
+
+**What this does not cover.**
+
+- One AVX-512 cloud machine and one thread. The saving on RAL's CPUs is not measured.
+- GPUs. The frame is smaller there too, but nothing was timed. The gradient of a gather is a scatter, which
+  a GPU may handle differently.
+- 32-bit (mixed precision) runs. The code path is tested, not timed.
+- `ao`, the largest dataset.
+- Kernels other than 21 x 21. The frame shrinks by one kernel width, so a wide PSF gains more from it.
+
+Script: `scripts/misc/likelihood_breakdown/psf_image_fft.py`. Results:
+`results/misc/likelihood_breakdown/psf_image_fft/`.
