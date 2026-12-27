@@ -51,3 +51,39 @@ fixing a crash in the script:
   adapt-image weights a swap does move it. So run 2 may well fail, and the rule then gives **no** for swaps.
 - If so, run 4 still tests the wider statement "the rank table is the cause", because the kernel replaces only that
   table. It will be reported separately and does not change the verdict on swaps.
+
+## All rectangular meshes, RTU first: plan, written before its runs
+
+**Why.** A human asked for this during the shift: the RTU mesh (`RectangularRTUAdaptImage`, placed by a smooth kernel)
+is the one meant for gradient searches, so it leads. How the others compare is useful too.
+
+**Question.** On which rectangular meshes does the repo's gradient check pass near the truth? If RTU fails, why?
+
+**Meshes.** All five in the library: `RectangularRTUAdaptImage`, `RectangularRTUAdaptDensity`,
+`RectangularBilinearAdaptImage`, `RectangularBilinearAdaptDensity`, `RectangularUniform`. (`RectangularSharedMesh` only
+passes one of these between datasets.)
+
+**Same for every mesh.** Euclid imaging, JAX CPU, sparse, fp64, 35x35, the `Adapt` regularization, the same adapt
+image, directions and step sizes. Weight power 1 and weight floor 0 for the two that adapt to an image. Two points:
+
+- *Near truth*: the simulated lens, each value moved by 0.2 prior widths times a normal draw (seed 0). It avoids the
+  exact truth, where the lens centre sits on a grid point and gives a gradient of 2e9 (PyAutoArray#671).
+- *1% away*: the check's own second point.
+
+**Suspected cause, from reading the code.** `Adapt` divides the signal in each mesh pixel by the *number* of rays that
+touch it (`mapper_util.adaptive_pixel_signals_from`). That is a whole number, so it steps when a ray crosses into
+the next mesh pixel. This does not depend on how the mesh is placed, so RTU should step too. The run above
+shows steps where no ray changed place in the order, including one of about 12 in log likelihood.
+
+**Runs.** Each mesh unchanged (five runs). Then RTU `fixed_counts` (each pixel's number of rays is kept as it is at the
+point being checked; the value and gradient there do not change), and RTU unchanged again at the first point.
+
+**Rules.**
+
+- A mesh passes when the repo's check passes at both points.
+- The cause is confirmed for RTU (**yes**) if RTU fails, passes at both points with `fixed_counts`, and fails when put
+  back. **No** if `fixed_counts` fails with steps as large. **Unclear** otherwise, for example much smoother but
+  still failing. Then one follow-up, planned separately.
+
+**Stop** after these seven runs, or an hour of running (30 minutes for the two RTU meshes with the cause, 30 for the
+other three). RTU with the adapt image runs first.

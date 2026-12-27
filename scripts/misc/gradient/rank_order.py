@@ -15,14 +15,16 @@ with that one thing changed, in this process only::
 * ``fixed_order``: the rays keep the order they have at the point being checked. A ray that would overtake its
   neighbour waits beside it, so the mesh still moves with the rays, but no two of them swap.
 * ``fixed_mesh``: the mesh is placed by the rays of the point being checked and does not move.
+* ``fixed_counts``: the adaptive regularization divides each mesh pixel's signal by the number of rays that touch the
+  pixel. That number is kept as it is at the point being checked.
 * ``smooth_weights``: a ray's share of its four mesh pixels follows a smooth step, not a straight line, so its slope
   does not change suddenly when the ray crosses into the next pixel.
 
-``--mesh`` gives the cell any of the library's five rectangular meshes, whatever its preset asks for.
+Join variants with ``+``. ``--mesh`` gives the cell any of the library's five rectangular meshes, whatever its preset asks for.
 ``--near-truth`` starts from the lens the data were simulated with, moved by 0.2 prior widths times a normal draw
 (seed 0), so that it sits on no grid point. ``--slice HALF_WIDTH N`` also records the
-log likelihood on ``N`` even steps along the first direction, with the number of neighbouring rays that
-swapped order between consecutive models. ``--points 1`` skips the second point.
+log likelihood on ``N`` even steps along the first direction. Between consecutive models it counts the rays that
+changed place in the order (``moved``) and the mesh pixels touched by another number of rays (``recounted``). ``--points 1`` skips the second point.
 """
 
 from __future__ import annotations
@@ -38,8 +40,7 @@ _MISC = Path(__file__).resolve().parents[1]
 if str(_MISC) not in sys.path:
     sys.path.insert(0, str(_MISC))
 
-VARIANTS = ("library", "fixed_order", "fixed_mesh", "smooth_weights")
-FIXED = VARIANTS[1:3]
+VARIANTS = ("library", "fixed_order", "fixed_mesh", "fixed_counts", "smooth_weights")
 MESHES = {
     "rtu_image": "RectangularRTUAdaptImage",
     "rtu_density": "RectangularRTUAdaptDensity",
@@ -122,11 +123,12 @@ class Likelihood:
 
     def __init__(self, f, params, variant: str):
         import jax
+        from autoarray.inversion.mappers import mapper_util
         from autoarray.inversion.mesh.interpolator import rectangular
         from jax.flatten_util import ravel_pytree
 
         self.theta, unravel = ravel_pytree(params)
-        self.variant = variant
+        variant = variant.split("+")
         self.reference = None
         self.seen: list = []
         self.used = None
@@ -137,23 +139,33 @@ class Likelihood:
             if not xp.__name__.startswith("jax"):
                 return shipped(points, *args, xp=xp, **kwargs)
             self.seen.append(points)
-            if self.used is None or variant not in FIXED:
+            if self.used is not None and "fixed_mesh" in variant:
+                return shipped(self.used["points"], *args, xp=xp, **kwargs)
+            if self.used is None or "fixed_order" not in variant:
                 return shipped(points, *args, xp=xp, **kwargs)
-            if variant == "fixed_mesh":
-                return shipped(self.used, *args, xp=xp, **kwargs)
             return transforms_in_order(
                 points,
-                xp.argsort(self.used, axis=0),
+                xp.argsort(self.used["points"], axis=0),
                 kwargs.get("mesh_weight_map"),
                 rectangular._RANK_CDF_TIE_TOLERANCE,
                 rectangular,
             )
 
         setattr(rectangular, name, patched)
+        shipped_sums = mapper_util._pixel_signal_sums_jax
+
+        def patched_sums(**kwargs):
+            signals, counts = shipped_sums(**kwargs)
+            self.counts = counts
+            if self.used is not None and "fixed_counts" in variant:
+                return signals, self.used["counts"]
+            return signals, counts
+
+        mapper_util._pixel_signal_sums_jax = patched_sums
         self.has_points = not type(params.galaxies.source.pixelization.mesh).__name__.endswith(
             "Uniform"
         )
-        if variant == "smooth_weights":
+        if "smooth_weights" in variant:
             mappings = "adaptive_rectangular_mappings_weights_via_interpolation_from"
             straight = getattr(rectangular, mappings)
 
@@ -164,11 +176,12 @@ class Likelihood:
             setattr(rectangular, mappings, smoothed)
 
         def with_points(theta, reference):
-            self.seen, self.used = [], reference
+            self.seen, self.counts, self.used = [], None, reference
             value = f(unravel(theta))
             points = self.seen[0] if self.has_points else theta[:0].reshape(0, 2)
-            self.seen, self.used = [], None
-            return value, points
+            counts = theta[:0] if self.counts is None else self.counts
+            self.seen, self.counts, self.used = [], None, None
+            return value, {"points": points, "counts": counts}
 
         self._trace = jax.jit(lambda theta: with_points(theta, None))
         self._forward = jax.jit(with_points)
@@ -179,23 +192,21 @@ class Likelihood:
         return type(params.galaxies.source.pixelization.mesh).__name__.startswith("RectangularRTU")
 
     def anchor(self, theta) -> None:
-        """Take the rays of ``theta`` as the ones whose order (or mesh) is kept."""
+        """Take the rays of ``theta`` as the ones whose order, mesh or counts are kept."""
         import jax.numpy as jnp
 
         self.reference = self._trace(jnp.asarray(theta))[1]
 
-    def points(self, theta):
-        return self.value_and_points(theta)[1]
-
-    def value_and_points(self, theta):
+    def value_and_rays(self, theta):
+        import jax
         import jax.numpy as jnp
         import numpy as np
 
-        value, points = self._forward(jnp.asarray(theta), self.reference)
-        return float(value), np.asarray(points)
+        value, rays = self._forward(jnp.asarray(theta), self.reference)
+        return float(value), jax.tree_util.tree_map(np.asarray, rays)
 
     def value(self, theta) -> float:
-        return self.value_and_points(theta)[0]
+        return self.value_and_rays(theta)[0]
 
     def value_and_grad(self, theta):
         import jax.numpy as jnp
@@ -211,15 +222,18 @@ def slice_along(likelihood: Likelihood, theta, v, half_width: float, n: int) -> 
 
     rows, last = [], None
     for t in np.linspace(-half_width, half_width, n):
-        value, points = likelihood.value_and_points(theta + t * v)
+        value, rays = likelihood.value_and_rays(theta + t * v)
         rows.append(
             {
                 "t": float(t),
                 "f": value,
-                "moved": None if last is None else swaps_between(last, points),
+                "moved": None if last is None else swaps_between(last["points"], rays["points"]),
+                "recounted": None
+                if last is None
+                else int((last["counts"] != rays["counts"]).sum()),
             }
         )
-        last = points
+        last = rays
     return rows
 
 
@@ -261,7 +275,7 @@ def run(f, params, args) -> dict:
         if name == "first":
             doc["mesh"] = type(params.galaxies.source.pixelization.mesh).__name__
             doc["start"] = "near truth" if args.near_truth else "iid draw 0"
-            doc["rays"] = int(likelihood.points(theta).shape[0])
+            doc["rays"] = int(likelihood.value_and_rays(theta)[1]["points"].shape[0])
             doc["forward_s"] = _median_s(lambda: likelihood.value(first))
             doc["value_and_grad_s"] = _median_s(lambda: likelihood.value_and_grad(first), 3)
             directions = list(harness.unit_directions(theta, gw.FD_SEED))
@@ -298,7 +312,7 @@ def run(f, params, args) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--variant", choices=VARIANTS, default="library")
+    parser.add_argument("--variant", default="library", help="+".join(VARIANTS))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--points", type=int, choices=(1, 2), default=2)
     parser.add_argument("--slice", nargs=2, type=float, action="append", default=[])
@@ -307,6 +321,8 @@ def main() -> None:
     parser.add_argument("--near-truth", action="store_true")
     parser.add_argument("script", type=Path)
     args, cell = parser.parse_known_args()
+    if unknown := set(args.variant.split("+")) - set(VARIANTS):
+        parser.error(f"unknown variant {unknown}")
 
     from gradient import harness
 
