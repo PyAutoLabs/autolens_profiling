@@ -740,6 +740,15 @@ def planned_setups(
     }
 
 
+def planned_model_variants(dataset_type: str, variant: str, host_class: str) -> dict:
+    """{model_variant: measurements} planned on a reference host: a hold's ``model_variants``, else
+    the default variant's runtime and breakdown."""
+    entry = None
+    if designation_of(dataset_type, variant, host_class) is None:
+        entry = hold_of(dataset_type, variant, host_class)
+    return (entry or {}).get("model_variants") or {"default": ["runtime", "breakdown"]}
+
+
 # ---- likelihood-lifecycle phase 2x: resources per evaluation and projected node throughput ----
 
 #: Declared reference hosts and the declared parallel efficiency (sinfo 2026-10-25).

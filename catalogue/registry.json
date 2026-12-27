@@ -78,6 +78,18 @@
     {
       "prefix": "archive/undated/clipper_campaign/",
       "adapter": "inventory"
+    },
+    {
+      "prefix": "results/misc/likelihood_breakdown/multi_dataset_joint_cloud_cpu_2026_12_26/delaunay_joint/",
+      "adapter": "profile",
+      "dataset": "multi_dataset",
+      "model": "delaunay_joint"
+    },
+    {
+      "prefix": "results/misc/likelihood_breakdown/multi_dataset_joint_cloud_cpu_2026_12_26/delaunay_joint_colour/",
+      "adapter": "profile",
+      "dataset": "multi_dataset",
+      "model": "delaunay_joint_colour"
     }
   ],
   "cells": [

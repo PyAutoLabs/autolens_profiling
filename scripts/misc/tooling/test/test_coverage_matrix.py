@@ -140,7 +140,11 @@ def test_the_built_catalogue_declares_the_day_zero_pin():
         lc.solver_change_awaits_release(*c["likelihood"].split("/"), doc["release_pin"])
         for c in stale
     )
-    assert cov["totals"]["current"] + len(stale) == cov["totals"]["planned_cells"]
+    # Cells of an unmeasured hold are planned before their rows exist; nothing else is missing.
+    unmeasured = {h["likelihood"] for h in HOLDS["holds"] if h.get("unmeasured")}
+    missing = [c for c in cov["cells"] if c["state"] == "missing"]
+    assert {c["likelihood"] for c in missing} <= unmeasured
+    assert cov["totals"]["current"] + len(stale) + len(missing) == cov["totals"]["planned_cells"]
 
 
 def test_a_solver_change_awaits_only_releases_before_its_date():
@@ -236,8 +240,8 @@ def test_the_mirror_holds_the_day_zero_designations():
     assert {r["hardware_class"] for r in rows} == {"cpu_many_core", "gpu_a100"}
     assert {r["regime"] for r in rows} == {"standard"}
     assert [r["id"] for r in rows] == sorted(r["id"] for r in rows)
-    # The one held group is not designated (human 2026-10-31: does not separate at sma).
-    [hold] = HOLDS["holds"]
+    # The one held day-zero group is not designated (human 2026-10-31: does not separate at sma).
+    [hold] = [h for h in HOLDS["holds"] if not h.get("unmeasured")]
     assert (hold["likelihood"], hold["hardware_class"]) == ("datacube/delaunay", "gpu_a100")
     assert ("datacube/delaunay", "gpu_a100") not in {
         (r["likelihood"], r["hardware_class"]) for r in rows

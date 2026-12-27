@@ -187,8 +187,17 @@ def test_the_yaml_scalars_round_trip():
 
 def test_no_optimal_planned_cell_is_not_measured():
     """The coverage witness (PyAutoPulse ``setup_browser.not_measured``): every optimal planned
-    cell has a current record on its key."""
+    cell has a current record on its key, except those of a hold marked ``unmeasured``."""
     doc = json.loads((REPO / "dashboard/catalogue.json").read_text())
+    holds = json.loads((REPO / "catalogue/designation_holds.json").read_text())["holds"]
+    unmeasured = {h["likelihood"] for h in holds if h.get("unmeasured")}
+
+    def is_unmeasured(cell):
+        likelihood = cell["likelihood"]
+        if isinstance(likelihood, dict):
+            likelihood = f"{likelihood['dataset_type']}/{likelihood['variant']}"
+        return likelihood in unmeasured
+
     current = {
         (
             r["likelihood"]["dataset_type"],
@@ -202,7 +211,7 @@ def test_no_optimal_planned_cell_is_not_measured():
         for r in doc["records"]
         if r["status"] == "current"
     }
-    optimal = [c for c in doc["planned_cells"] if c["class"] == "optimal"]
+    optimal = [c for c in doc["planned_cells"] if c["class"] == "optimal" and not is_unmeasured(c)]
     assert len(optimal) == 148
     missing = [
         c
@@ -223,7 +232,7 @@ def test_no_optimal_planned_cell_is_not_measured():
     # Only a cell whose canonical point solver changed after the pin's release may be stale
     # (#545, catalogue/solver_changes.json); it lapses when the pin moves past the change.
     for c in coverage["cells"]:
-        if c["class"] == "optimal" and c["state"] != "current":
+        if c["class"] == "optimal" and c["state"] != "current" and not is_unmeasured(c):
             assert c["state"] == "stale", c
             assert lc.solver_change_awaits_release(
                 *c["likelihood"].split("/"), doc["release_pin"]
