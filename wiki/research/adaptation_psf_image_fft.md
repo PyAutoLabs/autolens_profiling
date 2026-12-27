@@ -105,3 +105,8 @@ worth pursuing, but it was not a deciding run.
 
 Script: `scripts/misc/likelihood_breakdown/psf_image_fft.py`. Results:
 `results/misc/likelihood_breakdown/psf_image_fft/`.
+
+## Found on the way
+
+`scripts/imaging/mge/likelihood_breakdown.py` prints and records `linear_gaussians: 0` for a model with 40
+linear Gaussians. The committed JWST breakdown has the same zero. The timings are not affected.
