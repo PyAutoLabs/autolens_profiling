@@ -534,6 +534,7 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
     import numpy as np
     from autofit.jax import register_model
     from gradient import harness as gradient_harness
+    from hazards import property_cell
 
     from _profile_cli import (
         device_info_dict,
@@ -668,6 +669,39 @@ def run_runtime(likelihood: str, cli, *, profiling_root: Path) -> Path:
                 model_variant=point_solvers.model_variant(point_solver, POINT_CELL)
                 if likelihood == "image_plane"
                 else None,
+            )
+        if arm == HEADLINE_ARM and property_cell.properties_requested():
+            # The six likelihood checks (scripts/misc/hazards) of the headline class.
+            truth = property_cell.at_truth()
+            return property_cell.run_properties(
+                m,
+                property_cell.SummedAnalysis(
+                    analyses(
+                        cell,
+                        likelihood,
+                        arm,
+                        solver,
+                        use_jax=True,
+                        shared=FAMILY_TRACING == "shared",
+                    )
+                ),
+                list(m.physical_values_from_prior_medians)
+                if truth
+                else property_cell.central_draw(m),
+                point="prior_medians" if truth else "central_draw",
+                point_description="The medians of the priors, which are the simulated truth"
+                if truth
+                else "A draw from the central 20% of every prior (seed 235)",
+                dataset_type="cluster",
+                variant=likelihood,
+                instrument=dataset,
+                setup_id=f"jax_{'gpu' if jax.default_backend() == 'gpu' else 'cpu'}_na_fp64",
+                path=getattr(cli, "output_path", None),
+                configuration={
+                    "arm": arm,
+                    "fit_positions_cls": FIT_CLASS_NAMES[likelihood][arm],
+                    "point_solver": point_solver if solver is not None else None,
+                },
             )
         compiled, result = timing.jit_profile(
             full,
