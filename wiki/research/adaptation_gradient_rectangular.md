@@ -118,6 +118,19 @@ the unchanged library to two models 1e-9 apart, then compares the same two model
 library still differs there by more than 1 and `fixed_counts` by less than 0.001. **No** if `fixed_counts` differs by
 more than half as much as the library. **Unclear** otherwise. RTU first, then the ranked mesh. About two minutes each.
 
+**Result for RTU: yes** (11:49 UTC). The two models are 8e-10 apart and no ray changed place in the order. One ray
+crossed into the next mesh pixel. The library's log likelihood differs by 2.79, `fixed_counts` by 1e-6.
+
+**Result for the ranked mesh: no** (11:59 UTC). Its largest step near the truth is 3.54, and `fixed_counts` leaves it at
+3.54. There, two rays swap order and no count changes. So this mesh has two causes: swaps here, and at draw 0 a step of
+12 that keeping the order did not remove.
+
+**Follow-up for the ranked mesh, planned before its run.** Remove both: `fixed_order+fixed_counts`, near the truth, one
+point. **Yes** (the two together are the cause) if the check passes, given that the library fails there and that
+keeping the order alone failed at draw 0. **No** if steps above 1 remain. **Unclear** otherwise.
+
+**Time cut, 12:05 UTC.** `RectangularRTUAdaptDensity` will be checked near the truth only.
+
 ## Interferometer (SMA), RTU and Bilinear: plan, written before its runs
 
 **Question.** The check fails on `interferometer/rectangular` for all four instruments. The filed cause is rounding
