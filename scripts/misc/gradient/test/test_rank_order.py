@@ -26,18 +26,19 @@ def _closest_pair():
     return order[k], order[k + 1]
 
 
-def _positions(points, order=None):
+def _positions(points, order=None, weights=WEIGHTS):
     """Where a fixed set of source coordinates falls on the mesh."""
     import jax.numpy as jnp
 
+    weights = None if weights is None else jnp.asarray(weights)
     queries = jnp.linspace(-2.0, 2.0, 801)[:, None] * jnp.ones((1, 2))
     if order is None:
         transform, _ = rectangular.create_transforms_rank(
-            jnp.asarray(points), mesh_weight_map=jnp.asarray(WEIGHTS), xp=jnp
+            jnp.asarray(points), mesh_weight_map=weights, xp=jnp
         )
     else:
         transform, _ = rank_order.transforms_in_order(
-            jnp.asarray(points), jnp.asarray(order), jnp.asarray(WEIGHTS), TOLERANCE, rectangular
+            jnp.asarray(points), jnp.asarray(order), weights, TOLERANCE, rectangular
         )
     return np.asarray(transform(queries))
 
@@ -53,6 +54,15 @@ def _at_gap(gap):
 def test_fixed_order_is_the_library_mesh_until_a_swap():
     order = np.argsort(POINTS, axis=0)
     assert _positions(POINTS, order) == pytest.approx(_positions(POINTS), abs=1e-12)
+
+
+def test_a_swap_does_not_step_a_mesh_whose_rays_count_the_same():
+    order = np.argsort(POINTS, axis=0)
+    assert _positions(POINTS, order, None) == pytest.approx(
+        _positions(POINTS, None, None), abs=1e-12
+    )
+    before, after = _positions(_at_gap(1e-9), None, None), _positions(_at_gap(-1e-9), None, None)
+    assert np.abs(before - after).max() < 1e-6
 
 
 def test_a_swap_moves_the_library_mesh_and_not_the_fixed_order():

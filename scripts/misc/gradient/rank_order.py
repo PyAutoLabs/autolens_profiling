@@ -38,7 +38,8 @@ VARIANTS = ("library", "fixed_order", "fixed_mesh")
 
 
 def transforms_in_order(points, order, weights, tolerance, rectangular):
-    """``create_transforms_rank`` (weighted, JAX) with the rays in the given ``order`` instead of sorted.
+    """``create_transforms_rank`` (JAX) with the rays in the given ``order`` instead of sorted. ``weights`` is None
+    for a mesh that adapts to the density of the rays, where every ray counts the same.
 
     A ray that is below one before it in ``order`` is put level with it, which keeps the table sorted."""
     from functools import partial
@@ -47,9 +48,12 @@ def transforms_in_order(points, order, weights, tolerance, rectangular):
     import jax.numpy as jnp
 
     table = jax.lax.cummax(jnp.take_along_axis(points, order, axis=0), axis=0)
-    t = jnp.cumsum(
-        jnp.take_along_axis(jnp.stack([weights, weights], axis=1), order, axis=0), axis=0
-    )
+    if weights is None:
+        n = points.shape[0]
+        t = jnp.stack([jnp.arange(1, n + 1) / (n + 1)] * 2, axis=1)
+    else:
+        t = jnp.take_along_axis(jnp.stack([weights, weights], axis=1), order, axis=0)
+        t = jnp.cumsum(t, axis=0)
     forward_points = jnp.concatenate([table, table[-1:] + tolerance])
     forward_t = jnp.concatenate([t, t[-1:]])
     return (
@@ -92,7 +96,7 @@ class Likelihood:
             return transforms_in_order(
                 points,
                 xp.argsort(self.used, axis=0),
-                kwargs["mesh_weight_map"],
+                kwargs.get("mesh_weight_map"),
                 rectangular._RANK_CDF_TIE_TOLERANCE,
                 rectangular,
             )

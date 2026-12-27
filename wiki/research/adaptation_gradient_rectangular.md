@@ -42,3 +42,12 @@ numbers will differ; the failure is what must reproduce.
 
 **Pilot, before this plan.** One run of `library` with no check: a forward call takes 1.2 s and a gradient
 4.1 s. Nine models within 1e-11 of the point, with no swap between them, follow a straight line.
+
+**Amendment, 10:50 UTC, during run 1 and before run 2.** The rule and the runs do not change. Two facts found while
+fixing a crash in the script:
+
+- The Euclid cell uses the mesh that adapts to the *density* of the rays (`RectangularBilinearAdaptDensity`), where
+  every ray has the same weight. In a unit test, two such rays swapping order moves this mesh by nothing. With
+  adapt-image weights a swap does move it. So run 2 may well fail, and the rule then gives **no** for swaps.
+- If so, run 4 still tests the wider statement "the rank table is the cause", because the kernel replaces only that
+  table. It will be reported separately and does not change the verdict on swaps.
