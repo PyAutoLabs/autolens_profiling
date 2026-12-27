@@ -19,6 +19,7 @@ with that one thing changed, in this process only::
   pixel. That number is kept as it is at the point being checked.
 * ``smooth_weights``: a ray's share of its four mesh pixels follows a smooth step, not a straight line, so its slope
   does not change suddenly when the ray crosses into the next pixel.
+* ``tight_solver``: the positive-only solver stops at a hundredth of its usual tolerance.
 
 Join variants with ``+``. ``--mesh`` gives the cell any of the library's five rectangular meshes, whatever its preset asks for.
 ``--near-truth`` starts from the lens the data were simulated with, moved by 0.2 prior widths times a normal draw
@@ -40,7 +41,14 @@ _MISC = Path(__file__).resolve().parents[1]
 if str(_MISC) not in sys.path:
     sys.path.insert(0, str(_MISC))
 
-VARIANTS = ("library", "fixed_order", "fixed_mesh", "fixed_counts", "smooth_weights")
+VARIANTS = (
+    "library",
+    "fixed_order",
+    "fixed_mesh",
+    "fixed_counts",
+    "smooth_weights",
+    "tight_solver",
+)
 MESHES = {
     "rtu_image": "RectangularRTUAdaptImage",
     "rtu_density": "RectangularRTUAdaptDensity",
@@ -177,6 +185,17 @@ class Likelihood:
         self.has_points = not type(params.galaxies.source.pixelization.mesh).__name__.endswith(
             "Uniform"
         )
+        if "tight_solver" in variant:
+            from autoarray.util import jax_nnls
+            from jaxnnls.pdip import EPSILON
+
+            shipped_solve = jax_nnls.solve_nnls
+
+            def tight(Q, q, solver_tol=None, **kwargs):
+                usual = Q.shape[0] * EPSILON if solver_tol is None else solver_tol
+                return shipped_solve(Q, q, solver_tol=0.01 * usual, **kwargs)
+
+            jax_nnls.solve_nnls = tight
         if "smooth_weights" in variant:
             mappings = "adaptive_rectangular_mappings_weights_via_interpolation_from"
             straight = getattr(rectangular, mappings)

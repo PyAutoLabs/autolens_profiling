@@ -108,3 +108,30 @@ those were the finest. A search moves much further than that, so the step matter
 - RTU costs 3.8 s a call here, so seven full runs do not fit. From now on a run makes the same pass-or-fail sweep
   but skips the extra numbers that name a cause (`--sweep-only`). RTU `fixed_counts` runs at the first
   point only, and the put-back run repeats only the 21 models. The other meshes keep both points.
+
+## Interferometer (SMA), RTU and Bilinear: plan, written before its runs
+
+**Question.** The check fails on `interferometer/rectangular` for all four instruments. The filed cause is rounding
+noise of about 1e-6 in the log likelihood. Is that it, or the ray counts found on imaging? And does RTU pass?
+
+**What the code says.** This likelihood has one ray per image pixel. In the ranked mesh each ray then sits at its own
+rank, so moving the lens changes nothing until two rays swap. The module says the gradient with respect to the lens is
+then exactly zero. If so, the gradient is no use to a search, whatever the noise.
+
+**Experiment.** The same script, near the truth and 1% away, SMA, JAX CPU, sparse, fp64, 12 parameters. The mesh weights
+are the cell's own. Only the two image-adapting meshes, because time is short. For each: the check, 21 models over
+2e-3, and 21 models over 2e-9, where any scatter is noise.
+
+1. Bilinear unchanged. 2. RTU unchanged. 3. Bilinear with the positive-only solver stopping at a hundredth of its
+usual tolerance (`tight_solver`), near the truth only. That tolerance, about 1e-9 for each of 1,225 pixels, could by
+itself move the log likelihood by 1e-6.
+
+**Rules.**
+
+- **Noise is the cause of the Bilinear failure (yes)** if run 3 lowers the scatter at least tenfold and the check then
+  passes, while run 1 fails. **No** if the check still fails with the scatter that much lower, or if run 1 fails at step
+  sizes where noise is too small to matter (1e-3 and above). Otherwise **unclear**.
+- The zero-gradient claim holds if all seven lens values of the gradient are zero in Bilinear and not in RTU.
+- RTU passes when the check passes at both points.
+
+**Stop** after these three runs, or at 12:35 UTC.
