@@ -679,8 +679,12 @@ for i, (label, per_call) in enumerate(likelihood_steps, 1):
 print("-" * 70)
 print(f"      {'TOTAL (step-by-step)':<{max_label}}  {step_total:>12.6f} s")
 print("=" * 70)
-print("  'Blurred mapping matrix' includes the work of 'Mapping matrix': both evaluate every Gaussian.")
-print("  Every Gaussian has its own inputs here. A search shares them within a galaxy and pays less.")
+print(
+    "  'Blurred mapping matrix' includes the work of 'Mapping matrix': both evaluate every Gaussian."
+)
+print(
+    "  Every Gaussian has its own inputs here. A search shares them within a galaxy and pays less."
+)
 
 # --- Save results dictionary ---
 
