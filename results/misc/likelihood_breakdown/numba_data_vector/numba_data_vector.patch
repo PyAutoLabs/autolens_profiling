@@ -1,0 +1,283 @@
+From 98790be548b3c0501772311e00efd1870ab00305 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 11:21:10 +0000
+Subject: [PATCH] Speed up what the numba likelihoods compute for the data
+ vector
+
+The NumPy blur of a mapping matrix uses the kernel transform and frame that ConvolverState
+holds, the Delaunay weights are worked out one coordinate at a time (bit-identical), and
+the PSF-weighted data uses the same FFT in place of a direct sum. Results are unchanged to
+rounding.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016nhQ8QuwkJubUJ11ekq2Wb
+---
+ .../inversion/imaging_numba/sparse.py         | 15 +++++++
+ .../inversion/mesh/interpolator/delaunay.py   | 45 +++++++++++++++++++
+ autoarray/operators/convolver.py              | 23 +++++++++-
+ .../test_sparse_numba_operated_memo.py        | 35 +++++++++++++++
+ .../interpolator/test_delaunay_walk.py        | 29 ++++++++++++
+ test_autoarray/operators/test_convolver.py    | 37 +++++++++++++++
+ 6 files changed, 183 insertions(+), 1 deletion(-)
+
+diff --git a/autoarray/inversion/inversion/imaging_numba/sparse.py b/autoarray/inversion/inversion/imaging_numba/sparse.py
+index c207cf28..8fea882b 100644
+--- a/autoarray/inversion/inversion/imaging_numba/sparse.py
++++ b/autoarray/inversion/inversion/imaging_numba/sparse.py
+@@ -93,6 +93,21 @@ class InversionImagingSparseNumba(AbstractInversionImaging):
+ 
+     @cached_property
+     def psf_weighted_data(self):
++        """
++        The data divided by its variance, correlated with the PSF, at every unmasked pixel.
++
++        Correlating with the PSF is convolving with the reversed PSF, which goes through the
++        same batched FFT as the light profiles. An over-sampled PSF, whose kernel is not at
++        image resolution, keeps the direct sum.
++        """
++        if self.psf.convolve_over_sample_size == 1:
++            weights = self.data.array / self.noise_map.array**2.0
++            # A pixel with no valid weight is left out of the sum, as the direct sum does.
++            weights = np.where(np.isnan(weights), 0.0, weights)
++            return self.psf.reversed_kernel.convolved_mapping_matrix_from(
++                mapping_matrix=weights[:, None], mask=self.data.mask
++            )[:, 0]
++
+         return inversion_imaging_numba_util.psf_weighted_data_from(
+             image_native=np.array(self.data.native.array),
+             noise_map_native=self.noise_map.native.array,
+diff --git a/autoarray/inversion/mesh/interpolator/delaunay.py b/autoarray/inversion/mesh/interpolator/delaunay.py
+index 902871d3..9b03104e 100644
+--- a/autoarray/inversion/mesh/interpolator/delaunay.py
++++ b/autoarray/inversion/mesh/interpolator/delaunay.py
+@@ -811,6 +811,44 @@ def triangle_area_xp(c0, c1, c2, xp):
+     return xp.abs(cross)
+ 
+ 
++def _pixel_weights_delaunay_np_from(
++    data_grid, mesh_grid, pix_indexes_for_sub_slim_index
++):
++    """
++    The NumPy calculation of `pixel_weights_delaunay_from`.
++
++    It evaluates the same expressions one coordinate at a time, on 1D arrays, which is about
++    three times faster than on (N_sub, 3, 2) arrays and gives bit-identical weights.
++    """
++    has_simplex = pix_indexes_for_sub_slim_index[:, 1] != -1
++
++    qy, qx = data_grid[:, 0], data_grid[:, 1]
++    vertices = [
++        (mesh_grid[index, 0], mesh_grid[index, 1])
++        for index in pix_indexes_for_sub_slim_index.clip(min=0).T
++    ]
++
++    def area_from(c0, c1):
++        """Twice the area of the triangle of two vertices and the query point."""
++        return np.abs((c1[0] - c0[0]) * (qx - c0[1]) - (c1[1] - c0[1]) * (qy - c0[0]))
++
++    p0, p1, p2 = vertices
++    areas = [area_from(p1, p2), area_from(p0, p2), area_from(p0, p1)]
++    area_sum = areas[0] + areas[1] + areas[2]
++
++    degenerate = np.abs(area_sum) <= 1e-12
++    area_sum[degenerate] = 1.0
++
++    pixel_weights = np.empty((len(area_sum), 3))
++    for i, area in enumerate(areas):
++        np.divide(area, area_sum, out=pixel_weights[:, i])
++
++    pixel_weights[degenerate] = 0.0
++    pixel_weights[~has_simplex] = (1.0, 0.0, 0.0)
++
++    return pixel_weights
++
++
+ def pixel_weights_delaunay_from(
+     data_grid,  # (N_sub, 2)
+     mesh_grid,  # (N_pix, 2)
+@@ -823,6 +861,13 @@ def pixel_weights_delaunay_from(
+     Computes barycentric weights for Delaunay triangle interpolation.
+     """
+ 
++    if xp is np:
++        return _pixel_weights_delaunay_np_from(
++            data_grid=data_grid,
++            mesh_grid=mesh_grid,
++            pix_indexes_for_sub_slim_index=pix_indexes_for_sub_slim_index,
++        )
++
+     N_sub = pix_indexes_for_sub_slim_index.shape[0]
+ 
+     # -----------------------------
+diff --git a/autoarray/operators/convolver.py b/autoarray/operators/convolver.py
+index edcfee0a..756d690f 100644
+--- a/autoarray/operators/convolver.py
++++ b/autoarray/operators/convolver.py
+@@ -1655,6 +1655,8 @@ class Convolver:
+                 blurring_mapping_matrix=blurring_mapping_matrix,
+             )
+ 
++        import scipy.fft
++        from scipy.signal import choose_conv_method
+         from scipy.signal import convolve as scipy_convolve
+ 
+         state = self.state_from(mask=mask)
+@@ -1667,10 +1669,29 @@ class Convolver:
+             xp=xp,
+         )
+ 
++        kernel_native = self.kernel.native.array[..., None]
++
++        if (
++            choose_conv_method(mapping_matrix_native, kernel_native, mode="same")
++            == "fft"
++        ):
++            # SciPy would pad the frame by another kernel width and transform the kernel on
++            # every call. The state's frame already keeps the wrapped flux off the unmasked
++            # pixels, and the state holds the kernel's transform for that frame.
++            blurred_mapping_matrix_native = scipy.fft.irfft2(
++                scipy.fft.rfft2(mapping_matrix_native, axes=(0, 1))
++                * state.fft_kernel_mapping,
++                s=state.fft_shape,
++                axes=(0, 1),
++            )
++            n_src = blurred_mapping_matrix_native.shape[2]
++            return blurred_mapping_matrix_native.reshape(-1, n_src)[state.blurred_index]
++
+         blurred_mapping_matrix_native = scipy_convolve(
+             mapping_matrix_native,
+-            self.kernel.native.array[..., None],
++            kernel_native,
+             mode="same",
++            method="direct",
+         )
+ 
+         # return slim form
+diff --git a/test_autoarray/inversion/inversion/test_sparse_numba_operated_memo.py b/test_autoarray/inversion/inversion/test_sparse_numba_operated_memo.py
+index 25daa487..ce9a4913 100644
+--- a/test_autoarray/inversion/inversion/test_sparse_numba_operated_memo.py
++++ b/test_autoarray/inversion/inversion/test_sparse_numba_operated_memo.py
+@@ -136,3 +136,38 @@ def test__memo_eviction__bounded_size():
+         len(_operated_mapping_matrix_memo)
+         == sparse_module._OPERATED_MAPPING_MATRIX_MEMO_MAX_ENTRIES
+     )
++
++
++@pytest.mark.parametrize("kernel_shape", [(3, 5), (21, 15)])
++@pytest.mark.parametrize("invalid_pixel", [None, 40])
++def test__psf_weighted_data__matches_the_direct_sum(kernel_shape, invalid_pixel):
++    import autoarray as aa
++    from autoarray.inversion.inversion.imaging_numba import (
++        inversion_imaging_numba_util,
++    )
++
++    mask = aa.Mask2D.circular(shape_native=(61, 57), pixel_scales=1.0, radius=20.0)
++    rng = np.random.default_rng(3)
++    data = rng.normal(size=mask.pixels_in_mask)
++    if invalid_pixel is not None:
++        data[invalid_pixel] = np.nan
++    kernel = aa.Array2D.no_mask(values=rng.random(kernel_shape), pixel_scales=1.0)
++
++    inversion = StubInversion([])
++    inversion.dataset = aa.DatasetInterface(
++        data=aa.Array2D(values=data, mask=mask),
++        noise_map=aa.Array2D(values=1.0 + rng.random(len(data)), mask=mask),
++        psf=aa.Convolver(kernel=kernel),
++    )
++
++    with np.errstate(invalid="ignore"):
++        direct = inversion_imaging_numba_util.psf_weighted_data_from(
++            image_native=np.array(inversion.data.native.array),
++            noise_map_native=np.array(inversion.noise_map.native.array),
++            kernel_native=np.array(kernel.native.array),
++            native_index_for_slim_index=mask.derive_indexes.native_for_slim,
++        )
++
++    assert inversion.psf_weighted_data == pytest.approx(
++        direct, abs=1.0e-12 * np.max(np.abs(direct))
++    )
+diff --git a/test_autoarray/inversion/pixelization/interpolator/test_delaunay_walk.py b/test_autoarray/inversion/pixelization/interpolator/test_delaunay_walk.py
+index 5a0f057f..35af31d3 100644
+--- a/test_autoarray/inversion/pixelization/interpolator/test_delaunay_walk.py
++++ b/test_autoarray/inversion/pixelization/interpolator/test_delaunay_walk.py
+@@ -489,3 +489,32 @@ def test__no_hull_slivers__walk_tables_are_those_of_qhull():
+ 
+     assert (simplex_neighbors == tri.neighbors).all()
+     assert (vertex_simplex == expected).all()
++
++
++def test__pixel_weights_delaunay_from__numpy_matches_jax__every_kind_of_point():
++    pytest.importorskip("jax")
++    import jax
++
++    jax.config.update("jax_enable_x64", True)
++    import jax.numpy as jnp
++
++    rng = np.random.default_rng(5)
++    points = _blob_ring_mesh(60, rng)
++    query = rng.uniform(-1.5, 1.5, size=(400, 2))
++    mappings = np.asarray(scipy_delaunay(points, query, 0.5)[2]).astype("int")
++    outside = mappings[:, 1] == -1
++    assert outside.any() and not outside.all()
++
++    # A triangle of zero area that the query point sits on has no weights.
++    query[0] = points[7]
++    mappings[0] = 7
++
++    weights = pixel_weights_delaunay_from(query, points, mappings)
++    weights_jax = pixel_weights_delaunay_from(
++        jnp.asarray(query), jnp.asarray(points), jnp.asarray(mappings), xp=jnp
++    )
++
++    assert weights == pytest.approx(np.asarray(weights_jax), abs=1.0e-14)
++    assert np.array_equal(weights[0], [0.0, 0.0, 0.0])
++    assert np.array_equal(weights[outside][-1], [1.0, 0.0, 0.0])
++    assert weights[~outside][1:].sum(axis=1) == pytest.approx(1.0)
+diff --git a/test_autoarray/operators/test_convolver.py b/test_autoarray/operators/test_convolver.py
+index 43763d8f..013abf25 100644
+--- a/test_autoarray/operators/test_convolver.py
++++ b/test_autoarray/operators/test_convolver.py
+@@ -1209,3 +1209,40 @@ def test__convolved_image_from__jax_fft__blurring_image_of_wrong_length_raises()
+             blurring_image=aa.Array2D(values=np.ones(wrong.pixels_in_mask), mask=wrong),
+             xp=jnp,
+         )
++
++
++@pytest.mark.parametrize("kernel_shape", [(21, 21), (15, 23), (16, 22)])
++def test__convolved_mapping_matrix_via_real_space_np__fft_branch_matches_linear_convolution(
++    kernel_shape,
++):
++    from scipy.signal import choose_conv_method
++
++    mask = aa.Mask2D.circular(shape_native=(81, 81), pixel_scales=1.0, radius=25.0)
++    blurring_mask = mask.derive_mask.blurring_from(kernel_shape_native=kernel_shape)
++    rng = np.random.default_rng(9)
++    kernel = aa.Array2D.no_mask(values=rng.random(kernel_shape), pixel_scales=1.0)
++    convolver = aa.Convolver(kernel=kernel, use_fft=True)
++
++    mapping_matrix = rng.random((mask.pixels_in_mask, 4))
++    blurring_mapping_matrix = rng.random((blurring_mask.pixels_in_mask, 4))
++
++    # The scene is large enough that the FFT branch is the one that runs.
++    frame = np.zeros(convolver.state_from(mask=mask).fft_shape + (4,))
++    assert (
++        choose_conv_method(frame, kernel.native.array[..., None], mode="same") == "fft"
++    )
++
++    convolved = convolver.convolved_mapping_matrix_via_real_space_np_from(
++        mapping_matrix=mapping_matrix,
++        mask=mask,
++        blurring_mapping_matrix=blurring_mapping_matrix,
++    )
++
++    for i in range(4):
++        images = [
++            aa.Array2D(values=mapping_matrix[:, i], mask=mask),
++            aa.Array2D(values=blurring_mapping_matrix[:, i], mask=blurring_mask),
++        ]
++        assert convolved[:, i] == pytest.approx(
++            _linear_convolution(kernel, mask, images), rel=1.0e-10
++        )
+-- 
+2.43.0
+
