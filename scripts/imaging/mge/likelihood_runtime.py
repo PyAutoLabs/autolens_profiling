@@ -329,6 +329,27 @@ def full_pipeline_from_params(params_tree):
     return analysis.log_likelihood_function(instance=params_tree)
 
 
+# ``--properties`` runs the six likelihood checks (scripts/misc/hazards) and exits before any timing.
+from hazards import property_cell as _property_cell  # noqa: E402
+
+if _property_cell.properties_requested():
+    _truth = _property_cell.at_truth()
+    _property_cell.run_properties(
+        model,
+        analysis,
+        (_property_cell.imaging_truth_vector if _truth else _property_cell.imaging_point)(model),
+        point="simulator_truth" if _truth else "near_simulator_truth",
+        point_description="The centres and shapes of the simulated lens and source light"
+        + ("" if _truth else ", each moved by about 0.003 prior widths"),
+        dataset_type="imaging",
+        variant="mge",
+        instrument=instrument,
+        setup_id=f"jax_{jax.default_backend()}_dense_fp64",
+        path=_cli.output_path,
+        configuration={"xla_flags": _smoke_os.environ.get("XLA_FLAGS")},
+    )
+    sys.exit(0)
+
 full_compiled, full_result = jit_profile(full_pipeline_from_params, "full_pipeline", params_tree)
 full_pipeline_per_call = timer.records[-1][1] / 10
 # Timing-noise audit P8 (#362): ``full_pipeline_single_jit`` above stays the legacy block mean;

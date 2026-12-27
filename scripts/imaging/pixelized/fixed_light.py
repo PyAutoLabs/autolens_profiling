@@ -855,13 +855,15 @@ for _key, _matrix_attr in (
     ("log_det_regularization", "reg_reduced"),
 ):
     _s0_value = float(
-        reconstruction_steps.log_det_cholesky(
-            jnp.asarray(getattr(system_s0, _matrix_attr), dtype=jnp.float64)
+        reconstruction_steps.log_det_regularization_from(
+            jnp.asarray(getattr(system_s0, _matrix_attr), dtype=jnp.float64),
+            system_s0.reg_grounding if _matrix_attr == "reg_reduced" else None,
         )
     )
     _s3_value = float(
-        reconstruction_steps.log_det_cholesky(
-            jnp.asarray(getattr(system_s3, _matrix_attr), dtype=jnp.float64)
+        reconstruction_steps.log_det_regularization_from(
+            jnp.asarray(getattr(system_s3, _matrix_attr), dtype=jnp.float64),
+            system_s3.reg_grounding if _matrix_attr == "reg_reduced" else None,
         )
     )
     _rel = abs(_s3_value - _s0_value) / max(abs(_s0_value), 1e-300)
@@ -876,7 +878,7 @@ for _key, _matrix_attr in (
             f"  [RECORDED] mapper-block {_key} differs by {_rel:.3e} > "
             f"{_MAPPER_LOGDET_RTOL:g} under --pins none; not asserted."
         )
-    elif _rel > _MAPPER_LOGDET_RTOL:
+    elif not _rel <= _MAPPER_LOGDET_RTOL:  # NaN fails too
         raise AssertionError(
             f"S3's mapper-block {_key} ({_s3_value!r}) does not match S0's ({_s0_value!r}) "
             f"to {_MAPPER_LOGDET_RTOL:g} (relative difference {_rel:.3e}). Fixing the lens "

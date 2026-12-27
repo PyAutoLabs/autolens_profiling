@@ -373,7 +373,7 @@ def test__pins_none_records_rather_than_skips():
     assert '"RECORDED"' in text, "the withdrawn verdicts must still be written as data"
     assert "pins_recorded" in text, "the fp64 pins must still be computed and recorded"
     # The mapper-block identity raises only when the pins are being asserted.
-    assert "if PINS_ASSERT and _rel > _MAPPER_LOGDET_RTOL:" in text
+    assert "if PINS_ASSERT and not _rel <= _MAPPER_LOGDET_RTOL:" in text
 
 
 def test__the_library_cell_re_derives_tau_rel_per_precision():

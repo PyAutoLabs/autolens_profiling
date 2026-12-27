@@ -55,7 +55,7 @@ of any likelihood in the catalogue (autolens_profiling#570):
 | `mock_truth` | 32 | At the true model, is chi-squared what the noise implies? | Any numerical failure fails. The bias needs `mock_bias_se_v1` |
 | `local_shape` | 2 gradients per parameter | Which parameters does the likelihood constrain least? | Any numerical failure fails. Otherwise it only reports, as `inconclusive`: no limit on the condition number is set. It needs two or more parameters |
 
-Run them with a runtime script's `--properties` flag. Four scripts have it so far:
+Run them with a runtime script's `--properties` flag. Ten scripts have it so far:
 
 ```bash
 export JAX_ENABLE_X64=True
@@ -63,7 +63,19 @@ python scripts/weak/isothermal/likelihood_runtime.py --properties
 python scripts/point_source_source/source_plane/likelihood_runtime_solved.py --properties
 python scripts/imaging/rectangular/likelihood_runtime_numba.py --properties
 python scripts/imaging/delaunay/likelihood_runtime_numba.py --properties
+python scripts/imaging/mge/likelihood_runtime.py --properties
+python scripts/group/mge/likelihood_runtime.py --properties
+python scripts/multi_galaxy/mge/likelihood_runtime.py --properties
+python scripts/point_source_image/image_plane/likelihood_runtime_solved.py --properties
+python scripts/cluster/source_plane/likelihood_runtime.py --properties
+python scripts/cluster/image_plane/likelihood_runtime.py --properties --standard-size
 ```
+
+The MGE, image-plane point and cluster scripts take more flags. `--at-truth` uses the exact truth, where some profiles are
+perfect circles, instead of the cell's ordinary point. `--prior-width-slices` repeats `smoothness`
+along directions that move every parameter in proportion to its prior width, and writes
+`properties_prior_width_slices.json` beside the witness. `--step-hunt` looks for steps of a fixed size
+(`step_hunt.py`) instead of running the checks, and needs `--output-path`.
 
 Each writes a `properties.json` under the gitignored `output/properties_local/`, or to
 `--output-path`. The catalogue reads the ones committed in a cell's results folder.
