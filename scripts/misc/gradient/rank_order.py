@@ -300,7 +300,11 @@ def run(f, params, args) -> dict:
             "gradient_l2_norm": float(np.linalg.norm(grad)),
             "gradient": grad.tolist() if grad.size < 50 else None,
         }
-        if not args.no_check:
+        if args.sweep_only:
+            found = harness.fd_sweep_directions(likelihood.value, theta, grad)
+            status = gw.sweep_status([d["class"] for d in found])
+            block["fd_sweep"] = {"status": status, "directions": found}
+        elif not args.no_check:
             block |= harness.check_point(
                 likelihood.value,
                 lambda x: likelihood.value_and_grad(x)[1],
@@ -312,11 +316,9 @@ def run(f, params, args) -> dict:
             block["h_half_check"] = gw.fd_status(
                 harness.fd_directions(likelihood.value, theta, grad)
             )
-            print(
-                name,
-                block["fd_sweep"]["status"],
-                [d["class"] for d in block["fd_sweep"]["directions"]],
-            )
+        if "fd_sweep" in block:
+            classes = [d["class"] for d in block["fd_sweep"]["directions"]]
+            print(name, block["fd_sweep"]["status"], classes)
         doc["points"][name] = block
     doc["elapsed_s"] = time.perf_counter() - start
     return doc
@@ -328,6 +330,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--points", type=int, choices=(1, 2), default=2)
     parser.add_argument("--slice", nargs=2, type=float, action="append", default=[])
+    parser.add_argument("--sweep-only", action="store_true", help="the pass or fail, no causes")
     parser.add_argument("--no-check", action="store_true")
     parser.add_argument("--mesh", choices=tuple(MESHES))
     parser.add_argument("--near-truth", action="store_true")

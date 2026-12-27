@@ -96,3 +96,15 @@ point being checked; the value and gradient there do not change), and RTU unchan
 
 **Stop** after these seven runs, or an hour of running (30 minutes for the two RTU meshes with the cause, 30 for the
 other three). RTU with the adapt image runs first.
+
+**Amendment, 11:34 UTC, after the first of these runs and before any result of the others.** RTU passed the check at
+both points, so the rule for its cause cannot apply. But it still holds a step: one of 2.7 in log likelihood among 21
+models 1e-4 apart. The check passes because it needs only three neighbouring step sizes to agree, and
+those were the finest. A search moves much further than that, so the step matters more than the pass.
+
+- **New question for RTU:** do the ray counts of `Adapt` cause that step? **Yes** if `fixed_counts` lowers the largest
+  step of the same 21 models at least a hundredfold, and it returns when the change is removed. **No** if it lowers it
+  by less than half. **Unclear** between.
+- RTU costs 3.8 s a call here, so seven full runs do not fit. From now on a run makes the same pass-or-fail sweep
+  but skips the extra numbers that name a cause (`--sweep-only`). RTU `fixed_counts` runs at the first
+  point only, and the put-back run repeats only the 21 models. The other meshes keep both points.
