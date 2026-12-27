@@ -48,8 +48,8 @@ ranks makes it fail at both. So the rank table is what separates the two meshes.
 
 ### Interferometer (SMA)
 
-The log likelihood here barely depends on the lens near the truth: every change below is under 0.001, far too small
-to matter to a search.
+The log likelihood here barely depends on the lens near the truth. Among 21 models 1e-4 apart
+no change exceeds 0.0004, far too small to matter to a search. Further out, over moves of 0.02, it can change by 0.08.
 
 | Mesh | Near truth | 1% away | Gradient for the seven lens values | Likelihood | With gradient |
 |---|---|---|---|---:|---:|
