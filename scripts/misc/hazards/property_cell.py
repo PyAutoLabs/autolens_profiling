@@ -139,6 +139,15 @@ def imaging_point(model, offset: float = 0.003, seed: int = 0) -> list[float]:
     return np.where(fixed, truth, moved).tolist()
 
 
+def central_draw(model, seed: int = 235) -> list[float]:
+    """A model from the central 20% of every prior, as draw 0 of the group cells is.
+
+    Where the priors sit on a symmetric truth, their medians are a special point that no search draws.
+    """
+    unit = np.random.default_rng(seed).uniform(0.4, 0.6, size=model.total_free_parameters)
+    return [float(v) for v in model.vector_from_unit_vector(unit.tolist())]
+
+
 def _accepts(model, build: bool = False):
     """The model's own assertions, which ``Fitness`` applies outside the likelihood on JAX.
 
@@ -194,6 +203,20 @@ def jax_likelihood(model, analysis) -> Likelihood:
         accepts=_accepts(model, build=True),
         accepts_types=(FitException,),
     )
+
+
+class SummedAnalysis:
+    """The analyses of several datasets as one, summed as a factor graph sums its factors."""
+
+    def __init__(self, analyses):
+        self.analyses = list(analyses)
+
+    def log_likelihood_function(self, instance):
+        shared = next(
+            (s for a in self.analyses if (s := a.shared_state_from(instance)) is not None), None
+        )
+        extra = {} if shared is None else {"shared": shared}
+        return sum(a.log_likelihood_function(instance=instance, **extra) for a in self.analyses)
 
 
 def host_likelihood(model, analysis) -> Likelihood:
