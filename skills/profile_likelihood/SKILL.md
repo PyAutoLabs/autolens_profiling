@@ -68,8 +68,8 @@ GPU/HPC availability, the PyAutoGPU venv ordering, and the canonical reference).
 8. **Aggregate** — write `comparison.{json,png}`; sanity-check the magnitudes.
 9. **Commit + PR** — stage only the new profiling scripts and the new results
    subdir; open the PR with the timings table + key findings.
-10. **Post-merge cleanup** — remove the worktree, return canonical to `main`, move
-    the task to `complete.md`.
+10. **Post-merge cleanup** — remove the worktree, return canonical to `main`, close
+    the Mind task with `lifecycle.py close`.
 
 Command blocks for steps 2–10 are in [`reference.md`](reference.md) → "Step
 detail".

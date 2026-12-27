@@ -137,8 +137,8 @@ A100 vs RTX 2060), caveats (jax_enable_x64; cache state), test-plan checklist.
 
 `worktree_remove <likelihood_type>-profiling-a100`; on canonical
 `autolens_workspace_developer`, `fetch` + `checkout main` + `pull --ff-only` +
-delete the feature branch; move the `active.md` entry to `complete.md` and
-`prompt_sync_push`.
+delete the feature branch; close the Mind task with `lifecycle.py close` and run
+the `prompt_sync_push "complete: <slug>" <paths>` line it prints.
 
 ## Gotchas
 
