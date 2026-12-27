@@ -376,7 +376,7 @@ def run_jax_runtime(dataset_type, variant, cli, args, *, script_file, root) -> P
             analysis,
             model.physical_values_from_prior_medians
             if truth
-            else model.vector_from_unit_vector(cell["unit_vectors"][0]),
+            else property_cell.central_draw(model),
             point="prior_medians" if truth else "iid_draw_0",
             point_description="The medians of the priors, which sit on the simulated truth"
             if truth

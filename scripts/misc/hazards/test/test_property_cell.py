@@ -62,6 +62,20 @@ def test_prior_width_slices_test_a_small_parameter_beside_a_large_one():
     assert any(s["class"] == "jump" for s in wide)
 
 
+def test_central_draw_is_the_first_draw_of_the_group_cells():
+    from cell_builders import galaxy_group
+
+    model = galaxy_group.build_model("multi_galaxy", "mge")
+    unit = galaxy_group.iid_instances(model, 1)[0][1]
+    assert property_cell.central_draw(model) == pytest.approx(model.vector_from_unit_vector(unit))
+    assert property_cell.central_draw(model, seed=1) != property_cell.central_draw(model)
+
+
+def test_point_seed_reads_the_flag():
+    assert property_cell.point_seed(7, argv=["x"]) == 7
+    assert property_cell.point_seed(7, argv=["x", "--point-seed=3"]) == 3
+
+
 def test_floor_mge_widths_moves_one_galaxy_and_no_parameter():
     from cell_builders.imaging_mge import build_model
 

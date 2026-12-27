@@ -40,3 +40,49 @@ CPU, fp64, instrument `simple`, the solved source centre, library `main`. The po
 priors centred on the truth, so no draw comes near losing an image.
 
 **Stop** after one run of each of the five rows, or 30 minutes of running for each card.
+
+## Result: the triangle solver is not smooth, the certified solver is
+
+Run 11:33 to 11:47 UTC. Records: `results/misc/hazards/point_and_cluster_properties/`.
+
+| Likelihood and solver | Decides | Repeats within | Prior draws that failed | Slices that are not smooth | Steps found (places followed) | Largest step |
+|---|---|---:|---:|---|---:|---:|
+| Point source, triangle | yes | 0 | 0 of 256 | 12 of 12 | 14 (15) | 0.16 |
+| Point source, certified | | 0 | 0 of 256 | 1 of 12 | 0 (15) | below 1e-10 |
+| Cluster source plane | yes | 4e-11 | 0 of 256 | none | 0 (33) | below 1e-9 |
+| Cluster image plane, certified | yes | 4e-11 | 0 of 256 | none | 0 (33) | below 1e-9 |
+| Cluster image plane, triangle | | 0 | 0 of 256 | 5 jumps, 2 flat, 5 unresolved | 30 (33) | 120 |
+
+By the rule:
+
+- **Point source, image plane: no.** The steps are 0.01 to 0.16 in the hunt. That hardly matters to nested
+  sampling, and rules out gradients.
+- **Cluster, source plane: yes.**
+- **Cluster, image plane: yes,** with the certified solver it uses since 2026-12-06.
+
+**The triangle solver was much worse for the cluster than was recorded.** Its likelihood there is flat, with
+steps of 93 to 120. It is known to lose one of five images. Its log likelihood is -151,000 where the certified
+solver gives 3, so one observed image is probably paired with a model image far away. Every 0.001 arcsec move of
+that image then costs about 100. That pairing was not looked at directly.
+
+## The one large step is real lensing
+
+Both solvers give the point source a step of 580 at the same place, 1.5 prior widths from the test point. There
+the source crosses the caustic: two images of magnification 17,600 merge and vanish, and only two of the four
+observed images are left to explain. No solver can remove it. A sampler sees a cliff there.
+
+Just before the crossing, within 6e-7 along the slice, the certified solver finds both images but the log
+likelihood is NaN. None of the 256 prior draws hit so thin a strip. Script:
+`scripts/misc/hazards/point_source_image_loss.py`.
+
+## Second point, planned before its runs
+
+**Why.** Every "yes" here and in the MGE note rests on one ordinary point.
+
+**Method.** The checks and the prior-width slices again at a second ordinary point (`--point-seed=1`), for the
+five likelihoods that passed: the three MGE ones and the two cluster ones. No step hunt.
+
+**Rule.** The answer stays yes if all twelve slices are again `smooth` or `below_rounding`. If any is not, the
+answer becomes **no**, with "at some ordinary points" added.
+
+**Stop** after these five runs.

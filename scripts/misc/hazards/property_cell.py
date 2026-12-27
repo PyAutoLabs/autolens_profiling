@@ -49,6 +49,12 @@ def at_truth(argv=None) -> bool:
     return "--at-truth" in (sys.argv if argv is None else argv)
 
 
+def point_seed(default: int, argv=None) -> int:
+    """The seed of the ordinary point: ``--point-seed=N``, or the cell's own ``default``."""
+    given = [a.split("=")[1] for a in (sys.argv if argv is None else argv) if "--point-seed=" in a]
+    return int(given[0]) if given else default
+
+
 def parameters_from(model) -> Parameters:
     """The free parameters of a PyAutoFit model, in the order of its parameter vector."""
     n = model.total_free_parameters
@@ -126,12 +132,13 @@ def imaging_truth_vector(model) -> list[float]:
     return vector
 
 
-def imaging_point(model, offset: float = 0.003, seed: int = 0) -> list[float]:
+def imaging_point(model, offset: float = 0.003, seed: int | None = None) -> list[float]:
     """A model near the true one, each lens parameter moved by about ``offset`` prior widths.
 
     The true lens is exactly at the centre of the image, which makes some source coordinates equal. A
     rectangular mesh that ranks them steps there, which no model a search draws would see.
     """
+    seed = point_seed(0) if seed is None else seed
     truth = np.array(imaging_truth_vector(model))
     widths = np.array(parameters_from(model).widths)
     moved = truth + offset * widths * np.random.default_rng(seed).normal(size=len(truth))
@@ -139,11 +146,12 @@ def imaging_point(model, offset: float = 0.003, seed: int = 0) -> list[float]:
     return np.where(fixed, truth, moved).tolist()
 
 
-def central_draw(model, seed: int = 235) -> list[float]:
+def central_draw(model, seed: int | None = None) -> list[float]:
     """A model from the central 20% of every prior, as draw 0 of the group cells is.
 
     Where the priors sit on a symmetric truth, their medians are a special point that no search draws.
     """
+    seed = point_seed(235) if seed is None else seed
     unit = np.random.default_rng(seed).uniform(0.4, 0.6, size=model.total_free_parameters)
     return [float(v) for v in model.vector_from_unit_vector(unit.tolist())]
 
@@ -366,6 +374,8 @@ def _run_step_hunt(likelihood, parameters, theta, *, point, floor, path) -> Path
             for name in parameters.names
             if any(part in name and name.endswith(end) for part, end in STEP_HUNT_KINDS)
         ]
+    # A cell without those parameters (a cluster) is walked along all of them.
+    only = only or None
     rows = step_hunt.hunt(evaluate, theta, parameters.widths, parameters.names, only=only)
     doc = {
         "point": point,
