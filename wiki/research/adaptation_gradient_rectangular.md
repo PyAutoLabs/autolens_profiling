@@ -54,8 +54,11 @@ fixing a crash in the script:
 
 **Correction, 11:05 UTC, before run 4.** The amendment above is wrong about the cell. Its standard-size preset always
 builds `RectangularBilinearAdaptImage`, with rays weighted by the adapt image, so a swap does move the mesh. It also
-ignores `--rect-mesh` without saying so. Run 4 therefore uses `rank_order.py --mesh rtu_image`, which gives the cell
+refuses `--rect-mesh`. Run 4 therefore uses `rank_order.py --mesh rtu_image`, which gives the cell
 `RectangularRTUAdaptImage`. The rule does not change.
+
+**Verdict of runs 1 to 3: no.** `fixed_order` failed at both points with steps as large as the library's (11.9 and
+11.8 in log likelihood, at the same place). Rays changing order are not why the check fails.
 
 ## All rectangular meshes, RTU first: plan, written before its runs
 
