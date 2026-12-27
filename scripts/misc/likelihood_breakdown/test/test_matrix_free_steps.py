@@ -299,7 +299,9 @@ def tiny_inversion():
         redshift=1.0,
         pixelization=al.Pixelization(
             mesh=al.mesh.RectangularUniform(shape=(8, 8)),
-            regularization=al.reg.Constant(coefficient=1.0),
+            # The jitter keeps H positive definite: the estimates of ln det(H) need that, and the
+            # library adds none since PyAutoArray#797.
+            regularization=al.reg.Constant(coefficient=1.0, jitter=1.0e-8),
         ),
     )
 
