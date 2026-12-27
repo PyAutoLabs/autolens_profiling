@@ -52,6 +52,11 @@ fixing a crash in the script:
 - If so, run 4 still tests the wider statement "the rank table is the cause", because the kernel replaces only that
   table. It will be reported separately and does not change the verdict on swaps.
 
+**Correction, 11:05 UTC, before run 4.** The amendment above is wrong about the cell. Its standard-size preset always
+builds `RectangularBilinearAdaptImage`, with rays weighted by the adapt image, so a swap does move the mesh. It also
+ignores `--rect-mesh` without saying so. Run 4 therefore uses `rank_order.py --mesh rtu_image`, which gives the cell
+`RectangularRTUAdaptImage`. The rule does not change.
+
 ## All rectangular meshes, RTU first: plan, written before its runs
 
 **Why.** A human asked for this during the shift: the RTU mesh (`RectangularRTUAdaptImage`, placed by a smooth kernel)
@@ -64,7 +69,8 @@ is the one meant for gradient searches, so it leads. How the others compare is u
 passes one of these between datasets.)
 
 **Same for every mesh.** Euclid imaging, JAX CPU, sparse, fp64, 35x35, the `Adapt` regularization, the same adapt
-image, directions and step sizes. Weight power 1 and weight floor 0 for the two that adapt to an image. Two points:
+image, directions and step sizes. The mesh weights stay at the cell's own values (power 5.0, floor 0.0012); the three meshes
+that have none carry them as two unused parameters, so all are checked along the same 172-value directions. Two points:
 
 - *Near truth*: the simulated lens, each value moved by 0.2 prior widths times a normal draw (seed 0). It avoids the
   exact truth, where the lens centre sits on a grid point and gives a gradient of 2e9 (PyAutoArray#671).

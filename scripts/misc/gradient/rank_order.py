@@ -100,15 +100,27 @@ def near_truth(params):
 
 
 def use_mesh(name: str) -> None:
-    """Make an imaging cell build ``name`` of :data:`MESHES`, and an interferometer cell too if it adapts to an image."""
+    """Make a standard-size cell build the mesh ``name`` of :data:`MESHES`.
+
+    The cell always asks for ``RectangularBilinearAdaptImage`` with two free weight parameters, whatever
+    ``--rect-mesh`` says. A mesh without them takes them and ignores them, so every mesh has the same parameters
+    and is checked along the same directions."""
     import autolens as al
 
-    import _profile_cli
-
     mesh = getattr(al.mesh, MESHES[name])
-    _profile_cli.rect_mesh_classes = lambda _cli: (mesh, mesh)
-    if name == "rtu_image":
-        al.mesh.RectangularBilinearAdaptImage = mesh
+    if not name.endswith("_image"):
+
+        class WithUnusedWeights(mesh):
+            def __init__(
+                self, shape=(30, 30), weight_power: float = 1.0, weight_floor: float = 0.0
+            ):
+                super().__init__(shape=shape)
+                self.weight_power, self.weight_floor = weight_power, weight_floor
+
+        WithUnusedWeights.__name__ = mesh.__name__
+        WithUnusedWeights.__module__ = al.mesh.RectangularBilinearAdaptImage.__module__
+        mesh = WithUnusedWeights
+    al.mesh.RectangularBilinearAdaptImage = mesh
 
 
 def swaps_between(first, second) -> int:
