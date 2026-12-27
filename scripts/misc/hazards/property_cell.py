@@ -367,16 +367,27 @@ def _run_step_hunt(likelihood, parameters, theta, *, point, floor, path) -> Path
     def evaluate(models):
         return [np.nan if o.value is None else o.value for o in likelihood.evaluate_many(models)]
 
-    only = None
-    if len(parameters.names) > 10:
-        only = [
-            name
-            for name in parameters.names
-            if any(part in name and name.endswith(end) for part, end in STEP_HUNT_KINDS)
-        ]
-    # A cell without those parameters (a cluster) is walked along all of them.
-    only = only or None
-    rows = step_hunt.hunt(evaluate, theta, parameters.widths, parameters.names, only=only)
+    along = [a.split("=")[1] for a in sys.argv if a.startswith("--along-direction=")]
+    if along:
+        # One of the standard slices' directions, over the wide window.
+        d, reach = int(along[0]), properties.fd_sweep.SLICE_WINDOWS["wide"][0]
+        theta_np = np.asarray(theta, dtype=float)
+        v = list(harness.unit_directions(theta_np, harness.gw.FD_SEED))[d]
+        rows = step_hunt.hunt(
+            lambda xs: evaluate(theta_np + xs * v), [0.0], [reach], [f"direction {d}"]
+        )
+    else:
+        only = None
+        if len(parameters.names) > 10:
+            only = [
+                name
+                for name in parameters.names
+                if any(part in name and name.endswith(end) for part, end in STEP_HUNT_KINDS)
+            ]
+        # A cell without those parameters (a cluster) is walked along all of them.
+        rows = step_hunt.hunt(
+            evaluate, theta, parameters.widths, parameters.names, only=only or None
+        )
     doc = {
         "point": point,
         "values": dict(zip(parameters.names, map(float, theta))),

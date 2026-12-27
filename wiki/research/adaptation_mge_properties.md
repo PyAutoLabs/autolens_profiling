@@ -167,3 +167,32 @@ the two was not tried, and one fixed image pair says nothing about real sources 
 
 **Not covered.** Only the Euclid imaging cell showed bends, and only it was tested for the cause. The two points
 differ between the Hessian numbers above, so that comparison is an indication, not a test.
+
+## A second point turns the several-galaxy answer into no
+
+Planned in [adaptation_point_and_cluster_properties.md](adaptation_point_and_cluster_properties.md) before it
+was run, because every "yes" above rested on one point. Run 11:49 to 11:57 UTC, `--point-seed=1`.
+
+| | Imaging | Group | Several galaxies |
+|---|---|---|---|
+| Standard slices | 6 smooth | 6 smooth | 5 smooth, **1 not** |
+| Prior-width slices | 6 smooth | 6 smooth | 6 smooth |
+
+The slice that fails is a wide one, which spans 17,600 in log likelihood. It has a sharp bend 0.007 from the test
+point, where the slope changes by 160,000 over about 0.00004, and a weaker one at 0.018. By the rule set before the
+run, the answer for several galaxies becomes **no**, at some ordinary points. Repeatability and the prior draws
+are as before.
+
+## Third follow-up, planned before its runs: is it the same cause, and is it a step?
+
+**Method.** Several galaxies, the same second point. (1) The step hunt along the slice that failed, as shipped.
+(2) The same hunt with the source Gaussians starting at 0.01 arcsec. (3) The standard checks and prior-width
+slices with that floor.
+
+**Rule.** It is a step if the hunt finds 0.01 left inside 1e-5 of the walk's half width, else a bend. The narrow
+source Gaussians are the cause if all twelve slices are smooth with the floor. If the slice still fails, they are
+not the whole cause here.
+
+**Prediction.** A bend, and gone with the floor.
+
+**Stop** after these three runs.
