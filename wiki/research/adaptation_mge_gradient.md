@@ -59,3 +59,62 @@ jobs held back.
 
 **Stop** when the runs above are done, or after 30 minutes of running. This is a shared cloud container, so
 the times only compare the two versions. They are not reference speeds.
+
+## Result: yes
+
+Run on 2026-12-27 in three quiet windows, about 6 minutes of running.
+
+| Call | Draws | Old | New | Median saving | Slowest draw |
+|---|---:|---:|---:|---:|---:|
+| `jwst`, value and gradient (deciding) | 20 | 624 ms | 238 ms | **62.1%** | 59.0% faster |
+| `hst`, value and gradient | 12 | 218 ms | 79 ms | 63.1% | 61.5% faster |
+| `euclid`, value and gradient | 12 | 58 ms | 17 ms | 70.0% | 66.2% faster |
+| `jwst`, plain likelihood | 20 | 82 ms | 82 ms | 0.2% | 5.3% slower |
+| `jwst`, gradient, nothing shared | 12 | 754 ms | 760 ms | 0.8% | 3.3% slower |
+| `hst`, gradient of four models under `vmap` | 12 | - | - | no counted run | - |
+
+On every draw the log likelihoods are identical and the gradients agree to 1 part in 10^15 of their largest
+component. The gradient's temporary memory on `jwst` falls from 425 MB to 219 MB.
+
+**Two things to know before using this.**
+
+- **The gradient misses the tolerance at one special point.** At the exact prior medians, where every
+  galaxy is perfectly round, old and new differ by 3.9 parts in 10^9. The limit was 1 part in 10^9. The rule
+  covered the draws, so this does not change the outcome. The old code differs from itself there by 4 parts
+  in 10^10 under another compiler setting. Which version is closer to the truth is not known.
+- **The `vmap` check has no counted run.** It failed the noise limit three times (1.52, 1.34 and 1.39,
+  against 1.3). All three showed a saving of 59% to 60%.
+
+The deciding row also failed the noise limit twice (1.32 and 1.41) before the run in the table (1.25). The
+two discarded runs both gave 62%. All five discarded runs are kept beside the results.
+
+**Where the time went.** From the profiler, `jwst`, milliseconds per call:
+
+| Part | Old | New |
+|---|---:|---:|
+| Forward pass | 175 | 183 |
+| Backward pass: padding, sums, splits, divisions and sign changes | 449 | 50 |
+| Backward pass: Fourier transforms | 26 | 24 |
+| Backward pass: everything else | 27 | 26 |
+
+- The removed 400 ms is the repeated backward pass through the shared coordinates, as the pilot suggested.
+- All the scatters in the backward pass together take 8 to 9 ms. The solver's loop and factorisations take
+  about 1 ms.
+- The forward pass takes about twice the plain call. It does more work there, probably because it has to
+  keep values for the backward pass. That is now the largest part, and the next place to look.
+
+**Library change.** Branch `adaptation/mge-gradient` of PyAutoGalaxy, with a unit test, saved here as
+`results/misc/likelihood_breakdown/mge_gradient/mge_gradient.patch`. It needs no PyAutoArray change, but it
+was only measured on top of the PSF blur change. It touches the JAX images of linear light profiles, and so
+their gradients. The NumPy path is unchanged.
+
+**What this does not cover.**
+
+- GPUs and RAL's CPUs.
+- A caller that gives every Gaussian its own inputs gains nothing. The committed gradient rows
+  (`scripts/imaging/mge/gradient_breakdown.py`) do this, so they will not show the change.
+- Over-sampled PSF blurs, which keep the old loop.
+- Whether a gradient-based search ends sooner. Only the call was timed.
+
+Script: `scripts/misc/likelihood_breakdown/mge_gradient.py`. Results:
+`results/misc/likelihood_breakdown/mge_gradient/`.
