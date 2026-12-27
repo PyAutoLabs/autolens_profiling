@@ -109,6 +109,15 @@ those were the finest. A search moves much further than that, so the step matter
   but skips the extra numbers that name a cause (`--sweep-only`). RTU `fixed_counts` runs at the first
   point only, and the put-back run repeats only the 21 models. The other meshes keep both points.
 
+**RTU with `fixed_counts`, 11:42 UTC.** The largest change off the trend among the 21 models fell from 2.73 to
+0.077, a factor of 35, so the rule gives **unclear**. The rule was badly put: 0.077 is a gentle bend over several
+models, not a step.
+
+**Follow-up, planned before its run.** The step itself, with no bend in the way. `--pin` narrows the largest step of
+the unchanged library to two models 1e-9 apart, then compares the same two models with `fixed_counts`. **Yes** if the
+library still differs there by more than 1 and `fixed_counts` by less than 0.001. **No** if `fixed_counts` differs by
+more than half as much as the library. **Unclear** otherwise. RTU first, then the ranked mesh. About two minutes each.
+
 ## Interferometer (SMA), RTU and Bilinear: plan, written before its runs
 
 **Question.** The check fails on `interferometer/rectangular` for all four instruments. The filed cause is rounding

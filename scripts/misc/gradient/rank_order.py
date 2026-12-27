@@ -21,11 +21,17 @@ with that one thing changed, in this process only::
   does not change suddenly when the ray crosses into the next pixel.
 * ``tight_solver``: the positive-only solver stops at a hundredth of its usual tolerance.
 
-Join variants with ``+``. ``--mesh`` gives the cell any of the library's five rectangular meshes, whatever its preset asks for.
-``--near-truth`` starts from the lens the data were simulated with, moved by 0.2 prior widths times a normal draw
-(seed 0), so that it sits on no grid point. ``--slice HALF_WIDTH N`` also records the
-log likelihood on ``N`` even steps along the first direction. Between consecutive models it counts the rays that
-changed place in the order (``moved``) and the mesh pixels touched by another number of rays (``recounted``). ``--points 1`` skips the second point.
+Join variants with ``+``. Other options:
+
+* ``--mesh`` gives the cell any of the library's five rectangular meshes, whatever its preset asks for.
+* ``--near-truth`` starts from the lens the data were simulated with, moved by 0.2 prior widths times a normal draw
+  (seed 0), so that it sits on no grid point.
+* ``--slice HALF_WIDTH N`` records the log likelihood on ``N`` even steps along the first direction. Between
+  consecutive models it counts the rays that changed place in the order (``moved``) and the mesh pixels touched by
+  another number of rays (``recounted``).
+* ``--pin HALF_WIDTH N`` finds the library's largest step on such a slice, narrows it to two models 1e-9 apart, and
+  gives the difference between those two models with the variant.
+* ``--points 1`` skips the check's second point.
 """
 
 from __future__ import annotations
@@ -176,7 +182,7 @@ class Likelihood:
 
         def patched_sums(**kwargs):
             signals, counts = shipped_sums(**kwargs)
-            self.counts = counts
+            self.counts, self.signals = counts, signals
             if self.used is not None and "fixed_counts" in variant:
                 return signals, self.used["counts"]
             return signals, counts
@@ -211,8 +217,9 @@ class Likelihood:
             value = f(unravel(theta))
             points = self.seen[0] if self.has_points else theta[:0].reshape(0, 2)
             counts = theta[:0] if self.counts is None else self.counts
-            self.seen, self.counts, self.used = [], None, None
-            return value, {"points": points, "counts": counts}
+            signals = theta[:0] if self.counts is None else self.signals
+            self.seen, self.counts, self.signals, self.used = [], None, None, None
+            return value, {"points": points, "counts": counts, "signals": signals}
 
         self._trace = jax.jit(lambda theta: with_points(theta, None))
         self._forward = jax.jit(with_points)
@@ -268,6 +275,55 @@ def slice_along(likelihood: Likelihood, theta, v, half_width: float, n: int) -> 
     return rows
 
 
+def pin_step(
+    likelihood: Likelihood, theta, v, half_width: float, n: int, width: float = 1e-9
+) -> dict:
+    """Where the library's log likelihood steps most along ``v``, narrowed to two models ``width`` apart, and the
+    difference between the same two models with the variant."""
+    import jax.numpy as jnp
+    import numpy as np
+
+    def library(t):
+        value, rays = likelihood._trace(jnp.asarray(theta + t * v))
+        return float(value), rays
+
+    ts = np.linspace(-half_width, half_width, n)
+    values = [library(t)[0] for t in ts]
+    changes = np.diff(values)
+    trend = float(np.median(changes)) / (ts[1] - ts[0])
+    k = int(np.argmax(np.abs(changes - np.median(changes))))
+    low, high, f_low, f_high = ts[k], ts[k + 1], values[k], values[k + 1]
+    while high - low > width:
+        middle = (low + high) / 2
+        f_middle, _ = library(middle)
+        left, right = f_middle - f_low, f_high - f_middle
+        half = trend * (high - low) / 2
+        if abs(left - half) >= abs(right - half):
+            high, f_high = middle, f_middle
+        else:
+            low, f_low = middle, f_middle
+    rays = [library(t)[1] for t in (low, high)]
+    before, after = (np.asarray(r["counts"]) for r in rays)
+    means = [np.asarray(r["signals"]) / np.maximum(np.asarray(r["counts"]), 1.0) for r in rays]
+    changed = np.flatnonzero(before != after)
+    return {
+        "t": float(low),
+        "width": float(high - low),
+        "library": f_high - f_low,
+        "variant": likelihood.value(theta + high * v) - likelihood.value(theta + low * v),
+        "rays_moved": swaps_between(*(np.asarray(r["points"]) for r in rays)),
+        "brightest_pixel": [int(np.argmax(m)) for m in means],
+        "recounted": [
+            {
+                "pixel": int(p),
+                "rays": [int(before[p]), int(after[p])],
+                "share_of_brightest": [float(m[p] / m.max()) for m in means],
+            }
+            for p in changed
+        ],
+    }
+
+
 def _median_s(fn, repeats: int = 5) -> float:
     import statistics
 
@@ -314,6 +370,11 @@ def run(f, params, args) -> dict:
                 {"half_width": w, "rows": slice_along(likelihood, theta, directions[0], w, int(n))}
                 for w, n in args.slice
             ]
+        if name == "first" and args.pin:
+            half_width, count = args.pin
+            v = next(harness.unit_directions(theta, gw.FD_SEED))
+            doc["pinned_step"] = pin_step(likelihood, theta, v, half_width, int(count))
+            print(json.dumps(doc["pinned_step"], indent=1))
         block = {
             "log_likelihood": forward,
             "gradient_l2_norm": float(np.linalg.norm(grad)),
@@ -349,6 +410,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--points", type=int, choices=(1, 2), default=2)
     parser.add_argument("--slice", nargs=2, type=float, action="append", default=[])
+    parser.add_argument("--pin", nargs=2, type=float, metavar=("HALF_WIDTH", "N"))
     parser.add_argument("--sweep-only", action="store_true", help="the pass or fail, no causes")
     parser.add_argument("--no-check", action="store_true")
     parser.add_argument("--mesh", choices=tuple(MESHES))
