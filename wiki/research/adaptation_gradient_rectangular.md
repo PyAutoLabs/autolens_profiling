@@ -18,22 +18,51 @@ between steps it is smooth, and a step of 2.8 is large enough to matter to a sam
 
 ### Euclid imaging, five meshes, same parameters and directions
 
-TABLE
+| Mesh | Near truth | 1% away | Best agreement | Agrees from | Largest change | Log likelihood | Likelihood | With gradient |
+|---|---|---|---:|---|---:|---:|---:|---:|
+| `RectangularRTUAdaptImage` | **pass** | **pass** | 5e-8 | 1e-8 to 1e-6 | 2.7 | 6914.2 | 3.8 s | 11.7 s |
+| `RectangularRTUAdaptDensity` | RTUD |
+| `RectangularBilinearAdaptImage` | **fail** (steps) | **fail** (steps) | 6e-5 | 1e-8 only | 3.2 | 7049.1 | 1.3 s | 4.3 s |
+| `RectangularBilinearAdaptDensity` | **fail** (steps) | not run | 3e-6 | 1e-8 only | 0.73 | 4677.2 | 1.2 s | 4.1 s |
+| `RectangularUniform` | **pass** | **fail** (steps) | 5e-9 | 1e-8 to 3e-5 | 0.18 | 4566.5 | 1.3 s | 4.3 s |
 
 - *Best agreement* is the largest error among the three directions at the best step size near the truth. *Agrees from* is
   the range of step sizes where all three are within the check's 1e-4.
 - *Largest change* is between 21 models 1e-4 apart near the truth, beyond the usual change between them.
-- Every autodiff gradient matched the finest differences, so no failure here is a wrong derivative. Scatter between
-  models with nothing changing was below 1e-7, so none is rounding noise either.
+- At this one model the log likelihood of the image-adapting meshes is about 2,300 higher. No search was run.
+- Every autodiff gradient matched the finest differences, so no failure here is a wrong derivative. For RTU, models 1e-7 apart
+  follow a smooth curve to 1e-8, so it is not rounding noise either.
 - Costs were measured on a busy four-core machine, on one core. They are rough.
 
 ### Why the ranked (Bilinear) mesh fails
 
-BOTH
+Not settled. Putting the smooth kernel in place of the rank table makes the check pass at both points, and going back to
+ranks makes it fail at both. So the rank table is what separates the two meshes. Which part of it does the harm is open:
+
+- Keeping the order of the rays fixed did not help at draw 0: still a step of 12. **No** by the rule.
+- Keeping the ray counts fixed left the largest step near the truth at 3.54. Two rays swap order there. **No.**
+- Keeping both fixed made small moves smoother (the error at a step size of 1e-7 fell from about 2 to between 4e-6 and
+  1e-3), but the check still failed and a change of 3.4 remained. **No** by the rule. That change was not narrowed
+  down, and a fixed order may add steps of its own this far from the point where it was fixed.
 
 ### Interferometer (SMA)
 
-SMA
+The log likelihood here barely depends on the lens near the truth: every change below is under 0.001, far too small
+to matter to a search.
+
+| Mesh | Near truth | 1% away | Gradient for the seven lens values | Likelihood | With gradient |
+|---|---|---|---|---:|---:|
+| `RectangularRTUAdaptImage` | **pass** | **fail** (steps) | real | 1.5 s | 3.9 s |
+| `RectangularBilinearAdaptImage` | **fail** (steps) | **fail** (steps) | zero | 1.1 s | 2.5 s |
+
+- **The filed rounding noise is not what makes the check fail: no by the rule.** Bilinear already fails at a step size
+  of 1e-3 and above, where 1e-7 of scatter is far too small to matter.
+- **The scatter is not solver noise either, but ray counts.** Near the truth the log likelihood flips between two values
+  1.15e-7 apart as rays that sit on the edge of a mesh pixel fall to either side. A hundredfold tighter solver leaves
+  it at 1.15e-7. Fixed counts bring it to 2e-12. The filed 1e-6 was at another point (draw 0), which was not rerun.
+- **Bilinear gives a search no gradient at all for the lens.** This likelihood has one ray per image pixel, so each ray
+  sits at its own rank and nothing moves until two swap. The seven lens values of the gradient are 1e-17 or less.
+  Bilinear fails even with fixed counts, which fits swaps. Removing the swaps was not tried here.
 
 ## Imaging: plan, written before the deciding runs
 
@@ -163,6 +192,9 @@ keeping the order alone failed at draw 0. **No** if steps above 1 remain. **Uncl
 
 **Time cut, 12:05 UTC.** `RectangularRTUAdaptDensity` will be checked near the truth only.
 
+**Second cut, 12:37 UTC, before either had a result.** The same for `RectangularBilinearAdaptDensity`, and no 21 models
+for `RectangularRTUAdaptDensity`.
+
 ## Interferometer (SMA), RTU and Bilinear: plan, written before its runs
 
 **Question.** The check fails on `interferometer/rectangular` for all four instruments. The filed cause is rounding
@@ -194,3 +226,6 @@ itself move the log likelihood by 1e-6.
 Over 21 models 1e-10 apart the log likelihood takes two values, 1.15e-7 apart, and each change comes with a new
 count of rays in 8 mesh pixels. Without that it scatters by 1e-12. So run 4 is Bilinear with `fixed_counts`, near the
 truth. **Yes** (the "noise" is the ray counts) if the 1.15e-7 changes vanish, to below 1e-10. **No** if they stay.
+
+**Not run:** run 4 of the first imaging plan (the kernel mesh at draw 0). The cell refused `--rect-mesh`, and the near-truth
+runs replaced it when RTU became the main subject.
