@@ -41,3 +41,41 @@ narrow and centred on the truth.
 
 **Stop** after one run of each likelihood at each point and one search for its steps, or 30 minutes of running for
 each likelihood.
+
+## At the ordinary point: no, for both
+
+Run 2026-12-28, 11:11 to 11:44 UTC. Records: `results/misc/hazards/multi_galaxy_pixelized_properties/`.
+
+| Check | Delaunay | Rectangular |
+|---|---|---|
+| Same model again, 24 calls | identical | identical |
+| 256 prior draws | **25 failed** | **6 failed** |
+| At and just inside the prior limits | 2 of 12 failed | 20 finite |
+| Six standard slices | 3 jumps, 3 spikes | 3 rough, 3 spikes |
+| Six prior-width slices | cut off by the time limit | 3 rough, 3 spikes |
+| Largest change between models 1e-5 apart (narrow standard slices) | 28 | 2.5 |
+
+By the rule the answer is **no** for both, on finiteness and on smoothness. The Delaunay run reached the 30-minute
+limit during its prior-width slices, which cannot change that answer. Finiteness was predicted, so that part of the
+prediction was wrong.
+
+## Follow-up, planned before its runs
+
+The answers above stand. Three things are left, with a limit of 15 more minutes of running for each likelihood.
+
+**1. What are the steps?** The shared search (`pixelized_steps.py`), following one interval of each slice instead of
+two, to fit the limit. For Delaunay the prior-width slices are first sampled at their first spacing only. The shared
+test decides the cause: holding it must remove 90% of a step. For a step it does not explain, the parts of the two
+models that differ are swapped one at a time.
+
+**2. Why do prior draws fail?** Every failed draw raises "Matrix is not positive definite". The guess is the size of
+the regularization coefficients. They have a prior from 1e-6 to 1e6 and enter the matrix at the fourth power, and the
+library already says that `Adapt` fails from about 1e4. `failed_draws.py` repeats each failed draw with (a) the
+coefficients of the ordinary point, (b) the ordinary point with only the draw's coefficients, and (c) the 1e-8 on
+the diagonal that PyAutoArray#792 removed. The coefficients are the cause if (a) always works and (b) fails in at
+least 90% of the draws. #792 matters if (c) works in at least one.
+
+**3. The exact truth.** The twelve slices at their first spacing and the same search. Reported only.
+
+**Prediction.** Edge flips and rank swaps cause at least three quarters of the steps. The coefficients cause every
+failure, and the old diagonal does not cure them.

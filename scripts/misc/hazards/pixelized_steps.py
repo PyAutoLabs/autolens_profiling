@@ -10,8 +10,8 @@ thing held as in the first, to test the cause (`wiki/research/adaptation_group_p
         --output-path <file>.json
     python scripts/misc/hazards/pixelized_steps.py group delaunay --at-truth --output-path <file>.json
 
-``--witness`` reads the slices of a finished ``--properties --prior-width-slices`` run. ``--at-truth`` runs the
-twelve slices at the medians of the priors first.
+``--witness`` reads the slices of a finished ``--properties --prior-width-slices`` run. ``--at-truth`` samples the
+twelve slices at the medians of the priors first. ``--follow`` sets how many intervals of each slice are followed.
 """
 
 import argparse
@@ -262,18 +262,18 @@ def directions(cell: Cell, theta) -> dict:
     return {"standard": standard, "prior_width": by_width}
 
 
-def slices_at_truth(cell: Cell, theta) -> dict:
-    from hazards import properties, property_cell
+def first_look(cell: Cell, theta, along: dict) -> dict:
+    """The twelve slices at the check's own spacing, without its finer sampling: the halving replaces it."""
+    from hazards import properties
 
     found = {}
-    for kind, probe in (
-        ("standard", properties.smoothness),
-        ("prior_width", property_cell.prior_width_slices),
-    ):
-        result = probe(cell.likelihood, cell.parameters, theta, point="prior_medians")
-        result.update(properties.pw.judge("smoothness", result, family="group"))
-        found[kind] = result
-        print(f"  {kind}: {[s['class'] for s in result['details']['slices']]}", flush=True)
+    for kind, vectors in along.items():
+        rows = []
+        for d, v in enumerate(vectors):
+            for window in properties.fd_sweep.SLICE_WINDOWS:
+                values = [cell.value(theta + t * v) for t in properties.fd_sweep.slice_ts(window)]
+                rows.append({"direction": d, "window": window, "values": values})
+        found[kind] = {"details": {"slices": rows}}
     return found
 
 
@@ -286,13 +286,14 @@ def main() -> int:
     where = parser.add_mutually_exclusive_group(required=True)
     where.add_argument("--witness", type=Path)
     where.add_argument("--at-truth", action="store_true")
+    parser.add_argument("--follow", type=int, default=FOLLOW)
     parser.add_argument("--output-path", type=Path, required=True)
     args = parser.parse_args()
     cell = Cell(args.dataset_type, args.variant)
     doc = {"dataset_type": args.dataset_type, "variant": args.variant}
     if args.at_truth:
         theta = np.array(cell.model.physical_values_from_prior_medians, dtype=float)
-        slices = slices_at_truth(cell, theta)
+        slices = first_look(cell, theta, directions(cell, theta))
         doc["slices"] = slices
     else:
         witness = json.loads(args.witness.read_text())
@@ -303,7 +304,7 @@ def main() -> int:
             "prior_width": json.loads(extra.read_text())["smoothness"],
         }
     doc["values"] = dict(zip(cell.parameters.names, theta.tolist()))
-    doc["rule"] = {"FOLLOW": FOLLOW, "FINEST": FINEST, "STEP": STEP, "EXPLAINED": EXPLAINED}
+    doc["rule"] = {"FOLLOW": args.follow, "FINEST": FINEST, "STEP": STEP, "EXPLAINED": EXPLAINED}
     along, doc["steps"] = directions(cell, theta), []
     for kind, probe in slices.items():
         for row in probe["details"]["slices"]:
@@ -313,7 +314,7 @@ def main() -> int:
             unusual = np.nan_to_num(step_hunt.excess_on_a_curve(values))
             chosen = []
             for i in np.argsort(-unusual[1:-1]) + 1:
-                if len(chosen) < FOLLOW and all(abs(i - j) > 1 for j in chosen):
+                if len(chosen) < args.follow and all(abs(i - j) > 1 for j in chosen):
                     chosen.append(int(i))
             for i in chosen:
                 # The slope of the two intervals beside it, as ``excess_on_a_curve`` uses.
