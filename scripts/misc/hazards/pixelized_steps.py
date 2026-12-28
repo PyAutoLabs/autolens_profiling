@@ -262,6 +262,29 @@ def directions(cell: Cell, theta) -> dict:
     return {"standard": standard, "prior_width": by_width}
 
 
+def compare_counts(cell: Cell, theta, along: dict, slices: dict) -> list[dict]:
+    """The irregular intervals of the witness's slices, and of the same slices with whole ray counts."""
+    from hazards import properties, step_hunt
+
+    rows = []
+    for kind, probe in slices.items():
+        for row in probe["details"]["slices"]:
+            ts, v = properties.fd_sweep.slice_ts(row["window"]), along[kind][row["direction"]]
+            with whole_counts():
+                whole = [cell.value(theta + t * v) for t in ts]
+            found = {"slice": kind, "direction": row["direction"], "window": row["window"]}
+            for name, values in (("as_shipped", row["values"]), ("whole_counts", whole)):
+                unusual = step_hunt.excess_on_a_curve(np.array(values, dtype=float))
+                found[name] = {
+                    "intervals_above_0.01": int(np.sum(unusual > 0.01)),
+                    "largest": float(np.max(unusual)),
+                    "log_likelihood_at_the_point": float(values[len(values) // 2]),
+                }
+            rows.append(found)
+            print(found, flush=True)
+    return rows
+
+
 def first_look(cell: Cell, theta, along: dict) -> dict:
     """The twelve slices at the check's own spacing, without its finer sampling: the halving replaces it."""
     from hazards import properties
@@ -286,6 +309,11 @@ def main() -> int:
     where = parser.add_mutually_exclusive_group(required=True)
     where.add_argument("--witness", type=Path)
     where.add_argument("--at-truth", action="store_true")
+    parser.add_argument(
+        "--compare-counts",
+        action="store_true",
+        help="Sample the witness's slices with whole ray counts instead of following their steps.",
+    )
     parser.add_argument("--follow", type=int, default=FOLLOW)
     parser.add_argument("--output-path", type=Path, required=True)
     args = parser.parse_args()
@@ -306,6 +334,11 @@ def main() -> int:
     doc["values"] = dict(zip(cell.parameters.names, theta.tolist()))
     doc["rule"] = {"FOLLOW": args.follow, "FINEST": FINEST, "STEP": STEP, "EXPLAINED": EXPLAINED}
     along, doc["steps"] = directions(cell, theta), []
+    if args.compare_counts:
+        doc["counts"] = compare_counts(cell, theta, along, slices)
+        args.output_path.parent.mkdir(parents=True, exist_ok=True)
+        args.output_path.write_text(json.dumps(doc, indent=1) + "\n")
+        return 0
     for kind, probe in slices.items():
         for row in probe["details"]["slices"]:
             v = along[kind][row["direction"]]

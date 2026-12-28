@@ -97,3 +97,8 @@ between is partly. More galaxies are not the cause if single-lens draws now fail
 
 **A change to the plan for the exact truth.** Six workers share three cores, so its twelve slices are sampled without
 the check's finer sampling. The halving of their most irregular interval says instead whether each one holds a step.
+
+**Did smooth ray counts (PyAutoArray#802) remove steps?** The steps followed above are ones that remain, so they
+cannot say. The same twelve slices are therefore sampled again with whole counts
+(`pixelized_steps.py --compare-counts`), and the irregular intervals (above 0.01) counted in both. It removed steps if
+the narrow slices have fewer of them, or a smaller largest one, with the smooth counts.
