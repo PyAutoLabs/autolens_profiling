@@ -1,14 +1,15 @@
 import sys,json; from gcommon import *; from scipy.optimize import minimize
 import optax
 from dcommon import *
-mesh,arm=sys.argv[1:3]; ll,phys,names,(A,B,lg)=dbuild(mesh,arm=='smooth'); arm=mesh+'_'+arm+LABEL; K=len(names)
+mesh,arm=sys.argv[1:3]; S=[int(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else range(12); PART='' if len(sys.argv)<4 else '_'+sys.argv[3].replace(',','-'); ll,phys,names,(A,B,lg)=dbuild(mesh,arm=='smooth'); arm=mesh+'_'+arm+LABEL; K=len(names)
 def lp(z): u=jax.nn.sigmoid(z); return ll(u)+jnp.sum(jax.nn.log_sigmoid(z)+jax.nn.log_sigmoid(-z))
 g=jax.jit(jax.value_and_grad(lp)); n=[0]
 def vg(z):
     n[0]+=1; v,gr=g(jnp.asarray(z)); return float(v),np.asarray(gr)
 U=np.random.default_rng(7).uniform(.15,.85,(12,K)); Z=np.log(U/(1-U)); out=[]
-def save(): json.dump(dict(arm=arm,names=names,runs=out),open(f'opt_{arm}.json','w'),indent=1)
+def save(): json.dump(dict(arm=arm,names=names,runs=out),open(f'opt_{arm}{PART}.json','w'),indent=1)
 for i,z0 in enumerate(Z):
+    if i not in S: continue
     n[0]=0; t=time.time(); bad=[0]
     def f(z):
         v,gr=vg(z)

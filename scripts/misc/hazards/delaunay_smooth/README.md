@@ -16,3 +16,20 @@ points, 8 free parameters. They need #805 for `MESH_OPTIONS`, and about 3.5 GB e
 `results/`: `opt_DelaunayNN_smooth` is the default, `_count` is without smooth ray counts, `opt_NN_*` have the options
 (`power4` is now called `distance`), `hmc_NNfix` is the trajectories of `power4+edge` and `nm_bary` is Nelder-Mead on the
 default. All were made before the fade of #805.
+
+## The follow-up: PyAutoLabs/PyAutoArray#806
+
+The rules and the results are in PyAutoMind `make_delaunay_smooth.md`. Three more choices, as environment variables:
+
+- `VARIANT`, e.g. `{"ring":1.1,"reg":"stiff"}`: trial code of `variants.py`, which replaces functions of the library while a script runs. A ring of zeroed points around the source, a penalty on the gradient of the source, or a Matern kernel.
+- `LENS`, 1 to 3: the lens above, one with another mass, source and noise, and one at HST resolution.
+- `MODELS`: the file with the two models to scan, `models.json` by default.
+
+| Script | What it does |
+|---|---|
+| `crosses.py` | Median size of the split crosses for each `split_areas` |
+| `scan2.py <tag> DelaunayNN <0 or 1>` | Jumps along three lines through one of the two models; `show.py` lists them |
+| `fold.py` | How far a model moves before a triangle which is held fixed folds over |
+| `metric.py` | The one curvature (`metric.npz`) which sets the steps of all trajectories of `dhmc.py` |
+
+`dopt.py` and `dhmc.py` take the starts (`0,1,2`) and draws (`0:32`) to run as a last argument. The stored `hmc_*` results of 2026-12-28 are from before `metric.npz`: each used its own curvature.
