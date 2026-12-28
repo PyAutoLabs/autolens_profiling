@@ -124,3 +124,9 @@ squares differ by 1e12 or more, and rounding is then as large as the regularizat
 
 **Rule.** The cap is the reason if at least 90% of the failed draws give a value without it. It is not if fewer than
 half do. **Prediction.** It is.
+
+## The cap is the reason in group Delaunay
+
+Run 12:35 to 12:37 UTC. Record: `results/misc/hazards/group_pixelized_properties/failed_draws/delaunay.json`.
+All 23 failed draws give a value when the adapt image is not capped. At the first draw 625 of the 1,280 source pixels have the
+largest signal with the cap, and one without it.
