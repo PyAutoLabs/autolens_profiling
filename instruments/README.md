@@ -50,7 +50,7 @@ Splitting the dicts into a dedicated home means:
 | `mask_radius` | float | arcsec (circular mask) |
 | `n_visibilities` | int | number of (u, v) baselines |
 | `uv_scale` | float | RNG sampling scale for (u, v) |
-| `noise_sigma` | float | noise per visibility |
+| `noise_sigma` | float | noise per visibility (`sma`: 2.6 since 2026-12-28, 1000 before) |
 | `seed` | int | RNG seed |
 | `transformer` | "dft" or "nufft" | transformer class |
 | `transformer_chunk_size` | int or None | NUFFT gather-buffer cap |

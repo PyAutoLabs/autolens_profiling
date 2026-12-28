@@ -1217,12 +1217,12 @@ print(f"  Bar chart saved to:    {chart_path}")
 
 _pinned_drift: list = []
 
-# Pinned 2026-09-08 (v2026.8.17.1). The log evidence of the 1500-tier
+# Pinned 2026-12-28, when the noise of sma went from 1000 to 2.6 per visibility. The log evidence of the 1500-tier
 # Hilbert/Delaunay fiducial through the numba direct_conv kernel on the
 # brute-force reference preload — the same fiducial delaunay_numba.py pins, so a
 # divergence here is the preload, not the mesh.
 EXPECTED_LOG_EVIDENCE: dict[str, float] = {
-    "sma": -3169.6493766794806,
+    "sma": -1409.846426464716,
 }
 
 _pinned_expected = EXPECTED_LOG_EVIDENCE.get(instrument)

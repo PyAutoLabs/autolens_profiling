@@ -125,6 +125,10 @@ with the floor.
 
 ## The hunt found no steps: the prediction was wrong
 
+*Added 2026-12-28:* the hunt could not see a step in the first or last interval of a part. With that repaired, the imaging and
+several-galaxy hunts below were repeated at the same points, and still found no step
+(`results/misc/hazards/step_hunt_repeated/`). The group hunt and those with a wider source floor were not repeated.
+
 Run 10:57 to 11:24 UTC. Records: `results/misc/hazards/mge_properties/step_hunt/`.
 
 | Likelihood | Parameters walked | Places followed | Steps of 0.01 or more | Largest change inside 1e-5 prior widths |

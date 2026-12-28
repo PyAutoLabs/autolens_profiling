@@ -1,0 +1,173 @@
+{
+ "finest": 1e-09,
+ "steps": [
+  {
+   "slice": {
+    "direction": 0,
+    "window": "wide",
+    "class": "spike"
+   },
+   "by_prior_width": false,
+   "range_of_slice": 0.7090829499247775,
+   "at": 0.015083577632904056,
+   "width": 4.768371583002695e-10,
+   "step": -3.889492290909402e-06,
+   "pair": {
+    "step": -3.8894927172350435e-06,
+    "terms": {
+     "chi_squared": -5.015675867525715e-06,
+     "regularization": 2.582318506916259e-06,
+     "log_det_curvature_reg": -1.5485391031688778e-06,
+     "log_det_regularization": 9.240375220542774e-08
+    },
+    "rays_moved_in_order": 2,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 2,
+    "largest_weight_change": 0.0060166347139605225,
+    "mappings_added_or_removed": 0,
+    "curvature_matrix": {
+     "entries_changed": 15074,
+     "largest_change": 0.0016001608230716495
+    },
+    "regularization_matrix": {
+     "entries_changed": 0,
+     "largest_change": 1.5644433039811948e-08
+    },
+    "source_pixels_at_zero": [
+     245,
+     245
+    ],
+    "source_pixels_that_join_or_leave_zero": 0,
+    "step_from_regularization_only": 2.943068011518335e-10,
+    "step_from_mapping_only": -3.889787052457905e-06
+   }
+  },
+  {
+   "slice": {
+    "direction": 0,
+    "window": "narrow",
+    "class": "spike"
+   },
+   "by_prior_width": false,
+   "range_of_slice": 0.0002278775000377209,
+   "at": -5.72723388671875e-05,
+   "width": 3.0517578125199927e-10,
+   "step": 1.5643308870494366e-10
+  },
+  {
+   "slice": {
+    "direction": 1,
+    "window": "wide",
+    "class": "spike"
+   },
+   "by_prior_width": false,
+   "range_of_slice": 0.7055978378612053,
+   "at": -0.008667638301849368,
+   "width": 4.768371583002695e-10,
+   "step": -3.229583853681106e-06,
+   "pair": {
+    "step": -3.2295841378982004e-06,
+    "terms": {
+     "chi_squared": 2.775846931513115e-05,
+     "regularization": -1.1269969328542295e-05,
+     "log_det_curvature_reg": 0.002890104192601939,
+     "log_det_regularization": -0.002909822276706109
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 3852,
+    "largest_weight_change": 0.0002860683819815302,
+    "mappings_added_or_removed": 8,
+    "curvature_matrix": {
+     "entries_changed": 12414,
+     "largest_change": 8.244147791145075e-05
+    },
+    "regularization_matrix": {
+     "entries_changed": 39,
+     "largest_change": 0.0008882401483447122
+    },
+    "source_pixels_at_zero": [
+     161,
+     161
+    ],
+    "source_pixels_that_join_or_leave_zero": 0,
+    "step_from_regularization_only": -1.6908291570416623e-05,
+    "step_from_mapping_only": 1.3678969651209627e-05
+   }
+  },
+  {
+   "slice": {
+    "direction": 1,
+    "window": "narrow",
+    "class": "spike"
+   },
+   "by_prior_width": false,
+   "range_of_slice": 0.0010699779804781429,
+   "at": -0.00012209930419921876,
+   "width": 3.051757812655518e-10,
+   "step": -7.121343514882028e-10
+  },
+  {
+   "slice": {
+    "direction": 2,
+    "window": "wide",
+    "class": "rough"
+   },
+   "by_prior_width": false,
+   "range_of_slice": 0.0015183487712420174,
+   "at": -0.01582389783859253,
+   "width": 4.76837160034993e-10,
+   "step": -5.646332283504307e-06,
+   "pair": {
+    "step": -5.646332255082598e-06,
+    "terms": {
+     "chi_squared": 3.383512392929333e-06,
+     "regularization": -1.288852173875199e-06,
+     "log_det_curvature_reg": 0.0026146653258365404,
+     "log_det_regularization": -0.0026224063183235558
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 0,
+    "largest_weight_change": 2.5778601475678897e-10,
+    "mappings_added_or_removed": 8,
+    "curvature_matrix": {
+     "entries_changed": 0,
+     "largest_change": 2.392710430753169e-10
+    },
+    "regularization_matrix": {
+     "entries_changed": 38,
+     "largest_change": 0.0007811019615019142
+    },
+    "source_pixels_at_zero": [
+     247,
+     247
+    ],
+    "source_pixels_that_join_or_leave_zero": 0,
+    "step_from_regularization_only": -5.6463352677837975e-06,
+    "step_from_mapping_only": 3.0127011996228248e-12
+   }
+  },
+  {
+   "slice": {
+    "direction": 2,
+    "window": "narrow",
+    "class": "spike"
+   },
+   "by_prior_width": false,
+   "range_of_slice": 8.280519659820129e-05,
+   "at": -9.415435791015626e-05,
+   "width": 3.0517578125199927e-10,
+   "step": 1.4870238373987377e-10
+  }
+ ]
+}

@@ -1,0 +1,465 @@
+{
+ "dataset_type": "multi_galaxy",
+ "variant": "delaunay",
+ "values": {
+  "galaxies.source.pixelization.regularization.inner_coefficient": 0.9940629058281788,
+  "galaxies.source.pixelization.regularization.outer_coefficient": 0.09295938506413173,
+  "galaxies.source.pixelization.regularization.signal_scale": 0.41327450881715,
+  "galaxies.lens_0.bulge.profile_list.19.ell_comps.ell_comps_0": 0.10707409774497435,
+  "galaxies.lens_0.bulge.profile_list.19.ell_comps.ell_comps_1": 0.003984232901306394,
+  "galaxies.lens_0.bulge.profile_list.19.centre.centre_0": 0.34925362795115517,
+  "galaxies.lens_0.bulge.profile_list.19.centre.centre_1": 0.2516959148942449,
+  "galaxies.lens_0.mass.ell_comps.ell_comps_0": 0.08037205397809273,
+  "galaxies.lens_0.mass.ell_comps.ell_comps_1": 0.0006010156643339056,
+  "galaxies.lens_0.mass.einstein_radius": 1.0068275629283736,
+  "galaxies.lens_1.bulge.profile_list.19.ell_comps.ell_comps_0": -0.15082263191886627,
+  "galaxies.lens_1.bulge.profile_list.19.ell_comps.ell_comps_1": -0.08773739778372192,
+  "galaxies.lens_1.bulge.profile_list.19.centre.centre_0": -0.34753215190382974,
+  "galaxies.lens_1.bulge.profile_list.19.centre.centre_1": -0.2515558784499802,
+  "galaxies.lens_1.mass.ell_comps.ell_comps_0": -0.09483614341994724,
+  "galaxies.lens_1.mass.ell_comps.ell_comps_1": -0.05540956756407056,
+  "galaxies.lens_1.mass.einstein_radius": 0.7946444226589191,
+  "fields.shear.gamma_1": 0.05110045083290396,
+  "fields.shear.gamma_2": 0.05012288464118995
+ },
+ "rule": {
+  "FOLLOW": 1,
+  "FINEST": 1e-09,
+  "STEP": 0.0001,
+  "EXPLAINED": 0.9
+ },
+ "steps": [
+  {
+   "slice": "standard",
+   "direction": 0,
+   "window": "wide",
+   "class": "spike",
+   "at": -0.007008153349161146,
+   "width": 1.4901161034253096e-11,
+   "irregularity": 133.3081945355916,
+   "step": -19.321866487076477,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -31.584966447808256,
+    "regularization": 12.308969365200142,
+    "log_det_curvature_reg": -0.07942377384279098,
+    "log_det_regularization": 0.03355436937221157
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.305000552065394e-11,
+    "rays_with_new_weights": 43,
+    "largest_weight_change": 0.5232371335857863,
+    "largest_regularization_weight_change": 5.135869507455482e-10,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 3,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": -26.455664747156334,
+   "step_left_when_held": {
+    "edge_flip": 1.1865122360177338e-06
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "standard",
+   "direction": 0,
+   "window": "narrow",
+   "class": "jump",
+   "at": 7.301399230957032e-05,
+   "width": 1.9073486334179185e-11,
+   "irregularity": 20.65580930883516,
+   "step": -20.6818662110054,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -28.90697553222526,
+    "regularization": 8.204142545951925,
+    "log_det_curvature_reg": -0.07889973866440414,
+    "log_det_regularization": 0.09986651393262491
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.6824097670564697e-11,
+    "rays_with_new_weights": 24,
+    "largest_weight_change": 0.664456495823289,
+    "largest_regularization_weight_change": 5.922174972639027e-10,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 4,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": -24.525481730514002,
+   "step_left_when_held": {
+    "edge_flip": 4.5360138756223023e-07
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "standard",
+   "direction": 1,
+   "window": "wide",
+   "class": "spike",
+   "at": -0.01721053522825241,
+   "width": 1.490116363633831e-11,
+   "irregularity": 173.85387556498517,
+   "step": 52.64242467838449,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 71.29653112349115,
+    "regularization": -18.594134565546483,
+    "log_det_curvature_reg": -0.08837213722017623,
+    "log_det_regularization": 0.02840025765823384
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 2.1656898496758004e-11,
+    "rays_with_new_weights": 22,
+    "largest_weight_change": 0.6539571919858075,
+    "largest_regularization_weight_change": 3.294228223538198e-10,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 11,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": 64.57612007238822,
+   "step_left_when_held": {
+    "edge_flip": 7.094784450600855e-06
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "standard",
+   "direction": 1,
+   "window": "narrow",
+   "class": "jump",
+   "at": 5.9428176879882825e-05,
+   "width": 1.907348632740292e-11,
+   "irregularity": 21.455205997028315,
+   "step": -18.739354206358257,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -34.500336009497914,
+    "regularization": 15.928621455132259,
+    "log_det_curvature_reg": -0.02409139350129408,
+    "log_det_regularization": -0.1435482584911938
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 2.8149260700160994e-11,
+    "rays_with_new_weights": 174,
+    "largest_weight_change": 0.8696342307867853,
+    "largest_regularization_weight_change": 3.4311561369904098e-09,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 4,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": -29.23618255603651,
+   "step_left_when_held": {
+    "edge_flip": 3.375134838279337e-08
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "wide",
+   "class": "spike",
+   "at": 0.01630151902139187,
+   "width": 1.490116016689136e-11,
+   "irregularity": 209.21570159092153,
+   "step": 3.867486891362205,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 6.856389698359635,
+    "regularization": -3.023308636115189,
+    "log_det_curvature_reg": -0.0859303008196548,
+    "log_det_regularization": 0.12033612993559473
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 3.759526023827675e-11,
+    "rays_with_new_weights": 76,
+    "largest_weight_change": 0.8933797985868583,
+    "largest_regularization_weight_change": 7.706841831378597e-10,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 2,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": 5.3473610098189965,
+   "step_left_when_held": {
+    "edge_flip": -9.165018127532676e-06
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "narrow",
+   "class": "jump",
+   "at": 5.741437911987307e-05,
+   "width": 1.907348632740292e-11,
+   "irregularity": 27.345844802348438,
+   "step": 26.914556703177368,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 34.55217802853076,
+    "regularization": -7.603922612879103,
+    "log_det_curvature_reg": -0.2466630717103726,
+    "log_det_regularization": 0.21296435923579793
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 4.270539477602142e-11,
+    "rays_with_new_weights": 68,
+    "largest_weight_change": 0.6221382805368709,
+    "largest_regularization_weight_change": 1.417730599584388e-09,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 7,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": 28.689421632931044,
+   "step_left_when_held": {
+    "edge_flip": 2.101229256368242e-06
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 0,
+   "window": "wide",
+   "class": null,
+   "at": 0.0021097782850265485,
+   "width": 1.4901161467933965e-11,
+   "irregularity": 41.16531866328205,
+   "step": -21.87707873850195,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -31.578887344707255,
+    "regularization": 9.401530506506276,
+    "log_det_curvature_reg": 0.29754844347189646,
+    "log_det_regularization": 0.0027296562286664994
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 3.007594173709549e-12,
+    "rays_with_new_weights": 132,
+    "largest_weight_change": 0.6225632834346929,
+    "largest_regularization_weight_change": 0.00689756518381901,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 13,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": -25.650469833579336,
+   "step_left_when_held": {
+    "edge_flip": -1.857606548583135e-07
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 0,
+   "window": "narrow",
+   "class": null,
+   "at": -1.1267147064208985e-05,
+   "width": 1.9073486329096987e-11,
+   "irregularity": 8.812464000952787,
+   "step": 9.778561404616994,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 14.430792562561692,
+    "regularization": -4.638583364146541,
+    "log_det_curvature_reg": 0.2545311860831134,
+    "log_det_regularization": -0.2681789798821228
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 3.849365270980343e-12,
+    "rays_with_new_weights": 24,
+    "largest_weight_change": 0.641229714928171,
+    "largest_regularization_weight_change": 1.0470244671267892e-09,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 3,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": 12.497688555558852,
+   "step_left_when_held": {
+    "edge_flip": 1.3307544577401131e-07
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 1,
+   "window": "wide",
+   "class": null,
+   "at": 0.007256442293524741,
+   "width": 1.4901161034253096e-11,
+   "irregularity": 43.73269288282245,
+   "step": 17.540977779184686,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 27.55775475347582,
+    "regularization": -9.99020425986572,
+    "log_det_curvature_reg": -0.1599456463718525,
+    "log_det_regularization": 0.13337293194740596
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 3.1308289294429414e-12,
+    "rays_with_new_weights": 84,
+    "largest_weight_change": 0.7014832200530572,
+    "largest_regularization_weight_change": 1.141780003877102e-10,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 1,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": 23.330476174549403,
+   "step_left_when_held": {
+    "edge_flip": -1.5983641787897795e-07
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 1,
+   "window": "narrow",
+   "class": null,
+   "at": 1.1873760223388672e-05,
+   "width": 1.907348632740292e-11,
+   "irregularity": 8.788080055117462,
+   "step": -9.779555182298282,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -14.431726193388386,
+    "regularization": 4.6385263382600215,
+    "log_det_curvature_reg": -0.25453150926887247,
+    "log_det_regularization": 0.2681761820996371
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 4.007461029686965e-12,
+    "rays_with_new_weights": 24,
+    "largest_weight_change": 0.6412540306982039,
+    "largest_regularization_weight_change": 9.99410554314295e-10,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 3,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": -12.49870315040971,
+   "step_left_when_held": {
+    "edge_flip": -1.649041223572567e-07
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 2,
+   "window": "wide",
+   "class": null,
+   "at": -0.00010142740607261666,
+   "width": 1.4901161196883422e-11,
+   "irregularity": 66.91910742212804,
+   "step": 18.77013487549266,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 34.487181089840306,
+    "regularization": -15.885539393809722,
+    "log_det_curvature_reg": 0.023708587270448334,
+    "log_det_regularization": 0.14478459219236584
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 7.2595263134189736e-12,
+    "rays_with_new_weights": 174,
+    "largest_weight_change": 0.872871481350973,
+    "largest_regularization_weight_change": 1.2417098460559828e-09,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 7,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": 30.07986759936648,
+   "step_left_when_held": {
+    "edge_flip": 4.0619670471642166e-07
+   },
+   "cause": "edge_flip"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 2,
+   "window": "narrow",
+   "class": null,
+   "at": 7.665597915649416e-05,
+   "width": 1.9073486320626658e-11,
+   "irregularity": 21.275380547344866,
+   "step": -20.891390634309573,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -29.373611075088775,
+    "regularization": 8.460388651701521,
+    "log_det_curvature_reg": -0.07891052392915299,
+    "log_det_regularization": 0.10074231300694692
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 9.292344671507635e-12,
+    "rays_with_new_weights": 24,
+    "largest_weight_change": 0.6801654531098665,
+    "largest_regularization_weight_change": 3.552624860958531e-10,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 5,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "triangles_that_differ": 2,
+    "crosses_that_leave_or_enter_the_mesh": 0
+   },
+   "step_with_whole_counts": -24.855355785619395,
+   "step_left_when_held": {
+    "edge_flip": 4.5403066906146705e-07
+   },
+   "cause": "edge_flip"
+  }
+ ]
+}

@@ -1,0 +1,917 @@
+{
+ "cell": [
+  "scripts/group/delaunay/likelihood_runtime_numba.py",
+  "--instrument",
+  "euclid"
+ ],
+ "rows": [
+  {
+   "ladder": 1e-07,
+   "inner_coefficient": 3162.2776601683795,
+   "outer_coefficient": 0.00031622776601683794,
+   "ratio": 1e-07,
+   "library": -137907.6972280947,
+   "exact": -137907.69722809468,
+   "terms": {
+    "chi_squared_and_regularization": 360755.14417228394,
+    "log_det_curvature_reg": 41807.95216724385,
+    "log_det_regularization": 41798.427997496074,
+    "log_evidence": -137907.69722809468,
+    "spread_of_two_orders": 7.275957614183426e-12,
+    "pixels_at_zero": 30,
+    "solves": 1
+   },
+   "error": -2.9103830456733704e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -3.637978807091713e-12,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": -2.546585164964199e-11
+   },
+   "seconds": 17.084775972999978,
+   "estimated_error": 2.1732510410513483e-13,
+   "least_kept": 0.0840462422132132
+  },
+  {
+   "ladder": 1e-06,
+   "inner_coefficient": 1000.0,
+   "outer_coefficient": 0.001,
+   "ratio": 1e-06,
+   "library": -137907.60743106535,
+   "exact": -137907.60743106235,
+   "terms": {
+    "chi_squared_and_regularization": 360754.96441399935,
+    "log_det_curvature_reg": 35917.94002532559,
+    "log_det_regularization": 35908.41569135787,
+    "log_evidence": -137907.60743106235,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 30,
+    "solves": 1
+   },
+   "error": -2.9976945370435715e-09,
+   "error_by_term": {
+    "log_det_curvature_reg": -3.0195224098861217e-09,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 2.1827872842550278e-11
+   },
+   "seconds": 19.6578366010001,
+   "estimated_error": 2.173251032191513e-13,
+   "least_kept": 0.08404628917866831
+  },
+  {
+   "ladder": 1e-05,
+   "inner_coefficient": 316.2277660168379,
+   "outer_coefficient": 0.0031622776601683794,
+   "ratio": 1e-05,
+   "library": -137898.630205652,
+   "exact": -137898.6302056519,
+   "terms": {
+    "chi_squared_and_regularization": 360736.99355087336,
+    "log_det_curvature_reg": 30027.94738714528,
+    "log_det_regularization": 30018.40664087247,
+    "log_evidence": -137898.6302056519,
+    "spread_of_two_orders": 3.637978807091713e-12,
+    "pixels_at_zero": 30,
+    "solves": 1
+   },
+   "error": -1.1641532182693481e-10,
+   "error_by_term": {
+    "log_det_curvature_reg": -1.0550138540565968e-10,
+    "log_det_regularization": -1.8189894035458565e-12,
+    "chi_squared_and_regularization": -9.094947017729282e-12
+   },
+   "seconds": 10.563784122000015,
+   "estimated_error": 2.1732509435939872e-13,
+   "least_kept": 0.08404675882892693
+  },
+  {
+   "ladder": 0.0001,
+   "inner_coefficient": 100.0,
+   "outer_coefficient": 0.01,
+   "ratio": 0.0001,
+   "library": -137023.43091569014,
+   "exact": -137023.43091569014,
+   "terms": {
+    "chi_squared_and_regularization": 358985.0362038321,
+    "log_det_curvature_reg": 24139.52965909469,
+    "log_det_regularization": 24128.43014570415,
+    "log_evidence": -137023.43091569014,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 31,
+    "solves": 1
+   },
+   "error": 0.0,
+   "error_by_term": {
+    "log_det_curvature_reg": 3.637978807091713e-12,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": -3.637978807091713e-12
+   },
+   "seconds": 8.254101593000087,
+   "estimated_error": 2.173250057702094e-13,
+   "least_kept": 0.0840514549021701
+  },
+  {
+   "ladder": 0.01,
+   "inner_coefficient": 10.0,
+   "outer_coefficient": 0.1,
+   "ratio": 0.01,
+   "library": 13271.664510338156,
+   "exact": 13271.664510338142,
+   "terms": {
+    "chi_squared_and_regularization": 57980.181499590624,
+    "log_det_curvature_reg": 12778.133675632074,
+    "log_det_regularization": 12352.370310056627,
+    "log_evidence": 13271.664510338142,
+    "spread_of_two_orders": 1.8189894035458565e-12,
+    "pixels_at_zero": 27,
+    "solves": 1
+   },
+   "error": 1.4551915228366852e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": 1.8189894035458565e-12,
+    "log_det_regularization": 9.094947017729282e-13,
+    "chi_squared_and_regularization": 1.1823431123048067e-11
+   },
+   "seconds": 10.916349061000119,
+   "estimated_error": 2.1731535189843541e-13,
+   "least_kept": 0.08456327795864715
+  },
+  {
+   "ladder": 1.0,
+   "inner_coefficient": 1.0,
+   "outer_coefficient": 1.0,
+   "ratio": 1.0,
+   "library": 31801.176553294223,
+   "exact": 31801.176553294215,
+   "terms": {
+    "chi_squared_and_regularization": 17083.345828970443,
+    "log_det_curvature_reg": 5144.981513394025,
+    "log_det_regularization": 881.4065631105469,
+    "log_evidence": 31801.176553294215,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 109,
+    "solves": 1
+   },
+   "error": 7.275957614183426e-12,
+   "error_by_term": {
+    "log_det_curvature_reg": 5.9117155615240335e-12,
+    "log_det_regularization": -5.684341886080802e-14,
+    "chi_squared_and_regularization": 1.4210854715202004e-12
+   },
+   "seconds": 7.115002391999951,
+   "estimated_error": 2.1679172575459028e-13,
+   "least_kept": 0.08610614530789958
+  },
+  {
+   "ladder": 100.0,
+   "inner_coefficient": 0.1,
+   "outer_coefficient": 10.0,
+   "ratio": 100.0,
+   "library": 28409.840156345417,
+   "exact": 28409.840156345424,
+   "terms": {
+    "chi_squared_and_regularization": 16877.446913917775,
+    "log_det_curvature_reg": 4208.2084988374,
+    "log_det_regularization": -7043.938160396335,
+    "log_evidence": 28409.840156345424,
+    "spread_of_two_orders": 9.094947017729282e-13,
+    "pixels_at_zero": 310,
+    "solves": 1
+   },
+   "error": -7.275957614183426e-12,
+   "error_by_term": {
+    "log_det_curvature_reg": -4.547473508864641e-13,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": -6.821210263296962e-12
+   },
+   "seconds": 10.578313882999964,
+   "estimated_error": 2.2063409407522247e-13,
+   "least_kept": 0.03544483377394169
+  },
+  {
+   "ladder": 10000.0,
+   "inner_coefficient": 0.01,
+   "outer_coefficient": 100.0,
+   "ratio": 10000.0,
+   "library": 26023.270143217123,
+   "exact": 26023.270143216585,
+   "terms": {
+    "chi_squared_and_regularization": 18852.709379739692,
+    "log_det_curvature_reg": 5686.337703108224,
+    "log_det_regularization": -8363.686516561273,
+    "log_evidence": 26023.270143216585,
+    "spread_of_two_orders": 9.094947017729282e-13,
+    "pixels_at_zero": 310,
+    "solves": 1
+   },
+   "error": 5.384208634495735e-10,
+   "error_by_term": {
+    "log_det_curvature_reg": -9.094947017729282e-13,
+    "log_det_regularization": 5.466063157655299e-10,
+    "chi_squared_and_regularization": -7.275957614183426e-12
+   },
+   "seconds": 8.498615593000068,
+   "estimated_error": 2.690660187649272e-10,
+   "least_kept": 4.4407694319173773e-07
+  },
+  {
+   "ladder": 100000.0,
+   "inner_coefficient": 0.0031622776601683794,
+   "outer_coefficient": 316.22776601683796,
+   "ratio": 100000.0,
+   "library": 24613.725123739066,
+   "exact": 24613.725123019845,
+   "terms": {
+    "chi_squared_and_regularization": 20901.649820020695,
+    "log_det_curvature_reg": 7467.5302587204405,
+    "log_det_regularization": -7352.643561061534,
+    "log_evidence": 24613.725123019845,
+    "spread_of_two_orders": 9.094947017729282e-13,
+    "pixels_at_zero": 301,
+    "solves": 1
+   },
+   "error": 7.192211342044175e-07,
+   "error_by_term": {
+    "log_det_curvature_reg": -3.637978807091713e-12,
+    "log_det_regularization": 7.192334123828914e-07,
+    "chi_squared_and_regularization": -8.640199666842818e-12
+   },
+   "seconds": 10.378435138999976,
+   "estimated_error": 1.1232855582243784e-07,
+   "least_kept": 1.2950213714279086e-09
+  },
+  {
+   "ladder": 1000000.0,
+   "inner_coefficient": 0.001,
+   "outer_coefficient": 1000.0,
+   "ratio": 1000000.0,
+   "library": 22832.884269371134,
+   "exact": 22832.88997718496,
+   "terms": {
+    "chi_squared_and_regularization": 23431.379627597846,
+    "log_det_curvature_reg": 9772.23907551698,
+    "log_det_regularization": -6079.875228357602,
+    "log_evidence": 22832.88997718496,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 289,
+    "solves": 1
+   },
+   "error": -0.005707813827029895,
+   "error_by_term": {
+    "log_det_curvature_reg": -7.275957614183426e-12,
+    "log_det_regularization": -0.005707813815661211,
+    "chi_squared_and_regularization": -4.092726157978177e-12
+   },
+   "seconds": 9.193153286000097,
+   "estimated_error": 0.00039534643288011324,
+   "least_kept": 4.953336807050509e-13
+  },
+  {
+   "ladder": 10000000.0,
+   "inner_coefficient": 0.00031622776601683794,
+   "outer_coefficient": 3162.2776601683795,
+   "ratio": 10000000.0,
+   "library": 20591.80726096865,
+   "exact": 20587.430915685025,
+   "terms": {
+    "chi_squared_and_regularization": 26474.210180560403,
+    "log_det_curvature_reg": 12561.373094621315,
+    "log_det_regularization": -4738.82877929058,
+    "log_evidence": 20587.430915685025,
+    "spread_of_two_orders": 1.8189894035458565e-12,
+    "pixels_at_zero": 284,
+    "solves": 1
+   },
+   "error": 4.376345283624687,
+   "error_by_term": {
+    "log_det_curvature_reg": -4.483808879740536e-10,
+    "log_det_regularization": 4.376345284072158,
+    "chi_squared_and_regularization": 9.094947017729282e-13
+   },
+   "seconds": 9.804327181999952,
+   "estimated_error": 0.7799301966854062,
+   "least_kept": 1.4799778700473823e-16,
+   "log_dets_by_intervals": [
+    [
+     12561.373094621315,
+     3.518480503449658e-65
+    ],
+    [
+     -4738.828779290582,
+     1.924464089698568e-55
+    ]
+   ]
+  },
+  {
+   "draw": 185,
+   "failed_in_check": false,
+   "inner_coefficient": 361527.2574245333,
+   "outer_coefficient": 2.4742702945630654e-06,
+   "ratio": 6.843938441016594e-12,
+   "library": -139032.04464191728,
+   "exact": -139032.04464191725,
+   "terms": {
+    "chi_squared_and_regularization": 363003.8390015879,
+    "log_det_curvature_reg": 66007.26961329696,
+    "log_det_regularization": 65997.74544520798,
+    "log_evidence": -139032.04464191725,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 37,
+    "solves": 1
+   },
+   "error": -2.9103830456733704e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": -2.9103830456733704e-11
+   },
+   "seconds": 34.8044881379999,
+   "estimated_error": 2.1726344192917074e-13,
+   "least_kept": 0.07935555517483793
+  },
+  {
+   "draw": 86,
+   "failed_in_check": false,
+   "inner_coefficient": 138129.1632757793,
+   "outer_coefficient": 2.6278616936836104e-06,
+   "ratio": 1.9024669601719082e-11,
+   "library": -139363.26518445348,
+   "exact": -139363.26518445346,
+   "terms": {
+    "chi_squared_and_regularization": 363666.2800866603,
+    "log_det_curvature_reg": 60936.32694025908,
+    "log_det_regularization": 60926.802772170115,
+    "log_evidence": -139363.26518445346,
+    "spread_of_two_orders": 7.275957614183426e-12,
+    "pixels_at_zero": 35,
+    "solves": 1
+   },
+   "error": -2.9103830456733704e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -3.637978807091713e-12,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": -2.546585164964199e-11
+   },
+   "seconds": 17.65229362199989,
+   "estimated_error": 2.1633685186555028e-13,
+   "least_kept": 0.06508952270467752
+  },
+  {
+   "draw": 4,
+   "failed_in_check": false,
+   "inner_coefficient": 432134.5425913073,
+   "outer_coefficient": 2.2050028641451435e-05,
+   "ratio": 5.102584141787833e-11,
+   "library": -139119.30280928235,
+   "exact": -139119.30280928235,
+   "terms": {
+    "chi_squared_and_regularization": 363178.3553363181,
+    "log_det_curvature_reg": 67230.01531057915,
+    "log_det_regularization": 67220.49114249018,
+    "log_evidence": -139119.30280928235,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 32,
+    "solves": 1
+   },
+   "error": 0.0,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": -7.275957614183426e-12,
+    "chi_squared_and_regularization": 7.275957614183426e-12
+   },
+   "seconds": 42.03729928100006,
+   "estimated_error": 2.167754016559701e-13,
+   "least_kept": 0.07771795843973878
+  },
+  {
+   "draw": 244,
+   "failed_in_check": false,
+   "inner_coefficient": 12595.898855911637,
+   "outer_coefficient": 1.4800647781642532e-06,
+   "ratio": 1.1750370458632366e-10,
+   "library": -141649.4573473645,
+   "exact": -141649.45734736454,
+   "terms": {
+    "chi_squared_and_regularization": 368238.6644123104,
+    "log_det_curvature_reg": 48481.60932075842,
+    "log_det_regularization": 48472.085152497406,
+    "log_evidence": -141649.45734736454,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 33,
+    "solves": 1
+   },
+   "error": 2.9103830456733704e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 2.9103830456733704e-11
+   },
+   "seconds": 19.925644565000084,
+   "estimated_error": 2.1491081357812618e-13,
+   "least_kept": 0.0668067002790136
+  },
+  {
+   "draw": 249,
+   "failed_in_check": false,
+   "inner_coefficient": 112040.63363721428,
+   "outer_coefficient": 2.656232353853064e-05,
+   "ratio": 2.3707759119373607e-10,
+   "library": -138768.023783973,
+   "exact": -138768.023783973,
+   "terms": {
+    "chi_squared_and_regularization": 362475.7972856994,
+    "log_det_curvature_reg": 60197.10832376998,
+    "log_det_regularization": 60187.584155681005,
+    "log_evidence": -138768.023783973,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 34,
+    "solves": 1
+   },
+   "error": 0.0,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 0.0
+   },
+   "seconds": 41.11288167599969,
+   "estimated_error": 2.161834723032924e-13,
+   "least_kept": 0.0815078408378876
+  },
+  {
+   "draw": 226,
+   "failed_in_check": false,
+   "inner_coefficient": 14651.862999886078,
+   "outer_coefficient": 3.84993880273836e-06,
+   "ratio": 2.6276104293142067e-10,
+   "library": -138635.08466257266,
+   "exact": -138635.08466257268,
+   "terms": {
+    "chi_squared_and_regularization": 362209.91904276254,
+    "log_det_curvature_reg": 49252.82399648808,
+    "log_det_regularization": 49243.29982826288,
+    "log_evidence": -138635.08466257268,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 34,
+    "solves": 1
+   },
+   "error": 2.9103830456733704e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": -3.637978807091713e-12,
+    "chi_squared_and_regularization": 3.2741809263825417e-11
+   },
+   "seconds": 20.24263658299992,
+   "estimated_error": 2.1862676192733353e-13,
+   "least_kept": 0.08228777471395936
+  },
+  {
+   "draw": 230,
+   "failed_in_check": false,
+   "inner_coefficient": 9227.679792257284,
+   "outer_coefficient": 6.109530372829007e-06,
+   "ratio": 6.620873838681921e-10,
+   "library": -139555.82987100584,
+   "exact": -139555.82987100584,
+   "terms": {
+    "chi_squared_and_regularization": 364051.4094597555,
+    "log_det_curvature_reg": 47406.4887257939,
+    "log_det_regularization": 47396.96455769537,
+    "log_evidence": -139555.82987100584,
+    "spread_of_two_orders": 7.275957614183426e-12,
+    "pixels_at_zero": 35,
+    "solves": 1
+   },
+   "error": 0.0,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 0.0
+   },
+   "seconds": 30.049289071999738,
+   "estimated_error": 2.1628261934341218e-13,
+   "least_kept": 0.0994041931214989
+  },
+  {
+   "draw": 175,
+   "failed_in_check": false,
+   "inner_coefficient": 195571.51728191585,
+   "outer_coefficient": 0.00026469161794486694,
+   "ratio": 1.3534262126898297e-09,
+   "library": -138708.8164669519,
+   "exact": -138708.81646695195,
+   "terms": {
+    "chi_squared_and_regularization": 362357.3826516573,
+    "log_det_curvature_reg": 62873.937843268934,
+    "log_det_regularization": 62864.41367517996,
+    "log_evidence": -138708.81646695195,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 33,
+    "solves": 1
+   },
+   "error": 5.820766091346741e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": 3.637978807091713e-12,
+    "chi_squared_and_regularization": 5.4569682106375694e-11
+   },
+   "seconds": 17.137980534999997,
+   "estimated_error": 2.161354436012474e-13,
+   "least_kept": 0.060963124880035524
+  },
+  {
+   "draw": 197,
+   "failed_in_check": false,
+   "inner_coefficient": 74887.81238879723,
+   "outer_coefficient": 0.00011647479517650114,
+   "ratio": 1.5553237764750766e-09,
+   "library": -138866.1941672796,
+   "exact": -138866.19416727964,
+   "terms": {
+    "chi_squared_and_regularization": 362672.13805231266,
+    "log_det_curvature_reg": 58316.512587566554,
+    "log_det_regularization": 58306.98841947759,
+    "log_evidence": -138866.19416727964,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 37,
+    "solves": 1
+   },
+   "error": 2.9103830456733704e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -0.0,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 2.9103830456733704e-11
+   },
+   "seconds": 28.491264343999774,
+   "estimated_error": 2.1758036133784148e-13,
+   "least_kept": 0.0802804030837448
+  },
+  {
+   "draw": 14,
+   "failed_in_check": false,
+   "inner_coefficient": 164311.97137909802,
+   "outer_coefficient": 0.0003215520903359212,
+   "ratio": 1.9569608205481343e-09,
+   "library": -140264.17417602832,
+   "exact": -140264.17417602826,
+   "terms": {
+    "chi_squared_and_regularization": 365468.09806980996,
+    "log_det_curvature_reg": 62124.25605781193,
+    "log_det_regularization": 62114.731889722956,
+    "log_evidence": -140264.17417602826,
+    "spread_of_two_orders": 7.275957614183426e-12,
+    "pixels_at_zero": 37,
+    "solves": 1
+   },
+   "error": -5.820766091346741e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": 7.275957614183426e-12,
+    "log_det_regularization": -3.637978807091713e-12,
+    "chi_squared_and_regularization": -6.184563972055912e-11
+   },
+   "seconds": 16.31757629599997,
+   "estimated_error": 2.1460434835078785e-13,
+   "least_kept": 0.09007629263621852
+  },
+  {
+   "draw": 106,
+   "failed_in_check": false,
+   "inner_coefficient": 775.4401009885594,
+   "outer_coefficient": 1.608552845386184e-05,
+   "ratio": 2.0743740791010704e-08,
+   "library": -138477.77251469487,
+   "exact": -138477.77251469417,
+   "terms": {
+    "chi_squared_and_regularization": 361895.2946082321,
+    "log_det_curvature_reg": 34774.08723945034,
+    "log_det_regularization": 34764.56293245174,
+    "log_evidence": -138477.77251469417,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 36,
+    "solves": 1
+   },
+   "error": -6.984919309616089e-10,
+   "error_by_term": {
+    "log_det_curvature_reg": -6.766640581190586e-10,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": -2.1827872842550278e-11
+   },
+   "seconds": 14.606565498000009,
+   "estimated_error": 2.1795608765622455e-13,
+   "least_kept": 0.09590132896524786
+  },
+  {
+   "draw": 169,
+   "failed_in_check": false,
+   "inner_coefficient": 84246.71977681151,
+   "outer_coefficient": 0.001778253161654875,
+   "ratio": 2.110768426789633e-08,
+   "library": -139344.69435279764,
+   "exact": -139344.69435279767,
+   "terms": {
+    "chi_squared_and_regularization": 363629.1384233487,
+    "log_det_curvature_reg": 58522.22328730987,
+    "log_det_regularization": 58512.699119220895,
+    "log_evidence": -139344.69435279767,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 36,
+    "solves": 1
+   },
+   "error": 2.9103830456733704e-11,
+   "error_by_term": {
+    "log_det_curvature_reg": -3.637978807091713e-12,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 3.2741809263825417e-11
+   },
+   "seconds": 15.294706544999826,
+   "estimated_error": 2.1721970558978725e-13,
+   "least_kept": 0.08408603804509354
+  },
+  {
+   "draw": 142,
+   "failed_in_check": false,
+   "inner_coefficient": 0.04882301930471437,
+   "outer_coefficient": 5.671158811028742e-05,
+   "ratio": 0.0011615747841471845,
+   "library": 21938.779184635052,
+   "exact": 21938.779184635052,
+   "terms": {
+    "chi_squared_and_regularization": 22114.45260272705,
+    "log_det_curvature_reg": 4260.328827590237,
+    "log_det_regularization": -14696.934086254965,
+    "log_evidence": 21938.779184635052,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 344,
+    "solves": 1
+   },
+   "error": 0.0,
+   "error_by_term": {
+    "log_det_curvature_reg": -3.183231456205249e-12,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 3.183231456205249e-12
+   },
+   "seconds": 15.539395403000071,
+   "estimated_error": 2.1686868976783575e-13,
+   "least_kept": 0.07387426309802754
+  },
+  {
+   "draw": 223,
+   "failed_in_check": false,
+   "inner_coefficient": 1046.1236045531691,
+   "outer_coefficient": 10.246920174478081,
+   "ratio": 0.009795133318738993,
+   "library": -139134.23416031656,
+   "exact": -139134.23416031484,
+   "terms": {
+    "chi_squared_and_regularization": 363208.2174306524,
+    "log_det_curvature_reg": 35877.71801358437,
+    "log_det_regularization": 35868.19323776477,
+    "log_evidence": -139134.23416031484,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 34,
+    "solves": 1
+   },
+   "error": -1.7171259969472885e-09,
+   "error_by_term": {
+    "log_det_curvature_reg": -1.7644197214394808e-09,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 4.729372449219227e-11
+   },
+   "seconds": 15.750400058999958,
+   "estimated_error": 2.1611901829322955e-13,
+   "least_kept": 0.0907505811799539
+  },
+  {
+   "draw": 170,
+   "failed_in_check": false,
+   "inner_coefficient": 0.00022240232024500872,
+   "outer_coefficient": 0.0014822261293537648,
+   "ratio": 6.66461630310725,
+   "library": 5291.474506181803,
+   "exact": 5291.474506181796,
+   "terms": {
+    "chi_squared_and_regularization": 28749.77513879144,
+    "log_det_curvature_reg": 4161.0049946684485,
+    "log_det_regularization": -41455.544740018864,
+    "log_evidence": 5291.474506181796,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 439,
+    "solves": 1
+   },
+   "error": 7.275957614183426e-12,
+   "error_by_term": {
+    "log_det_curvature_reg": 1.3642420526593924e-12,
+    "log_det_regularization": 0.0,
+    "chi_squared_and_regularization": 5.9117155615240335e-12
+   },
+   "seconds": 29.46725554400018,
+   "estimated_error": 2.1102860244224135e-13,
+   "least_kept": 0.10154394551050491
+  },
+  {
+   "draw": 216,
+   "failed_in_check": false,
+   "inner_coefficient": 1.5267235157349815e-06,
+   "outer_coefficient": 0.05877651283730087,
+   "ratio": 38498.46565637342,
+   "library": 362.3226793593276,
+   "exact": 362.32267934653646,
+   "terms": {
+    "chi_squared_and_regularization": 29761.20604775814,
+    "log_det_curvature_reg": 4143.796957879188,
+    "log_det_regularization": -50319.62552151195,
+    "log_evidence": 362.32267934653646,
+    "spread_of_two_orders": 9.094947017729282e-13,
+    "pixels_at_zero": 449,
+    "solves": 1
+   },
+   "error": 1.2791133485734463e-08,
+   "error_by_term": {
+    "log_det_curvature_reg": 9.094947017729282e-13,
+    "log_det_regularization": 1.2791133485734463e-08,
+    "chi_squared_and_regularization": -9.094947017729282e-13
+   },
+   "seconds": 19.32375025500005,
+   "estimated_error": 3.541621536617678e-10,
+   "least_kept": 5.58485441234512e-07
+  },
+  {
+   "draw": 28,
+   "failed_in_check": true,
+   "inner_coefficient": 0.10302712907887884,
+   "outer_coefficient": 578839.7298818203,
+   "ratio": 5618323.39750682,
+   "library": null,
+   "failure": "LinAlgError: Matrix is not positive definite",
+   "exact": 12106.302042265444,
+   "terms": {
+    "chi_squared_and_regularization": 56479.6255466137,
+    "log_det_curvature_reg": 31354.266163882254,
+    "log_det_regularization": 27097.221909184485,
+    "log_evidence": 12106.302042265444,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 349,
+    "solves": 36
+   },
+   "seconds": 40.070517478000056,
+   "estimated_error": null
+  },
+  {
+   "draw": 138,
+   "failed_in_check": true,
+   "inner_coefficient": 1.954246595193457e-06,
+   "outer_coefficient": 25.645593725467304,
+   "ratio": 13123008.011651963,
+   "library": null,
+   "failure": "LinAlgError: Matrix is not positive definite",
+   "exact": 6595.14306452575,
+   "terms": {
+    "chi_squared_and_regularization": 33115.452936718626,
+    "log_det_curvature_reg": 4135.919478626932,
+    "log_det_regularization": -34507.61534144531,
+    "log_evidence": 6595.14306452575,
+    "spread_of_two_orders": 0.0,
+    "pixels_at_zero": 476,
+    "solves": 10
+   },
+   "seconds": 26.25565089099996,
+   "estimated_error": 0.21817420785682562,
+   "least_kept": 6.551700884193108e-16
+  },
+  {
+   "draw": 116,
+   "failed_in_check": false,
+   "inner_coefficient": 0.0014503987395581897,
+   "outer_coefficient": 25552.00795566338,
+   "ratio": 17617229.840841457,
+   "library": 12352.647559227491,
+   "exact": 12352.319534017286,
+   "terms": {
+    "chi_squared_and_regularization": 47958.61514733135,
+    "log_det_curvature_reg": 20123.59103345709,
+    "log_det_regularization": 7837.571362980664,
+    "log_evidence": 12352.319534017286,
+    "spread_of_two_orders": 1.8189894035458565e-12,
+    "pixels_at_zero": 330,
+    "solves": 1
+   },
+   "error": 0.3280252102049417,
+   "error_by_term": {
+    "log_det_curvature_reg": -3.2378011383116245e-10,
+    "log_det_regularization": 0.32802521292433084,
+    "chi_squared_and_regularization": -2.395609044469893e-09
+   },
+   "seconds": 15.96666899700017,
+   "estimated_error": null
+  },
+  {
+   "draw": 252,
+   "failed_in_check": true,
+   "inner_coefficient": 9.40334425346051e-05,
+   "outer_coefficient": 4151.424281929588,
+   "ratio": 44148381.36338387,
+   "library": null,
+   "failure": "LinAlgError: Matrix is not positive definite",
+   "exact": 8642.794141840874,
+   "terms": {
+    "chi_squared_and_regularization": 53735.020796982346,
+    "log_det_curvature_reg": 15460.8237814393,
+    "log_det_regularization": 1532.1589762610358,
+    "log_evidence": 8642.794141840874,
+    "spread_of_two_orders": 9.094947017729282e-13,
+    "pixels_at_zero": 292,
+    "solves": 14
+   },
+   "seconds": 29.954119995999918,
+   "estimated_error": null
+  },
+  {
+   "draw": 33,
+   "failed_in_check": false,
+   "inner_coefficient": 0.0023100229078216574,
+   "outer_coefficient": 125378.44064308713,
+   "ratio": 54275842.987773016,
+   "library": 14197.767704521539,
+   "exact": 14197.76648036861,
+   "terms": {
+    "chi_squared_and_regularization": 43167.68304254249,
+    "log_det_curvature_reg": 15736.268661118882,
+    "log_det_regularization": 2350.21077855624,
+    "log_evidence": 14197.76648036861,
+    "spread_of_two_orders": 1.8189894035458565e-12,
+    "pixels_at_zero": 347,
+    "solves": 1
+   },
+   "error": 0.001224152929353295,
+   "error_by_term": {
+    "log_det_curvature_reg": 8.285496733151376e-10,
+    "log_det_regularization": 0.00122415201781223,
+    "chi_squared_and_regularization": 8.29913915367797e-11
+   },
+   "seconds": 26.613389268000446,
+   "estimated_error": 0.012046247092756621,
+   "least_kept": 1.4561378305730426e-14
+  },
+  {
+   "draw": 190,
+   "failed_in_check": true,
+   "inner_coefficient": 4.876308541092853e-05,
+   "outer_coefficient": 4292.425191560709,
+   "ratio": 88026119.66384542,
+   "library": null,
+   "failure": "LinAlgError: Matrix is not positive definite",
+   "exact": 10335.910068812555,
+   "terms": {
+    "chi_squared_and_regularization": 45002.922106846076,
+    "log_det_curvature_reg": 16027.587368262519,
+    "log_det_regularization": -3246.9442731086515,
+    "log_evidence": 10335.910068812555,
+    "spread_of_two_orders": 2.3874235921539366e-09,
+    "pixels_at_zero": 288,
+    "solves": 8
+   },
+   "seconds": 21.38469205699994,
+   "estimated_error": null
+  },
+  {
+   "draw": 162,
+   "failed_in_check": true,
+   "inner_coefficient": 8.392503694135688e-06,
+   "outer_coefficient": 6319.896119823246,
+   "ratio": 753040612.2119805,
+   "library": null,
+   "failure": "LinAlgError: Matrix is not positive definite",
+   "exact": -35221.18631467801,
+   "terms": {
+    "chi_squared_and_regularization": 145121.59428561846,
+    "log_det_curvature_reg": 21000.631504465746,
+    "log_det_regularization": 10730.579274885817,
+    "log_evidence": -35221.18631467801,
+    "spread_of_two_orders": 6.539357855217531e-07,
+    "pixels_at_zero": 249,
+    "solves": 16
+   },
+   "seconds": 46.94351996799992,
+   "estimated_error": null
+  },
+  {
+   "draw": 186,
+   "failed_in_check": true,
+   "inner_coefficient": 6.597491482274721e-06,
+   "outer_coefficient": 78767.7314498806,
+   "ratio": 11939042537.83479,
+   "library": null,
+   "failure": "LinAlgError: Matrix is not positive definite",
+   "exact": -15132.568250718672,
+   "terms": {
+    "chi_squared_and_regularization": 94510.73214292008,
+    "log_det_curvature_reg": 23548.255170028402,
+    "log_det_regularization": 2844.5769256687813,
+    "log_evidence": -15132.568250718672,
+    "spread_of_two_orders": 0.019491532917982113,
+    "pixels_at_zero": 358,
+    "solves": 54
+   },
+   "seconds": 45.50223267699994,
+   "estimated_error": null
+  }
+ ]
+}

@@ -1737,7 +1737,8 @@ def auto_simulate_if_missing(
     instrument: str,
     workspace_root: Path,
 ) -> None:
-    """If the dataset is missing, invoke the matching simulator script.
+    """If the dataset is missing, or an interferometer preset has a new noise level since it was
+    simulated, invoke the matching simulator script.
 
     ``dataset_type`` maps to ``scripts/misc/simulators/<dataset_type>.py``
     (imaging / interferometer / point_source / cluster / …). The simulator is
@@ -1761,6 +1762,25 @@ def auto_simulate_if_missing(
         _run_simulator(dataset_path, dataset_type, instrument, workspace_root)
         if simple_cluster:
             _validate_simple_cluster(dataset_path)
+    elif dataset_type == "interferometer" and _noise_is_outdated(dataset_path, instrument):
+        _run_simulator(dataset_path, dataset_type, instrument, workspace_root, "has an old noise")
+
+
+def _noise_is_outdated(dataset_path: Path, instrument: str) -> bool:
+    """Whether a simulated interferometer dataset has another noise level than its preset.
+
+    ``sma`` is not committed, so a checkout keeps the copy it simulated before the preset changed
+    (its noise went from 1000 to 2.6 per visibility on 2026-12-28).
+    """
+    from astropy.io import fits
+
+    from instruments.interferometer import INSTRUMENTS
+
+    noise_map = Path(dataset_path) / "noise_map.fits"
+    if instrument not in INSTRUMENTS or not noise_map.is_file():
+        return False
+    noise = float(fits.getdata(noise_map, memmap=True).flat[0])
+    return abs(noise - INSTRUMENTS[instrument]["noise_sigma"]) > 1.0e-6 * noise
 
 
 def _validate_member_table(members: Path, label: str, recovery: str):
@@ -1903,7 +1923,11 @@ def _validate_simple_cluster(dataset_path: Path) -> None:
 
 
 def _run_simulator(
-    dataset_path: Path, dataset_type: str, instrument: str, workspace_root: Path
+    dataset_path: Path,
+    dataset_type: str,
+    instrument: str,
+    workspace_root: Path,
+    reason: str = "missing",
 ) -> None:
     simulator_script = workspace_root / "scripts" / "misc" / "simulators" / f"{dataset_type}.py"
     if not simulator_script.exists():
@@ -1914,7 +1938,7 @@ def _run_simulator(
         )
 
     print(
-        f"  [auto-simulate] {dataset_path} missing; invoking "
+        f"  [auto-simulate] {dataset_path} {reason}; invoking "
         f"scripts/misc/simulators/{dataset_type}.py --instrument {instrument}"
     )
     subprocess.run(
