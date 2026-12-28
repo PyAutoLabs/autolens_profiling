@@ -10,7 +10,7 @@ own source-pixel signals and mesh with exact fractions, so only the arithmetic d
     python scripts/misc/hazards/exact_evidence.py --checked <folder>/properties.json --out <file>.json [--part 1/4] \
         scripts/group/delaunay/likelihood_runtime_numba.py --instrument euclid
 
-``--arb N`` also computes the two determinants of the N models with the largest ratio with interval arithmetic
+``--arb`` also computes the two determinants of the models named by ``--only`` with interval arithmetic
 (python-flint), which bounds its own error. That takes about three minutes for each. ``--estimate`` computes instead
 how large the library's error should be, from its own numbers. ``--again`` repeats the models without a reference.
 """
@@ -375,6 +375,17 @@ class Evidence:
             "solves": getattr(self, "solves", 1),
         }
 
+    def at_most(self) -> float:
+        """An upper limit of the log evidence: a reconstruction that may be negative always fits at least as well."""
+        free = np.isin(np.arange(self.total), self.solved)
+        s = self.reconstruction(free, self.strongest_first)
+        square = Fraction(float(self.dd.h)) + Fraction(float(self.dd.l))
+        both, prior = self.log_dets(self.strongest_first)
+        terms = float(square - dot(self.D, s)) + both - prior
+        # The small number added for the light of the lens can only have made this fit worse than that of the library.
+        terms -= float(np.sum(self.added * s.h**2))
+        return -0.5 * (terms + float(self.fit.noise_normalization))
+
     def log_dets(self, order):
         source = np.arange(self.start, self.start + self.n)
         both = log_det_and_solution(self.system(source, order)[0])[0]
@@ -457,7 +468,13 @@ def compare(model, analysis, vector, arb: bool = False, estimate: bool = False) 
         exact = Evidence(fit)
         start = None if row["library"] is None else np.asarray(fit.inversion.reconstruction)
         terms = exact.terms(start)
-    except (np.linalg.LinAlgError, RuntimeError) as exc:
+    except RuntimeError as exc:
+        try:
+            row["exact_at_most"] = exact.at_most()
+        except np.linalg.LinAlgError:
+            pass
+        return row | {"exact": None, "why": str(exc), "seconds": time.perf_counter() - began}
+    except np.linalg.LinAlgError as exc:
         return row | {"exact": None, "why": str(exc), "seconds": time.perf_counter() - began}
     row |= {"exact": terms["log_evidence"], "terms": terms}
     if row["library"] is not None:
@@ -499,11 +516,15 @@ def main() -> None:
     parser.add_argument("--checked", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--part", default="1/1")
-    parser.add_argument("--arb", type=int, default=0)
+    parser.add_argument("--arb", action="store_true", help="also bound the reference's own error")
+    parser.add_argument(
+        "--only", help="only these models: ladder ratios and draw numbers, with commas"
+    )
     parser.add_argument("--only-equal", action="store_true", help="one model, to test this script")
     parser.add_argument(
         "--again", type=Path, help="only the models without a reference in this file"
     )
+    parser.add_argument("--estimate", action="store_true", help="no reference, only its estimate")
     parser.add_argument("cell", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     values = json.loads(args.checked.read_text())["probes"]["prior_finite"]["details"]["sample"][
@@ -530,13 +551,14 @@ def main() -> None:
             done = json.loads(args.again.read_text())["rows"]
             missing = [r.get("ladder", r.get("draw")) for r in done if r["exact"] is None]
             jobs = [job for job in jobs if job[0].get("ladder", job[0].get("draw")) in missing]
-        size = [abs(np.log10(v[outer] / v[inner])) for _, v in jobs]
-        with_arb = set(np.argsort(size, kind="stable")[::-1][: args.arb].tolist())
+        if args.only:
+            named = {float(name) for name in args.only.split(",")}
+            jobs = [job for job in jobs if float(job[0].get("ladder", job[0].get("draw"))) in named]
         rows = []
         for i, (label, vector) in enumerate(jobs):
             if i % parts != part - 1:
                 continue
-            rows.append(label | compare(model, analysis, vector, i in with_arb, args.estimate))
+            rows.append(label | compare(model, analysis, vector, args.arb, args.estimate))
             print(json.dumps(rows[-1]), flush=True)
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps({"cell": args.cell, "rows": rows}, indent=1) + "\n")

@@ -47,7 +47,7 @@ the largest ratio at which every value is right. Nothing in the library changes 
 **Seen before this plan was committed.** Testing the script on the group Delaunay likelihood gave three of its ladder
 points: errors of 7e-12 at ratio 1, -0.006 at 1e6 and -3e-9 at 1e-6. No other model has been compared.
 
-## Follow-up, planned at 17:25 UTC before its runs
+## Follow-up, planned at 17:20 UTC before its runs
 
 Known by then, with about a third of the models compared: some returned values are wrong, by up to 24, so the answer is **no**.
 The whole error is in `log det H`. The other terms are right to 1e-8 even there.
@@ -66,3 +66,24 @@ Test: `exact_evidence.py --estimate` computes this for all models of the main co
 
 The reference failed for a few models that had failed in the library too, because its block solver went in circles. It now
 falls back to a method that cannot, and those models are run again. This changes no returned value.
+
+## Second follow-up, planned at 17:42 UTC before its runs
+
+Known by then: every returned value of the main comparison. All wrong ones (0.3 to 24 too high) have an outer coefficient at
+least 1e7 times the inner, and all fit at least 11,000 worse than the best model of their cell. The estimate of the first
+follow-up misses three of them, so that answer is **no**.
+
+**Could a wrong value win for a faint source?** The sources here are bright, so bad coefficients cost thousands in log
+evidence. The error is in `log det H`, which does not depend on the data. With a faint source the evidence is much flatter, and
+an error of 10 could then make a wrong model the best one.
+
+Test, with `scripts/misc/hazards/faint_source.py`: the group, Delaunay and rectangular, at the ordinary lens. The source is dimmed
+until its total signal-to-noise is about 15, with the same noise and adapt image. Both coefficients take every power of ten in their prior
+(169 pairs). The five highest values, and every value within 50 of the highest, up to 40, are compared with the reference.
+
+- **Yes, it could:** the highest returned value is wrong by more than 0.1, or a value wrong by more than 0.1 is within 25 of the
+  highest right one.
+- **No:** neither happens for either mesh.
+- **Unclear:** the reference fails for a value that would decide.
+
+If yes, leaving things as they are is not safe for faint sources, and the recommendation will say so.
