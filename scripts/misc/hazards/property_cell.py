@@ -146,6 +146,59 @@ def imaging_point(model, offset: float = 0.003, seed: int | None = None) -> list
     return np.where(fixed, truth, moved).tolist()
 
 
+#: The light of the simulated interferometer source (``simulators/interferometer.py``). Its lens and shear
+#: are those of ``IMAGING_TRUTH``.
+INTERFEROMETER_SOURCE_TRUTH = {
+    **IMAGING_SOURCE_TRUTH,
+    "bulge.centre.0": 0.1,
+    "bulge.centre.1": 0.1,
+}
+
+
+def interferometer_point(
+    model, offset: float = 0.2, seed: int | None = None, truth: bool | None = None
+) -> list[float]:
+    """A model of the simulated visibilities, each lens and light parameter moved by ``offset`` prior
+    widths times a normal draw. ``--at-truth`` gives the true model itself.
+
+    The mesh and the regularization have no truth, so they stay at the medians of their priors.
+    """
+    truth = at_truth() if truth is None else truth
+    seed = point_seed(0) if seed is None else seed
+    draw = np.random.default_rng(seed).normal(size=model.total_free_parameters)
+    widths, medians = parameters_from(model).widths, model.physical_values_from_prior_medians
+    vector = []
+    for path, median, width, d in zip(model.unique_prior_paths, medians, widths, draw, strict=True):
+        profile = next((p for p in ("bulge", "mass", "shear") if p in path), None)
+        if profile is None:
+            if not {"regularization", "mesh"} & set(path):
+                raise ValueError(f"no true value for {'.'.join(path)}")
+            vector.append(float(median))
+            continue
+        pair, _, index = path[-1].rpartition("_")
+        key = f"{pair}.{index}" if pair in ("centre", "ell_comps") else path[-1]
+        values = INTERFEROMETER_SOURCE_TRUTH if "source" in path else IMAGING_TRUTH
+        value = values[f"{profile}.{key}"]
+        vector.append(float(value if truth else value + offset * width * d))
+    return vector
+
+
+def interferometer_point_labels(offset: float = 0.2) -> dict:
+    """The ``point`` and ``point_description`` of :func:`interferometer_point`."""
+    if at_truth():
+        return {
+            "point": "simulator_truth",
+            "point_description": "The simulated lens (and source light, if it is fitted); mesh and "
+            "regularization at their prior medians",
+        }
+    return {
+        "point": "near_simulator_truth",
+        "point_description": f"As the simulated model, each lens and light parameter moved by {offset} "
+        f"prior widths times a normal draw (seed {point_seed(0)}); mesh and regularization at their "
+        "prior medians",
+    }
+
+
 def central_draw(model, seed: int | None = None) -> list[float]:
     """A model from the central 20% of every prior, as draw 0 of the group cells is.
 
