@@ -373,6 +373,27 @@ if _gradient_harness.gradient_requested():
     )
     sys.exit(0)
 
+# ``--properties`` runs the six likelihood checks (scripts/misc/hazards) and exits before any timing.
+from hazards import property_cell as _property_cell  # noqa: E402
+
+if _property_cell.properties_requested():
+    _property_cell.run_properties(
+        model,
+        analysis,
+        _property_cell.interferometer_point(model),
+        **_property_cell.interferometer_point_labels(),
+        dataset_type="interferometer",
+        variant="mge",
+        instrument=instrument,
+        setup_id=(
+            f"jax_{'gpu' if jax.default_backend() in ('gpu', 'cuda') else 'cpu'}_dense_fp64_"
+            f"{'dft' if USE_DFT else 'nufft'}"
+        ),
+        path=_cli.output_path,
+        configuration={"transformer": _transformer_class.__name__},
+    )
+    sys.exit(0)
+
 full_compiled, full_result = jit_profile(full_pipeline_from_params, "full_pipeline", params_tree)
 full_pipeline_per_call = timer.records[-1][1] / 10
 # Timing-noise audit P8 (#362): ``full_pipeline_single_jit`` above stays the legacy block mean;

@@ -146,6 +146,59 @@ def imaging_point(model, offset: float = 0.003, seed: int | None = None) -> list
     return np.where(fixed, truth, moved).tolist()
 
 
+#: The light of the simulated interferometer source (``simulators/interferometer.py``). Its lens and shear
+#: are those of ``IMAGING_TRUTH``.
+INTERFEROMETER_SOURCE_TRUTH = {
+    **IMAGING_SOURCE_TRUTH,
+    "bulge.centre.0": 0.1,
+    "bulge.centre.1": 0.1,
+}
+
+
+def interferometer_point(
+    model, offset: float = 0.2, seed: int | None = None, truth: bool | None = None
+) -> list[float]:
+    """A model of the simulated visibilities, each lens and light parameter moved by ``offset`` prior
+    widths times a normal draw. ``--at-truth`` gives the true model itself.
+
+    The mesh and the regularization have no truth, so they stay at the medians of their priors.
+    """
+    truth = at_truth() if truth is None else truth
+    seed = point_seed(0) if seed is None else seed
+    draw = np.random.default_rng(seed).normal(size=model.total_free_parameters)
+    widths, medians = parameters_from(model).widths, model.physical_values_from_prior_medians
+    vector = []
+    for path, median, width, d in zip(model.unique_prior_paths, medians, widths, draw, strict=True):
+        profile = next((p for p in ("bulge", "mass", "shear") if p in path), None)
+        if profile is None:
+            if not {"regularization", "mesh"} & set(path):
+                raise ValueError(f"no true value for {'.'.join(path)}")
+            vector.append(float(median))
+            continue
+        pair, _, index = path[-1].rpartition("_")
+        key = f"{pair}.{index}" if pair in ("centre", "ell_comps") else path[-1]
+        values = INTERFEROMETER_SOURCE_TRUTH if "source" in path else IMAGING_TRUTH
+        value = values[f"{profile}.{key}"]
+        vector.append(float(value if truth else value + offset * width * d))
+    return vector
+
+
+def interferometer_point_labels(offset: float = 0.2) -> dict:
+    """The ``point`` and ``point_description`` of :func:`interferometer_point`."""
+    if at_truth():
+        return {
+            "point": "simulator_truth",
+            "point_description": "The simulated lens (and source light, if it is fitted); mesh and "
+            "regularization at their prior medians",
+        }
+    return {
+        "point": "near_simulator_truth",
+        "point_description": f"As the simulated model, each lens and light parameter moved by {offset} "
+        f"prior widths times a normal draw (seed {point_seed(0)}); mesh and regularization at their "
+        "prior medians",
+    }
+
+
 def central_draw(model, seed: int | None = None) -> list[float]:
     """A model from the central 20% of every prior, as draw 0 of the group cells is.
 
@@ -269,6 +322,57 @@ def prior_width_slices(likelihood: Likelihood, parameters: Parameters, theta, *,
         from_unit=parameters.from_unit,
     )
     return properties.smoothness(scaled, units, np.zeros(n), point=point)
+
+
+def prior_place(parameters: Parameters, theta) -> np.ndarray:
+    """Where each value of ``theta`` sits in its own prior, from 0 to 1 (by bisection)."""
+    theta = np.asarray(theta, dtype=np.float64)
+    low, high = np.zeros(len(theta)), np.ones(len(theta))
+    for _ in range(60):
+        middle = (low + high) / 2.0
+        below = np.asarray(parameters.from_unit(middle.tolist()), dtype=np.float64) < theta
+        low, high = np.where(below, middle, low), np.where(below, high, middle)
+    return (low + high) / 2.0
+
+
+def prior_place_line(parameters: Parameters, theta, v):
+    """The model at ``t``: every parameter ``10 * t * v`` standard deviations further into its prior.
+
+    For a Gaussian prior this is the line of ``prior_width_slices``. For any other it follows the prior,
+    so a log-uniform parameter moves in its logarithm and none ever leaves its limits.
+    """
+    from scipy.special import ndtr, ndtri
+
+    start = ndtri(prior_place(parameters, theta))
+    return lambda t: np.asarray(
+        parameters.from_unit(ndtr(start + PRIOR_WIDTH_UNIT * t * np.asarray(v)).tolist()),
+        dtype=np.float64,
+    )
+
+
+def prior_place_slices(likelihood: Likelihood, parameters: Parameters, theta, *, point) -> dict:
+    """The smoothness check along lines that stay inside the prior (:func:`prior_place_line`)."""
+    n = len(theta)
+    along = Likelihood(
+        call=lambda u: likelihood.call(prior_place_line(parameters, theta, u)(1.0)),
+        batch=likelihood.batch
+        and (
+            lambda us: likelihood.batch(
+                np.array([prior_place_line(parameters, theta, u)(1.0) for u in us])
+            )
+        ),
+        accepts=likelihood.accepts
+        and (lambda u: likelihood.accepts(prior_place_line(parameters, theta, u)(1.0))),
+        rejection_types=likelihood.rejection_types,
+        accepts_types=likelihood.accepts_types,
+    )
+    units = Parameters(
+        names=parameters.names,
+        limits=((-np.inf, np.inf),) * n,
+        widths=(1.0 / PRIOR_WIDTH_UNIT,) * n,
+        from_unit=parameters.from_unit,
+    )
+    return properties.smoothness(along, units, np.zeros(n), point=point)
 
 
 def witness(
@@ -401,6 +505,33 @@ def _run_step_hunt(likelihood, parameters, theta, *, point, floor, path) -> Path
     return path
 
 
+def _write_extra_slices(likelihood, parameters, theta, point, configuration, target: Path) -> None:
+    """The slices that ``--prior-width-slices`` and ``--prior-place-slices`` ask for, beside ``target``."""
+    for flag, take in (
+        ("--prior-width-slices", prior_width_slices),
+        ("--prior-place-slices", prior_place_slices),
+    ):
+        if flag not in sys.argv:
+            continue
+        slices = take(likelihood, parameters, theta, point=point)
+        name = flag.strip("-").replace("-", "_")
+        extra = target.with_name(f"{target.stem}_{name}.json")
+        values = dict(zip(parameters.names, map(float, theta)))
+        extra.parent.mkdir(parents=True, exist_ok=True)
+        extra.write_text(
+            json.dumps(
+                {
+                    "points": [{"id": point, "values": values}],
+                    "configuration": configuration or {},
+                    "smoothness": slices,
+                },
+                indent=1,
+            )
+            + "\n"
+        )
+        print(f"  {name}: {[s['class'] for s in slices['details']['slices']]}: {extra}")
+
+
 def run_properties(
     model,
     analysis,
@@ -455,6 +586,10 @@ def run_properties(
     likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
     if "--step-hunt" in sys.argv:
         return _run_step_hunt(likelihood, parameters, theta, point=point, floor=floor, path=path)
+    if "--only-extra-slices" in sys.argv:  # without the six checks
+        target = Path(path)
+        _write_extra_slices(likelihood, parameters, theta, point, configuration, target)
+        return target
     probes = properties.run_checks(
         likelihood,
         parameters,
@@ -502,19 +637,5 @@ def run_properties(
     target = cell / pw.FILENAME
     target.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
     print(f"  {pw.FILENAME}: {target}")
-    if "--prior-width-slices" in sys.argv:
-        slices = prior_width_slices(likelihood, parameters, theta, point=point)
-        extra = target.with_name(f"{target.stem}_prior_width_slices.json")
-        extra.write_text(
-            json.dumps(
-                {
-                    "points": doc["points"],
-                    "configuration": doc["configuration"],
-                    "smoothness": slices,
-                },
-                indent=1,
-            )
-            + "\n"
-        )
-        print(f"  prior-width slices: {[s['class'] for s in slices['details']['slices']]}: {extra}")
+    _write_extra_slices(likelihood, parameters, theta, point, doc["configuration"], target)
     return target
