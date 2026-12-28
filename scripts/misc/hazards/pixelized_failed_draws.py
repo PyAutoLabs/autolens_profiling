@@ -4,8 +4,8 @@ Why do some prior draws of a pixelized group likelihood fail?
 
 Reads the ``prior_finite`` check of a finished ``--properties`` run, and evaluates the draws that failed again: as
 shipped, and with the 1e-8 that PyAutoArray added to the diagonal of the adaptive regularization matrices until
-2026-12-26. It also says which matrix could not be factorized, and what a few draws that did not fail give with it
-(`wiki/research/adaptation_group_pixelized_properties.md`).
+2026-12-26, and with an adapt image whose signal-to-noise is not capped (the mesh stays the same). It also says which
+matrix could not be factorized, and what a few draws that did not fail give both ways (`wiki/research/adaptation_group_pixelized_properties.md`).
 
     python scripts/misc/hazards/pixelized_failed_draws.py group delaunay --witness <folder>/properties.json \
         --output-path <file>.json
@@ -41,6 +41,22 @@ def failing_matrix(cell, theta) -> str:
     return "neither"
 
 
+def uncapped_adapt_image(cell):
+    """The source's signal-to-noise image before the preset caps it."""
+    import _production_config as pc
+
+    return pc.production_source_snr(cell.cell["dataset"], cell.cell["dataset_path"])[0]
+
+
+def full_signal(cell, theta) -> dict:
+    """How many source pixels have the largest signal, so that only the inner coefficient regularizes them."""
+    import autoarray as aa
+
+    mapper = cell.fit(theta).inversion.cls_list_from(cls=aa.Mapper)[0]
+    signals = np.asarray(mapper.pixel_signals_from(signal_scale=1.0, smooth_counts=True))
+    return {"source_pixels": len(signals), "at_full_signal": int(np.sum(signals > 1 - 1.0e-9))}
+
+
 def main() -> int:
     from autoarray.inversion.regularization.adapt import Adapt
 
@@ -59,7 +75,13 @@ def main() -> int:
     failed = [i for i, v in enumerate(values) if v is None]
     ratios = np.log10(draws[:, outer] / draws[:, inner])
     others = [i for i in np.argsort(-ratios) if i not in failed][:OTHERS]
-    rows = []
+    capped, uncapped = cell.cell["adapt_image"], uncapped_adapt_image(cell)
+    signals, rows = {}, []
+    for name, image in (("capped", capped), ("not_capped", uncapped)):
+        cell.cell["adapt_image"] = image
+        signals[name] = full_signal(cell, draws[0])
+    print(signals)
+    cell.cell["adapt_image"] = capped
     for i in [*failed, *others]:
         row = {
             "draw": int(i),
@@ -73,6 +95,9 @@ def main() -> int:
             row["not_positive_definite"] = failing_matrix(cell, draws[i])
         with steps.patched(Adapt, "jitter_from", lambda *_args, **_kwargs: OLD_JITTER):
             row["with_old_jitter"] = cell.likelihood.evaluate(draws[i]).value
+        cell.cell["adapt_image"] = uncapped
+        row["with_uncapped_adapt_image"] = cell.likelihood.evaluate(draws[i]).value
+        cell.cell["adapt_image"] = capped
         rows.append(row)
         print(row, flush=True)
     doc = {
@@ -81,6 +106,7 @@ def main() -> int:
         "old_jitter": OLD_JITTER,
         "draws": len(values),
         "failures": len(failed),
+        "signals_at_draw_0": signals,
         "log10_outer_over_inner": {
             "smallest_that_failed": float(min(ratios[failed], default=np.nan)),
             "largest_that_did_not": float(np.max(np.delete(ratios, failed))),

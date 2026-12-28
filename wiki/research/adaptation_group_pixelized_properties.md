@@ -102,3 +102,25 @@ the check's finer sampling. The halving of their most irregular interval says in
 cannot say. The same twelve slices are therefore sampled again with whole counts
 (`pixelized_steps.py --compare-counts`), and the irregular intervals (above 0.01) counted in both. It removed steps if
 the narrow slices have fewer of them, or a smaller largest one, with the smooth counts.
+
+## The 1e-8 is part of the answer, and the single lens fails elsewhere
+
+Run 12:16 to 12:28 UTC. With the 1e-8 put back, 17 of the 23 group draws give a value and 6 still fail. The matrix that
+fails is the regularization matrix itself in 22 of 23.
+
+The single-lens Delaunay likelihood now fails too, in 6 of 256 draws, where it had none before the 1e-8 was removed. But
+its failures are different: there both coefficients are small (below 0.002), and all 31 draws with an extreme ratio are
+fine. So the group fails at an extreme ratio for another reason.
+
+## Second follow-up, planned before its run: is the signal-to-noise cap the reason?
+
+**Suspected cause, a guess.** The regularization of a source pixel is set by the inner coefficient if its signal is the
+largest, and mostly by the outer one if not. The preset of the group cells caps the signal-to-noise of the adapt image
+at 3, as production fits do. So a whole region of source pixels has the largest signal, and only the inner coefficient
+holds it. The single-lens Euclid preset has no such region. If the outer coefficient is a million times the inner, the
+squares differ by 1e12 or more, and rounding is then as large as the regularization of that region.
+
+**Method.** The same failed draws, on the same mesh, with the adapt image not capped.
+
+**Rule.** The cap is the reason if at least 90% of the failed draws give a value without it. It is not if fewer than
+half do. **Prediction.** It is.
