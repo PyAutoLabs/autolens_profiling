@@ -11,7 +11,7 @@ first model the second one's regularization matrix, or its curvature matrix and 
     python scripts/misc/hazards/interferometer_pairs.py --checked <folder>/properties.json --out <file>.json \
         scripts/interferometer/rectangular/likelihood_runtime_numba.py --instrument sma --standard-size
 
-``--checked`` takes a ``*_prior_width_slices.json`` too. NumPy / numba likelihoods with one pixelized source only.
+``--checked`` takes a ``*_prior_place_slices.json`` too. NumPy / numba likelihoods with one pixelized source only.
 """
 
 from __future__ import annotations
@@ -39,15 +39,15 @@ from hazards import property_cell, step_hunt  # noqa: E402
 FINEST, PARTS = 1.0e-9, 8
 
 
-def slice_line(slice_row: dict, theta, widths, by_prior_width: bool):
+def slice_line(slice_row: dict, theta, parameters, by_prior_place: bool):
     """The function from a position along a recorded slice to the model there."""
     from gradient import harness
 
     theta = np.asarray(theta, dtype=float)
-    base = np.zeros(len(theta)) if by_prior_width else theta
+    base = np.zeros(len(theta)) if by_prior_place else theta
     v = list(harness.unit_directions(base, harness.gw.FD_SEED))[slice_row["direction"]]
-    if by_prior_width:
-        v = property_cell.PRIOR_WIDTH_UNIT * np.asarray(widths) * v
+    if by_prior_place:
+        return property_cell.prior_place_line(parameters, theta, v)
     return lambda t: theta + t * v
 
 
@@ -59,13 +59,19 @@ def most_irregular(slice_row: dict, count: int) -> list[tuple[float, float]]:
     return [(float(ts[k]), float(ts[k + 1])) for k in np.argsort(unusual)[::-1][:count]]
 
 
-def narrow(f, low: float, high: float) -> tuple[float, float, float]:
-    """Divide ``(low, high)`` until it is ``FINEST`` wide, keeping the part whose change is most unusual."""
+def narrow(f, low: float, high: float, trail: list | None = None) -> tuple[float, float, float]:
+    """Divide ``(low, high)`` until it is ``FINEST`` wide, keeping the part whose change is most unusual.
+
+    ``trail`` receives ``[width, change, excess]`` of the kept part at every level.
+    """
     while high - low > FINEST:
         xs = np.linspace(low, high, PARTS + 1)
         values = np.array([f(x) for x in xs])
-        i = int(np.argmax(step_hunt.excess(values)))
+        unusual = step_hunt.excess(values)
+        i = int(np.argmax(unusual))
         low, high = float(xs[i]), float(xs[i + 1])
+        if trail is not None:
+            trail.append([high - low, float(values[i + 1] - values[i]), float(unusual[i])])
     return low, high, f(high) - f(low)
 
 
@@ -150,8 +156,8 @@ def compare(fit_from, first_model, second_model) -> dict:
 
 def hunt(model, analysis, checked: dict, count: int, keep=None) -> list[dict]:
     """One record per followed interval of the slices of ``checked`` (a ``--properties`` output)."""
-    by_prior_width = "smoothness" in checked
-    slices = (checked if by_prior_width else checked["probes"])["smoothness"]["details"]["slices"]
+    by_prior_place = "smoothness" in checked
+    slices = (checked if by_prior_place else checked["probes"])["smoothness"]["details"]["slices"]
     parameters = property_cell.parameters_from(model)
     values = checked["points"][0]["values"]
     theta = [values[name] for name in parameters.names]
@@ -168,16 +174,18 @@ def hunt(model, analysis, checked: dict, count: int, keep=None) -> list[dict]:
     for row in slices:
         if keep and row["window"] not in keep:
             continue
-        line = slice_line(row, theta, parameters.widths, by_prior_width)
+        line = slice_line(row, theta, parameters, by_prior_place)
         for low, high in most_irregular(row, count):
-            low, high, step = narrow(lambda t, line=line: value(line(t)), low, high)
+            trail = []
+            low, high, step = narrow(lambda t, line=line: value(line(t)), low, high, trail)
             found = {
                 "slice": {k: row[k] for k in ("direction", "window", "class")},
-                "by_prior_width": by_prior_width,
+                "by_prior_place": by_prior_place,
                 "range_of_slice": float(np.ptp([v for v in row["values"] if v is not None])),
                 "at": low,
                 "width": high - low,
                 "step": step,
+                "trail": trail,
             }
             if abs(step) > 1e-9:
                 found["pair"] = compare(fit_from, line(low), line(high))

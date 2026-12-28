@@ -91,3 +91,30 @@ irregularity with the range of its slice, so with a signal it misses anything be
 step hunt (`--step-hunt`) is run on the `sma` data with a signal, first ordinary point: source centre, source
 ellipticity and shear, each walked over one prior width either side. A step is 0.01 or more inside 1e-5
 prior widths, as on imaging. **A step here turns the MGE answer into no.** Prediction: none.
+
+## Second follow-ups, planned 12:16 UTC, before their runs
+
+Known by then, on `sma` as shipped, first ordinary point: the rectangular and the Delaunay likelihood each repeat exactly
+and each fail the other two checks, so both are **no** by the rule. What follows says why, and how much it matters.
+
+**6. Slices that stay inside the prior.** The two largest irregularities of the rectangular slices (0.5 and 0.7) sit where the
+slice carries the mesh weight floor through zero, below its prior limit of 1e-5. No search goes there. So the pixelized
+likelihoods get six more slices that move each parameter through its prior (`--prior-place-slices`): a log-uniform
+parameter moves in its logarithm and none leaves its limits. They reach up to 0.12 standard deviations of the prior,
+wide, and 0.0012, narrow, on the data without and with a signal. **These say whether the "not smooth" holds
+for models a search can draw:** yes if any of the twelve is not `smooth` or `below_rounding`. Each irregular interval is then
+narrowed. Prediction: still steps, much smaller than 0.5 without a signal.
+
+**7. Why does Delaunay fail in 47 of 256 prior draws, against 4 for rectangular?** The suspected cause of follow-up 3 is
+right for rectangular (all four have both coefficients below 1e-4, and all four succeed with the 1e-8). It cannot
+be the whole story for Delaunay: some draws fail with coefficients of 1e5 and 0.5. The library squares each
+coefficient twice, so these two give smoothing that differs by 1e21, more than double precision can hold in one matrix.
+But rectangular draws have the same range. New suspect: the split scheme (`AdaptSplit`), whose cross terms tie weakly
+smoothed pixels to strongly smoothed ones, where the neighbour scheme (`Adapt`) of the rectangular mesh keeps a matrix
+that survives rounding. Test: the 47 failing draws and 20 passing ones, each also with the 1e-8 back, with `Adapt` on the
+same Delaunay mesh, and with the coefficients no more than 1000 apart.
+
+- **The split scheme with far-apart coefficients is the cause** if, of the failing draws whose coefficients are over 1000 apart, at
+  least 90% succeed with `Adapt` and at least 90% succeed once they are 1000 apart.
+- **No** if fewer than half do in either. **Unclear** between.
+- PyAutoArray#792, which removed the 1e-8 two days ago, made this worse if draws that fail succeed with it back.

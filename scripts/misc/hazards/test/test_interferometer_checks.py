@@ -57,3 +57,18 @@ def test_a_step_is_narrowed_to_its_place_and_size():
 def test_a_smooth_slice_leaves_no_step():
     low, high, step = interferometer_pairs.narrow(lambda t: np.sin(50 * t), 0.0, 1e-3)
     assert abs(step) < 1e-7
+
+
+def test_a_line_in_prior_place_follows_a_log_uniform_prior_and_never_leaves_it():
+    model = af.Model(al.reg.Adapt)
+    model.inner_coefficient = af.LogUniformPrior(lower_limit=1e-6, upper_limit=1e6)
+    model.outer_coefficient = af.LogUniformPrior(lower_limit=1e-6, upper_limit=1e6)
+    model.signal_scale = af.UniformPrior(lower_limit=0.0, upper_limit=1.0)
+    parameters = property_cell.parameters_from(model)
+    theta = [1.0, 1e-3, 0.5]
+    assert property_cell.prior_place(parameters, theta) == pytest.approx([0.5, 0.25, 0.5])
+    line = property_cell.prior_place_line(parameters, theta, [1.0, 0.0, 0.0])
+    assert line(0.0) == pytest.approx(theta)
+    assert line(0.02)[0] * line(-0.02)[0] == pytest.approx(1.0)
+    assert line(0.02)[1:] == pytest.approx(theta[1:])
+    assert line(1.0)[0] <= 1e6 and line(-1.0)[0] >= 1e-6

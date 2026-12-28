@@ -324,6 +324,57 @@ def prior_width_slices(likelihood: Likelihood, parameters: Parameters, theta, *,
     return properties.smoothness(scaled, units, np.zeros(n), point=point)
 
 
+def prior_place(parameters: Parameters, theta) -> np.ndarray:
+    """Where each value of ``theta`` sits in its own prior, from 0 to 1 (by bisection)."""
+    theta = np.asarray(theta, dtype=np.float64)
+    low, high = np.zeros(len(theta)), np.ones(len(theta))
+    for _ in range(60):
+        middle = (low + high) / 2.0
+        below = np.asarray(parameters.from_unit(middle.tolist()), dtype=np.float64) < theta
+        low, high = np.where(below, middle, low), np.where(below, high, middle)
+    return (low + high) / 2.0
+
+
+def prior_place_line(parameters: Parameters, theta, v):
+    """The model at ``t``: every parameter ``10 * t * v`` standard deviations further into its prior.
+
+    For a Gaussian prior this is the line of ``prior_width_slices``. For any other it follows the prior,
+    so a log-uniform parameter moves in its logarithm and none ever leaves its limits.
+    """
+    from scipy.special import ndtr, ndtri
+
+    start = ndtri(prior_place(parameters, theta))
+    return lambda t: np.asarray(
+        parameters.from_unit(ndtr(start + PRIOR_WIDTH_UNIT * t * np.asarray(v)).tolist()),
+        dtype=np.float64,
+    )
+
+
+def prior_place_slices(likelihood: Likelihood, parameters: Parameters, theta, *, point) -> dict:
+    """The smoothness check along lines that stay inside the prior (:func:`prior_place_line`)."""
+    n = len(theta)
+    along = Likelihood(
+        call=lambda u: likelihood.call(prior_place_line(parameters, theta, u)(1.0)),
+        batch=likelihood.batch
+        and (
+            lambda us: likelihood.batch(
+                np.array([prior_place_line(parameters, theta, u)(1.0) for u in us])
+            )
+        ),
+        accepts=likelihood.accepts
+        and (lambda u: likelihood.accepts(prior_place_line(parameters, theta, u)(1.0))),
+        rejection_types=likelihood.rejection_types,
+        accepts_types=likelihood.accepts_types,
+    )
+    units = Parameters(
+        names=parameters.names,
+        limits=((-np.inf, np.inf),) * n,
+        widths=(1.0 / PRIOR_WIDTH_UNIT,) * n,
+        from_unit=parameters.from_unit,
+    )
+    return properties.smoothness(along, units, np.zeros(n), point=point)
+
+
 def witness(
     probes: dict,
     *,
@@ -454,6 +505,33 @@ def _run_step_hunt(likelihood, parameters, theta, *, point, floor, path) -> Path
     return path
 
 
+def _write_extra_slices(likelihood, parameters, theta, point, configuration, target: Path) -> None:
+    """The slices that ``--prior-width-slices`` and ``--prior-place-slices`` ask for, beside ``target``."""
+    for flag, take in (
+        ("--prior-width-slices", prior_width_slices),
+        ("--prior-place-slices", prior_place_slices),
+    ):
+        if flag not in sys.argv:
+            continue
+        slices = take(likelihood, parameters, theta, point=point)
+        name = flag.strip("-").replace("-", "_")
+        extra = target.with_name(f"{target.stem}_{name}.json")
+        values = dict(zip(parameters.names, map(float, theta)))
+        extra.parent.mkdir(parents=True, exist_ok=True)
+        extra.write_text(
+            json.dumps(
+                {
+                    "points": [{"id": point, "values": values}],
+                    "configuration": configuration or {},
+                    "smoothness": slices,
+                },
+                indent=1,
+            )
+            + "\n"
+        )
+        print(f"  {name}: {[s['class'] for s in slices['details']['slices']]}: {extra}")
+
+
 def run_properties(
     model,
     analysis,
@@ -508,6 +586,10 @@ def run_properties(
     likelihood = (jax_likelihood if backend == "jax" else host_likelihood)(model, analysis)
     if "--step-hunt" in sys.argv:
         return _run_step_hunt(likelihood, parameters, theta, point=point, floor=floor, path=path)
+    if "--only-extra-slices" in sys.argv:  # without the six checks
+        target = Path(path)
+        _write_extra_slices(likelihood, parameters, theta, point, configuration, target)
+        return target
     probes = properties.run_checks(
         likelihood,
         parameters,
@@ -555,19 +637,5 @@ def run_properties(
     target = cell / pw.FILENAME
     target.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
     print(f"  {pw.FILENAME}: {target}")
-    if "--prior-width-slices" in sys.argv:
-        slices = prior_width_slices(likelihood, parameters, theta, point=point)
-        extra = target.with_name(f"{target.stem}_prior_width_slices.json")
-        extra.write_text(
-            json.dumps(
-                {
-                    "points": doc["points"],
-                    "configuration": doc["configuration"],
-                    "smoothness": slices,
-                },
-                indent=1,
-            )
-            + "\n"
-        )
-        print(f"  prior-width slices: {[s['class'] for s in slices['details']['slices']]}: {extra}")
+    _write_extra_slices(likelihood, parameters, theta, point, doc["configuration"], target)
     return target
