@@ -309,9 +309,10 @@ def check(args, likelihood: Likelihood, theta, doc: dict, out: Path) -> dict:
 
     likelihood.anchor(theta)
     doc["log_likelihood"] = likelihood.value(theta)
-    since = time.perf_counter()
-    likelihood.value(theta)
-    doc["forward_s"] = time.perf_counter() - since
+    if args.no_check:
+        since = time.perf_counter()
+        likelihood.value(theta)
+        doc["forward_s"] = time.perf_counter() - since
     save()
     directions = list(harness.unit_directions(theta, harness.gw.FD_SEED))
     if args.jump:
