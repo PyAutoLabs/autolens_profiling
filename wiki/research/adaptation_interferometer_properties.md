@@ -2,7 +2,31 @@
 
 Three cards from `pyauto-brain adaptation suggest`: `check-interferometer-mge`, `check-interferometer-delaunay`
 and `check-interferometer-rectangular`, worked in the shift of 2026-12-28. The plan below was committed before any of
-the three likelihoods was checked.
+the three likelihoods was checked, and each follow-up before its own runs.
+
+## Answer
+
+- **Gaussian light (MGE): yes** on this small dataset. It repeats, is finite and is smooth at all three points tried.
+- **Rectangular mesh: no.** It repeats exactly, but some prior draws cannot be solved and no standard slice is smooth.
+- **Delaunay mesh: no,** for the same two reasons, and both are worse.
+
+"Signal" is the same `sma` dataset with 400 times less noise. As shipped, `sma` has a total signal-to-noise of 0.33,
+so passing on it means little.
+
+| First ordinary point | MGE | Rectangular | Delaunay |
+|---|---|---|---|
+| Largest change on repeating, `sma` / with signal | 0 / 4e-12 | 0 / 0 | 0 / 0 |
+| Prior draws of 256 that fail, `sma` / with signal | 0 / 0 | 4 / 13 | 47 / 64 |
+| Standard slices that are smooth, `sma` / with signal | 6 of 6 / 6 of 6 | 0 of 6 / 0 of 6 | 0 of 6 / 0 of 6 |
+| Largest step found between models inside the prior, with signal (log likelihood) | none above 0.01 | 0.035 | 0.38 |
+
+**How much it matters.**
+
+- *The steps* are small. Slices that move every parameter through its prior are classed smooth for both meshes,
+  because with a signal the likelihood changes by up to 530 along them. Nested sampling should not notice steps of 0.4 or less;
+  no search was run to confirm it. A gradient does not see them at all, so a method that relies on gradients may.
+- *The failed draws* are rejected by a search, which draws again (the analysis turns the error into a rejected model).
+  For Delaunay that is a fifth to a quarter of the prior, so part of the prior is silently removed.
 
 ## Plan, written before the runs
 
@@ -134,3 +158,75 @@ Test: the same two models with whole counts.
   for the first or last time, and whole counts bring the step below 1% of its size. **No** if any step above 0.001 keeps more than
   half its size. **Unclear** between.
 - Whole counts have steps of their own. The same slices are walked with them, to compare the largest step.
+
+## Results
+
+Records are in `results/misc/hazards/interferometer_properties/`.
+
+**MGE.** Two ordinary points and the truth, each without and with a signal. The largest change on repeating is 4e-12, all 256
+draws are finite each time, and all twelve slices are smooth each time. The eight models at the prior limits are rejected by
+the model itself, because their ellipticity reaches 1. The step hunt walked the shear, source centre and source
+ellipticity (changes of 12, 1.3 and 116 in log likelihood) and found no step. The predicted bends did not appear.
+
+**Rectangular and Delaunay at the exact truth.** Rectangular at the truth on `sma` behaves as at the ordinary point: 4 of 256 fail
+and no slice is smooth.
+Delaunay at the truth was not run, for lack of time.
+
+**Follow-up 3, why draws fail.** *Yes for rectangular.* Every failing draw (4 on `sma`, 13 with a signal) has at least one
+coefficient below 1e-3, in fact below 3e-4, a smallest eigenvalue that is only rounding error, and succeeds with the 1e-8 back.
+*No for Delaunay*: draws fail with coefficients as large as 5e5 and 0.5.
+
+**Follow-up 7, why Delaunay fails more.** *Yes: the split scheme with far-apart coefficients.* On `sma`:
+
+| Failing Delaunay draws | Number | Succeed with `Adapt` | Succeed at most 1000 apart | Succeed with the 1e-8 back |
+|---|---|---|---|---|
+| Coefficients over 1000 apart | 37 | 36 | 37 | 8 |
+| Closer than that (all below 1e-3) | 10 | 1 | 0 | 10 |
+
+In all 37 the inner coefficient is the larger one. The ten others fail for the rectangular reason. So PyAutoArray#792
+made this worse for 18 of the 47, but 29 would fail with the 1e-8 as well. Putting it back is not a clean fix: on some
+draws that succeed today it changes the log likelihood by about 2000, because at such coefficients it is larger
+than the regularization itself.
+
+With a signal the answer is the same: of the 38 failing draws more than 1000 apart, 36 succeed with `Adapt`, 37 at 1000 apart and
+10 with the 1e-8. The other 26 all succeed with the 1e-8. The failing draws are not good fits: brought to 1000 apart, the
+best of them has a log likelihood of about -1500, where the best of the 256 draws has -972. Each draw also has its own
+random lens, so this does not show that no good model is lost.
+
+**Follow-up 4, `sma` as shipped.** The irregularities are far too small to matter: at most 4e-4 (rectangular, inside the prior)
+and 0.009 (Delaunay) in log likelihood. Two rectangular slices reach 0.5 and 0.7, where they leave the prior (follow-up 6).
+The paired models recorded for these runs (`steps/rect_pairs.json`, `steps/del_pairs.json`) come from the first version of
+the search, which could lose a step, so they are not used here.
+
+**Follow-up 6, slices inside the prior.** *All 24 are smooth*, six per mesh and dataset. So by this
+test the "not smooth" does not hold for models a search can draw. The steps are still there, but small beside the changes along
+these slices. The standard slices fail because some leave the prior and most barely change the likelihood, so that a tiny step is a
+large share. With a signal the largest irregularity is
+0.07 for rectangular and 0.39 for Delaunay, along slices that change by 160 to 530. On `sma` as shipped
+it is 0.008 and 0.004. In the standard slices with a signal, the
+two largest rectangular irregularities (74 and 172) are again where the weight floor crosses zero, outside the prior.
+The likelihood is very steep there but has no step: the change shrinks with the interval.
+
+**Follow-up 8, what the steps are,** with a signal. Each row is two models about 1e-9 apart.
+
+| Likelihood | What changes between the two models | Step in log likelihood |
+|---|---|---|
+| Delaunay, 11 of 12 slices | An edge flips (two triangles), which reweights 1 to 7 image pixels and changes the smoothing | 0.0009 to 0.38 |
+| Delaunay, 1 slice | A cross point of the split smoothing enters or leaves the mesh; no triangle changes | 0.08 |
+| Rectangular, 3 slices inside the prior | A source pixel is touched for the first or last time, by a weight of about 1e-9 | 0.009 to 0.035 |
+| Rectangular, narrow slices | Two rays swap order, which reweights 1 or 2 image pixels | 0.001 to 0.004 |
+
+*The first touch is not the whole cause (no, by the rule).* It is behind the three largest rectangular steps inside the prior, and
+whole ray counts bring those down to 10% to 16% of their size, not below 1%. The smaller steps above 0.001 are rays that
+swap order and do not change at all with whole counts.
+
+*Going back to whole counts would be worse.* Walked again with them, the same slices have steps of up to 0.9, against 0.035
+now. So PyAutoArray#802 helped on these six slices.
+
+## What was not tested
+
+- More than one ordinary point for the two meshes, or two for the MGE. Delaunay at the exact truth was not run.
+- One small dataset. The with-signal data are not a real instrument.
+- ALMA, GPU, the JAX versions of the two meshes, the solver memo and the RTU mesh.
+- Whether a search gives a different answer because of the failed draws.
+- The imaging checks found no failed draws for the same meshes, but they ran before PyAutoArray#792. That may no longer hold.
