@@ -54,6 +54,12 @@ def test_a_step_is_narrowed_to_its_place_and_size():
     assert step == pytest.approx(0.01, rel=1e-3)
 
 
+@pytest.mark.parametrize("place", [1e-6, 1e-3 - 1e-6, 5e-4])
+def test_a_step_in_the_first_or_last_part_is_not_lost(place):
+    low, high, step = interferometer_pairs.narrow(lambda t: float(t > place), 0.0, 1e-3)
+    assert low <= place <= high and step == 1.0
+
+
 def test_a_smooth_slice_leaves_no_step():
     low, high, step = interferometer_pairs.narrow(lambda t: np.sin(50 * t), 0.0, 1e-3)
     assert abs(step) < 1e-7

@@ -118,3 +118,19 @@ same Delaunay mesh, and with the coefficients no more than 1000 apart.
   least 90% succeed with `Adapt` and at least 90% succeed once they are 1000 apart.
 - **No** if fewer than half do in either. **Unclear** between.
 - PyAutoArray#792, which removed the 1e-8 two days ago, made this worse if draws that fail succeed with it back.
+
+**8. What the steps are (planned 12:42 UTC).** A first look narrowed the slices of follow-up 6 but lost several steps on the way:
+its search could not see a step in the first or last part of an interval, a fault it shares with
+`step_hunt.excess`. It is repeated without that fault. The steps it did find in the rectangular likelihood
+were not rays swapping order. Eight image-to-source links appear or vanish with a weight of about 1e-9, no
+other weight changes, and the whole step is in the regularization matrix.
+
+Suspect: how `Adapt` counts rays since PyAutoArray#802, merged today. A mesh pixel's signal is the *weighted mean* of
+its rays, so a pixel gets its first ray's full signal however faintly that ray touches it. Before #802 the sum of the
+weighted signal was divided by the *number* of rays, which starts from zero smoothly, but steps when a second ray arrives.
+Test: the same two models with whole counts.
+
+- **The first touch is the cause** if, at every rectangular step above 0.001 found within the prior, a source pixel is touched
+  for the first or last time, and whole counts bring the step below 1% of its size. **No** if any step above 0.001 keeps more than
+  half its size. **Unclear** between.
+- Whole counts have steps of their own. The same slices are walked with them, to compare the largest step.

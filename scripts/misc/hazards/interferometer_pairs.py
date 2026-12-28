@@ -5,7 +5,8 @@ What changes between two neighbouring models where an interferometer likelihood 
 Reads the slices of a finished ``--properties`` run, takes the most irregular interval of each, and narrows it
 to two models about 1e-9 apart along the slice. If the log likelihood still differs there it is a step, and the
 two models are compared: rays that swap order, triangles, image-to-source weights, the regularization matrix, the
-source pixels the solver holds at zero and each term of the evidence. The step is then split in two by giving the
+source pixels the solver holds at zero and each term of the evidence. The same two models are also compared with
+``Adapt`` dividing by whole numbers of rays (``smooth_counts=False``), as it did before PyAutoArray#802. The step is then split in two by giving the
 first model the second one's regularization matrix, or its curvature matrix and data vector.
 
     python scripts/misc/hazards/interferometer_pairs.py --checked <folder>/properties.json --out <file>.json \
@@ -67,7 +68,9 @@ def narrow(f, low: float, high: float, trail: list | None = None) -> tuple[float
     while high - low > FINEST:
         xs = np.linspace(low, high, PARTS + 1)
         values = np.array([f(x) for x in xs])
-        unusual = step_hunt.excess(values)
+        # Not ``step_hunt.excess``, which cannot see a step in the first or last part.
+        change = np.diff(values)
+        unusual = np.abs(change - np.median(change))
         i = int(np.argmax(unusual))
         low, high = float(xs[i]), float(xs[i + 1])
         if trail is not None:
@@ -116,6 +119,29 @@ def with_parts(fit, other, names) -> float:
     return float(sum(terms(fit).values()))
 
 
+def _changed(first, second, relative: float = 1e-6) -> int:
+    """How many entries differ by more than ``relative`` of the largest one."""
+    first, second = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
+    return int((np.abs(second - first) > relative * np.abs(first).max()).sum())
+
+
+def regularization_parts(a, b) -> dict:
+    """What the regularization matrix is built from, compared between two fits."""
+    mappers = [_mapper(f) for f in (a, b)]
+    out = {
+        "adapt_weights_changed": _changed(
+            *(m.regularization.regularization_weights_from(linear_obj=m) for m in mappers)
+        )
+    }
+    touched = [(np.asarray(m.mapping_matrix) > 0).any(axis=0) for m in mappers]
+    out["source_pixels_first_or_last_touched"] = int((touched[0] != touched[1]).sum())
+    if hasattr(mappers[0].interpolator, "delaunay"):
+        sizes = [np.asarray(m.interpolator.delaunay.splitted_sizes) for m in mappers]
+        out["cross_points_in_or_out_of_the_mesh"] = int((sizes[0] != sizes[1]).sum())
+        out["pixel_areas_changed"] = _changed(*(m.interpolator.dual_areas for m in mappers))
+    return out
+
+
 def compare(fit_from, first_model, second_model) -> dict:
     """What differs between two models; every matrix difference is counted above 1e-6 of its largest entry."""
     a, b = fit_from(first_model), fit_from(second_model)
@@ -144,6 +170,11 @@ def compare(fit_from, first_model, second_model) -> dict:
     triangles = [_triangles(f) for f in (a, b)]
     if triangles[0] is not None:
         out["triangles_changed"] = len(triangles[0] - triangles[1])
+    out |= regularization_parts(a, b)
+    whole = [
+        sum(terms(fit_from(m, whole_counts=True)).values()) for m in (first_model, second_model)
+    ]
+    out["step_with_whole_ray_counts"] = whole[1] - whole[0]
     start = sum(terms_a.values())
     out["step_from_regularization_only"] = (
         with_parts(fit_from(first_model), b, ["regularization_matrix"]) - start
@@ -154,20 +185,27 @@ def compare(fit_from, first_model, second_model) -> dict:
     return out
 
 
-def hunt(model, analysis, checked: dict, count: int, keep=None) -> list[dict]:
-    """One record per followed interval of the slices of ``checked`` (a ``--properties`` output)."""
+def hunt(model, analysis, checked: dict, count: int, keep=None, whole_counts=False) -> list[dict]:
+    """One record per followed interval of the slices of ``checked`` (a ``--properties`` output).
+
+    With ``whole_counts`` the slices are measured again with whole ray counts, and followed with them.
+    """
     by_prior_place = "smoothness" in checked
     slices = (checked if by_prior_place else checked["probes"])["smoothness"]["details"]["slices"]
     parameters = property_cell.parameters_from(model)
     values = checked["points"][0]["values"]
     theta = [values[name] for name in parameters.names]
 
-    def fit_from(vector):
+    def fit_from(vector, whole_counts=False):
         instance = model.instance_from_vector(vector=list(vector), ignore_assertions=True)
+        if whole_counts:  # the adaptive weights as they were before PyAutoArray#802
+            instance.galaxies.source.pixelization.regularization.smooth_counts = False
         return analysis.analysis_for(instance).fit_from(instance=instance)
 
     def value(vector):
         instance = model.instance_from_vector(vector=list(vector), ignore_assertions=True)
+        if whole_counts:
+            instance.galaxies.source.pixelization.regularization.smooth_counts = False
         return float(analysis.log_likelihood_function(instance))
 
     rows = []
@@ -175,6 +213,12 @@ def hunt(model, analysis, checked: dict, count: int, keep=None) -> list[dict]:
         if keep and row["window"] not in keep:
             continue
         line = slice_line(row, theta, parameters, by_prior_place)
+        if whole_counts:
+            ts = np.linspace(-row["half_width"], row["half_width"], len(row["values"]))
+            row = {**row, "class": "not judged", "values": [value(line(t)) for t in ts]}
+        excess = step_hunt.excess_on_a_curve(
+            np.array([np.nan if v is None else v for v in row["values"]], float)
+        )
         for low, high in most_irregular(row, count):
             trail = []
             low, high, step = narrow(lambda t, line=line: value(line(t)), low, high, trail)
@@ -182,6 +226,7 @@ def hunt(model, analysis, checked: dict, count: int, keep=None) -> list[dict]:
                 "slice": {k: row[k] for k in ("direction", "window", "class")},
                 "by_prior_place": by_prior_place,
                 "range_of_slice": float(np.ptp([v for v in row["values"] if v is not None])),
+                "largest_irregularity_of_slice": float(np.nanmax(excess)),
                 "at": low,
                 "width": high - low,
                 "step": step,
@@ -199,6 +244,7 @@ def main() -> None:
     parser.add_argument("--checked", type=Path, required=True, action="append")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--per-slice", type=int, default=1)
+    parser.add_argument("--whole-counts", action="store_true")
     parser.add_argument("--window", choices=("wide", "narrow"), action="append")
     parser.add_argument("cell", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -207,7 +253,7 @@ def main() -> None:
         rows = []
         for path in args.checked:
             checked = json.loads(path.read_text())
-            rows += hunt(model, analysis, checked, args.per_slice, args.window)
+            rows += hunt(model, analysis, checked, args.per_slice, args.window, args.whole_counts)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({"finest": FINEST, "steps": rows}, indent=1) + "\n")
 
