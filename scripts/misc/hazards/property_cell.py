@@ -250,9 +250,14 @@ def prior_width_slices(likelihood: Likelihood, parameters: Parameters, theta, *,
 
     The standard directions scale with a parameter's value, so one large parameter (a velocity
     dispersion of 212) takes nearly all of the move and the others are hardly tested.
+
+    A parameter whose prior stays above zero (a log-uniform coefficient) has a width far larger than
+    a typical value, so a slice would take it below zero. Its width is capped at half its value.
     """
     theta = np.asarray(theta, dtype=np.float64)
-    scale = PRIOR_WIDTH_UNIT * np.asarray(parameters.widths)
+    widths, lowest = np.asarray(parameters.widths), np.array([low for low, _ in parameters.limits])
+    positive = np.isfinite(lowest) & (lowest > 0)
+    scale = PRIOR_WIDTH_UNIT * np.where(positive, np.minimum(widths, np.abs(theta) / 2), widths)
     batch = likelihood.batch
     scaled = Likelihood(
         call=lambda u: likelihood.call(theta + scale * np.asarray(u)),
