@@ -79,3 +79,35 @@ least 90% of the draws. #792 matters if (c) works in at least one.
 
 **Prediction.** Edge flips and rank swaps cause at least three quarters of the steps. The coefficients cause every
 failure, and the old diagonal does not cure them.
+
+## Delaunay: every step followed is an edge flip, and they are large
+
+Run 11:57 to 12:04 UTC. Records: `delaunay/steps.json` and `delaunay/failed_draws.json` in the folder above.
+
+**Steps.** One interval was followed in each of the twelve slices, down to models less than 2e-11 apart. All twelve
+still hold a step, of 4 to 53 in log likelihood (median 19). Each time two triangles differ, which is one edge that
+flips, and holding the triangulation leaves less than 1e-5 of the step. No other part of the calculation is needed to
+explain them. (Some slices may cross the same flip.) The flip gives 22 to 174 image points new weights, and the steps are mostly in chi-squared, with part of
+it returned by the regularization term.
+
+With whole ray counts, as before PyAutoArray#802, the same twelve steps are 1.1 to 1.6 times larger. So #802 made them
+smaller here, and did not remove them.
+
+**Failed draws.** All 25 fail because of the coefficients, but not because these are large, so half of the guess was
+wrong. With the coefficients of the ordinary point all 25 work, and the ordinary point fails with the coefficients of
+any of them. What they share is an outer coefficient at least 2e5 times the inner one:
+
+| Outer / inner coefficient | Draws | Failed |
+|---|---:|---:|
+| below 1e4 | 201 | 0 |
+| 1e4 to 1e6 | 24 | 2 |
+| 1e6 to 1e8 | 22 | 14 |
+| above 1e8 | 9 | 9 |
+
+The coefficients enter the matrix at the fourth power, so a ratio of 1e4 already spans 1e16, which is all that double
+precision holds. The largest coefficient alone does not decide it: one draw fails with 6e-6 and 3.
+
+**PyAutoArray#792 made about half of them fail.** With the old 1e-8 on the diagonal 12 of the 25 give a value. #792
+removed it because it made the evidence wrong at small coefficients, and its record already says that some fits with
+very small coefficients would now fail. A search rejects such a model and draws another. No draw came near the best
+fit: with the old diagonal these 12 are at -20,900 or lower, against 6264 at the ordinary point.
