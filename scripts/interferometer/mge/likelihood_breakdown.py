@@ -859,7 +859,12 @@ def add_no_reg_floor(curvature_matrix):
     """The library's no-regularization diagonal floor (every MGE column is unregularized)."""
     return inversion_util.curvature_matrix_with_added_to_diag_from(
         curvature_matrix=curvature_matrix,
-        value=settings.no_regularization_add_to_curvature_diag_value,
+        value=inversion_util.no_regularization_diag_value_from(
+            curvature_matrix=curvature_matrix,
+            no_regularization_index_list=no_reg_index_list,
+            settings=settings,
+            xp=jnp,
+        ),
         no_regularization_index_list=no_reg_index_list,
         xp=jnp,
     )
@@ -1156,7 +1161,8 @@ def write_results(stage: str):
         "diagonal_floor_note": (
             "log_likelihood - figure_of_merit: fast_chi_squared uses F with the "
             "no-regularization diagonal floor "
-            f"({settings.no_regularization_add_to_curvature_diag_value}), so the figure of "
+            f"({settings.no_regularization_add_to_curvature_diag_fraction} of its largest "
+            "unregularized diagonal entry), so the figure of "
             "merit the sampler sees sits 0.5 * floor * |s|^2 below the residual-form log L."
         ),
         "setup_cross_check": {

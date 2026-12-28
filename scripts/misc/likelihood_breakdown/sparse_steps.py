@@ -80,6 +80,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import jax.numpy as jnp
+from autoarray.inversion.inversion import inversion_util
 from autoarray.inversion.inversion.imaging import inversion_imaging_util
 from autoarray.inversion.mappers import mapper_util
 from autoarray.structures.arrays.uniform_2d import Array2D
@@ -144,6 +145,25 @@ def sparse_context_from(inversion, dataset) -> SparseContext:
     linear_func = inversion.cls_list_from(cls=AbstractLinearObjFuncList)[0]
     operated = inversion.linear_func_operated_mapping_matrix_dict[linear_func]
 
+    no_regularization_index_list = [int(i) for i in inversion.no_regularization_index_list]
+    add_to_diag_value = inversion.settings.no_regularization_add_to_curvature_diag_value
+
+    if not no_regularization_index_list:
+        add_to_diag_value = 0.0
+    elif add_to_diag_value is None:
+        # The library adds a fraction of the largest unregularized entry, before the addition.
+        func_slice = slice(int(func_ranges[0][0]), int(func_ranges[0][1]))
+        without_added = jnp.zeros((int(inversion.total_params),) * 2)
+        without_added = without_added.at[func_slice, func_slice].set(
+            curvature_func_func(jnp.asarray(operated), jnp.asarray(dataset.noise_map.array))
+        )
+        add_to_diag_value = inversion_util.no_regularization_diag_value_from(
+            curvature_matrix=without_added,
+            no_regularization_index_list=no_regularization_index_list,
+            settings=inversion.settings,
+            xp=jnp,
+        )
+
     return SparseContext(
         operator=dataset.sparse_operator,
         psf=dataset.psf,
@@ -158,8 +178,8 @@ def sparse_context_from(inversion, dataset) -> SparseContext:
         func_end=int(func_ranges[0][1]),
         mapper_params=int(mapper.params),
         n_funcs=int(operated.shape[1]),
-        add_to_diag_value=float(inversion.settings.no_regularization_add_to_curvature_diag_value),
-        no_regularization_index_list=tuple(int(i) for i in inversion.no_regularization_index_list),
+        add_to_diag_value=float(add_to_diag_value),
+        no_regularization_index_list=tuple(no_regularization_index_list),
         reg_grounding=reconstruction_steps.grounding_from(inversion),
     )
 

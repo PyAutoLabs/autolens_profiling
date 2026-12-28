@@ -70,12 +70,16 @@ class LikelihoodConditioningCheck(HazardCheck):
         from autoarray.inversion.inversion import inversion_util
         from autoarray.settings import Settings
 
+        # None: the library adds a fraction of the matrix's own scale, so there is no such hazard.
+        configured_floor = Settings().no_regularization_add_to_curvature_diag_value
+        if configured_floor is None:
+            return []
+
         probe = imaging_pixelization_probe(context)
         rows = sorted(
             (row for row in probe["inversion"] if row.backend == "numpy" and row.parameter == 0.9),
             key=lambda row: row.noise_scale,
         )
-        configured_floor = float(Settings().no_regularization_add_to_curvature_diag_value)
         regularization_jitter = 1.0e-8
         policy_metrics = conditioning_policy_metrics(probe["conditioning"])
         absolute = policy_metrics["absolute"]

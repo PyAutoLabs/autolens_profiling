@@ -70,9 +70,9 @@ chi2 = sum(r**2)                noise_norm = sum(log(2*pi*sigma**2))
 reported_value = -0.5 * (chi2 + noise_norm)
 ```
 
-The dense mapping path adds the configured
-`no_regularization_add_to_curvature_diag_value` to all unregularized columns;
-its packaged default is `1e-3`. Both bases are unregularized, so the displayed
+The dense mapping path adds
+`inversion_util.no_regularization_diag_value_from(...)` to all unregularized
+columns; it was `1e-3` when this was measured. Both bases are unregularized, so the displayed
 identity term applies to all intended 40 columns. **This stabilization changes
 the reconstruction but is not an extra `lambda*||c||²` likelihood penalty or
 log-determinant term.** A plain least-squares solve, an unconstrained solve, or
