@@ -46,3 +46,23 @@ the largest ratio at which every value is right. Nothing in the library changes 
 
 **Seen before this plan was committed.** Testing the script on the group Delaunay likelihood gave three of its ladder
 points: errors of 7e-12 at ratio 1, -0.006 at 1e6 and -3e-9 at 1e-6. No other model has been compared.
+
+## Follow-up, planned at 17:25 UTC before its runs
+
+Known by then, with about a third of the models compared: some returned values are wrong, by up to 24, so the answer is **no**.
+The whole error is in `log det H`. The other terms are right to 1e-8 even there.
+
+**Can the wrong values be recognised without a reference?** A Cholesky factorization loses the digits that cancel on its
+diagonal. The error of `log det H` should be about `1.1e-16 * sum(H_ii / L_ii^2)`, which costs almost nothing, because the
+factor `L` is computed anyway. If that works, a fourth option is to reject a model whose estimate is too large, as a model
+whose factorization fails is rejected today.
+
+Test: `exact_evidence.py --estimate` computes this for all models of the main comparison, from the library's own `H`.
+
+- **Yes:** at a limit of 0.01 on the estimate, every returned value wrong by more than 0.1 is caught, and no value that is
+  right to 0.001 is.
+- **No:** a value wrong by more than 0.1 passes at that limit.
+- **Unclear:** all wrong values are caught, but some right ones too.
+
+The reference failed for a few models that had failed in the library too, because its block solver went in circles. It now
+falls back to a method that cannot, and those models are run again. This changes no returned value.

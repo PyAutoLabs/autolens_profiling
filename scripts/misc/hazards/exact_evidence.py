@@ -11,7 +11,8 @@ own source-pixel signals and mesh with exact fractions, so only the arithmetic d
         scripts/group/delaunay/likelihood_runtime_numba.py --instrument euclid
 
 ``--arb N`` also computes the two determinants of the N models with the largest ratio with interval arithmetic
-(python-flint), which bounds its own error. That takes about a minute for each.
+(python-flint), which bounds its own error. That takes about three minutes for each. ``--estimate`` computes instead
+how large the library's error should be, from its own numbers. ``--again`` repeats the models without a reference.
 """
 
 from __future__ import annotations
@@ -43,7 +44,7 @@ from hazards import properties, property_cell  # noqa: E402
 LADDER = [10.0**e for e in (-7, -6, -5, -4, -2, 0, 2, 4, 5, 6, 7)]
 #: Prior draws looked at: failed ones, returned ones with the largest ratios, and other returned ones.
 FAILED, EXTREME, OTHER = 6, 14, 4
-SOLVES_MAX = 80
+SOLVES_MAX = 400
 
 
 def _library():
@@ -222,7 +223,9 @@ class Evidence:
         """
         inversion = self.inversion
         matrix = np.asarray(inversion.operated_mapping_matrix)
-        data, noise = np.asarray(inversion.data), np.asarray(inversion.noise_map)
+        # The sparse interferometer inversion does not keep the visibilities.
+        source = self.fit if inversion.data is None else inversion
+        data, noise = np.asarray(source.data), np.asarray(source.noise_map)
         if np.iscomplexobj(matrix) or np.iscomplexobj(data):
             matrix = np.concatenate([matrix.real, matrix.imag])
             data = np.concatenate([data.real, data.imag])
@@ -297,14 +300,15 @@ class Evidence:
         return (self.D + -product).h
 
     def non_negative(self, start=None) -> DD:
-        """The best reconstruction without negative values, by block pivoting."""
+        """The best reconstruction without negative values: block pivoting, then descent if that goes in circles."""
         free = np.zeros(self.total, dtype=bool)
         free[self.solved] = True
         passive = free.copy() if start is None else free & (np.asarray(start) > 0)
+        tolerance = 1.0e-13 * np.abs(self.D.h).max()
         best, patience = np.inf, 3
         for self.solves in range(1, SOLVES_MAX + 1):
             s = self.reconstruction(passive, self.strongest_first)
-            wrong = np.where(passive, s.h < 0, free & (self.pull(s) > 1.0e-13 * self._scale()))
+            wrong = np.where(passive, s.h < 0, free & (self.pull(s) > tolerance))
             count = int(wrong.sum())
             if count == 0:
                 return s
@@ -312,15 +316,37 @@ class Evidence:
                 best, patience = count, 3
             elif patience:
                 patience -= 1
-            else:  # the rule that always ends: change the last wrong one only
-                last = np.where(wrong)[0][-1]
-                wrong = np.zeros_like(wrong)
-                wrong[last] = True
+            else:
+                return self._by_descent(np.maximum(s.h, 0.0), free, tolerance)
             passive ^= wrong
         raise RuntimeError(f"no reconstruction found in {SOLVES_MAX} solves")
 
-    def _scale(self):
-        return np.abs(self.D.h).max()
+    def _by_descent(self, now, free, tolerance) -> DD:
+        """The active-set method of Lawson and Hanson from ``now``: every step fits better than the last."""
+        passive, add = now > 0, 16
+        while self.solves < SOLVES_MAX:
+            self.solves += 1
+            s = self.reconstruction(passive, self.strongest_first)
+            negative = passive & (s.h < 0)
+            if negative.any():
+                # As far as all values stay positive, then drop those that reached zero.
+                steps = np.where(negative, now / np.where(negative, now - s.h, 1.0), np.inf)
+                step = steps.min()
+                now = np.where(passive, np.maximum(now + step * (s.h - now), 0.0), 0.0)
+                now[negative & (steps <= step)] = 0.0
+                if (
+                    step == 0.0
+                ):  # some that were just added point the wrong way: add fewer next time
+                    add = max(add // 2, 1)
+                passive &= now > 0 if step == 0.0 else ~(negative & (steps <= step))
+                continue
+            now = np.where(passive, s.h, 0.0)
+            pull = np.where(free & ~passive, self.pull(s), 0.0)
+            if pull.max() <= tolerance:
+                return s
+            largest = np.argsort(-pull)[:add]
+            passive[largest[pull[largest] > tolerance]] = True
+        raise RuntimeError(f"no reconstruction found in {SOLVES_MAX} solves")
 
     def terms(self, start=None) -> dict:
         if self.inversion.settings.use_positive_only_solver:
@@ -386,12 +412,27 @@ class Evidence:
         return out
 
 
+def estimated_error(inversion) -> dict:
+    """The rounding error to expect in the library's ``log det H``, from its own matrix and doubles alone."""
+    import autoarray as aa
+
+    start, stop = inversion.param_range_list_from(cls=aa.Mapper)[0]
+    H = np.asarray(inversion.regularization_matrix)[start:stop, start:stop]
+    rest = np.delete(np.arange(len(H)), np.argmax(np.diag(H)))
+    H = H[np.ix_(rest, rest)]
+    try:
+        kept = np.diag(np.linalg.cholesky(H)) ** 2 / np.diag(H)
+    except np.linalg.LinAlgError:
+        return {"estimated_error": None}
+    return {"estimated_error": float(1.1e-16 * np.sum(1.0 / kept)), "least_kept": float(kept.min())}
+
+
 def ratio_of(regularization) -> float:
     return float(regularization.outer_coefficient / regularization.inner_coefficient)
 
 
-def compare(model, analysis, vector, arb: bool = False) -> dict:
-    """The log evidence of one model from the library and with 32 digits."""
+def compare(model, analysis, vector, arb: bool = False, estimate: bool = False) -> dict:
+    """The log evidence of one model from the library and with 32 digits (or the estimate of its error alone)."""
     instance = model.instance_from_vector(vector=list(vector), ignore_assertions=True)
     regularization = instance.galaxies.source.pixelization.regularization
     row = {
@@ -410,6 +451,8 @@ def compare(model, analysis, vector, arb: bool = False) -> dict:
             exc = exc.__cause__ or exc.__context__
         row |= {"library": None, "failure": f"{type(exc).__name__}: {exc}".splitlines()[0][:120]}
     fit = owner.fit_from(instance=instance)
+    if estimate:
+        return row | estimated_error(fit.inversion)
     try:
         exact = Evidence(fit)
         start = None if row["library"] is None else np.asarray(fit.inversion.reconstruction)
@@ -458,6 +501,9 @@ def main() -> None:
     parser.add_argument("--part", default="1/1")
     parser.add_argument("--arb", type=int, default=0)
     parser.add_argument("--only-equal", action="store_true", help="one model, to test this script")
+    parser.add_argument(
+        "--again", type=Path, help="only the models without a reference in this file"
+    )
     parser.add_argument("cell", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     values = json.loads(args.checked.read_text())["probes"]["prior_finite"]["details"]["sample"][
@@ -480,13 +526,17 @@ def main() -> None:
         else:
             chosen = chosen_draws(draws[:, outer] / draws[:, inner], values)
             jobs += [({"draw": i, "failed_in_check": values[i] is None}, draws[i]) for i in chosen]
+        if args.again:
+            done = json.loads(args.again.read_text())["rows"]
+            missing = [r.get("ladder", r.get("draw")) for r in done if r["exact"] is None]
+            jobs = [job for job in jobs if job[0].get("ladder", job[0].get("draw")) in missing]
         size = [abs(np.log10(v[outer] / v[inner])) for _, v in jobs]
         with_arb = set(np.argsort(size, kind="stable")[::-1][: args.arb].tolist())
         rows = []
         for i, (label, vector) in enumerate(jobs):
             if i % parts != part - 1:
                 continue
-            rows.append(label | compare(model, analysis, vector, arb=i in with_arb))
+            rows.append(label | compare(model, analysis, vector, i in with_arb, args.estimate))
             print(json.dumps(rows[-1]), flush=True)
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps({"cell": args.cell, "rows": rows}, indent=1) + "\n")
