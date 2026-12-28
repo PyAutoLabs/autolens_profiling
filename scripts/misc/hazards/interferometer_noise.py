@@ -2,9 +2,10 @@
 Property checks of an interferometer cell with another noise level, or smaller batches
 ======================================================================================
 
-The ``sma`` dataset has a noise of 1000 per visibility, which hides the lensed source completely, so its log
-likelihood hardly depends on the model. This simulates the same visibilities with another noise level, in a folder of
-its own, and runs a cell's ``--properties`` on them. Nothing else changes: same baselines, noise draws and model.
+Until 2026-12-28 the ``sma`` dataset had a noise of 1000 per visibility, which hid the lensed source completely, so its
+log likelihood hardly depended on the model. It is 2.6 now. This simulates the same visibilities with another noise
+level, in a folder of its own, and runs a cell's ``--properties`` on them. Nothing else changes: same baselines, noise
+draws and model.
 
     python scripts/misc/hazards/interferometer_noise.py --noise-sigma 50 --root <folder> \
         scripts/interferometer/mge/likelihood_runtime.py --instrument sma --properties
