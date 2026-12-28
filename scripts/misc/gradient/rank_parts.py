@@ -23,9 +23,10 @@ value at a ray is the summed weight of the rays up to there, and between two ray
 
 Join variants with ``+``. ``slot_weights`` and ``fixed_gaps`` leave the value and the gradient at the point as they are.
 
-The sweep starts at the finest step and stops a direction once three steps in a row agree, because its class is then
-decided. ``--first-fail`` stops a point at the first direction that fails, which decides the point. ``--jump HALF_WIDTH
-N`` finds the largest change between ``N`` even steps along the first direction and narrows it to 1e-10.
+``--point both`` checks both points and adds the point's name to the file's. The sweep starts at the finest step and
+stops a direction once three steps in a row agree, because its class is then decided. ``--first-fail`` stops a point at
+the first direction that fails, which decides the point. ``--jump HALF_WIDTH N`` finds the largest change between ``N``
+even steps along the first direction and narrows it to 1e-10.
 """
 
 from __future__ import annotations
@@ -239,6 +240,26 @@ def use_kernel_mesh() -> None:
     al.mesh.RectangularBilinearAdaptImage = al.mesh.RectangularRTUAdaptImage
 
 
+def recompute_curvature_blocks() -> None:
+    """Make the reverse pass compute each block of the sparse curvature matrix again instead of storing it. The
+    gradient of the group cell needs 8 GB otherwise, 6 GB of it for these blocks. No value changes."""
+    import jax
+    from autoarray.inversion.inversion.imaging import inversion_imaging_util
+
+    shipped, loop = inversion_imaging_util.curvature_blocks_from, jax.lax.fori_loop
+
+    def patched(**kwargs):
+        jax.lax.fori_loop = lambda low, high, body, start: loop(
+            low, high, jax.checkpoint(body), start
+        )
+        try:
+            return shipped(**kwargs)
+        finally:
+            jax.lax.fori_loop = loop
+
+    inversion_imaging_util.curvature_blocks_from = patched
+
+
 def build(dataset_type: str):
     """The cell's own fused likelihood and its flat leaves, as ``gradient_breakdown.py`` gives them to the check."""
     import jax
@@ -270,7 +291,8 @@ def build(dataset_type: str):
     return f, leaves, {"mesh": mesh, "rays": size}
 
 
-def run(args) -> dict:
+def check(args, likelihood: Likelihood, theta, doc: dict, out: Path) -> dict:
+    """The runs asked for at the point ``theta``, written to ``out`` as they finish."""
     import resource
 
     import numpy as np
@@ -278,19 +300,12 @@ def run(args) -> dict:
     from gradient import harness
 
     start = time.perf_counter()
-    if "kernel" in args.variant.split("+"):
-        use_kernel_mesh()
-    f, leaves, facts = build(args.dataset)
-    likelihood = Likelihood(f, leaves, args.variant)
-    first = np.asarray(likelihood.theta, dtype=np.float64)
-    theta = first if args.point == "first" else harness.ordinary_theta(first)
-    doc = {"dataset": args.dataset, "variant": args.variant, "point": args.point, **facts}
 
     def save():
         doc["elapsed_s"] = time.perf_counter() - start
         doc["peak_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(doc, indent=1) + "\n")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(doc, indent=1) + "\n")
 
     likelihood.anchor(theta)
     doc["log_likelihood"] = likelihood.value(theta)
@@ -318,11 +333,32 @@ def run(args) -> dict:
     return doc
 
 
+def run(args) -> None:
+    import numpy as np
+
+    from gradient import harness
+
+    if "kernel" in args.variant.split("+"):
+        use_kernel_mesh()
+    recompute_curvature_blocks()
+    f, leaves, facts = build(args.dataset)
+    likelihood = Likelihood(f, leaves, args.variant)
+    first = np.asarray(likelihood.theta, dtype=np.float64)
+    for point in ("first", "ordinary") if args.point == "both" else (args.point,):
+        theta = first if point == "first" else harness.ordinary_theta(first)
+        doc = {"dataset": args.dataset, "variant": args.variant, "point": point, **facts}
+        out = args.out.with_stem(f"{args.out.stem}_{point}") if args.point == "both" else args.out
+        doc = check(args, likelihood, theta, doc, out)
+        classes = [d["class"] for d in doc.get("directions", [])]
+        cost = f"{doc['elapsed_s']:.0f} s, {doc['peak_gb']:.1f} GB"
+        print(args.dataset, args.variant, point, doc.get("status"), classes, cost, flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
     parser.add_argument("--variant", default="library", help="+".join(VARIANTS))
-    parser.add_argument("--point", choices=("first", "ordinary"), default="first")
+    parser.add_argument("--point", choices=("first", "ordinary", "both"), default="first")
     parser.add_argument("--jump", nargs=2, type=float, metavar=("HALF_WIDTH", "N"))
     parser.add_argument("--first-fail", action="store_true")
     parser.add_argument("--no-check", action="store_true")
@@ -330,14 +366,7 @@ def main() -> None:
     args = parser.parse_args()
     if unknown := set(args.variant.split("+")) - set(VARIANTS):
         parser.error(f"unknown variant {unknown}")
-    doc = run(args)
-    print(
-        doc["variant"],
-        doc["point"],
-        doc.get("status"),
-        [d["class"] for d in doc.get("directions", [])],
-        f"{doc['elapsed_s']:.0f} s, {doc['peak_gb']:.1f} GB",
-    )
+    run(args)
 
 
 if __name__ == "__main__":

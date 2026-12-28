@@ -46,6 +46,11 @@ kernel sum takes 104 s per likelihood call on the group cell, so a check would t
 between. A unit test holds it to 1e-9 of the library's sum. It counts as the library's mesh only if the
 log likelihood at the group's first point is within 1e-4 of the library's sum, 27558.80692.
 
+**Second amendment, 12:05 UTC, before any result.** The machine is busier than planned, so every run now stops at the
+first direction that fails, `library` at the first point too. The verdicts do not change, but the failures are seen in one
+direction only. The group's gradient also ran out of memory (8 GB with the ranked mesh, 6 GB of it the blocks of the sparse
+curvature matrix), so the reverse pass now computes those blocks again. No value changes.
+
 ## Follow-up plan: which part of the ranked table does the harm? Written before any deciding run
 
 Only for the group cell, and only after both questions above have an answer.
