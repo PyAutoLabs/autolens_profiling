@@ -69,6 +69,10 @@ config) and green at 1, 1. Both counts are right; see Caveats.
 
 ## Caveats
 
+- **`sma` had no signal until 2026-12-28.** Its noise was 1000 per visibility (total signal-to-noise 0.33) and is 2.6 since
+  (126, as `alma`). Every committed `sma` row, parity witness and gradient record measured before then used the noisy
+  data and none was measured again: they come from RAL and the A100. On one CPU core the new noise makes the numba Delaunay call 60% to 75% slower (about 173 to 290 ms), because the positive-only solve does more work.
+  The rectangular numba call and the MGE one on JAX are unchanged.
 - **A round was thrown away**: RAL jobs 351055–351057 ran on nufftax 0.4.0 (below the 0.6.1 floor), which routed x64 GPU NUFFTs to fp32 Pallas (0.25 nats off at alma_high). Those JSONs are invalid and not committed; every A100 number is from the 0.6.1 re-run.
 - **Above sma the A100 MGE steps are not the library path**: a single `jax.jit(FitInterferometer)` OOMs at alma and above, so steps there run on the measurement-only chunked-transform arm (agrees with the laptop fit to 1.5e-8 nats at alma).
 - **Mesh A100 CPU rows** (laptop, one core, loaded) are reference only.

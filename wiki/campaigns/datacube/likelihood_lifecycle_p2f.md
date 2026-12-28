@@ -105,6 +105,10 @@ rows exceed 8), so those would be refused as trend points.
 
 ## Caveats
 
+- **`sma` had no signal until 2026-12-28.** Its noise was 1000 per visibility (total signal-to-noise 0.33) and is 2.6 since
+  (126, as `alma`). Every committed `sma` row, parity witness and gradient record measured before then used the noisy
+  data and none was measured again: they come from RAL and the A100. On one CPU core the new noise makes the numba Delaunay call 60% to 75% slower (about 173 to 290 ms), because the positive-only solve does more work.
+  The rectangular numba call and the MGE one on JAX are unchanged.
 - XLA may merge per-channel work that is identical across channels (H and the two log
   determinants do not depend on the data). The runtime cells measure what production pays
   under XLA; the breakdown projection (D4) counts every per-channel step 34 times, so the two

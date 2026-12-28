@@ -1,0 +1,1062 @@
+{
+  "schema": "gradient-witness",
+  "likelihood": {
+    "dataset_type": "interferometer",
+    "variant": "rectangular"
+  },
+  "instrument": "sma",
+  "setup_id": "jax_cpu_sparse_fp64_wtilde",
+  "host_class": "rectangular",
+  "autolens_version": "2026.8.17.1",
+  "measured_at": "2026-12-28T17:54:18Z",
+  "hostname": "vm",
+  "device": {
+    "backend": "cpu",
+    "device": "cpu:0",
+    "hostname": "vm",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 4,
+    "jax_compilation_cache_dir": "/root/.cache/pyauto_jax",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-28T17:54:18Z",
+      "host": "vm",
+      "slurm": {
+        "job_id": null,
+        "array_job_id": null,
+        "array_task_id": null
+      },
+      "loadavg_at_import": [
+        1.88,
+        3.044,
+        3.523
+      ],
+      "loadavg_at_write": [
+        3.875,
+        3.172,
+        3.404
+      ],
+      "profiling_revision": "d1aa7de028621cc300f4743587a301ba1a0a72ce",
+      "library_revisions": {
+        "autolens_profiling": "d1aa7de028621cc300f4743587a301ba1a0a72ce",
+        "PyAutoNerves": "9034df311da2d08d0696f501fab16fe9f045a83d",
+        "PyAutoFit": "f84abdfdc54734883a48f76e1eae65f198fa6ede",
+        "PyAutoArray": "aaa10048f0c5394b1cdb722a4625abfa20195a07",
+        "PyAutoGalaxy": "a38ab9985992bbae198ed73084b0f0fcd788a08d",
+        "PyAutoLens": "44ba2efe559d9ad15aa9b573813c63277fd47495"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.2",
+        "jaxlib": "0.12.2",
+        "numpy": "2.5.5",
+        "scipy": "1.17.1",
+        "numba": "0.68.1",
+        "nufftax": "0.6.1",
+        "finufft": "2.6.0"
+      }
+    }
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "jax",
+    "device": "cpu",
+    "cpus_per_eval": null,
+    "cpus_per_eval_basis": "jax cpu: NPROC threads in XLA's CPU intra-op pool (NPROC unset)",
+    "devices_per_eval": 0,
+    "peak_rss_gb": 4.875538,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "configuration": {
+    "pixel_scale_arcsec": 0.1,
+    "mask_radius_arcsec": 3.5,
+    "real_space_shape": [
+      256,
+      256
+    ],
+    "image_pixels_masked": 3852,
+    "visibilities": 190,
+    "source_pixels": 1225,
+    "source_pixels_requested": 1225,
+    "standard_size": true,
+    "production_preset": {
+      "preset": "interferometer_hst_rect_adapt_standard",
+      "variant": "production",
+      "provenance": "subhalo_validation/scripts/pipelines/rectangular_adapt.py (rect_adapt source_pix[2], job 342311): RectangularBilinearAdaptImage shape (32, 32) (MESH_PIXELS_YX :38), regularization Adapt; the rest of the stage (adapt S/N cap, over-sampling, MGE, threads) as hst_source_pix_2 \u2014 likelihood-lifecycle 2b ruling R3 (human 2026-10-25): the hst source_pix[2] mesh and regularization at the standard size, no lens light, the truth lensed-source adapt image with no S/N cap: RectangularBilinearAdaptImage 35x35, adapt regularization; borrows the hst preset's mesh and regularization only",
+      "mesh_kind": "rectangular",
+      "adapt_snr_cap": null,
+      "over_sample_size_lp_rule": null,
+      "over_sample_size_pixelization_rule": null,
+      "regularization": {
+        "scheme": "adapt",
+        "free": false,
+        "coefficient": 1.0
+      },
+      "positions_penalty": null,
+      "lens_light": null,
+      "mge_total_gaussians": 0,
+      "mge_gaussian_per_basis": 2,
+      "sequence": {
+        "kind": "iid",
+        "unit_low": 0.4,
+        "unit_high": 0.6,
+        "seed": 235
+      },
+      "memo": "off",
+      "size_override": "likelihood-lifecycle 2b ruling R3 (human 2026-10-25): the hst source_pix[2] mesh and regularization at the standard size, no lens light, the truth lensed-source adapt image with no S/N cap: RectangularBilinearAdaptImage 35x35, adapt regularization; borrows the hst preset's mesh and regularization only",
+      "mesh": {
+        "kind": "rectangular",
+        "shape": [
+          35,
+          35
+        ],
+        "source_pixels": 1225,
+        "class": "RectangularBilinearAdaptImage",
+        "free_weights": {
+          "weight_power": {
+            "type": "Uniform",
+            "lower": 0.0,
+            "upper": 10.0
+          },
+          "weight_floor": {
+            "type": "LogUniform",
+            "lower": 1e-05,
+            "upper": 1.0
+          }
+        }
+      },
+      "dataset_type": "interferometer",
+      "adapt_image": "truth lensed source (lensed_source.fits), no S/N cap",
+      "instance": "iid draw 0 of the preset sequence (seeded)",
+      "instance_unit_vector": [
+        0.499784489007424,
+        0.41402443684610074,
+        0.41327450881714656,
+        0.4200167345680767,
+        0.5789514047288555,
+        0.4702516857248635,
+        0.567334291975647,
+        0.47173759315010344,
+        0.5239626288064884,
+        0.5543072472409505,
+        0.5399346262699198,
+        0.5099305691842051
+      ],
+      "instrument": "sma"
+    },
+    "regularization": {
+      "scheme": "adapt",
+      "free": false,
+      "coefficient": 1.0
+    },
+    "memo_provenance": {
+      "requested": "off",
+      "settings_nnls_warm_start_memo": false,
+      "env_AUTOARRAY_NNLS_WARM_START": "0",
+      "env_before": null,
+      "note": "Both gates are set for memo=off: the Settings flag and the AUTOARRAY_NNLS_WARM_START env kill-switch (autoarray/inversion/inversion/nnls_memo.py:63). settings_nnls_warm_start_memo is read back off the constructed Settings, so it records what took effect. The library default is true and both production projects leave it unset."
+    },
+    "transformer_chunk_size": null,
+    "transformer_chunk_size_preset": null,
+    "lens_light": null
+  },
+  "version": 3,
+  "point": "iid draw 0 of the seeded sequence",
+  "n_parameters": 12,
+  "precision": "float64",
+  "log_likelihood": -1041.3696924414407,
+  "value_and_grad_log_likelihood": -1041.3696924414426,
+  "repeats": 10,
+  "statistic": "median",
+  "vmap_batch": 8,
+  "vmap_note": null,
+  "timings": {
+    "forward.single_call_s": 0.5667546629999833,
+    "forward.first_call_s": 1.2947173359998487,
+    "forward.vmap_per_call_s": 0.38375272381250625,
+    "value_and_grad.single_call_s": 1.2683073869998225,
+    "value_and_grad.first_call_s": 3.769358895000096,
+    "value_and_grad.vmap_per_call_s": 1.043175605249985
+  },
+  "grad_over_forward": 2.237841997252098,
+  "grad_over_forward_vmap": 2.718353618148283,
+  "gradient": {
+    "finite": true,
+    "l2_norm": 169.61604345814547,
+    "nonzero": true
+  },
+  "fd": {
+    "status": "fail",
+    "directions": [
+      {
+        "step": 0.001,
+        "fd_h": -17.867348191202836,
+        "fd_half": -28.70785392860853,
+        "fd": -32.32135584107709,
+        "analytic": -8.54364327821964,
+        "rel_error": 2.7830881731069126
+      },
+      {
+        "step": 0.001,
+        "fd_h": 29.116316127101527,
+        "fd_half": 10.468834564562712,
+        "fd": 4.253007377049774,
+        "analytic": 9.694441048735282,
+        "rel_error": 0.5612942143162949
+      },
+      {
+        "step": 0.001,
+        "fd_h": 36.13786259347762,
+        "fd_half": 36.19820149151565,
+        "fd": 36.21831445752832,
+        "analytic": 17.367654797384017,
+        "rel_error": 1.0853888956258888
+      }
+    ],
+    "rule": {
+      "directions": 3,
+      "steps": [
+        0.001,
+        0.0005
+      ],
+      "richardson": true,
+      "tolerance": 0.0001,
+      "tiny": 1e-08,
+      "seed": 20261101
+    },
+    "max_rel_error": 2.7830881731069126
+  },
+  "fd_sweep": {
+    "status": "fail",
+    "value": -1041.3696924414407,
+    "directions": [
+      {
+        "analytic": -8.54364327821964,
+        "steps": [
+          {
+            "step": 0.1,
+            "plus": -1056.9401928331436,
+            "minus": -1510.9407918068123,
+            "central": 2270.0029948683436
+          },
+          {
+            "step": 0.03,
+            "plus": -1043.6392264880142,
+            "minus": -1527.1579186688805,
+            "central": 8058.644869681106
+          },
+          {
+            "step": 0.01,
+            "plus": -1041.8698558007259,
+            "minus": -1041.4438760504454,
+            "central": -21.298987514023793
+          },
+          {
+            "step": 0.003,
+            "plus": -1041.5147512481371,
+            "minus": -1041.2618577039048,
+            "central": -42.148924038732126
+          },
+          {
+            "step": 0.001,
+            "plus": -1041.4087242715932,
+            "minus": -1041.3729895752108,
+            "central": -17.867348191202836
+          },
+          {
+            "step": 0.0003,
+            "plus": -1041.3692931310625,
+            "minus": -1041.3653401460142,
+            "central": -6.588308413787066
+          },
+          {
+            "step": 0.0001,
+            "plus": -1041.361149913785,
+            "minus": -1041.371584095591,
+            "central": 52.17090902988275
+          },
+          {
+            "step": 3e-05,
+            "plus": -1041.3703467257997,
+            "minus": -1041.3694064492838,
+            "central": -15.671275264139695
+          },
+          {
+            "step": 1e-05,
+            "plus": -1041.3706557153055,
+            "minus": -1041.3705801780688,
+            "central": -3.776861831283895
+          },
+          {
+            "step": 3e-06,
+            "plus": -1041.36424000422,
+            "minus": -1041.3613349493671,
+            "central": -484.1758088029261
+          },
+          {
+            "step": 1e-06,
+            "plus": -1041.3610384562899,
+            "minus": -1041.3697520442129,
+            "central": 4356.7939615059
+          },
+          {
+            "step": 1e-07,
+            "plus": -1041.3610954920214,
+            "minus": -1041.3695612701158,
+            "central": 42328.89047216304
+          },
+          {
+            "step": 1e-08,
+            "plus": -1041.3696925268769,
+            "minus": -1041.3610945521586,
+            "central": -429898.7359106832
+          }
+        ],
+        "class": "no_plateau",
+        "cause": "rough_function",
+        "signals": [
+          "irregular_error"
+        ]
+      },
+      {
+        "analytic": 9.694441048735282,
+        "steps": [
+          {
+            "step": 0.1,
+            "plus": -1065.2875167532166,
+            "minus": -1526.309492371768,
+            "central": 2305.1098780927578
+          },
+          {
+            "step": 0.03,
+            "plus": -1043.0420354491234,
+            "minus": -1556.9898803078013,
+            "central": 8565.797414311299
+          },
+          {
+            "step": 0.01,
+            "plus": -1041.365764615175,
+            "minus": -1042.5943828693526,
+            "central": 61.43091270887453
+          },
+          {
+            "step": 0.003,
+            "plus": -1041.339403168367,
+            "minus": -1041.5162413932035,
+            "central": 29.473037472750242
+          },
+          {
+            "step": 0.001,
+            "plus": -1041.3539433659898,
+            "minus": -1041.412175998244,
+            "central": 29.116316127101527
+          },
+          {
+            "step": 0.0003,
+            "plus": -1041.3724859047734,
+            "minus": -1041.3761171849446,
+            "central": 6.0521336187472725
+          },
+          {
+            "step": 0.0001,
+            "plus": -1041.3696490924008,
+            "minus": -1041.3690792689545,
+            "central": -2.849117231562559
+          },
+          {
+            "step": 3e-05,
+            "plus": -1041.3576587846633,
+            "minus": -1041.3582756727997,
+            "central": 10.28146893986559
+          },
+          {
+            "step": 1e-05,
+            "plus": -1041.3691383078367,
+            "minus": -1041.3689204730154,
+            "central": -10.891741067098335
+          },
+          {
+            "step": 3e-06,
+            "plus": -1041.3702852130646,
+            "minus": -1041.370306289983,
+            "central": 3.5128197547843834
+          },
+          {
+            "step": 1e-06,
+            "plus": -1041.3696086361106,
+            "minus": -1041.3696057571433,
+            "central": -1.439483639842365
+          },
+          {
+            "step": 1e-07,
+            "plus": -1041.3695611548392,
+            "minus": -1041.3610956077018,
+            "central": -42327.7356867402
+          },
+          {
+            "step": 1e-08,
+            "plus": -1041.3610945405962,
+            "minus": -1041.3610947346078,
+            "central": 9.700579539639875
+          }
+        ],
+        "class": "no_plateau",
+        "cause": "insufficient_evidence",
+        "signals": [
+          "error_neither_steady_nor_falling"
+        ]
+      },
+      {
+        "analytic": 17.367654797384017,
+        "steps": [
+          {
+            "step": 0.1,
+            "plus": -1060.6043091400852,
+            "minus": -1435.8390654848222,
+            "central": 1876.173781723685
+          },
+          {
+            "step": 0.03,
+            "plus": -1043.4177179679782,
+            "minus": -1486.726115272305,
+            "central": 7388.473288405446
+          },
+          {
+            "step": 0.01,
+            "plus": -1041.4578730227404,
+            "minus": -1518.9646958495587,
+            "central": 23875.341141340912
+          },
+          {
+            "step": 0.003,
+            "plus": -1041.313474823227,
+            "minus": -1041.5251355296823,
+            "central": 35.2767844092341
+          },
+          {
+            "step": 0.001,
+            "plus": -1041.348662063664,
+            "minus": -1041.420937788851,
+            "central": 36.13786259347762
+          },
+          {
+            "step": 0.0003,
+            "plus": -1041.3587302691417,
+            "minus": -1041.3871806883467,
+            "central": 47.417365341668
+          },
+          {
+            "step": 0.0001,
+            "plus": -1041.3708247115792,
+            "minus": -1041.3614609438787,
+            "central": -46.818838502531435
+          },
+          {
+            "step": 3e-05,
+            "plus": -1041.3660246303575,
+            "minus": -1041.358757391376,
+            "central": -121.12064969187486
+          },
+          {
+            "step": 1e-05,
+            "plus": -1041.3698181512655,
+            "minus": -1041.369197694777,
+            "central": -31.022824418869273
+          },
+          {
+            "step": 3e-06,
+            "plus": -1041.3699506318408,
+            "minus": -1041.3701849941936,
+            "central": 39.06039213082598
+          },
+          {
+            "step": 1e-06,
+            "plus": -1041.3611990183908,
+            "minus": -1041.3695794965329,
+            "central": 4190.239071022006
+          },
+          {
+            "step": 1e-07,
+            "plus": -1041.369690704706,
+            "minus": -1041.3609660774619,
+            "central": -43623.13622095826
+          },
+          {
+            "step": 1e-08,
+            "plus": -1041.3696922677632,
+            "minus": -1041.3696926151179,
+            "central": 17.367733562423382
+          }
+        ],
+        "class": "no_plateau",
+        "cause": "rough_function",
+        "signals": [
+          "irregular_error"
+        ]
+      }
+    ],
+    "rule": {
+      "directions": 3,
+      "steps": [
+        0.1,
+        0.03,
+        0.01,
+        0.003,
+        0.001,
+        0.0003,
+        0.0001,
+        3e-05,
+        1e-05,
+        3e-06,
+        1e-06,
+        1e-07,
+        1e-08
+      ],
+      "run": 3,
+      "tolerance": 0.0001,
+      "tiny": 1e-08,
+      "seed": 20261101
+    }
+  },
+  "continuity": {
+    "status": "failed",
+    "reason": "The likelihood or its gradient changes suddenly in 1 of 3 directions",
+    "smallest_spacing": 1e-08,
+    "noise_floor": 0.0006207735333163827,
+    "directions": [
+      {
+        "neighbours": [
+          {
+            "step": 0.01,
+            "plus": -17.834010506511653,
+            "plus_change": 109.6517302720351,
+            "minus": 175.34559462324896,
+            "minus_change": 2207.299779920603
+          },
+          {
+            "step": 0.0001,
+            "plus": -8.76636562556003,
+            "plus_change": 2.5808436730355933,
+            "minus": -8.39320634150757,
+            "minus_change": 1.76934327740129
+          },
+          {
+            "step": 1e-06,
+            "plus": -8.54658860070921,
+            "plus_change": 0.04411664584840832,
+            "minus": -8.537129649583143,
+            "minus_change": 0.07852102323427929
+          }
+        ],
+        "forward_slope": -53.013488271972165,
+        "forward_error": 8.492001806746346,
+        "backward_slope": 24285.70213092176,
+        "backward_error": 24517.996145341764,
+        "jump": false,
+        "centre_offset": false,
+        "kink": null,
+        "settles": true,
+        "agree": null
+      },
+      {
+        "neighbours": [
+          {
+            "step": 0.01,
+            "plus": -0.4670071076582638,
+            "plus_change": 113.23002236106244,
+            "minus": 330.0794167203437,
+            "minus_change": 3625.5108335071172
+          },
+          {
+            "step": 0.0001,
+            "plus": 9.477741947927246,
+            "plus_change": 2.4181291929936584,
+            "minus": 9.793948467348967,
+            "minus_change": 1.1142187798239116
+          },
+          {
+            "step": 1e-06,
+            "plus": 9.697742455527504,
+            "plus_change": 0.03677071785552806,
+            "minus": 9.696165679344908,
+            "minus_change": 0.019871083638978205
+          }
+        ],
+        "forward_slope": 7.270098811432035,
+        "forward_error": 17.243755117180996,
+        "backward_slope": 25719.77487192244,
+        "backward_error": 26158.6869016848,
+        "jump": false,
+        "centre_offset": true,
+        "kink": null,
+        "settles": true,
+        "agree": false
+      },
+      {
+        "neighbours": [
+          {
+            "step": 0.01,
+            "plus": -3.005202170477292,
+            "plus_change": 145.0215823808143,
+            "minus": -156.68178277528813,
+            "minus_change": 466.19141383745495
+          },
+          {
+            "step": 0.0001,
+            "plus": 16.81364082760217,
+            "plus_change": 3.936692769206114,
+            "minus": 17.86764104419162,
+            "minus_change": 3.4876997115802855
+          },
+          {
+            "step": 1e-06,
+            "plus": 17.3785795029582,
+            "plus_change": 0.03828987713347492,
+            "minus": 17.374978912665714,
+            "minus_change": 0.05159660896978474
+          }
+        ],
+        "forward_slope": 14.383150682338703,
+        "forward_error": 20.94685620242035,
+        "backward_slope": 68205.65147426804,
+        "backward_error": 69819.35414179736,
+        "jump": false,
+        "centre_offset": false,
+        "kink": null,
+        "settles": true,
+        "agree": null
+      }
+    ]
+  },
+  "modes": {
+    "status": "not_applicable",
+    "reason": "TypeError: can't apply forward-mode autodiff (jvp) to a custom_vjp function."
+  },
+  "ordinary_point": {
+    "status": "assessed",
+    "rule": {
+      "seed": 20261223,
+      "scale": 0.01,
+      "range": [
+        0.5,
+        1.5
+      ],
+      "keeps_sign": true
+    },
+    "offset": {
+      "smallest": 0.0051577955868932915,
+      "largest": 0.014069472879249565
+    },
+    "log_likelihood": -1055.4689656459414,
+    "gradient": {
+      "finite": true,
+      "l2_norm": 37.58376588844403,
+      "nonzero": true
+    },
+    "fd_sweep": {
+      "status": "fail",
+      "value": -1055.4689656459414,
+      "directions": [
+        {
+          "analytic": -20.285021693701665,
+          "steps": [
+            {
+              "step": 0.1,
+              "plus": -1068.0874963408578,
+              "minus": -1411.9285946717841,
+              "central": 1719.2054916546317
+            },
+            {
+              "step": 0.03,
+              "plus": -1056.7467332703513,
+              "minus": -1055.0141791012784,
+              "central": -28.875902817882587
+            },
+            {
+              "step": 0.01,
+              "plus": -1055.6396388468884,
+              "minus": -1055.394771205073,
+              "central": -12.243382090764499
+            },
+            {
+              "step": 0.003,
+              "plus": -1055.506006642372,
+              "minus": -1055.4701421471013,
+              "central": -5.977415878457275
+            },
+            {
+              "step": 0.001,
+              "plus": -1055.4799156368008,
+              "minus": -1055.4880161698197,
+              "central": 4.050266509466383
+            },
+            {
+              "step": 0.0003,
+              "plus": -1055.4456797966823,
+              "minus": -1055.475981127211,
+              "central": 50.50221754800078
+            },
+            {
+              "step": 0.0001,
+              "plus": -1055.458957070709,
+              "minus": -1055.4609928485452,
+              "central": 10.178889181133854
+            },
+            {
+              "step": 3e-05,
+              "plus": -1055.470834670582,
+              "minus": -1055.471640008917,
+              "central": 13.422305581419398
+            },
+            {
+              "step": 1e-05,
+              "plus": -1055.4676683683406,
+              "minus": -1055.469103478089,
+              "central": 71.75548741997773
+            },
+            {
+              "step": 3e-06,
+              "plus": -1055.469990811578,
+              "minus": -1055.4689297789919,
+              "central": -176.83876437028326
+            },
+            {
+              "step": 1e-06,
+              "plus": -1055.4689859309692,
+              "minus": -1055.4694203962345,
+              "central": 217.23263262174441
+            },
+            {
+              "step": 1e-07,
+              "plus": -1055.4609898861254,
+              "minus": -1055.4609858283256,
+              "central": -20.288998712203465
+            },
+            {
+              "step": 1e-08,
+              "plus": -1055.4609880601188,
+              "minus": -1055.4609876543368,
+              "central": -20.28909875662066
+            }
+          ],
+          "class": "no_plateau",
+          "cause": "rough_function",
+          "signals": [
+            "irregular_error"
+          ]
+        },
+        {
+          "analytic": -5.75270391632267,
+          "steps": [
+            {
+              "step": 0.1,
+              "plus": -1101.92617243738,
+              "minus": -1540.2700332210352,
+              "central": 2191.7193039182757
+            },
+            {
+              "step": 0.03,
+              "plus": -1065.9662646807474,
+              "minus": -1051.752475698529,
+              "central": -236.89648303697294
+            },
+            {
+              "step": 0.01,
+              "plus": -1058.3174641409018,
+              "minus": -1053.3118121151447,
+              "central": -250.2826012878586
+            },
+            {
+              "step": 0.003,
+              "plus": -1056.278266341229,
+              "minus": -1054.7880313993346,
+              "central": -248.37249031573566
+            },
+            {
+              "step": 0.001,
+              "plus": -1055.7525749274623,
+              "minus": -1055.1954608053366,
+              "central": -278.5570610628838
+            },
+            {
+              "step": 0.0003,
+              "plus": -1055.5334615766897,
+              "minus": -1055.3791776059384,
+              "central": -257.1399512521566
+            },
+            {
+              "step": 0.0001,
+              "plus": -1055.4815432886148,
+              "minus": -1055.4357500218975,
+              "central": -228.96633358641338
+            },
+            {
+              "step": 3e-05,
+              "plus": -1055.4672341079786,
+              "minus": -1055.451970625984,
+              "central": -254.39136657799583
+            },
+            {
+              "step": 1e-05,
+              "plus": -1055.4730300848028,
+              "minus": -1055.4630238250274,
+              "central": -500.3129887654722
+            },
+            {
+              "step": 3e-06,
+              "plus": -1055.462587767929,
+              "minus": -1055.4598866956358,
+              "central": -450.1787155580435
+            },
+            {
+              "step": 1e-06,
+              "plus": -1055.4704382860195,
+              "minus": -1055.4689598932387,
+              "central": -739.1963904410659
+            },
+            {
+              "step": 1e-07,
+              "plus": -1055.468966221214,
+              "minus": -1055.4689650706687,
+              "central": -5.752726792707108
+            },
+            {
+              "step": 1e-08,
+              "plus": -1055.4689657034705,
+              "minus": -1055.4689655884167,
+              "central": -5.752690412919037
+            }
+          ],
+          "class": "no_plateau",
+          "cause": "insufficient_evidence",
+          "signals": [
+            "error_neither_steady_nor_falling"
+          ]
+        },
+        {
+          "analytic": -6.859079243926788,
+          "steps": [
+            {
+              "step": 0.1,
+              "plus": -1057.3741202928131,
+              "minus": -1422.9493950504607,
+              "central": 1827.8763737882377
+            },
+            {
+              "step": 0.03,
+              "plus": -1049.9279747936134,
+              "minus": -1066.7564108901288,
+              "central": 280.4739349419227
+            },
+            {
+              "step": 0.01,
+              "plus": -1052.8958393605553,
+              "minus": -1058.703202489859,
+              "central": 290.36815646518335
+            },
+            {
+              "step": 0.003,
+              "plus": -1054.6941280556466,
+              "minus": -1056.3696134254114,
+              "central": 279.24756162747144
+            },
+            {
+              "step": 0.001,
+              "plus": -1055.2008951761281,
+              "minus": -1055.7598080464631,
+              "central": 279.4564351675035
+            },
+            {
+              "step": 0.0003,
+              "plus": -1055.3753444018175,
+              "minus": -1055.5394753872642,
+              "central": 273.5516424111969
+            },
+            {
+              "step": 0.0001,
+              "plus": -1055.4285034789073,
+              "minus": -1055.4816361976027,
+              "central": 265.66359347725665
+            },
+            {
+              "step": 3e-05,
+              "plus": -1055.4597267126887,
+              "minus": -1055.4765642628754,
+              "central": 280.62583644441474
+            },
+            {
+              "step": 1e-05,
+              "plus": -1055.4615661689431,
+              "minus": -1055.4731102737587,
+              "central": 577.2052407792216
+            },
+            {
+              "step": 3e-06,
+              "plus": -1055.4585471894702,
+              "minus": -1055.4633968053263,
+              "central": 808.2693093456328
+            },
+            {
+              "step": 1e-06,
+              "plus": -1055.4689725050193,
+              "minus": -1055.4704328801595,
+              "central": 730.1875700704841
+            },
+            {
+              "step": 1e-07,
+              "plus": -1055.4689663318532,
+              "minus": -1055.468964960035,
+              "central": -6.859090717625804
+            },
+            {
+              "step": 1e-08,
+              "plus": -1055.4689657145345,
+              "minus": -1055.4689655773518,
+              "central": -6.859136192360893
+            }
+          ],
+          "class": "no_plateau",
+          "cause": "insufficient_evidence",
+          "signals": [
+            "error_neither_steady_nor_falling"
+          ]
+        }
+      ]
+    },
+    "continuity": {
+      "status": "failed",
+      "reason": "The likelihood or its gradient changes suddenly in 1 of 3 directions",
+      "smallest_spacing": 1e-08,
+      "noise_floor": 2.2737367544323206e-12,
+      "directions": [
+        {
+          "neighbours": [
+            {
+              "step": 0.01,
+              "plus": -20.50942575668232,
+              "plus_change": 0.3812635857794299,
+              "minus": -20.00696643594677,
+              "minus_change": 0.46322252051747614
+            },
+            {
+              "step": 0.0001,
+              "plus": -20.29143853797434,
+              "plus_change": 0.04049443162179717,
+              "minus": -20.28834088807357,
+              "minus_change": 0.027393066431878874
+            },
+            {
+              "step": 1e-06,
+              "plus": -20.285033026750817,
+              "plus_change": 2.2305345506480533e-05,
+              "minus": -20.284735034853213,
+              "minus_change": 0.0005261098290489561
+            }
+          ],
+          "forward_slope": -20.288962332415394,
+          "forward_error": 8864.205813855127,
+          "backward_slope": -20.289012859898826,
+          "backward_error": 9392.031639031808,
+          "jump": false,
+          "centre_offset": true,
+          "kink": null,
+          "settles": true,
+          "agree": false
+        },
+        {
+          "neighbours": [
+            {
+              "step": 0.01,
+              "plus": -5.936534982846059,
+              "plus_change": 0.5532696265936374,
+              "minus": -5.510695798347218,
+              "minus_change": 0.5502482103176293
+            },
+            {
+              "step": 0.0001,
+              "plus": -5.751721184414747,
+              "plus_change": 0.027862250344602785,
+              "minus": -5.748637879355737,
+              "minus_change": 0.03971112845532145
+            },
+            {
+              "step": 1e-06,
+              "plus": -5.752818889582907,
+              "plus_change": 0.0011258891145023572,
+              "minus": -5.75270168679243,
+              "minus_change": 3.0984692323545284e-06
+            }
+          ],
+          "forward_slope": -5.752705571164067,
+          "forward_error": 1629.8753613834074,
+          "backward_slope": -5.752756098647499,
+          "backward_error": 0.0005613603409279201,
+          "jump": false,
+          "centre_offset": false,
+          "kink": null,
+          "settles": true,
+          "agree": null
+        },
+        {
+          "neighbours": [
+            {
+              "step": 0.01,
+              "plus": -6.726650222511073,
+              "plus_change": 0.49011349423773454,
+              "minus": -6.926183857706574,
+              "minus_change": 0.5457960222449175
+            },
+            {
+              "step": 0.0001,
+              "plus": -6.848464319008096,
+              "plus_change": 0.04002683610699648,
+              "minus": -6.851972114317132,
+              "minus_change": 0.026771959490882843
+            },
+            {
+              "step": 1e-06,
+              "plus": -6.859077562953693,
+              "plus_change": 2.057754976061753e-05,
+              "minus": -6.8592422564545945,
+              "minus_change": 0.0010636724195786987
+            }
+          ],
+          "forward_slope": -6.8590957703741475,
+          "forward_error": 0.0005275069270281997,
+          "backward_slope": -6.859075559380774,
+          "backward_error": 1637.881941355267,
+          "jump": false,
+          "centre_offset": false,
+          "kink": null,
+          "settles": true,
+          "agree": null
+        }
+      ]
+    },
+    "modes": {
+      "status": "not_applicable",
+      "reason": "TypeError: can't apply forward-mode autodiff (jvp) to a custom_vjp function."
+    }
+  },
+  "checks_elapsed_s": 176.42146516699995,
+  "hazard": {
+    "flag": true,
+    "reasons": [
+      "first point (iid draw 0 of the seeded sequence): FD step sweep no_plateau in 3/3 direction(s): no step agrees (likelihood not smooth or too noisy)",
+      "first point (iid draw 0 of the seeded sequence): likely cause: rough_function in 2/3: the likelihood itself jumps, kinks or is rough here, so differences cannot confirm the gradient; insufficient_evidence in 1/3: the numbers do not settle it",
+      "ordinary point (about 1% away): FD step sweep no_plateau in 3/3 direction(s): no step agrees (likelihood not smooth or too noisy)",
+      "ordinary point (about 1% away): likely cause: rough_function in 1/3: the likelihood itself jumps, kinks or is rough here, so differences cannot confirm the gradient; insufficient_evidence in 2/3: the numbers do not settle it"
+    ],
+    "threshold_grad_over_forward": 4.0
+  }
+}

@@ -283,7 +283,7 @@ the gap grows with the mesh (184x at 128x128).
 Opened all 30 (18 distinct images; setups of one likelihood x instrument often write
 byte-identical figures). Each is a seeded iid draw of the preset's priors, not a fit. The ring is
 reconstructed on every instrument and the fits agree across setups. At sma the data are
-noise-dominated (sigma 1000 per visibility), as expected. At alma_high and jvla the residuals
+noise-dominated (sigma 1000 per visibility; 2.6 since 2026-12-28), as expected. At alma_high and jvla the residuals
 show ring-shaped structure: an iid draw at high S/N, not a fault. Nothing looked wrong in the
 numbers. Presentation points, none affecting a measurement:
 
@@ -392,7 +392,7 @@ because the sweep layout reads the placed `hpc_*` rows.
 - The numba fork segfault (multi-worker Nautilus, Aris campaign) does not touch these
   single-process legs. It matters in phase 4.
 - Before batch 0, jvla had never been measured on CPU; batch 0's jvla CPU walls are the first.
-- At sma the noise is large (sigma 1000 per visibility), so the curvature matrix is tiny and the
+- At sma the noise was large (sigma 1000 per visibility; 2.6 since 2026-12-28), so the curvature matrix is tiny and the
   numba, NumPy FFT and dense routes agree to the last printed digit there; the parity bound bites
   at alma and above.
 - Per-call times are per device. Compare CPU and GPU setups as projected node throughput

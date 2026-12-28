@@ -519,17 +519,18 @@ def _is_oom(exc) -> bool:
 # They are recorded against, never asserted at the end; when the library's own
 # JIT reference cannot run on this device (the A100 OOM, see "library path"
 # below) they also stand in as the step-by-step reference
-# (``reference_mode = "cpu_pinned"``). ``None`` means "no pin yet".
+# (``reference_mode = "cpu_pinned"``). ``None`` means "no pin yet". sma was pinned
+# again on 2026-12-28, when its noise went from 1000 to 2.6 per visibility.
 
 EXPECTED_FIGURE_OF_MERIT = {
-    ("sma", "TransformerNUFFT"): -3153.948230379729,
-    ("sma", "TransformerDFT"): -3153.948230379729,
+    ("sma", "TransformerNUFFT"): -913.3739645747805,
+    ("sma", "TransformerDFT"): -913.3739645747805,
     ("alma", "TransformerNUFFT"): -12047193.68761333,
     ("alma_high", "TransformerNUFFT"): -60242552.89876968,
     ("jvla", "TransformerNUFFT"): None,
 }
 EXPECTED_LOG_LIKELIHOOD = {
-    ("sma", "TransformerNUFFT"): -3153.942384509246,
+    ("sma", "TransformerNUFFT"): -913.3739083742947,
     ("alma", "TransformerNUFFT"): -12047193.687220689,
     ("alma_high", "TransformerNUFFT"): -60242552.89874968,
 }
@@ -1951,7 +1952,8 @@ if _pinned_expected is None:
         f"reference figure_of_merit = {figure_of_merit_ref!r}"
     )
 else:
-    _rtol = 1e-6 if _cli.use_mixed_precision else 1e-9
+    # With a signal in sma the NumPy and JAX solvers stop 1.2e-6 apart (1.3e-9 of the value).
+    _rtol = 1e-6 if _cli.use_mixed_precision else 1e-8
     for _label, _value in (
         ("reference", figure_of_merit_ref),
         ("step_by_step", figure_of_merit_steps),

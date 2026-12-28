@@ -13,6 +13,9 @@ the three likelihoods was checked, and each follow-up before its own runs.
 "Signal" is the same `sma` dataset with 400 times less noise. As shipped, `sma` has a total signal-to-noise of 0.33,
 so passing on it means little.
 
+**Changed later the same day, by the human's decision:** `sma` itself now has the lower noise, 2.6 per visibility. In this note
+"`sma`" is the old dataset and "with signal" is what `sma` is now.
+
 | First ordinary point | MGE | Rectangular | Delaunay |
 |---|---|---|---|
 | Largest change on repeating, `sma` / with signal | 0 / 4e-12 | 0 / 0 | 0 / 0 |
@@ -234,3 +237,14 @@ now. So PyAutoArray#802 helped on these six slices.
 - ALMA, GPU, the JAX versions of the two meshes, the solver memo and the RTU mesh.
 - Whether a search gives a different answer because of the failed draws.
 - The imaging checks found no failed draws for the same meshes, but they ran before PyAutoArray#792. That may no longer hold.
+
+## After `sma` got its new noise
+
+The gradient check was repeated on the new `sma`, on a CPU (`gradients_new_noise/`):
+
+- **MGE:** still fails at the prior medians, but the finite differences now settle within 0.08% to 0.13% of the gradient.
+  With the old noise they differed by up to 74%. It passes at an ordinary point about 1% away.
+- **Rectangular mesh:** fails at both points, because no step size settles. That agrees with the small jumps found above.
+- **Delaunay and datacube** gradients were not repeated: another investigation is working on Delaunay gradients.
+- **Still to do on RAL and the A100:** every committed `sma` timing row, parity witness and gradient record is from the old
+  noise.

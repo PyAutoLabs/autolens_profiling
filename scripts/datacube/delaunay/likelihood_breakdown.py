@@ -1434,8 +1434,8 @@ print(f"  Bar chart saved to:    {chart_path}")
 # For "alma" / "alma_high" the per-channel literal isn't pinned yet, so the
 # assertion is skipped until the value below is filled in from a clean run.
 EXPECTED_LOG_EVIDENCE_PER_CHANNEL = {
-    # sma: pinned 2026-11-09 from RAL job 414743 (CPU fp64; cube -107454.92633864752 / 34 channels).
-    "sma": -3160.439009960221,
+    # sma: pinned 2026-12-28 (CPU fp64, 34 channels), when its noise went from 1000 to 2.6 per visibility.
+    "sma": -1409.846426464716,
     "alma": None,
     "alma_high": None,
 }
