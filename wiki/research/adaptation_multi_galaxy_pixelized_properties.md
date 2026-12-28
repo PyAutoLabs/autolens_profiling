@@ -141,9 +141,11 @@ all of it in chi-squared. The other two do not, although they were the most irre
 the ten, two rays swap order along one axis, and holding those two removes the step.
 
 **Two steps, of 0.35 and 0.43, are not explained.** No rays swap order, none leaves the mesh and no source pixel
-switches to or from zero, yet 26 and 35 image points get new weights. A possible cause, **not tested**: the library
-treats coordinates closer than 1e-12 as equal (`_tied_coordinates_shared_from`), so the mesh could also step when two
-rays come that close, just before they swap.
+switches to or from zero, yet 26 and 35 image points get new weights. A likely cause, **not tested here**: the
+library treats coordinates closer than 1e-12 as equal (`_tied_coordinates_shared_from`), so the mesh also steps when two
+rays come that close, just before they swap. The other worker tested that on the group likelihood, and it explained the
+steps there that had no swap ([adaptation_group_pixelized_properties.md](adaptation_group_pixelized_properties.md)). The
+same test for these two is `pixelized_steps.py multi_galaxy rectangular --witness <properties.json> --recheck <steps.json>`.
 
 Whole ray counts instead of smooth ones change these steps by about 1% or less, so PyAutoArray#802 did not matter here.
 

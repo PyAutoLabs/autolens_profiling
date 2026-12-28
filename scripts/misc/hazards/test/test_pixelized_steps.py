@@ -49,3 +49,11 @@ def test_whole_counts_switches_the_smooth_counts_off():
     with ps.whole_counts():
         assert Mapper.pixel_signals_from is not original
     assert Mapper.pixel_signals_from is original
+
+
+def test_rays_that_tie():
+    a = np.array([0.0, 1.0, 1.0 + 5.0e-12, 3.0])
+    b = np.array([0.0, 1.0, 1.0 + 5.0e-13, 3.0])
+    assert ps.rays_that_tie(a, a).size == 0
+    assert ps.rays_that_tie(a, b).tolist() == [1, 2]
+    assert ps.swapped_rays(a, b).size == 0
