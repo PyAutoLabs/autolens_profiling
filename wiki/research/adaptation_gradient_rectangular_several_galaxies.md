@@ -40,6 +40,12 @@ values are the same.
 **Pilot, before this plan.** Group: one likelihood call takes 7 s on a shared core, and the log likelihood at the first point
 is 27659.6 (27663.2 in the committed record, before #802). No finite difference was computed.
 
+**Amendment, 11:48 UTC, before any difference or gradient was computed.** The rules and the runs do not change. The library's
+kernel sum takes 104 s per likelihood call on the group cell, so a check would take over half an hour per point. The
+`kernel` runs therefore take the same sum at 2,048 evenly spaced places per axis, with its slope, and a smooth cubic in
+between. A unit test holds it to 1e-9 of the library's sum. It counts as the library's mesh only if the
+log likelihood at the group's first point is within 1e-4 of the library's sum, 27558.80692.
+
 ## Follow-up plan: which part of the ranked table does the harm? Written before any deciding run
 
 Only for the group cell, and only after both questions above have an answer.

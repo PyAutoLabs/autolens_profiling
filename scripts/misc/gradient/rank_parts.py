@@ -146,6 +146,7 @@ class Likelihood:
 def sweep(value, theta, v, analytic: float) -> dict:
     """One direction of the check's step sweep, finest step first, until its class is decided."""
     import numpy as np
+
     from gradient.harness import gw
 
     rows = {}
@@ -192,27 +193,49 @@ def largest_jump(value, theta, v, half_width: float, n: int, width: float = 1e-1
     }
 
 
-def use_kernel_mesh() -> None:
-    """Build ``RectangularRTUAdaptImage`` where the cell asks for the ranked mesh. Its kernel sum keeps no block for
-    the reverse pass (it is evaluated again there), because these datasets would need tens of GB. The values are the
-    library's."""
-    import autolens as al
+#: Places per axis at which the kernel sum is taken, and the smallest number of coordinates worth it.
+KERNEL_KNOTS, KERNEL_KNOTS_FROM = 2048, 10_000
+
+
+def kernel_sum(q, points, w, h, block_size):
+    """The library's kernel sum. For many coordinates ``q`` it is taken at evenly spaced places with its slope, and a
+    cubic between two places gives it at ``q`` (within about 1e-9 of the sum). Summing at every ``q`` takes minutes per
+    gradient and tens of GB on these datasets. Outside the rays the mesh coordinate is 0 or 1 whatever the sum is."""
     import jax
     import jax.numpy as jnp
     from autoarray.inversion.mesh.interpolator import rectangular
 
-    def blocked(q, points, w, h, block_size):
-        @jax.checkpoint
-        def block(q_block):
-            t = (q_block[:, None, :] - points[None, :, :]) / h[None, None, :]
-            return jnp.sum(w[None, :, None] * rectangular._norm_cdf(t, jnp), axis=1)
+    @jax.checkpoint
+    def block(places):
+        t = (places[:, None, :] - points[None, :, :]) / h[None, None, :]
+        weights = w[None, :, None]
+        density = jnp.exp(-0.5 * t**2) / jnp.sqrt(2.0 * jnp.pi) / h[None, None, :]
+        return jnp.sum(weights * rectangular._norm_cdf(t, jnp), 1), jnp.sum(weights * density, 1)
 
-        n = -(-q.shape[0] // block_size)
-        padded = jnp.pad(q, ((0, n * block_size - q.shape[0]), (0, 0)))
-        out = jax.lax.map(block, padded.reshape(n, block_size, 2))
-        return out.reshape(n * block_size, 2)[: q.shape[0]]
+    if q.shape[0] < KERNEL_KNOTS_FROM:
+        return block(q)[0]
+    low, high = points.min(axis=0), points.max(axis=0)
+    step = (high - low) / (KERNEL_KNOTS - 1)
+    places = low + jnp.arange(KERNEL_KNOTS)[:, None] * step
+    value, slope = jax.lax.map(block, places.reshape(-1, 256, 2))
+    value, slope = value.reshape(-1, 2), slope.reshape(-1, 2) * step
+    x = (jnp.clip(q, low, high) - low) / step
+    k = jnp.clip(jnp.floor(jax.lax.stop_gradient(x)).astype(int), 0, KERNEL_KNOTS - 2)
+    x = x - k
+    v0, v1, s0, s1 = (
+        jnp.take_along_axis(a, i, axis=0)
+        for a, i in ((value, k), (value, k + 1), (slope, k), (slope, k + 1))
+    )
+    y = 1.0 - x
+    return v0 * y**2 * (1 + 2 * x) + v1 * x**2 * (3 - 2 * x) + s0 * x * y**2 - s1 * x**2 * y
 
-    rectangular._kernel_cdf_blocked = blocked
+
+def use_kernel_mesh() -> None:
+    """Build ``RectangularRTUAdaptImage``, with :func:`kernel_sum`, where the cell asks for the ranked mesh."""
+    import autolens as al
+    from autoarray.inversion.mesh.interpolator import rectangular
+
+    rectangular._kernel_cdf_blocked = kernel_sum
     al.mesh.RectangularBilinearAdaptImage = al.mesh.RectangularRTUAdaptImage
 
 
@@ -251,6 +274,7 @@ def run(args) -> dict:
     import resource
 
     import numpy as np
+
     from gradient import harness
 
     start = time.perf_counter()

@@ -77,3 +77,15 @@ def test_only_unequal_weights_make_a_swap_step(variant, steps):
     after, _ = _positions(_at_gap(-1e-9), [variant], found)
     change = np.abs(after - before).max()
     assert change > 1e-4 if steps else change < 1e-6
+
+
+def test_the_quick_kernel_sum_is_the_library_s():
+    import jax.numpy as jnp
+
+    points = jnp.asarray(np.random.default_rng(3).normal(size=(3000, 2)))
+    weights = jnp.full(3000, 1.0 / 3000)
+    h = (points.max(axis=0) - points.min(axis=0)) / 35
+    q = points[jnp.arange(12_000) % 3000] * 0.99
+    library = rectangular._kernel_cdf_blocked(q=q, points=points, w=weights, h=h, block_size=512)
+    quick = rank_parts.kernel_sum(q, points, weights, h, 512)
+    assert np.asarray(quick) == pytest.approx(np.asarray(library), abs=1e-9)
