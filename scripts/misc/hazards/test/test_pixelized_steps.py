@@ -1,7 +1,6 @@
 """The parts of ``pixelized_steps.py`` that need no dataset."""
 
 import numpy as np
-
 from hazards import pixelized_steps as ps
 
 
