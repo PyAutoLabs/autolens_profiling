@@ -36,8 +36,9 @@ class ConditioningFloorCheck(HazardCheck):
             config_key="general.inversion.no_regularization_add_to_curvature_diag_value",
         )
 
-        floor = float(Settings().no_regularization_add_to_curvature_diag_value)
-        if floor <= 0.0:
+        # None: the library adds a fraction of the matrix's own scale, so there is no such hazard.
+        floor = Settings().no_regularization_add_to_curvature_diag_value
+        if floor is None or floor <= 0.0:
             return []
         scales = np.logspace(-6, 3, 10)
         base = np.asarray(((1.0, 0.999999), (0.999999, 0.999999)), dtype=float)

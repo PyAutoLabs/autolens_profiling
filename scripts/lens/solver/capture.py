@@ -23,8 +23,8 @@ computes and stores the fnnls reference. One ``--source`` per group:
     by 0.3 and 3 (``noise_map.fits`` multiplied by the factor, then loaded, masked and
     over-sampled exactly as ``_dataset`` does). 24 systems. A noise-map factor ``f`` scales the
     curvature matrix and ``q`` by ``1/f**2`` but *not* the unregularised-column diagonal shift
-    (``settings.no_regularization_add_to_curvature_diag_value`` = 1e-3, added to every column
-    here), so ``Q = C/f**2 + 1e-3 I``: ``max|q|`` moves by ``1/f**2`` and ``cond(Q)`` roughly by
+    (``settings.no_regularization_add_to_curvature_diag_value``, whose default was 1e-3 when these
+    systems were captured, added to every column here), so ``Q = C/f**2 + 1e-3 I``: ``max|q|`` moves by ``1/f**2`` and ``cond(Q)`` roughly by
     ``1/f**2`` too (the shift sets the smallest eigenvalue), and the reference solution changes
     (verified at v00: off-diagonal and ``q`` match ``1/f**2`` scaling to 1e-14, the diagonal
     differs by exactly ``(1/f**2 - 1) * 1e-3`` after rescaling).

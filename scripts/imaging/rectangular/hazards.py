@@ -132,7 +132,7 @@ def _inversion_evaluation(
         nnls_max_iter=nnls_max_iter,
         use_border_relocator=use_border_relocator,
     )
-    applied_floor = float(settings.no_regularization_add_to_curvature_diag_value)
+    applied_floor = settings.no_regularization_add_to_curvature_diag_value
     fit = al.FitImaging(
         dataset=_dataset(noise_scale=noise_scale),
         tracer=tracer,
@@ -527,33 +527,37 @@ def run_probe(backends: tuple[str, ...] = ("numpy", "jax")) -> dict[str, list]:
         for backend in backends
         for noise_scale in (0.5, 2.0)
     )
-    configured_floor = float(al.Settings().no_regularization_add_to_curvature_diag_value)
-    control_rows = [
-        _inversion_row(
-            backend="numpy",
-            einstein_radius=0.9,
-            noise_scale=noise_scale,
-            curvature_floor=0.0,
-            curvature_floor_policy="none",
+    conditioning = []
+    configured_floor = al.Settings().no_regularization_add_to_curvature_diag_value
+    if configured_floor is not None:
+        control_rows = [
+            _inversion_row(
+                backend="numpy",
+                einstein_radius=0.9,
+                noise_scale=noise_scale,
+                curvature_floor=0.0,
+                curvature_floor_policy="none",
+            )
+            for noise_scale in (0.5, 1.0, 2.0)
+        ]
+        _, scale_aware_values = calibrated_scale_aware_floors(
+            control_rows,
+            configured_floor=configured_floor,
         )
-        for noise_scale in (0.5, 1.0, 2.0)
-    ]
-    _, scale_aware_values = calibrated_scale_aware_floors(
-        control_rows,
-        configured_floor=configured_floor,
-    )
-    absolute_rows = [row for row in inversion if row.backend == "numpy" and row.parameter == 0.9]
-    scale_aware_rows = [
-        _inversion_row(
-            backend="numpy",
-            einstein_radius=0.9,
-            noise_scale=noise_scale,
-            curvature_floor=scale_aware_values[noise_scale],
-            curvature_floor_policy="scale_aware",
-        )
-        for noise_scale in (0.5, 1.0, 2.0)
-    ]
-    conditioning = control_rows + absolute_rows + scale_aware_rows
+        absolute_rows = [
+            row for row in inversion if row.backend == "numpy" and row.parameter == 0.9
+        ]
+        scale_aware_rows = [
+            _inversion_row(
+                backend="numpy",
+                einstein_radius=0.9,
+                noise_scale=noise_scale,
+                curvature_floor=scale_aware_values[noise_scale],
+                curvature_floor_policy="scale_aware",
+            )
+            for noise_scale in (0.5, 1.0, 2.0)
+        ]
+        conditioning = control_rows + absolute_rows + scale_aware_rows
     structural = [
         _structural_row(backend=backend, axis_ratio=axis_ratio, angle=angle)
         for backend in backends

@@ -60,7 +60,7 @@ others. ``test_matvec_reproduces_curvature_reg_matrix`` pins that column by
 column against ``inversion.curvature_reg_matrix``.
 
 ``add_to_diag`` goes on the **no-regularization** parameters
-(``Settings.no_regularization_add_to_curvature_diag_value`` applied at
+(``inversion_util.no_regularization_diag_value_from`` applied at
 ``inversion.no_regularization_index_list`` by
 ``inversion_util.curvature_matrix_with_added_to_diag_from``) — that is the MGE
 block, not the mapper diagonal. It is held as a ``(total_params,)`` vector and

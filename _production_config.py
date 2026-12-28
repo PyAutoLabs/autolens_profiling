@@ -1942,7 +1942,12 @@ def interferometer_dense_reference(
     if len(inv.no_regularization_index_list) > 0:
         curvature = inversion_util.curvature_matrix_with_added_to_diag_from(
             curvature_matrix=curvature,
-            value=inv.settings.no_regularization_add_to_curvature_diag_value,
+            value=inversion_util.no_regularization_diag_value_from(
+                curvature_matrix=curvature,
+                no_regularization_index_list=inv.no_regularization_index_list,
+                settings=inv.settings,
+                xp=np,
+            ),
             no_regularization_index_list=inv.no_regularization_index_list,
             xp=np,
         )
