@@ -52,3 +52,36 @@ statement than for a first fit.
 
 **Stop** after one run of each likelihood at each point and the search for causes, or about 30 minutes of running for each
 likelihood.
+
+## Follow-ups, planned at 11:20 UTC, before their runs
+
+Known by then: the first MGE point passes the standard checks, and the rectangular likelihood fails at its first point (four
+prior draws fail numerically and no slice is smooth). Nothing else had been run.
+
+**1. The `sma` data contain no signal.** The simulated source has a total signal-to-noise of 0.33 over the 190
+visibilities, because the noise is 1000 per visibility. Over 256 prior draws the MGE log likelihood spans only 1.3. A
+pass on `sma` therefore says little: a likelihood that ignores its model is smooth. The `alma` data have a total
+signal-to-noise of 126, but one million visibilities.
+
+So the same checks are run again on `sma` with only the noise changed, to 2.6 per visibility, which gives a
+signal-to-noise of 126 too (`scripts/misc/hazards/interferometer_noise.py`). Same baselines, noise draws, points and rule.
+**This also decides:** a likelihood that passes on `sma` and fails here gets **no**. Prediction: the MGE then shows
+bends from its narrow Gaussians, and the steps of the other two grow in log likelihood.
+
+**2. The prior-width slices do not work for the two pixelized likelihoods.** Their regularization coefficients have a
+log-uniform prior from 1e-6 to 1e6. A step proportional to that width makes a coefficient negative, which the library
+refuses. That is a fault of the slice, not of the likelihood, so these six slices are ignored there and the six
+standard ones decide. For the MGE all twelve count, as planned.
+
+**3. Why do prior draws fail numerically?** Suspected cause: `sma` gives 380 numbers for 1225 source pixels, so with a very
+small regularization coefficient the matrix to be solved is singular. This was seen on imaging when the 1e-8 added to
+the matrix was removed (PyAutoArray#792); interferometer data were not tested then. **Yes** if every draw that fails has
+a coefficient below 1e-3, its regularized curvature matrix has a smallest eigenvalue below the rounding error of its
+largest (1e-16 times the number of pixels), and the same draws all succeed with `jitter=1e-8` put back.
+**No** if a draw fails at coefficients above 1e-3. **Unclear** otherwise.
+
+**4. The steps** of the pixelized likelihoods are narrowed and compared as planned, with
+`scripts/misc/hazards/interferometer_pairs.py`: the most irregular interval of each standard slice.
+
+The MGE runs use batches of 8 models instead of 32, because 32 take 6 GB here. An attempt before these
+runs failed because the optional package `nufftax` was not installed, and measured nothing.
