@@ -44,18 +44,27 @@ directions, for a fail that of the first direction, where the run stopped. A pas
   the sparse curvature matrix. Computing them again in the reverse pass (`jax.checkpoint` on the loop body) brought the whole
   process to 5.3 GB. Its cost in time was not measured.
 
-**Which part of the ranked table does the harm: only partly answered.** One of the three planned runs was made (group, first point,
-one direction). Keeping each place's weight when two rays swap (`slot_weights`) removes most of the error at moves between 1e-6
-and 1e-4, but the check still fails. So **no**: the swapped weights are not the whole cause.
+**Which part of the ranked table does the harm: not only the two suspected parts.** Three runs, group, first point.
+`slot_weights` keeps each place's weight when two rays swap. `fixed_gaps` keeps each sub-pixel between the same two places,
+so its slope does not change suddenly. The check fails with either one, and still fails with both. By the rule the answer is
+**no**: some of the harm is elsewhere in the table.
 
-| Step | 1e-3 | 1e-4 | 1e-5 | 1e-6 | 1e-7 | 1e-8 |
-|---|---:|---:|---:|---:|---:|---:|
-| Error, library | 0.89 | 1.1 | 1.6 | 2.8 | 4.0e-3 | 4.4e-5 |
-| Error, `slot_weights` | 0.55 | 0.11 | 5.3e-3 | 8.3e-3 | 4.0e-3 | 4.4e-5 |
+| Relative error, first direction | 1e-5 | 1e-6 | 1e-7 | 1e-8 | Direction |
+|---|---:|---:|---:|---:|---|
+| Library | 1.6 | 2.8 | 4.0e-3 | 4.4e-5 | fails |
+| `slot_weights` | 5.3e-3 | 8.3e-3 | 4.0e-3 | 4.4e-5 | fails |
+| `fixed_gaps` | 1.6 | 2.8 | 8.1e-6 | 3.6e-5 | fails |
+| both | not run | 8.5e-5 | 8.1e-6 | 3.6e-5 | **passes** |
+| both, *second* direction | 7.4e-3 | 5.2e-4 | 1.4e-5 | 1.7e-5 | fails |
 
-That fits the prediction below: swapped weights make the jumps, and something else keeps the slope from settling. The suspect is
-the new slope at every ray (`fixed_gaps`). It was **not tested**, alone or together with `slot_weights`: the shift ran out of
-machine time. Both runs are ready in `rank_parts.py`, at about five minutes each on one core.
+- **The two parts do different things,** as predicted: swapped weights make the errors at moves of 1e-6 and above, and the
+  changing slope makes the one at 1e-7. Together they cure the first direction.
+- **The prediction that both together pass was wrong.** The second direction misses the 1e-4 limit at 1e-6 by a factor of 5, and by more at
+  larger moves. What causes that was not looked for. The third direction was not run, because the run stops at
+  a failure.
+
+`slot_weights` ran during the shift. The other two ran at 13:22 to 13:34 UTC, while the results were being
+put together, with the plan and script unchanged.
 
 **Not tested:** the cause of what remains with several galaxies, the `multi_galaxy` library put back (its verdict does not
 need it), the GPU and dense routes, real data, and any search. Files: `results/misc/gradient/rank_parts/`.

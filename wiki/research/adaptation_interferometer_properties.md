@@ -167,6 +167,10 @@ Records are in `results/misc/hazards/interferometer_properties/`.
 draws are finite each time, and all twelve slices are smooth each time. The eight models at the prior limits are rejected by
 the model itself, because their ellipticity reaches 1. The step hunt walked the shear, source centre and source
 ellipticity (changes of 12, 1.3 and 116 in log likelihood) and found no step. The predicted bends did not appear.
+It was run again after `step_hunt.excess` was repaired (it could not see a step in the first or last interval of a part), and
+again found none: at most 7e-9 is left. So were the imaging and several-galaxy hunts of
+[adaptation_mge_properties.md](adaptation_mge_properties.md), at the same points, with the same answer. Records:
+`results/misc/hazards/step_hunt_repeated/`. The point-source and cluster hunts were not repeated.
 
 **Rectangular and Delaunay at the exact truth.** Rectangular at the truth on `sma` behaves as at the ordinary point: 4 of 256 fail
 and no slice is smooth.
