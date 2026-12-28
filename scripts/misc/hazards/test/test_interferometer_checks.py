@@ -78,3 +78,65 @@ def test_a_line_in_prior_place_follows_a_log_uniform_prior_and_never_leaves_it()
     assert line(0.02)[0] * line(-0.02)[0] == pytest.approx(1.0)
     assert line(0.02)[1:] == pytest.approx(theta[1:])
     assert line(1.0)[0] <= 1e6 and line(-1.0)[0] >= 1e-6
+
+
+def small_cell(kind):
+    """A 20 x 20 pixel interferometer with a small pixelized source: ``fit_from`` as the hunt calls it."""
+    grid = al.Grid2D.uniform(shape_native=(20, 20), pixel_scales=0.4)
+    uv = np.random.default_rng(0).normal(scale=5e4, size=(60, 2))
+    lens = al.Galaxy(redshift=0.5, mass=al.mp.IsothermalSph(einstein_radius=1.6))
+    light = al.Galaxy(redshift=1.0, bulge=al.lp.Gaussian(centre=(0.1, 0.1), sigma=0.3))
+    simulator = al.SimulatorInterferometer(
+        uv_wavelengths=uv,
+        exposure_time=300.0,
+        noise_sigma=1.0,
+        noise_seed=1,
+        transformer_class=al.TransformerDFT,
+    )
+    tracer = al.Tracer(galaxies=[lens, light])
+    data = simulator.via_tracer_from(tracer=tracer, grid=grid)
+    mask = al.Mask2D.circular(shape_native=(20, 20), pixel_scales=0.4, radius=3.5)
+    dataset = al.Interferometer(
+        data=data.data,
+        noise_map=data.noise_map,
+        uv_wavelengths=uv,
+        real_space_mask=mask,
+        transformer_class=al.TransformerDFT,
+    )
+    adapt_image = tracer.image_2d_from(grid=grid).apply_mask(mask=mask)
+
+    def fit_from(vector, whole_counts=False):
+        if kind == "rectangular":
+            mesh = al.mesh.RectangularBilinearAdaptImage(shape=(6, 6), weight_power=1.0)
+            regularization = al.reg.Adapt(1.0, 5.0, smooth_counts=not whole_counts)
+            points = None
+        else:
+            points = al.image_mesh.Overlay(shape=(6, 6)).image_plane_mesh_grid_from(mask=mask)
+            mesh = al.mesh.Delaunay(pixels=points.shape[0])
+            regularization = al.reg.AdaptSplit(1.0, 5.0, smooth_counts=not whole_counts)
+        pixelization = al.Pixelization(mesh=mesh, regularization=regularization)
+        source = al.Galaxy(redshift=1.0, pixelization=pixelization)
+        mass = al.mp.IsothermalSph(centre=(0.01, 0.02), einstein_radius=float(vector[0]))
+        images = {"galaxy_image_dict": {source: adapt_image}}
+        if points is not None:
+            images["galaxy_image_plane_mesh_grid_dict"] = {source: points}
+        return al.FitInterferometer(
+            dataset=dataset,
+            tracer=al.Tracer(galaxies=[al.Galaxy(redshift=0.5, mass=mass), source]),
+            adapt_images=al.AdaptImages(**images),
+            settings=al.Settings(nnls_warm_start_memo=False),
+        )
+
+    return fit_from
+
+
+@pytest.mark.parametrize("kind", ["rectangular", "delaunay"])
+def test_the_comparison_adds_up_to_the_change_in_log_evidence(kind):
+    fit_from = small_cell(kind)
+    row = interferometer_pairs.compare(fit_from, [1.6], [1.61])
+    change = fit_from([1.61]).log_evidence - fit_from([1.6]).log_evidence
+    assert row["step"] == pytest.approx(change, abs=1e-6) and abs(change) > 1e-6
+    assert sum(row["terms"].values()) == pytest.approx(row["step"], abs=1e-9)
+    assert row["regularization_matrix"]["entries_changed"] > 0
+    same = interferometer_pairs.compare(fit_from, [1.6], [1.6])
+    assert same["step"] == 0.0 and same["step_from_mapping_only"] == pytest.approx(0.0, abs=1e-9)

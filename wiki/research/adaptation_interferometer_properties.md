@@ -119,7 +119,7 @@ same Delaunay mesh, and with the coefficients no more than 1000 apart.
 - **No** if fewer than half do in either. **Unclear** between.
 - PyAutoArray#792, which removed the 1e-8 two days ago, made this worse if draws that fail succeed with it back.
 
-**8. What the steps are (planned 12:42 UTC).** A first look narrowed the slices of follow-up 6 but lost several steps on the way:
+**8. What the steps are (planned 12:37 UTC).** A first look narrowed the slices of follow-up 6 but lost several steps on the way:
 its search could not see a step in the first or last part of an interval, a fault it shares with
 `step_hunt.excess`. It is repeated without that fault. The steps it did find in the rectangular likelihood
 were not rays swapping order. Eight image-to-source links appear or vanish with a weight of about 1e-9, no
