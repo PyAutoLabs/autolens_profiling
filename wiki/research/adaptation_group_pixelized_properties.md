@@ -62,3 +62,38 @@ centred on the truth, so "finite across the priors" is a weaker statement than f
 
 **Stop** after one run of each likelihood at each point and one search for its steps, or 30 minutes of running for
 each likelihood.
+
+## Group Delaunay at the ordinary point: no
+
+Run 11:07 to 11:36 UTC. Records: `results/misc/hazards/group_pixelized_properties/ordinary_point/`.
+
+| Check | Group Delaunay |
+|---|---|
+| Same model again, 24 calls | identical |
+| 256 prior draws | 233 finite, **23 failed** |
+| At and just inside the prior limits, 12 models | 12 finite |
+| Six standard slices | 2 jumps, 1 spike, 3 smooth |
+| Six prior-width slices | 4 jumps, 2 spikes |
+
+By the rule the answer is **no**, on two counts. The single-lens Delaunay likelihood had no failed draw on 2026-12-26.
+
+## Follow-up, planned before its runs: why do draws fail?
+
+**What the failures share.** The error is `Matrix is not positive definite`. In all 23 the outer regularization
+coefficient is more than 5 million times the inner one, and nothing else about the lens stands out.
+
+**Suspected cause, a guess.** PyAutoArray added 1e-8 to the diagonal of these regularization matrices until
+2026-12-26 (`72558904`, PyAutoArray#792). Its authors found that some fits then fail at coefficients of about 1e-4
+and below, and that searches reject those models. The single-lens check above is older than that change.
+
+**Method.** `scripts/misc/hazards/pixelized_failed_draws.py`: the 23 failed draws, and the 10 others with the most
+extreme ratio, as shipped and with the 1e-8 put back. Then the single-lens Delaunay checks once more on today's
+library: the same script, point and draws as in the older note.
+
+**Rule.** Removing the 1e-8 is the cause if all 23 give a value with it, and it is not if none does. Anything
+between is partly. More galaxies are not the cause if single-lens draws now fail too.
+
+**Prediction.** The 1e-8 rescues the draws with a tiny inner coefficient, and the single lens now fails too.
+
+**A change to the plan for the exact truth.** Six workers share three cores, so its twelve slices are sampled without
+the check's finer sampling. The halving of their most irregular interval says instead whether each one holds a step.
