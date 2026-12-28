@@ -6,6 +6,26 @@ likelihoods, which another worker ran, and was committed first, in
 [adaptation_group_pixelized_properties.md](adaptation_group_pixelized_properties.md). This part was committed before
 either likelihood here was checked.
 
+## Answer
+
+| | Delaunay | Rectangular |
+|---|---|---|
+| Same model again | identical | identical |
+| Failed prior draws, of 256 | 25 | 6 |
+| Smooth at the ordinary point | no | no |
+| Steps followed | 12, of 4 to 53 in log likelihood | 10, of 0.004 to 0.7 |
+| Cause of the steps | an edge flip, all 12 | a rank swap in 8, not found in 2 |
+| By the rule | **no** | **no** |
+
+- **The Delaunay steps are large:** a median of 19 in log likelihood between models that are the same to 2e-11. The
+  largest reported for one lens was 2.6 ([adaptation_imaging_properties.md](adaptation_imaging_properties.md)). That is
+  large enough that nested sampling could notice, which was not tested. Why they are larger here was not found.
+- **The failed draws all have an outer regularization coefficient far above the inner one,** by 2e5 times or more. They
+  are poor models, and a search rejects them and carries on.
+- **Not done:** the exact truth. No core came free for it before the shift ended.
+
+The plans and runs follow in the order they happened.
+
 ## Plan, written before the runs
 
 **Question.** Is each likelihood repeatable, finite across its priors and smooth?
@@ -111,3 +131,39 @@ precision holds. The largest coefficient alone does not decide it: one draw fail
 removed it because it made the evidence wrong at small coefficients, and its record already says that some fits with
 very small coefficients would now fail. A search rejects such a model and draws another. No draw came near the best
 fit: with the old diagonal these 12 are at -20,900 or lower, against 6264 at the ordinary point.
+
+## Rectangular: most steps are rank swaps, and they are small
+
+Run 13:13 to 13:18 UTC. Records: `rectangular/steps.json` and `rectangular/failed_draws.json`.
+
+**Steps.** Ten of the twelve intervals followed hold a step, of 0.004 to 0.66 in log likelihood (median 0.3), almost
+all of it in chi-squared. The other two do not, although they were the most irregular of their slices. In eight of
+the ten, two rays swap order along one axis, and holding those two removes the step.
+
+**Two steps, of 0.35 and 0.43, are not explained.** No rays swap order, none leaves the mesh and no source pixel
+switches to or from zero, yet 26 and 35 image points get new weights. A possible cause, **not tested**: the library
+treats coordinates closer than 1e-12 as equal (`_tied_coordinates_shared_from`), so the mesh could also step when two
+rays come that close, just before they swap.
+
+Whole ray counts instead of smooth ones change these steps by about 1% or less, so PyAutoArray#802 did not matter here.
+
+**Failed draws.** All six have an outer coefficient at least 1e7 times the inner one, and all six work with the
+coefficients of the ordinary point. But the ordinary point fails with only four of the six sets of coefficients, below
+the 90% of the rule. So the coefficients are needed for a failure, and the rest of the model also matters. Of the 31
+draws with a ratio above 1e6, 25 work. With the old diagonal four of the six give a value.
+
+## Was the prediction right?
+
+- Repeatable, not smooth, and caused mostly by flips and swaps (20 of the 22 steps): yes.
+- Finite: no.
+- "The old diagonal does not cure the failed draws": no. It gives a value for 16 of the 31.
+- "No step comes from having more than one galaxy": none was seen that needs it.
+
+## What was not tested
+
+- **The exact truth,** although it was planned, so nothing here says whether the steps are smaller at the best fit.
+- One ordinary point and one interval in each slice. These are examples of steps, not their number.
+- For Delaunay, the prior-width slices have only their first spacing, because the first run was cut off.
+- Whether a value close to a failure is accurate. Between ratios of 1e4 and 1e7 the matrix is already near the
+  limit of double precision.
+- A sampler, JAX, a GPU and other instruments. No fix was tried.
