@@ -1,0 +1,215 @@
+{
+ "dataset_type": "group",
+ "variant": "delaunay",
+ "values": {
+  "galaxies.source.pixelization.regularization.inner_coefficient": 0.9940629058281788,
+  "galaxies.source.pixelization.regularization.outer_coefficient": 0.09295938506413173,
+  "galaxies.source.pixelization.regularization.signal_scale": 0.41327450881715,
+  "galaxies.lens_0.bulge.profile_list.19.ell_comps.ell_comps_0": -0.004037013366136719,
+  "galaxies.lens_0.bulge.profile_list.19.ell_comps.ell_comps_1": 0.003984232901306387,
+  "galaxies.lens_0.bulge.profile_list.19.centre.centre_0": -0.0007463720488448342,
+  "galaxies.lens_0.bulge.profile_list.19.centre.centre_1": 0.0016959148942449179,
+  "galaxies.lens_0.mass.centre.centre_0": -0.0003545135514941788,
+  "galaxies.lens_0.mass.centre.centre_1": 0.0003005078321669503,
+  "galaxies.lens_0.mass.ell_comps.ell_comps_0": 0.001365512585674711,
+  "galaxies.lens_0.mass.ell_comps.ell_comps_1": 0.0010026902568408564,
+  "galaxies.lens_0.mass.einstein_radius": 4.001244740834813,
+  "fields.shear.gamma_1": 0.0012339240480851044,
+  "fields.shear.gamma_2": -0.0007779392249900915,
+  "extra_galaxies.0.bulge.profile_list.9.ell_comps.ell_comps_0": 0.0027778028899806332,
+  "extra_galaxies.0.bulge.profile_list.9.ell_comps.ell_comps_1": 0.00029197598297005863,
+  "extra_galaxies.0.mass.sigma": 210.9288845317838,
+  "extra_galaxies.1.bulge.profile_list.9.ell_comps.ell_comps_0": 0.00440180333161582,
+  "extra_galaxies.1.bulge.profile_list.9.ell_comps.ell_comps_1": 0.0004915385647597881,
+  "extra_galaxies.1.mass.sigma": 236.9060585876458
+ },
+ "rule": {
+  "FOLLOW": 2,
+  "FINEST": 1e-09,
+  "STEP": 0.0001,
+  "EXPLAINED": 0.9
+ },
+ "steps": [],
+ "counts": [
+  {
+   "slice": "standard",
+   "direction": 0,
+   "window": "wide",
+   "as_shipped": {
+    "intervals_above_0.01": 35,
+    "largest": 0.8689942739183607,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 38,
+    "largest": 15.165418616781608,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "standard",
+   "direction": 0,
+   "window": "narrow",
+   "as_shipped": {
+    "intervals_above_0.01": 0,
+    "largest": 1.9066192180616781e-06,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 0,
+    "largest": 0.004495456598306191,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "standard",
+   "direction": 1,
+   "window": "wide",
+   "as_shipped": {
+    "intervals_above_0.01": 34,
+    "largest": 1.892277854401982,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 37,
+    "largest": 9.865688810532447,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "standard",
+   "direction": 1,
+   "window": "narrow",
+   "as_shipped": {
+    "intervals_above_0.01": 0,
+    "largest": 5.6528853747295216e-05,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 0,
+    "largest": 0.003372019424205064,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "wide",
+   "as_shipped": {
+    "intervals_above_0.01": 25,
+    "largest": 0.820312350479071,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 29,
+    "largest": 7.744334588176571,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "narrow",
+   "as_shipped": {
+    "intervals_above_0.01": 0,
+    "largest": 5.35899744136259e-07,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 0,
+    "largest": 0.0027412855306465644,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "prior_width",
+   "direction": 0,
+   "window": "wide",
+   "as_shipped": {
+    "intervals_above_0.01": 38,
+    "largest": 1.4756704092033033,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 38,
+    "largest": 124.96161556396328,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "prior_width",
+   "direction": 0,
+   "window": "narrow",
+   "as_shipped": {
+    "intervals_above_0.01": 1,
+    "largest": 0.018300048976016114,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 6,
+    "largest": 0.03205210847045237,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "prior_width",
+   "direction": 1,
+   "window": "wide",
+   "as_shipped": {
+    "intervals_above_0.01": 37,
+    "largest": 2.091966963622326,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 38,
+    "largest": 95.35523061337335,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "prior_width",
+   "direction": 1,
+   "window": "narrow",
+   "as_shipped": {
+    "intervals_above_0.01": 10,
+    "largest": 0.15528606800580746,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 14,
+    "largest": 0.1775928611150448,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "prior_width",
+   "direction": 2,
+   "window": "wide",
+   "as_shipped": {
+    "intervals_above_0.01": 38,
+    "largest": 2.92977431129475,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 38,
+    "largest": 124.15088071485116,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  },
+  {
+   "slice": "prior_width",
+   "direction": 2,
+   "window": "narrow",
+   "as_shipped": {
+    "intervals_above_0.01": 14,
+    "largest": 0.364279935549348,
+    "log_likelihood_at_the_point": 31655.63813669973
+   },
+   "whole_counts": {
+    "intervals_above_0.01": 17,
+    "largest": 8.267347448350847,
+    "log_likelihood_at_the_point": 31485.164345617988
+   }
+  }
+ ]
+}
