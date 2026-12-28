@@ -21,6 +21,10 @@ point (the prior medians), and hands it to ``scripts/misc/gradient/harness.py``,
 Gradients are taken with respect to the flattened free parameters (``ravel_pytree`` of the
 model instance). fp64 only; ``--use-mixed-precision`` is refused.
 
+Every Gaussian therefore has its own centre and shape as inputs. A search shares them between the
+Gaussians of a galaxy, so these timings overstate the gradient a search pays, and they will not show
+the speed-up for shared inputs of PyAutoLabs/PyAutoGalaxy#929.
+
 Run::
 
     python scripts/imaging/mge/gradient_breakdown.py --instrument hst

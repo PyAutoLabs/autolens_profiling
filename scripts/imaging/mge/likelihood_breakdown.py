@@ -27,6 +27,14 @@ there is no non-linear blurred image or profile-subtracted image step.
 
 All JAX timings use ``block_until_ready()`` to force synchronous measurement.
 
+Limits of the rows
+------------------
+
+- The "Blurred mapping matrix" row evaluates every Gaussian again before it blurs them, so it
+  includes the work of the "Mapping matrix" row. The step total counts that work twice.
+- Every Gaussian has its own centre and shape as inputs. A search shares them between the Gaussians
+  of a galaxy, so their radii need computing once. The rows overstate what a search pays.
+
 Pytree-native parameter inputs
 ------------------------------------
 
@@ -310,7 +318,10 @@ print(f"  Tracer planes: {tracer.total_planes}")
 
 n_image_pixels = dataset.data.shape[0]
 n_over_sampled_pixels = dataset.grids.lp.over_sampled.shape[0]
-n_linear_gaussians = len(tracer.cls_list_from(cls=al.lp_linear.LightProfileLinear))
+# The Gaussians are inside a ``Basis``, which ``cls_list_from`` does not look into.
+n_linear_gaussians = sum(
+    len(basis.profile_list) for basis in tracer.cls_list_from(cls=al.lp_basis.Basis)
+)
 
 print("\n--- Configuration (determines run time) ---")
 print(f"  Instrument:              {instrument}")
@@ -668,6 +679,12 @@ for i, (label, per_call) in enumerate(likelihood_steps, 1):
 print("-" * 70)
 print(f"      {'TOTAL (step-by-step)':<{max_label}}  {step_total:>12.6f} s")
 print("=" * 70)
+print(
+    "  'Blurred mapping matrix' includes the work of 'Mapping matrix': both evaluate every Gaussian."
+)
+print(
+    "  Every Gaussian has its own inputs here. A search shares them within a galaxy and pays less."
+)
 
 # --- Save results dictionary ---
 

@@ -271,7 +271,10 @@ print(f"  Tracer planes: {tracer.total_planes}")
 
 n_image_pixels = dataset.data.shape[0]
 n_over_sampled_pixels = dataset.grids.lp.over_sampled.shape[0]
-n_linear_gaussians = len(tracer.cls_list_from(cls=al.lp_linear.LightProfileLinear))
+# The Gaussians are inside a ``Basis``, which ``cls_list_from`` does not look into.
+n_linear_gaussians = sum(
+    len(basis.profile_list) for basis in tracer.cls_list_from(cls=al.lp_basis.Basis)
+)
 
 print("\n--- Configuration (determines run time) ---")
 print(f"  Instrument:              {instrument}")
