@@ -5,7 +5,7 @@ def lp(z): u=jax.nn.sigmoid(z); return ll(u)+jnp.sum(jax.nn.log_sigmoid(z)+jax.n
 g=jax.jit(jax.value_and_grad(lp))
 def vg(z): v,gr=g(jnp.asarray(z)); return float(v),np.asarray(gr)
 runs=[r for r in sum((json.load(open(p))['runs'] for p in glob.glob(f'opt_{glob.escape(arm)}_*.json')+glob.glob(f'opt_{glob.escape(arm)}.json')),[]) if r['z']]; b=max(runs,key=lambda r:r['lp']); z0=np.array(b['z'])
-M=np.load('metric.npz'); C,w=M['C'],M['w']   # one metric for every arm: metric.py
+OWN=os.environ.get('METRIC')=='own'; M=np.load(f'metric2_{arm}.npz' if OWN else 'metric.npz'); C,w=M['C'],M['w']   # metric.py (shared) or metric2.py (own)
 rng=np.random.default_rng(11); E0=rng.normal(size=(32,K)); P0=rng.normal(size=(32,K)); out=[]
 for i in range(*W):
     s=z0+C@E0[i]; v0,g0=vg(s)
@@ -15,5 +15,5 @@ for i in range(*W):
             p=p+.5*eps*gr; q=q+eps*p; v,gg=vg(s+C@q); gr=C.T@gg; p=p+.5*eps*gr; dH.append(-v+.5*p@p-h0)
             if not np.isfinite(dH[-1]): break
         out.append(dict(draw=i,eps=eps,lp0=v0,dH=[float(x) for x in dH]))
-    json.dump(dict(arm=arm,best=b['lp'],eig=w.tolist(),runs=out),open(f'hmc_{arm}{PART}.json','w'))
+    json.dump(dict(arm=arm,best=b['lp'],eig=w.tolist(),runs=out),open(f'hmc{2 if OWN else ""}_{arm}{PART}.json','w'))
     print(i,round(v0-b['lp'],1),[round(o['dH'][-1],3) for o in out[-3:]],flush=True)
