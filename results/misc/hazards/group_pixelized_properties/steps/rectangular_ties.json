@@ -1,0 +1,628 @@
+{
+ "dataset_type": "group",
+ "variant": "rectangular",
+ "values": {
+  "galaxies.source.pixelization.mesh.weight_power": 4.99784489007424,
+  "galaxies.source.pixelization.mesh.weight_floor": 0.001175228146635378,
+  "galaxies.source.pixelization.regularization.inner_coefficient": 0.09105296779086883,
+  "galaxies.source.pixelization.regularization.outer_coefficient": 0.10969853174449844,
+  "galaxies.source.pixelization.regularization.signal_scale": 0.57895140472886,
+  "galaxies.lens_0.bulge.profile_list.19.ell_comps.ell_comps_0": -0.0014927440976896685,
+  "galaxies.lens_0.bulge.profile_list.19.ell_comps.ell_comps_1": 0.0033918297884898358,
+  "galaxies.lens_0.bulge.profile_list.19.centre.centre_0": -0.0007090271029883576,
+  "galaxies.lens_0.bulge.profile_list.19.centre.centre_1": 0.0006010156643339006,
+  "galaxies.lens_0.mass.centre.centre_0": 0.0006827562928373555,
+  "galaxies.lens_0.mass.centre.centre_1": 0.0005013451284204282,
+  "galaxies.lens_0.mass.ell_comps.ell_comps_0": 0.0002489481669626208,
+  "galaxies.lens_0.mass.ell_comps.ell_comps_1": 0.002467848096170209,
+  "galaxies.lens_0.mass.einstein_radius": 3.9922206077500992,
+  "fields.shear.gamma_1": 0.0006944507224951583,
+  "fields.shear.gamma_2": 7.299399574251466e-05,
+  "extra_galaxies.0.bulge.profile_list.9.ell_comps.ell_comps_0": -0.0021422309364323836,
+  "extra_galaxies.0.bulge.profile_list.9.ell_comps.ell_comps_1": 0.00440180333161582,
+  "extra_galaxies.0.mass.sigma": 212.24576928237988,
+  "extra_galaxies.1.bulge.profile_list.9.ell_comps.ell_comps_0": -0.004187882824708439,
+  "extra_galaxies.1.bulge.profile_list.9.ell_comps.ell_comps_1": 0.004166034370866124,
+  "extra_galaxies.1.mass.sigma": 237.71683067500823
+ },
+ "rule": {
+  "FOLLOW": 2,
+  "FINEST": 1e-09,
+  "STEP": 0.0001,
+  "EXPLAINED": 0.9
+ },
+ "steps": [
+  {
+   "slice": "standard",
+   "direction": 0,
+   "window": "wide",
+   "at": -0.015278213292360303,
+   "width": 1.4901161901614834e-11,
+   "step": 0.004412073452840559,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.0032089228770928457,
+    "regularization": -2.9659621494274035e-05,
+    "log_det_curvature_reg": 0.0012334076220668067,
+    "log_det_regularization": -5.974206942482851e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 8.08686451136964e-12,
+    "rays_with_new_weights": 23,
+    "largest_weight_change": 0.005302317713997695,
+    "largest_regularization_weight_change": 2.326387740336777e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     2,
+     0
+    ]
+   },
+   "step_with_whole_counts": 0.004406329273479059,
+   "step_left_when_held": {
+    "rank_swap": 0.004412073452840559,
+    "tie": 4.3291947804391384e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 0,
+   "window": "narrow",
+   "at": 2.9621467590332027e-05,
+   "width": 1.907348632740292e-11,
+   "step": -0.007465197391866241,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -0.008734433002246078,
+    "regularization": -1.0637080304895519e-05,
+    "log_det_curvature_reg": 0.0012810697974146024,
+    "log_det_regularization": -1.1971078492933884e-06
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.0379253012615663e-11,
+    "rays_with_new_weights": 34,
+    "largest_weight_change": 0.005590442371628701,
+    "largest_regularization_weight_change": 3.6311145520384613e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": -0.007462292571290163,
+   "step_left_when_held": {
+    "rank_swap": -0.007465197391866241,
+    "tie": 4.275352694094181e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 1,
+   "window": "wide",
+   "at": 0.002424166500568388,
+   "width": 1.4901161034253096e-11,
+   "step": -0.00751777385812602,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -0.007058110124489758,
+    "regularization": 2.5566533511101053e-06,
+    "log_det_curvature_reg": -0.0004605212407113868,
+    "log_det_regularization": -1.6991452866932377e-06
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 8.61422044806659e-12,
+    "rays_with_new_weights": 25,
+    "largest_weight_change": 0.005736880230442554,
+    "largest_regularization_weight_change": 2.9119619799899965e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": -0.007506044930778444,
+   "step_left_when_held": {
+    "rank_swap": -0.00751777385812602,
+    "tie": -2.673914423212409e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 1,
+   "window": "wide",
+   "at": 0.008956775009632111,
+   "width": 1.490116016689136e-11,
+   "step": 0.006283288548729615,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.005004061104045832,
+    "regularization": -1.1300703165337267e-05,
+    "log_det_curvature_reg": 0.0012896259925128106,
+    "log_det_regularization": 9.021532605402172e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 8.642642157496994e-12,
+    "rays_with_new_weights": 28,
+    "largest_weight_change": 0.005682862068405806,
+    "largest_regularization_weight_change": 7.846147088041988e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": 0.006256240762013476,
+   "step_left_when_held": {
+    "rank_swap": 0.006283288548729615,
+    "tie": -1.6996636986732483e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 1,
+   "window": "narrow",
+   "at": -2.8941459655761715e-05,
+   "width": 1.907348632740292e-11,
+   "step": 0.007508453789341729,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.008775875889114104,
+    "regularization": 1.0649991387085e-05,
+    "log_det_curvature_reg": -0.0012792829138561501,
+    "log_det_regularization": 1.210823938890826e-06
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.1014966716516028e-11,
+    "rays_with_new_weights": 34,
+    "largest_weight_change": 0.005595210061302036,
+    "largest_regularization_weight_change": 3.6544683308381565e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": 0.007505542620492633,
+   "step_left_when_held": {
+    "rank_swap": 0.007508453789341729,
+    "tie": -1.890293788164854e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "wide",
+   "at": -0.0025723276287317265,
+   "width": 1.4901161034253096e-11,
+   "step": 0.004906201545963995,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.006076333333112416,
+    "regularization": -2.142914240485516e-06,
+    "log_det_curvature_reg": -0.0011677737161335244,
+    "log_det_regularization": -2.1515916159842163e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 2.994049452809122e-12,
+    "rays_with_new_weights": 16,
+    "largest_weight_change": 0.004960219001471623,
+    "largest_regularization_weight_change": 6.698022995133002e-07,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     2,
+     0
+    ]
+   },
+   "step_with_whole_counts": 0.004905644360405859,
+   "step_left_when_held": {
+    "rank_swap": 0.004906201545963995,
+    "tie": 1.1663360055536032e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "wide",
+   "at": 0.010037056237459182,
+   "width": 1.4901161901614834e-11,
+   "step": -0.005626232232316397,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -0.00709631945755973,
+    "regularization": 2.2041146110429732e-05,
+    "log_det_curvature_reg": 0.001448168334491129,
+    "log_det_regularization": -1.2225336831761524e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 3.0015989693765732e-12,
+    "rays_with_new_weights": 18,
+    "largest_weight_change": 0.003860240734350373,
+    "largest_regularization_weight_change": 2.7701823630543743e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     2,
+     0
+    ]
+   },
+   "step_with_whole_counts": -0.005626204765576404,
+   "step_left_when_held": {
+    "rank_swap": -0.005626232232316397,
+    "tie": 3.5834091249853373e-09
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "narrow",
+   "at": 0.00014494041442871097,
+   "width": 1.907348630707413e-11,
+   "step": 0.006360267881973414,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.005711432751922985,
+    "regularization": -1.1014336358194932e-05,
+    "log_det_curvature_reg": 0.000659066430216626,
+    "log_det_regularization": 7.830394679331221e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 3.8327119256109654e-12,
+    "rays_with_new_weights": 20,
+    "largest_weight_change": 0.004159090853552816,
+    "largest_regularization_weight_change": 1.823207444573427e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": 0.006353394430334447,
+   "step_left_when_held": {
+    "rank_swap": 0.006360267881973414,
+    "tie": 7.210473995655775e-09
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "standard",
+   "direction": 2,
+   "window": "narrow",
+   "at": -0.00011444726943969728,
+   "width": 1.9073486334179185e-11,
+   "step": 0.004552990532829426,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.0028611128309421474,
+    "regularization": 1.393133641237887e-05,
+    "log_det_curvature_reg": 0.0016798538676994212,
+    "log_det_regularization": -1.9074986994382925e-06
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 3.835154416265141e-12,
+    "rays_with_new_weights": 22,
+    "largest_weight_change": 0.0052691938194415755,
+    "largest_regularization_weight_change": 3.214026575326656e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": 0.00454008235828951,
+   "step_left_when_held": {
+    "rank_swap": 0.004552990532829426,
+    "tie": 1.11940607894212e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 0,
+   "window": "wide",
+   "at": -0.011279749363660812,
+   "width": 1.4901161901614834e-11,
+   "step": -0.012458905337553006,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -0.013942452898845659,
+    "regularization": 6.476826461723761e-06,
+    "log_det_curvature_reg": 0.001476650945505753,
+    "log_det_regularization": 4.1979001252911985e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.52540202691398e-11,
+    "rays_with_new_weights": 18,
+    "largest_weight_change": 0.005695468633959755,
+    "largest_regularization_weight_change": 3.803150800285593e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     2,
+     0
+    ]
+   },
+   "step_with_whole_counts": -0.012460180230846163,
+   "step_left_when_held": {
+    "rank_swap": -0.012458905337553006,
+    "tie": 9.206269169226289e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 0,
+   "window": "narrow",
+   "at": -0.00014832004547119144,
+   "width": 1.9073486334179185e-11,
+   "step": -0.002505809665308334,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -0.0015864424658502685,
+    "regularization": -6.894650294991811e-07,
+    "log_det_curvature_reg": -0.0009182504902582878,
+    "log_det_regularization": -4.272424121154472e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.957500828098091e-11,
+    "rays_with_new_weights": 11,
+    "largest_weight_change": 0.004926446478592389,
+    "largest_regularization_weight_change": 1.8824204879308581e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 1,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     2,
+     0
+    ]
+   },
+   "step_with_whole_counts": -0.0025056607846636325,
+   "step_left_when_held": {
+    "rank_swap": -0.002505809665308334,
+    "tie": 1.3395765563473105e-07
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 0,
+   "window": "narrow",
+   "at": 8.326601028442384e-05,
+   "width": 1.9073486320626658e-11,
+   "step": -0.004422164507559501,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -0.002253480543004116,
+    "regularization": -1.2904758254828064e-05,
+    "log_det_curvature_reg": -0.0021577331017397228,
+    "log_det_regularization": 1.953898390638642e-06
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.957634054861046e-11,
+    "rays_with_new_weights": 23,
+    "largest_weight_change": 0.005383945282633973,
+    "largest_regularization_weight_change": 2.6064814784287904e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": -0.004407135780638782,
+   "step_left_when_held": {
+    "rank_swap": -0.004422164507559501,
+    "tie": 1.4819306670688093e-07
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 1,
+   "window": "wide",
+   "at": 0.015326419189572338,
+   "width": 1.4901161901614834e-11,
+   "step": 0.005680680787918391,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.005680148637111415,
+    "regularization": -1.538392178049297e-06,
+    "log_det_curvature_reg": 1.9085416624875506e-06,
+    "log_det_regularization": 1.6200010577449575e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.481748057585719e-11,
+    "rays_with_new_weights": 2,
+    "largest_weight_change": 0.003244412670518254,
+    "largest_regularization_weight_change": 1.2340918844611082e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": 0.0056799317862896714,
+   "step_left_when_held": {
+    "rank_swap": 0.005680680787918391,
+    "tie": -5.77711034566164e-09
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 1,
+   "window": "wide",
+   "at": -0.0052627929449081436,
+   "width": 1.4901161034253096e-11,
+   "step": 0.006619245854381006,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.00798693503929826,
+    "regularization": -2.554144228325561e-06,
+    "log_det_curvature_reg": -0.0013675539082669275,
+    "log_det_regularization": 2.4188693714677356e-06
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 1.5084378190977077e-11,
+    "rays_with_new_weights": 37,
+    "largest_weight_change": 0.005686529497473614,
+    "largest_regularization_weight_change": 1.7533763756460985e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": 0.006620641670451732,
+   "step_left_when_held": {
+    "rank_swap": 0.006619245854381006,
+    "tie": -1.2547388905659318e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 2,
+   "window": "wide",
+   "at": -0.0004530600011348728,
+   "width": 1.4901161196883422e-11,
+   "step": -0.00630993525555823,
+   "is_step": true,
+   "terms": {
+    "chi_squared": -0.004131170157052111,
+    "regularization": 2.5094015514939838e-05,
+    "log_det_curvature_reg": -0.0022052106894534518,
+    "log_det_regularization": 1.3515809769160114e-06
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 8.528289185960602e-12,
+    "rays_with_new_weights": 34,
+    "largest_weight_change": 0.005781976317107196,
+    "largest_regularization_weight_change": 5.6370329983845835e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     0,
+     2
+    ]
+   },
+   "step_with_whole_counts": -0.00625033847609302,
+   "step_left_when_held": {
+    "rank_swap": -0.00630993525555823,
+    "tie": -1.4828401617705822e-08
+   },
+   "cause": "tie"
+  },
+  {
+   "slice": "prior_width",
+   "direction": 2,
+   "window": "wide",
+   "at": -0.002498472571372985,
+   "width": 1.4901161467933965e-11,
+   "step": 0.01914430172473658,
+   "is_step": true,
+   "terms": {
+    "chi_squared": 0.019627748060884187,
+    "regularization": -1.1248056391327532e-05,
+    "log_det_curvature_reg": -0.00047273633390432224,
+    "log_det_regularization": 5.380516086006537e-07
+   },
+   "differs": {
+    "largest_ray_move_arcsec": 8.505418591653324e-12,
+    "rays_with_new_weights": 33,
+    "largest_weight_change": 0.00578612635353859,
+    "largest_regularization_weight_change": 5.36384665528189e-06,
+    "rays_that_leave_or_enter_the_mesh": 0,
+    "source_pixels_that_switch_to_or_from_zero": 0,
+    "rays_that_swap_rank": [
+     0,
+     0
+    ],
+    "rays_that_enter_or_leave_a_tie": [
+     2,
+     0
+    ]
+   },
+   "step_with_whole_counts": 0.019144740042975172,
+   "step_left_when_held": {
+    "rank_swap": 0.01914430172473658,
+    "tie": 1.2070813681930304e-08
+   },
+   "cause": "tie"
+  }
+ ]
+}
