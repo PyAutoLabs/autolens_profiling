@@ -4,6 +4,9 @@ Four cards from `pyauto-brain adaptation suggest`: `check-group-delaunay`, `chec
 `check-multi-galaxy-delaunay` and `check-multi-galaxy-rectangular`, worked in the shift of 2026-12-28. The plan
 below was committed before any of the four likelihoods was checked.
 
+**Scope, changed on 2026-12-28 before any result.** This note reports the two group likelihoods. Another worker
+ran the two with several galaxies, with the same method and rule.
+
 ## Plan, written before the runs
 
 **Question.** Is each likelihood repeatable, finite across its priors and smooth? A search assumes all three.
