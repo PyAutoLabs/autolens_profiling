@@ -1,0 +1,18 @@
+import sys,json; from gcommon import *; from scipy.optimize import minimize
+import optax
+from dcommon import *
+mesh,arm=sys.argv[1:3]; ll,phys,names,(A,B,lg)=dbuild(mesh,arm=='smooth'); arm=mesh+'_'+arm+LABEL; K=len(names)
+def lp(z): u=jax.nn.sigmoid(z); return ll(u)+jnp.sum(jax.nn.log_sigmoid(z)+jax.nn.log_sigmoid(-z))
+g=jax.jit(jax.value_and_grad(lp)); n=[0]
+def vg(z):
+    n[0]+=1; v,gr=g(jnp.asarray(z)); return float(v),np.asarray(gr)
+U=np.random.default_rng(7).uniform(.15,.85,(12,K)); Z=np.log(U/(1-U)); out=[]
+def save(): json.dump(dict(arm=arm,names=names,runs=out),open(f'opt_{arm}.json','w'),indent=1)
+for i,z0 in enumerate(Z):
+    n[0]=0; t=time.time(); bad=[0]
+    def f(z):
+        v,gr=vg(z)
+        if not(np.isfinite(v) and np.isfinite(gr).all()): bad[0]+=1; return 1e10,np.zeros(K)
+        return -v,-gr
+    r=minimize(f,z0,jac=True,method='L-BFGS-B',options=dict(maxiter=150,maxfun=200))
+    out.append(dict(opt='lbfgs',start=i,lp=-float(r.fun),calls=n[0],nit=int(r.nit),message=str(r.message),bad=bad[0],z=r.x.tolist(),s=time.time()-t)); save(); print(out[-1]['opt'],i,round(out[-1]['lp'],3),n[0],r.message,flush=True)
