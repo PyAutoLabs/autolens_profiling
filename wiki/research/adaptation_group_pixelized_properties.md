@@ -130,3 +130,15 @@ half do. **Prediction.** It is.
 Run 12:35 to 12:37 UTC. Record: `results/misc/hazards/group_pixelized_properties/failed_draws/delaunay.json`.
 All 23 failed draws give a value when the adapt image is not capped. At the first draw 625 of the 1,280 source pixels have the
 largest signal with the cap, and one without it.
+
+## Third follow-up, planned before its run: the rectangular steps without a rank swap
+
+In some of the group rectangular steps no ray changes its order, but 20 or more rays change their weights.
+
+**Suspected cause, a guess.** The rank transform treats rays within 1e-12 of each other as tied, and gives them one
+shared position. So the transform already steps when two rays come that close, just before they swap. The halving can
+end at that step instead of at the swap.
+
+**Method.** `pixelized_steps.py --recheck`: the same pairs of models, with only the rays that enter or leave a tie held
+at their first position. **Rule.** The tie is the cause of a step if that removes at least 90% of it.
+**Prediction.** It explains all of them.

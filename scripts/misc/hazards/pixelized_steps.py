@@ -83,17 +83,17 @@ def held_triangulation(points):
     return patched(scipy.spatial, "Delaunay", lambda *_args, **_kwargs: tri)
 
 
-def held_order(first):
-    """Rays whose order along an axis differs from that of the ``first`` rays keep the first's position."""
+def held_order(first, changed=None):
+    """Rays that ``changed`` finds along an axis, by default those that swap order, keep the ``first``'s position."""
     from autoarray.inversion.mesh.interpolator import rectangular
 
-    original = rectangular.create_transforms_rank
+    original, changed = rectangular.create_transforms_rank, changed or swapped_rays
 
     def transforms(traced_points, mesh_weight_map=None, xp=np):
         points = np.array(traced_points)
         for d in range(2):
-            swapped = swapped_rays(first[:, d], points[:, d])
-            points[swapped, d] = first[swapped, d]
+            held = changed(first[:, d], points[:, d])
+            points[held, d] = first[held, d]
         return original(points, mesh_weight_map=mesh_weight_map, xp=xp)
 
     return patched(rectangular, "create_transforms_rank", transforms)
@@ -117,6 +117,22 @@ def swapped_rays(a, b) -> np.ndarray:
     for rank, x in zip(ranks, (a, b)):
         rank[np.argsort(x, kind="stable")] = np.arange(len(a))
     return np.where(ranks[0] != ranks[1])[0]
+
+
+def tied_rays(x) -> np.ndarray:
+    """Whether each ray is so close to another along one axis that the rank transform calls them tied."""
+    from autoarray.inversion.mesh.interpolator import rectangular
+
+    order = np.argsort(x, kind="stable")
+    close = np.diff(x[order]) <= rectangular._RANK_CDF_TIE_TOLERANCE
+    tied = np.zeros(len(x), dtype=bool)
+    tied[order[:-1][close]] = tied[order[1:][close]] = True
+    return tied
+
+
+def rays_that_tie(a, b) -> np.ndarray:
+    """The rays that enter or leave a tie between two nearby models."""
+    return np.where(tied_rays(a) != tied_rays(b))[0]
 
 
 def scaled_rays(mapper) -> np.ndarray:
@@ -196,6 +212,9 @@ def differences(a: dict, b: dict) -> dict:
         "rays_that_swap_rank": [
             int(len(swapped_rays(a["scaled"][:, d], b["scaled"][:, d]))) for d in range(2)
         ],
+        "rays_that_enter_or_leave_a_tie": [
+            int(len(rays_that_tie(a["scaled"][:, d], b["scaled"][:, d]))) for d in range(2)
+        ],
     }
     if "triangles" in a:
         out["triangles_that_differ"] = len(a["triangles"] - b["triangles"])
@@ -237,6 +256,8 @@ def explain(cell: Cell, theta_a, theta_b) -> dict:
     else:
         with held_order(a["scaled"]):
             held["rank_swap"] = cell.value(theta_b) - a["log_evidence"]
+        with held_order(a["scaled"], rays_that_tie):
+            held["tie"] = cell.value(theta_b) - a["log_evidence"]
     with whole_counts():
         row["step_with_whole_counts"] = cell.value(theta_b) - cell.value(theta_a)
     row["step_left_when_held"] = held
@@ -310,6 +331,11 @@ def main() -> int:
     where.add_argument("--witness", type=Path)
     where.add_argument("--at-truth", action="store_true")
     parser.add_argument(
+        "--recheck",
+        type=Path,
+        help="Repeat the tests of the steps in this earlier output that had another cause, at the same models.",
+    )
+    parser.add_argument(
         "--compare-counts",
         action="store_true",
         help="Sample the witness's slices with whole ray counts instead of following their steps.",
@@ -334,6 +360,22 @@ def main() -> int:
     doc["values"] = dict(zip(cell.parameters.names, theta.tolist()))
     doc["rule"] = {"FOLLOW": args.follow, "FINEST": FINEST, "STEP": STEP, "EXPLAINED": EXPLAINED}
     along, doc["steps"] = directions(cell, theta), []
+    if args.recheck:
+        for old in json.loads(args.recheck.read_text())["steps"]:
+            if old.get("cause") != "other":
+                continue
+            v, low = along[old["slice"]][old["direction"]], old["at"]
+            found = explain(cell, theta + low * v, theta + (low + old["width"]) * v)
+            doc["steps"].append(
+                {**{k: old[k] for k in ("slice", "direction", "window", "at", "width")}, **found}
+            )
+            print(
+                f"  {old['step']:.3g} -> {found['step']:.3g} {found.get('cause')} {found}",
+                flush=True,
+            )
+        args.output_path.parent.mkdir(parents=True, exist_ok=True)
+        args.output_path.write_text(json.dumps(doc, indent=1) + "\n")
+        return 0
     if args.compare_counts:
         doc["counts"] = compare_counts(cell, theta, along, slices)
         args.output_path.parent.mkdir(parents=True, exist_ok=True)
