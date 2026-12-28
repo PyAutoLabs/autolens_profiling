@@ -85,3 +85,9 @@ largest (1e-16 times the number of pixels), and the same draws all succeed with 
 
 The MGE runs use batches of 8 models instead of 32, because 32 take 6 GB here. An attempt before these
 runs failed because the optional package `nufftax` was not installed, and measured nothing.
+
+**5. Steps the check cannot see in the MGE (planned 11:47 UTC, after its first three runs passed).** The check compares an
+irregularity with the range of its slice, so with a signal it misses anything below about 0.03 in log likelihood. The
+step hunt (`--step-hunt`) is run on the `sma` data with a signal, first ordinary point: source centre, source
+ellipticity and shear, each walked over one prior width either side. A step is 0.01 or more inside 1e-5
+prior widths, as on imaging. **A step here turns the MGE answer into no.** Prediction: none.
