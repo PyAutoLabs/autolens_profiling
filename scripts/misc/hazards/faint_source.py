@@ -42,7 +42,7 @@ def dimmed(signal_to_noise: float, record: dict):
         source = np.asarray(planes[-1])
         bright = float(np.sqrt(np.sum((source / np.asarray(dataset.noise_map)) ** 2)))
         kept = signal_to_noise / bright
-        record |= {"bright_signal_to_noise": bright, "part_of_source_kept": kept}
+        record.update(bright_signal_to_noise=bright, part_of_source_kept=kept)
         dataset.data = al.Array2D(
             values=np.asarray(dataset.data) - (1.0 - kept) * source, mask=dataset.mask
         )
