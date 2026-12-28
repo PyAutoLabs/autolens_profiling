@@ -50,3 +50,43 @@ check row over that limit is repeated once with 40 new draws (seed 8200), and th
 cannot be met. It is recorded, and the interval above takes its place.
 
 **Stop** when the rows are done or after 30 minutes of running. The times are not reference speeds.
+
+## Result: yes, where most pixels have sub-pixels
+
+Run on 2026-12-28 between 11:25 and 11:30 UTC, once each, with other work on the other cores.
+
+| Call | Draws | Old | New | Median saving | 95% interval |
+|---|---:|---:|---:|---:|---:|
+| `jwst`, one model as a search calls it (deciding) | 40 | 105 ms | 87 ms | **16.1%** | 13.1 to 18.4% |
+| `jwst`, four models at once | 20 | 430 ms | 379 ms | 12.1% | 10.5 to 14.8% |
+| `hst` | 20 | 43 ms | 40 ms | 10.8% | 6.5 to 15.6% |
+| `jwst`, value and gradient | 20 | 386 ms | 376 ms | 3.3% | -6.8 to 8.0% |
+| `jwst`, over-sampling 4, 2, 1 | 20 | 113 ms | 109 ms | 2.2% | -5.4 to 5.7% |
+| `jwst`, as the breakdown calls it | 20 | 194 ms | 190 ms | 1.0% | -1.2 to 4.7% |
+| `euclid` | 20 | 9.2 ms | 9.1 ms | 1.0% | -0.1 to 2.5% |
+
+The deciding row passes 10%, its interval is above 3%, four models at once are faster, and no check row is slower
+on the median. Every log likelihood agrees to 3 parts in 10^16 and every gradient to 2 parts in 10^15 of its
+largest component. By the rule the outcome is **yes**, and the change is proposed for the library.
+
+**Where it does not help.**
+
+- **Over-sampling 4, 2, 1.** Only the central 317 of 42,737 pixels then have sub-pixels, so little was stored.
+  The cells here use 4, 2, 2, where every pixel has at least four.
+- **The breakdown and runtime scripts.** They give every Gaussian its own centre and shape, so the library cannot
+  see that they share a geometry, and it takes the old route. Their rows will not move.
+- **Small images** such as `euclid`, whose over-sampled images fit in the processor's cache.
+
+**The gradient is not settled.** The pilots had it up to 5% slower and this run has it 3% faster. The interval
+covers both. Compiling the gradient took longer, 12 s against 7 s, once.
+
+**Library change.** Branch `adaptation/shared-radii-sub-pixels` of PyAutoGalaxy, with a test, saved here as
+`results/misc/likelihood_breakdown/mge_sub_pixel_layers/mge_sub_pixel_layers.patch`. It touches JAX only, and only
+light profiles that share a centre and shape. NumPy is unchanged.
+
+**What this does not cover.** GPUs, where memory traffic is a different cost: time it there before quoting a
+gain. RAL's CPUs, 32-bit runs, and the batches of 100 models that Nautilus sends. Single draws vary by tens of
+percent on this shared machine; one was 48% slower.
+
+Script: `scripts/misc/likelihood_breakdown/mge_sub_pixel_layers.py`. Results:
+`results/misc/likelihood_breakdown/mge_sub_pixel_layers/`.
