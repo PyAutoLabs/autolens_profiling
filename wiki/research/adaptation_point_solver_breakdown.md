@@ -182,6 +182,8 @@ models did not cost what was feared, in a batch of 10 or alone. A batch of 100 P
 `results/misc/likelihood_breakdown/point_solver_live_cells/point_solver_live_cells.patch`. It touches only
 `autolens/point/solver/certified/search.py`. The search now also stops derivatives explicitly, because reverse mode
 cannot pass its loop. The derivative was never taken through the search: it comes from the finish.
+One line changed after the runs above: a level has at least one slot in its first run. Two existing tests force the
+solver to 2 slots, and a quarter of that was none. With 128 slots the program is the same, so no row was repeated.
 
 **What this does not cover.**
 
