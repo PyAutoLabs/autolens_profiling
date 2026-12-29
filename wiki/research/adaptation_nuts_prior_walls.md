@@ -100,3 +100,71 @@ a real price in warm-up, which these runs measure only for the first 50 steps of
 
 **Later the same day,** 16:46 UTC: the last run may start at 17:30 instead of 17:20, for every worker of the shift. The
 physical `cut` chains were complete by then and no logit chain was. Chain lengths, seeds and the rule are unchanged.
+
+## Result: unclear, because one chain did not finish
+
+Run on 2026-12-29, 16:03 to 17:37 UTC. The second `shipped` chain of the logit arm did not finish in time (it was
+stopped within its first 50 warm-up steps), so there is no reference as the plan defines it, and the third question
+cannot be answered yes.
+
+| Question | By the rule | Why |
+|---|---|---|
+| Do walls matter in the shipped cell? | **no** | None of 400 kept draws diverged at all. In 400 warm-up steps 2 left the box, and would have diverged without it. The nearest wall is over 100 standard deviations away |
+| Does adaptation shrink the step at a wall? | **unclear** | 0.0079 and 0.0124 at the wall against 0.0229 and 0.0276 without: one is below half of these, one is not |
+| Does the logit cure it? | **unclear** | Every other condition for yes holds. The check against the reference could not be made |
+
+| Case | Arm | Seed | Outside, of 200 kept draws | Inside | Step size | Acceptance | Gradients, warm-up + draws | Smallest ESS | ESS per 1000 gradients |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `cut` | physical | 10 | 192 | 0 | 0.0079 | 0.86 | 3,022 + 2,967 | 3 | 1.12 |
+| `cut` | physical | 11 | 196 | 0 | 0.0124 | 0.80 | 1,960 + 1,902 | 2 | 1.21 |
+| `cut` | logit | 10 | 0 | 0 | 0.0221 | 0.85 | 18,524 + 21,536 | 56 | 2.61 |
+| `cut` | logit | 11 | 0 | 0 | 0.0283 | 0.76 | 14,782 + 16,676 | 57 | 3.45 |
+| `shipped` | physical | 10 | 0 | 0 | 0.0229 | 0.88 | 4,696 + 7,484 | 37 | 4.89 |
+| `shipped` | physical | 11 | 0 | 0 | 0.0276 | 0.88 | 4,980 + 6,612 | 48 | 7.26 |
+| `shipped` | logit | 10 | 0 | 0 | 0.0165 | 0.93 | 14,335 + 29,936 | 26 | 0.87 |
+
+"Outside" counts `wall` and `wall_and_unstable` together. Step sizes of different arms are in different coordinates
+and cannot be compared. The last column leaves out the warm-up, as the rule does.
+
+- **At the wall the physical sampler is broken, not just slower.** 96% and 98% of its kept draws diverged there. All of
+  them left through the cut limit, and without it their energy error is 1.1 at most, so the wall alone stopped them. The
+  chain then creeps. The worst ESS is in the ellipticities, which are nowhere near a wall.
+- **The logit removed those divergences,** all of them, in both chains.
+- **With no wall near, the logit was worse:** 0.87 effective samples per 1000 gradients against 4.89 and 7.26. This is one
+  chain, and the rule did not ask for it. It speaks against using the logit by default.
+- **The gain at the wall is close to the limit and badly known.** The rule asks for 2, and the worse logit chain has 2.16
+  times the better physical one. An ESS of 2 or 3 only says "not mixed", so the ratio does not measure speed.
+- **The logit costs more to warm up at the wall,** because the physical trajectories are cut short there. With warm-up
+  included, ESS per 1000 gradients is 1.4 and 1.8 against 0.5 and 0.6.
+- **Against the three `shipped` chains there are** (305 of 600 draws inside the cut), the logit means are within 2.2
+  standard errors. The plan asked for four chains, so this is a hint and does not count.
+- Every lens arm had 4 to 8 divergences inside the box in its 200 warm-up steps, except the physical `cut` chains (2 and 0).
+  They are kinks, bends or steps that were too long, not told apart. None was left in the kept draws.
+
+**Known answer.** All five logit chains passed: every mean within 1.8 standard errors, standard deviations within 6%.
+Of the physical arm's 2000 draws 98% diverged at a wall, in every chain, with an ESS of 2 to 11. The `scaled` arm did the same
+(97% to 98%, ESS 3 to 52), so there the gain comes from losing the wall, not from the scale.
+
+**Found on the way.**
+
+- `BijectorLogit.inverse` can round to just outside the box: in `cut` it returns 5e-18 above the limit for values of 37 or
+  more, and the log prior is then minus infinity. That is where the four
+  "outside" divergences in the warm-ups of the `cut` logit chains come from.
+- The adapted metric is mostly the sampler's own floor. blackjax pulls every variance towards 0.001, which for the last
+  warm-up window means a scale of 0.0095, while six of the parameters have standard deviations of 0.0004 to 0.002. Every arm
+  therefore takes 30 to 150 steps per draw where no wall stops it. This may cost the shipped cell more than any wall does,
+  and may be why the logit was worse there. Neither was tested.
+
+**The library change to consider, if the missing chain confirms the cure** (not made): an optional `bijector` for `af.BlackJAXNUTS`, as
+the `af.MultiStart*` gradient searches already have, off by default and only for parameters known to sit at a limit. The search
+would sample `log_density(inverse(z)) + log_det_jacobian(z)`, map the start points and any given metric into `z`, and map
+the draws back before storing them. `inverse` would first need a clip to the box.
+
+**What was not tested.** A real fit with a parameter at its limit: `cut` was made up, so how often this matters is unknown.
+HST, other instruments and GPUs. The library's default start from the identity metric, where the logit's first 50 warm-up steps
+cost 16,250 gradients against 623. The `scaled` arm on the lens, which did not fit. More than one wall on the lens, chains as long
+as the library's defaults, and why the A100 run on HST diverged in half of its draws.
+
+Scripts: `scripts/imaging/mge/nuts_prior_walls.py` and `nuts_prior_walls_verdict.py`. Results:
+`results/misc/gradient/nuts_prior_walls/` (every chain, every divergent trajectory with its cause, the kept draws and the
+verdict). Seed 0 of `cut` there is the uncounted chain from the identity metric.

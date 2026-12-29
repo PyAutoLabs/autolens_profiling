@@ -760,6 +760,12 @@ what-if ratio across two separate processes (no shared rounds to pair; labelled)
 The lister over-reports on purpose. These keys matched its token heuristic but compare
 iteration counts, budgets in iterations, geometry or formatting, not a measured time:
 
+- `scripts/imaging/mge/nuts_prior_walls.py::cause_from`: the energy error of a sampler's trajectory
+  against blackjax's divergence limit (1000). No time is measured.
+- `scripts/imaging/mge/nuts_prior_walls_verdict.py::verdict_from`: divergence counts, step sizes,
+  effective samples per gradient and standard errors against the rule in
+  `wiki/research/adaptation_nuts_prior_walls.md`. No time enters it.
+- `scripts/misc/gradient/test/test_nuts_prior_walls.py::_causes`: the same energy error, in the test.
 - `scripts/misc/likelihood_breakdown/cluster_standard.py::HEADLINE_N_TIMED`: the number of
   individually timed calls (200) in the cluster rows' steady median (#549), passed so a slow cell
   is not cut below 200 by the median budget. It sets a sample size; nothing is compared to it.
