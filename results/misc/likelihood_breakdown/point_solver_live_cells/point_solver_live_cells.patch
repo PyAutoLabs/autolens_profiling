@@ -1,4 +1,4 @@
-From 9919df6b7b2cb6134e6f3b9b264478cd4c51559b Mon Sep 17 00:00:00 2001
+From d9b497caa2acaa8c17ad60b739196db6b0cb0859 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 16:59:20 +0000
 Subject: [PATCH] Certified point solver: run a level on its live cells first
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_016nhQ8NRYtKXECL8NB62Gxq
  create mode 100644 test_autolens/point/solver/certified/test_live_cells.py
 
 diff --git a/autolens/point/solver/certified/search.py b/autolens/point/solver/certified/search.py
-index 573fd5567..5bc718445 100644
+index 573fd5567..b2ef0b4e7 100644
 --- a/autolens/point/solver/certified/search.py
 +++ b/autolens/point/solver/certified/search.py
 @@ -16,6 +16,7 @@ Compact  The kept triangles are compacted into K static slots (``select_top``, s
@@ -87,7 +87,7 @@ index 573fd5567..5bc718445 100644
      p6 = core is not None
  
 -    def per_source(beta, ratio):
-+    K_few = K // FEW
++    K_few = max(K // FEW, 1)
 +
 +    def per_source(beta_live, ratio_live):
 +        # the search only chooses cells, so it carries no derivative; the finish takes the live beta and ratio
