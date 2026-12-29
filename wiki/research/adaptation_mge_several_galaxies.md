@@ -130,8 +130,9 @@ these are rough. (The profiles of the changed library were run again at 17:12 UT
 **Library change.** Branch `shift/mge` of PyAutoArray and of PyAutoGalaxy, with tests, saved here as
 `results/misc/likelihood_breakdown/mge_several_galaxies/mge_image_pairs_autoarray.patch` and
 `mge_image_pairs_autogalaxy.patch`. The second needs the first. NumPy, mixed precision, over-sampled PSFs and a
-single linear light profile keep the old path. PyAutoArray#809 changes the same file, `convolver.py`. Git merges the
-two without a conflict, but the new method calls `jax.numpy.fft` directly, not the GPU-safe transforms of #809.
+single linear light profile keep the old path. PyAutoArray#809 is open and changes the same file, `convolver.py`,
+so the patches wait for it. Git merges the two without a conflict, but the new method calls `jax.numpy.fft` directly,
+not the GPU-safe transforms of #809.
 
 **What this does not cover.**
 
