@@ -58,3 +58,74 @@ Script: `scripts/misc/likelihood_breakdown/mge_nautilus_search.py`.
 **Added at 15:42 UTC, before any replay: what to do about the batch.** The pilot suggests that a model in a batch of 50
 costs more than a model alone. An extra run, which decides nothing about the question above, times 10 recorded batches
 again with `new`, sent to JAX in groups of 1, 2, 5, 10, 25 and 50 models (`--step widths`, seed 3).
+
+# Result: yes, they hold, but a batch gains half of what a single model does
+
+**The two changes take 25 to 27% off the likelihood over the whole search,** the same early, in the middle and late. By
+the rule the outcome is **yes**. Run on 2026-12-29 between 15:41 and 16:50 UTC, with other work on the other cores.
+
+| Timed on | Old, ms per model | New, ms per model | Saving in total | 95% interval |
+|---|---:|---:|---:|---:|
+| **Search, batches of 50, replay 1** (deciding) | 87 | 64 | **27.0%** | 24.7 to 29.3% |
+| **Search, batches of 50, replay 2** (deciding) | 81 | 61 | **24.6%** | 22.6 to 26.3% |
+| Middle of the prior, batches of 50 | 92, 80 | 67, 59 | 27.7%, 26.3% | 24.6 to 29.6% |
+| Search, one model at a time | 70, 62 | 33, 35 | 53.0%, 43.5% | 38.7 to 54.9% |
+| Middle of the prior, one at a time | 70, 60 | 33, 33 | 53.4%, 44.6% | 33.7 to 58.5% |
+
+Two numbers in a cell are the two replays; their interval covers both.
+
+- **Where the models come from does not matter.** The savings in the first, middle and last third of the search are 28, 26
+  and 28% in replay 1, and 26, 24 and 24% in replay 2. This is unlike the pixelized source, where the solver's memory
+  made late models different.
+- **The batch does matter.** It halves the saving of a single model. The earlier tests timed one model at a time, or four.
+- **The answer is the same:** every log likelihood of the replays agrees to 7 parts in 10^13.
+
+## The search, and where its time goes
+
+It was ended by the declared limit of 30,000 models, in four parts, with log evidence 31,698.12, an effective sample
+size of 1,698 (500 are asked for) and 4.5% of the evidence still in the live points (1% is asked for). So it was close
+to its normal stop but did not reach it.
+
+| Part of the sampling | Seconds | Share |
+|---|---:|---:|
+| Likelihood | 1,837 | 81.6% |
+| Nautilus: new bounds, with their neural networks | 250 | 11.1% |
+| Nautilus: writing the checkpoint | 129 | 5.8% |
+| Nautilus: drawing points, printing, the rest | 24 | 1.0% |
+| PyAutoFit: quick updates | 11 | 0.5% |
+| PyAutoFit: everything else, per batch | 0.1 | 0.0% |
+
+Outside the sampling, 135 s went on starting the four parts and on the final output, about 85 s of it at the end, and
+6 s on compiling.
+
+- **What a user gains (extrapolated).** With the old code the same search would have taken 600 to 680 s longer, so the
+  two changes take 20 to 22% off its wall time.
+- **Nautilus grows, the likelihood does not.** From the first 11,650 models to the 7,550 from 22,150 on, the likelihood fell
+  from 88 to 75% of the sampling, new bounds rose from 8 to 14%, and the checkpoint from 2 to 10%. The whole
+  checkpoint file is written again at every new bound.
+
+## What to speed up next: the batch itself
+
+Ten batches of the search, sent to JAX in groups. This was a look, not a test with a rule.
+
+| Models per group | 1 | 2 | 5 | 10 | 25 | 50 |
+|---|---:|---:|---:|---:|---:|---:|
+| ms per model, median | 32 | 38 | 41 | 66 | 53 | 59 |
+| Saving against 50, median of pairs | 48% | 35% | 26% | -2% | 6% | 0 |
+
+**On one core a model costs almost twice as much in a batch of 50 as alone,** in all three runs that timed both. One at a
+time took 48% (95% interval 43 to 54%) off the same 50 models, with the same log likelihoods to 4 parts in 10^16. That is
+more than the two changes gave. If it holds in a search, it would take about 39% off the sampling time here. The likely cause
+is that the images of 50 models do not fit in the processor's cache, but this was not tested. The 10 in the table is worse
+than the 25, which looks like noise from the shared machine.
+
+PyAutoFit could send a CPU batch to JAX in small groups while Nautilus keeps its batch of 50, so the samples would not
+change. Before that is proposed, it must be timed with several cores, where a large batch may be shared out better.
+
+## What this does not cover
+
+- **More than one core.** A user's fit gives JAX every core. Nautilus's own work gains less from them, so its share would
+  be larger than here.
+- `jwst`, `euclid`, a lens with 40 Gaussians as in the workspace example, 32-bit, RAL and GPUs.
+- One search and one seed. Times are from a busy machine: the median time of a batch in the search ranged from 52 to 84 ms per
+  model between tenths of the search. The replays compare versions, the search gives only shares.
