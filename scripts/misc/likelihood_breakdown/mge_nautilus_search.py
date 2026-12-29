@@ -9,6 +9,8 @@ from the middle of the prior, hold for the batches of models a search sends. The
 `--step fit` runs one seeded PyAutoFit Nautilus search and records every batch, its log likelihoods and where the
 wall time goes. It stops itself after `--minutes`; run the same command again to resume from the checkpoint.
 
+`--step widths` times recorded batches again, sent to JAX in groups of 1, 2, 5, 10, 25 and 50 models.
+
 `--step replay` starts one worker process per version of the libraries, and has each time the same recorded
 batches in turn, so that only one computes at a time. The versions are folders given as `name=path[:path]`, put
 before the rest of `PYTHONPATH`.
@@ -349,9 +351,58 @@ def summary(rows, names, recorded):
     return out
 
 
+def widths(args):
+    """The same batches of 50 models, sent to JAX in groups of 1 to 50, with the libraries on the path."""
+    parameters, _ = recorded_batches(args.work)
+    rng = np.random.default_rng(args.seed)
+    picks = np.sort(rng.choice(len(parameters), size=args.batches, replace=False))
+    configure(args.work / "config_widths")
+
+    import jax
+    import jax.numpy as jnp
+
+    model, analysis = cell(args.instrument)
+
+    def one(vector):
+        return analysis.log_likelihood_function(model.instance_from_vector(vector, xp=jnp))
+
+    call = jax.jit(jax.vmap(one))
+    sizes = (1, 2, 5, 10, 25, N_BATCH)
+
+    def timed(size, batch):
+        groups = batch.reshape(-1, size, batch.shape[1])
+        begin = time.perf_counter()
+        values = np.concatenate([np.asarray(call(group)) for group in groups])
+        return time.perf_counter() - begin, values
+
+    for size in sizes * 2:
+        call(parameters[0][:size]).block_until_ready()
+    seconds, difference = {size: [] for size in sizes}, 0.0
+    for i, pick in enumerate(picks):
+        reference = None
+        for size in np.roll(sizes, i):
+            taken, values = timed(int(size), parameters[pick])
+            seconds[int(size)].append(taken)
+            reference = values if reference is None else reference
+            difference = max(difference, float(np.max(np.abs(values / reference - 1.0))))
+    result = {
+        "instrument": args.instrument,
+        "seed": args.seed,
+        "picked_batches": picks.tolist(),
+        "machine": "one core of a shared 4-core cloud container; not a reference machine",
+        "ms_per_model_median": {
+            str(s): 1e3 * float(np.median(v)) / N_BATCH for s, v in seconds.items()
+        },
+        "max_relative_difference": difference,
+        "seconds_per_50_models": {str(s): v for s, v in seconds.items()},
+    }
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    parser.add_argument("--step", choices=("fit", "replay", "worker"), required=True)
+    parser.add_argument("--step", choices=("fit", "replay", "widths", "worker"), required=True)
     parser.add_argument("--instrument", default="hst")
     parser.add_argument("--work", type=Path, required=True, help="folder of the search")
     parser.add_argument("--seed", type=int, default=1)
@@ -365,7 +416,8 @@ def main():
     args = parser.parse_args()
     args.work = args.work.resolve()
     args.work.mkdir(parents=True, exist_ok=True)
-    {"fit": fit, "replay": replay, "worker": worker}[args.step](args)
+    steps = {"fit": fit, "replay": replay, "widths": widths, "worker": worker}
+    steps[args.step](args)
 
 
 if __name__ == "__main__":
