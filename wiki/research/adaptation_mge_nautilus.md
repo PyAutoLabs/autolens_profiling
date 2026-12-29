@@ -55,6 +55,6 @@ batch takes about 64 ms, more than the 25 to 40 ms of the earlier single calls. 
 
 Script: `scripts/misc/likelihood_breakdown/mge_nautilus_search.py`.
 
-**Added at 15:45 UTC, before any replay: what to do about the batch.** The pilot suggests that a model in a batch of 50
+**Added at 15:42 UTC, before any replay: what to do about the batch.** The pilot suggests that a model in a batch of 50
 costs more than a model alone. An extra run, which decides nothing about the question above, times 10 recorded batches
 again with `new`, sent to JAX in groups of 1, 2, 5, 10, 25 and 50 models (`--step widths`, seed 3).

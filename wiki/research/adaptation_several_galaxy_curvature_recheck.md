@@ -27,7 +27,7 @@ to go to take 10% off the call, and how much of it is the matrix product itself,
 **Prediction.** 6%, so "unclear", with the step at about 21% of the call. Nothing was piloted. Other jobs run on the
 other cores. Stop after this one run, repeated once if the interval is wider than 6 percentage points.
 
-**Added at 16:45 UTC, after the deciding run.** It gave 0.9% (-1.8 to 3.8%), which is "no" by the rule and less than the
+**Added at 16:39 UTC, after the deciding run.** It gave 0.9% (-1.8 to 3.8%), which is "no" by the rule and less than the
 6.1% of 2026-12-26. Its interval is narrow enough, so the plan asks for no repeat. One is run all the same (40 new
 draws, seed 9310) to see if the difference is the busy machine. It is shown beside the deciding run and does not
 replace it.
