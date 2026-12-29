@@ -1,9 +1,9 @@
 """Chains go on where they were stopped, so at the end what still runs is stopped and put back in jobs.txt. Runs the lines of jobs.txt: the first one which fits in memory, not only the top one. python sched.py <minutes to go on starting jobs>
-A job with SUB=4, LENS=3, POINTS=1250 or RAYS=adapt is big: one at a time, with at most one other. Without a big one, three."""
+A job with SUB=4, LENS=3, POINTS=1250 or RAYS=adapt is big: it needs 8 GB while it compiles, so nothing starts in the 5 minutes after it, and at most two run at once. Three jobs in all."""
 import subprocess, sys, time, os
 end = time.time() + 60 * float(sys.argv[1]); R = []; big = lambda l: any(k in l for k in ('SUB=4', 'LENS=3', 'POINTS=1250', 'RAYS=adapt'))
 free = lambda: int([l for l in open('/proc/meminfo') if l.startswith('MemAvailable')][0].split()[1]) // 1024
-out = open('runq.out', 'a'); last = 0
+out = open('runq.out', 'a'); last = lastbig = 0
 while True:
     for l, p in list(R):
         if p.poll() is not None:
@@ -17,8 +17,8 @@ while True:
     if L and time.time() < end and time.time() - last > 75:
         nb = sum(big(l) for l, _ in R)
         for l in L:
-            ok = (nb == 0 and len(R) < 2 and free() > 9500) if big(l) else (len(R) < (2 if nb else 3) and free() > 4500)
+            ok = len(R) < 3 and time.time() - lastbig > 300 and (nb < 2 and free() > 10500 if big(l) else free() > 5000)
             if ok:
-                L.remove(l); open('jobs.txt', 'w').write('\n'.join(L) + '\n'); open('runq.log', 'a').write(time.strftime('%T start: ') + l + '\n'); R.append((l, subprocess.Popen(['bash', '-c', '. ./env.sh; ' + l], stdout=out, stderr=out))); last = time.time(); break
-            if big(l) and nb == 0: break        # wait for room for it, so that small jobs further down do not keep it out
+                L.remove(l); open('jobs.txt', 'w').write('\n'.join(L) + '\n'); open('runq.log', 'a').write(time.strftime('%T start: ') + l + '\n'); R.append((l, subprocess.Popen(['bash', '-c', '. ./env.sh; ' + l], stdout=out, stderr=out))); last = time.time(); lastbig = last if big(l) else lastbig; break
+            if big(l) and nb < 2: break        # wait for room for it, so that small jobs further down do not keep it out
     time.sleep(5)
