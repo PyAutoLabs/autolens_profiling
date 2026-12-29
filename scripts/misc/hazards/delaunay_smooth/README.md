@@ -1,7 +1,7 @@
 # How smooth is the likelihood on a Delaunay mesh?
 
 The tests of 2026-12-28 behind PyAutoLabs/PyAutoArray#805, kept for its follow-up (PyAutoMind
-`draft/research/autoarray/make_delaunay_smooth.md`). They are working scripts: short, and not to the standard of this
+`make_delaunay_smooth.md`). They are working scripts: short, and not to the standard of this
 repository.
 
 One simulated Euclid-like lens (`common.py`), `AdaptSplit` with smooth ray counts, 400 Hilbert points and 30 zeroed edge
@@ -31,5 +31,13 @@ The rules and the results are in PyAutoMind `make_delaunay_smooth.md`. Three mor
 | `scan2.py <tag> DelaunayNN <0 or 1>` | Jumps along three lines through one of the two models; `show.py` lists them |
 | `fold.py` | How far a model moves before a triangle which is held fixed folds over |
 | `metric.py` | The one curvature (`metric.npz`) which sets the steps of all trajectories of `dhmc.py` |
+| `chain.py <mesh or RTU> smooth <0, 1, ...>` | A short HMC chain which tunes its own step and metric, 50 + 50 draws. The search test to use: `dhmc.py` depends too much on the curvature it is given |
+| `chains.py` | Scores the chains: the step at an acceptance of 0.8 in units of the tuned metric, and whether chains agree |
+| `quality.py <mesh or RTU>` | Error of the reconstructed source against the simulated one |
+| `time1.py`, `timing.sh <lens>` | Time of a value and of a gradient, for an idle machine |
+| `fdcheck.py <mesh>` | The gradient against central differences of several steps |
+| `runq.sh <minutes>` | Runs the lines of `jobs.txt` as memory allows: at most three gradient jobs on lens 1 or 2, two on lens 3 |
 
 `dopt.py` and `dhmc.py` take the starts (`0,1,2`) and draws (`0:32`) to run as a last argument. The stored `hmc_*` results of 2026-12-28 are from before `metric.npz`: each used its own curvature.
+
+The mesh of the first argument can also be `KNearestNeighbor`, with `MESH_OPTIONS='{"radius_scale":1.0}'` and `VARIANT='{"reg":"matern","scale":0.1}'`. That needs no trial code for the mesh, and has no triangles.
