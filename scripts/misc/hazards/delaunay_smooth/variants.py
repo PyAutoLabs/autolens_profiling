@@ -75,3 +75,17 @@ def regularization(o, smooth):
     else: r = af.Model(Stiff if kind == 'stiff' else al.reg.AdaptSplit, smooth_counts=smooth)
     for k in ('inner_coefficient', 'outer_coefficient', 'signal_scale'): setattr(r, k, getattr(o, k))
     return r
+
+# The direction and shape of the split crosses: "turn45" turns them all by 45 degrees, "local" stretches each along the
+# directions in which its neighbours are far away, at the same area. Neither uses the triangles.
+if VARIANT.get('cross'):
+    def turned_points_from(points, area_weights, xp=np):
+        if VARIANT['cross'] == 'turn45': M = jnp.broadcast_to(jnp.array([[1., 1.], [-1., 1.]]) / jnp.sqrt(2.), (points.shape[0], 2, 2))
+        else:
+            d = points[None] - points[:, None]; q = jnp.sum(d ** 2, -1); w = jnp.where(q > 0, 1 / jnp.where(q > 0, q, 1.) ** 3, 0.)
+            S = jnp.einsum('ij,ija,ijb->iab', w, d, d); inv = jnp.stack([jnp.stack([S[:, 1, 1], -S[:, 0, 1]], -1), jnp.stack([-S[:, 0, 1], S[:, 0, 0]], -1)], -1)
+            s = jnp.sqrt(S[:, 0, 0] * S[:, 1, 1] - S[:, 0, 1] ** 2); R = inv + s[:, None, None] * jnp.eye(2)      # square root of a 2x2 matrix
+            M = R / jnp.sqrt(jnp.linalg.det(R))[:, None, None]
+        a = area_weights[:, None] * M[:, 0]; b = area_weights[:, None] * M[:, 1]
+        return jnp.stack([points + a, points - a, points + b, points - b], axis=1).reshape((-1, 2))
+    sibson.split_points_from = turned_points_from
