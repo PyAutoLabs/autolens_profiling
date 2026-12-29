@@ -6,7 +6,7 @@ OPTIONS = json.loads(os.environ.get('MESH_OPTIONS', '{}'))
 from variants import *
 LABEL = ''.join('+' + str(v) for v in OPTIONS.values()) + VLABEL
 GRID=None
-def dbuild(meshname,smooth,n=400,sub=2,edge=30):
+def dbuild(meshname,smooth,n=400,sub=int(os.environ.get('SUB','2')),edge=30):
     e=d.apply_over_sampling(over_sample_size_pixelization=sub).apply_sparse_operator()
     im=al.image_mesh.Hilbert(pixels=n,weight_power=1.0,weight_floor=0.0)
     g=im.image_plane_mesh_grid_from(mask=e.mask,adapt_data=clean)
