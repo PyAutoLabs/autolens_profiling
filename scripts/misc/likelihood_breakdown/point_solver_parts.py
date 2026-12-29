@@ -5,8 +5,8 @@ Where the time goes in the image-plane point-source and cluster likelihoods, in 
 The committed breakdowns of these cells time separately compiled pieces, and their steps add up to 1.9 and 29.5
 calls. This script instead runs the whole compiled likelihood under the JAX profiler. XLA's CPU runtime reports the
 start and end of every kernel it runs. A kernel's own time is its duration minus that of the kernels inside it, and
-each kernel belongs to the library function it was traced from. The parts therefore cannot overlap, and they add up
-to the traced call.
+each kernel belongs to the library function it was traced from. Where two threads run kernels at once, the time is
+divided between them. The parts therefore cannot overlap, and they add up to the traced call.
 
     python scripts/misc/likelihood_breakdown/point_solver_parts.py --cell cluster --models 100 --output out.json
 
@@ -15,7 +15,8 @@ or `pandora`. `--models 100` is one batch of the Nautilus search at its default 
 20% of each prior.
 
 A kernel can hold operations of two parts, because XLA fuses neighbours. It is counted under the part of its last
-operation, and `fused_across_parts` gives the share of the time in such kernels.
+operation. `fused_across_parts` gives the share of the time in such kernels, and `fused_across_stages` the share in
+kernels that join different stages, such as the first grid and the levels.
 """
 
 import argparse
@@ -155,24 +156,55 @@ def part_of(instruction):
     return "other"
 
 
-def own_times(profile):
-    """`{kernel: nanoseconds}`: the time of each kernel without that of the kernels inside it."""
-    own = collections.Counter()
-    for line in (line for plane in profile.planes for line in plane.lines):
-        events = []
-        for event in line.events:
-            op = dict(event.stats).get("hlo_op")
-            if op is not None and event.duration_ns > 0:
-                events.append((event.start_ns, -event.duration_ns, op))
-        inside = []
-        for start, negative, op in sorted(events):
-            while inside and inside[-1][0] <= start:
+def own_segments(line):
+    """`(start, end, kernel)` of one thread, each instant given to the innermost kernel that runs then."""
+    events = []
+    for event in line.events:
+        op = dict(event.stats).get("hlo_op")
+        if op is not None and event.duration_ns > 0:
+            events.append((event.start_ns, -event.duration_ns, op))
+    segments, inside, now = [], [], 0.0
+
+    def run_until(stop):
+        nonlocal now
+        while inside and now < stop:
+            end, op = inside[-1]
+            until = min(end, stop)
+            if until > now:
+                segments.append((now, until, op))
+                now = until
+            if end <= until:
                 inside.pop()
-            own[op] -= negative
-            if inside:
-                own[inside[-1][1]] += negative
-            inside.append((start - negative, op))
-    return own
+        now = max(now, stop)
+
+    for start, negative, op in sorted(events):
+        run_until(start)
+        inside.append((start - negative, op))
+    run_until(float("inf"))
+    return segments
+
+
+def own_times(profile):
+    """
+    `({kernel: nanoseconds}, share of the time with kernels on more than one thread)`. An instant with kernels on
+    several threads is divided between them, so the times add up to the time with any kernel running.
+    """
+    edges = []
+    for line in (line for plane in profile.planes for line in plane.lines):
+        for start, end, op in own_segments(line):
+            edges += [(start, 1, op), (end, -1, op)]
+    own, running = collections.Counter(), collections.Counter()
+    several, before = 0.0, 0.0
+    for at, step, op in sorted(edges):
+        threads = sum(running.values())
+        for other, count in running.items():
+            own[other] += (at - before) * count / threads
+        several += at - before if threads > 1 else 0.0
+        before = at
+        running[op] += step
+        if running[op] == 0:
+            del running[op]
+    return own, several / max(sum(own.values()), 1.0)
 
 
 def main():
@@ -196,28 +228,27 @@ def main():
     for _ in range(3):
         jax.block_until_ready(compiled(inputs[0]))
 
-    seconds = []
+    options = jax.profiler.ProfileOptions()
+    options.python_tracer_level = 0
+    seconds, totals, several = [], [], []
+    kernels = collections.defaultdict(list)
     for x in inputs:
+        # Without and with the profiler in turn, so that both see the same load on the machine.
         begin = time.perf_counter()
         jax.block_until_ready(compiled(x))
         seconds.append(time.perf_counter() - begin)
-
-    options = jax.profiler.ProfileOptions()
-    options.python_tracer_level = 0
-    totals = []
-    kernels = collections.defaultdict(list)
-    for x in inputs:
         with tempfile.TemporaryDirectory() as folder:
             with jax.profiler.trace(folder, profiler_options=options):
                 jax.block_until_ready(compiled(x))
-            own = own_times(jax.profiler.ProfileData.from_file(xla.find_xplane(folder)))
+            own, share = own_times(jax.profiler.ProfileData.from_file(xla.find_xplane(folder)))
+        several.append(share)
         totals.append(sum(own.values()))
         for op, ns in own.items():
             kernels[op].append(ns)
 
     proto = compiled.runtime_executable().hlo_modules()[0].as_serialized_hlo_module_proto()
     index = xla.hlo_index(compiled.as_text(), xla.StackFrameIndex.from_module_proto(proto))
-    parts, fused, unplaced = collections.Counter(), 0.0, 0.0
+    parts, fused, fused_stages, unplaced = collections.Counter(), 0.0, 0.0, 0.0
     for op, ns in kernels.items():
         share = sum(ns) / sum(totals)
         instruction = index.get(op)
@@ -232,6 +263,8 @@ def main():
             if member.frames and instruction.opcode == "fusion"
         }
         fused += share if members - {part} else 0.0
+        stages = {member.split(",")[0] for member in members | {part}}
+        fused_stages += share if len(stages) > 1 else 0.0
 
     traced_ms, call_ms = float(np.median(totals)) / 1e6, float(np.median(seconds)) * 1e3
     result = {
@@ -246,8 +279,10 @@ def main():
         "traced_ms_median": traced_ms,
         "parts_over_call": traced_ms / call_ms,
         "parts_percent": {name: 100.0 * share for name, share in parts.most_common()},
+        "on_several_threads_percent": 100.0 * float(np.median(several)),
         "unplaced_percent": 100.0 * unplaced,
         "fused_across_parts_percent": 100.0 * fused,
+        "fused_across_stages_percent": 100.0 * fused_stages,
         "largest_kernels": [
             {
                 "kernel": op,

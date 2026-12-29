@@ -66,6 +66,13 @@ A check over the 3% limit is repeated once with twice the draws (seed 8730), and
 *Prediction.* Yes for the cluster: 25% off 100 models and 15% off one model. Pandora is the risk. Its busy models need
 both runs of a level, and its batch may be slower than the 3% limit.
 
+*Changed on 2026-12-29 at 16:15 UTC, before the other breakdown rows.* The first breakdown row, 100 cluster models,
+added up to 1.32 calls. That fails the rule for question 1. The likely reasons are kernels on two threads at once, which
+were both counted in full, and the profiled calls being timed after the others and not in turn. The script now divides
+such time between the threads and takes the two kinds of call in turn. It also reports the share of time on several
+threads, and in kernels that join two stages. The rule is the same. The first row is kept as
+`breakdown_cluster_100_first_method.json`.
+
 *Noise, limits and stop.* Other work runs on the other cores, so only the pairs are evidence, and these times are not
 reference speeds. Stop when the rows are done, or at 17:20 UTC on 2026-12-29. Checks that do not fit are reported as
 not run, and then the outcome is at most unclear.

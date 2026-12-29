@@ -1,0 +1,126 @@
+{
+  "cell": "cluster",
+  "models_per_call": 100,
+  "draws": 10,
+  "seed": 8700,
+  "machine": "one core of a shared 4-core cloud container; not a reference machine",
+  "jax": "0.12.2",
+  "call_ms_median": 2076.241948499728,
+  "call_ms_quartiles": [
+    2015.5421522496226,
+    2207.580556750031
+  ],
+  "traced_ms_median": 2732.8461705,
+  "parts_over_call": 1.3162464868194805,
+  "parts_percent": {
+    "certified: levels, tests beside a galaxy centre": 21.13077935517729,
+    "certified: levels, error bounds": 13.964888384673033,
+    "certified: first grid, distance to the source": 13.80140290922906,
+    "certified: first grid, error bounds": 13.749511804643962,
+    "certified: first grid, deflections": 8.155590956034226,
+    "certified: levels, distance to the source": 7.549196973647749,
+    "certified: first grid, tests beside a galaxy centre": 7.28741977138847,
+    "certified: levels, deflections": 7.045471345688687,
+    "certified: Newton and proof of each image": 4.186299293181996,
+    "certified: first grid, sort and keep": 1.8509701647258243,
+    "certified: levels, sort and keep": 0.8345205516809052,
+    "certified: refine unproven cells": 0.198772532967229,
+    "other": 0.12148841040359591,
+    "source centre and its magnifications": 0.1045712263675273,
+    "chi squared": 0.019116320190458135
+  },
+  "unplaced_percent": 0.0,
+  "fused_across_parts_percent": 46.49501127443335,
+  "largest_kernels": [
+    {
+      "kernel": "bitcast_concatenate_fusion.20",
+      "percent": 4.6490988489037415,
+      "shape": "f64[100,2,1,384,2]{4,3,2,1,0}",
+      "part": "certified: levels, deflections"
+    },
+    {
+      "kernel": "ynn_fusion.173",
+      "percent": 4.259782844054147,
+      "shape": "f64[100,2,6283]{2,1,0}",
+      "part": "certified: first grid, distance to the source"
+    },
+    {
+      "kernel": "minimum_select_fusion",
+      "percent": 4.175244017604298,
+      "shape": "f64[100,2,12,512]{3,2,1,0}",
+      "part": "certified: levels, error bounds"
+    },
+    {
+      "kernel": "ynn_fusion.170",
+      "percent": 4.08546271350076,
+      "shape": "f64[100,6283,12]{2,1,0}",
+      "part": "certified: first grid, error bounds"
+    },
+    {
+      "kernel": "minimum_select_fusion.3",
+      "percent": 4.043014381793594,
+      "shape": "f64[100,12,6283]{2,1,0}",
+      "part": "certified: first grid, error bounds"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.65",
+      "percent": 4.035215890848695,
+      "shape": "f64[100,1,5040,2]{3,2,1,0}",
+      "part": "certified: first grid, deflections"
+    },
+    {
+      "kernel": "ynn_fusion.18",
+      "percent": 3.2806704454443896,
+      "shape": "f64[100,2,512,12]{3,2,1,0}",
+      "part": "certified: levels, tests beside a galaxy centre"
+    },
+    {
+      "kernel": "ynn_fusion.35",
+      "percent": 3.2675821072134297,
+      "shape": "f64[100,2,512,12]{3,2,1,0}",
+      "part": "certified: levels, error bounds"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.66",
+      "percent": 3.2097738982504986,
+      "shape": "f64[100,12,5040,2]{3,2,1,0}",
+      "part": "certified: first grid, deflections"
+    },
+    {
+      "kernel": "ynn_fusion.38",
+      "percent": 2.7940953484495648,
+      "shape": "f64[100,2,512]{2,1,0}",
+      "part": "certified: levels, distance to the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.21",
+      "percent": 1.9673789534169217,
+      "shape": "f64[100,2,12,384,2]{4,3,2,1,0}",
+      "part": "certified: levels, deflections"
+    },
+    {
+      "kernel": "is-finite_reduce_fusion.6",
+      "percent": 1.8606456627812096,
+      "shape": "pred[100,2,6283]{2,1,0}",
+      "part": "certified: first grid, distance to the source"
+    },
+    {
+      "kernel": "sort.11",
+      "percent": 1.514160611141021,
+      "shape": "(f64[100,2,6283]{2,1,0}, s32[100,2,6283]{2,1,0})",
+      "part": "certified: first grid, sort and keep"
+    },
+    {
+      "kernel": "sort.9",
+      "percent": 1.5129228414813392,
+      "shape": "(f64[100,2,6283]{2,1,0}, s32[100,2,6283]{2,1,0})",
+      "part": "certified: first grid, tests beside a galaxy centre"
+    },
+    {
+      "kernel": "sort.10",
+      "percent": 1.505809173972263,
+      "shape": "(f64[100,2,6283]{2,1,0}, s32[100,2,6283]{2,1,0})",
+      "part": "certified: first grid, tests beside a galaxy centre"
+    }
+  ]
+}
