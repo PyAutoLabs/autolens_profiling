@@ -10,7 +10,8 @@ while True:
             R.remove((l, p)); open('runq.log', 'a').write(time.strftime('%T ') + ('end: ' if p.returncode == 0 else 'FAILED %d: ' % p.returncode) + l + '\n')
     if time.time() > end + 300 and R:       # stop, and put the lines back
         for l, p in R: subprocess.run(['pkill', '-P', str(p.pid)]); p.terminate(); p.wait()
-        open('jobs.txt', 'w').write('\n'.join([l for l, _ in R] + [l for l in open('jobs.txt').read().splitlines() if l.strip()]) + '\n'); open('runq.log', 'a').write(time.strftime('%T stopped and put back: ') + '%d\n' % len(R)); break
+        rest = [l for l in open('jobs.txt').read().splitlines() if l.strip()]      # read before the file is opened for writing, which empties it
+        open('jobs.txt', 'w').write('\n'.join([l for l, _ in R] + rest) + '\n'); open('runq.log', 'a').write(time.strftime('%T stopped and put back: ') + '%d\n' % len(R)); break
     L = [l for l in open('jobs.txt').read().splitlines() if l.strip()]
     if (not L or time.time() > end) and not R: break
     if L and time.time() < end and time.time() - last > 75:
