@@ -73,6 +73,12 @@ such time between the threads and takes the two kinds of call in turn. It also r
 threads, and in kernels that join two stages. The rule is the same. The first row is kept as
 `breakdown_cluster_100_first_method.json`.
 
+*Changed on 2026-12-29 at 16:50 UTC, after the four breakdown rows had run.* A kernel was counted under the part of its
+last operation. That is wrong for the largest kernel of the point source call, about 30% of it. It is the ray trace of
+the first grid, but it ends in a step of the next part. A kernel now counts under the part with the most arithmetic in
+it. The four rows are run once more, same draws. The sum of the parts does not depend on this, so the first run still
+decides question 1.
+
 *Noise, limits and stop.* Other work runs on the other cores, so only the pairs are evidence, and these times are not
 reference speeds. Stop when the rows are done, or at 17:20 UTC on 2026-12-29. Checks that do not fit are reported as
 not run, and then the outcome is at most unclear.

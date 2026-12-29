@@ -14,14 +14,16 @@ divided between them. The parts therefore cannot overlap, and they add up to the
 or `pandora`. `--models 100` is one batch of the Nautilus search at its default settings. Draws are from the central
 20% of each prior.
 
-A kernel can hold operations of two parts, because XLA fuses neighbours. It is counted under the part of its last
-operation. `fused_across_parts` gives the share of the time in such kernels, and `fused_across_stages` the share in
-kernels that join different stages, such as the first grid and the levels.
+A kernel can hold operations of several parts, because XLA joins neighbours. It is counted under the part with the
+most arithmetic, which is the number of its operations times the numbers each makes. `mixed_percent` is the share of
+the time in kernels where that part has under 80% of the arithmetic.
 """
 
 import argparse
 import collections
 import json
+import math
+import re
 import sys
 import tempfile
 import time
@@ -35,6 +37,10 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts" / "misc")]
 CELLS = ("point", "cluster", "point_certified", "pandora")
 #: Rows of the first grid of triangles; the later steps of a solve never have an axis this long.
 FIRST_GRID = 4000
+
+#: Operations that only move or repeat numbers.
+MOVES = """parameter constant broadcast bitcast copy reshape transpose slice concatenate pad iota tuple
+get-tuple-element convert reverse dynamic-slice dynamic-update-slice gather fusion call""".split()
 
 SELECT = ("select_top", "top_k")
 TESTS = ("compacted_cut", "keep_rule_core_cut", "cut_exclude", "core_cut_exclude")
@@ -120,7 +126,7 @@ def part_of(instruction):
     """The part of the likelihood that an instruction of the compiled program belongs to."""
     names = {frame.function.split(".")[-1] for frame in instruction.frames}
     files = {frame.file.split("autolens/point/")[-1] for frame in instruction.frames}
-    first = "first grid" if max(instruction.dims, default=0) >= FIRST_GRID else "later steps"
+    first = "first grid" if max(lengths(instruction), default=0) >= FIRST_GRID else "later steps"
 
     if "solver/certified/refine.py" in files:
         return "certified: refine unproven cells"
@@ -154,6 +160,24 @@ def part_of(instruction):
     if "fit/solved.py" in files or "model/family.py" in files:
         return "source centre and its magnifications"
     return "other"
+
+
+def lengths(instruction):
+    """The axis lengths of an instruction's output (of the first array of a tuple)."""
+    found = re.search(r"\[([\d,]*)\]", instruction.shape)
+    return [int(n) for n in found.group(1).split(",") if n] if found else []
+
+
+def place(instruction, members):
+    """`(part, share of the arithmetic that is that part's)` of a kernel made of the instructions `members`."""
+    arithmetic = collections.Counter()
+    for member in members:
+        if member.frames and member.opcode not in MOVES:
+            arithmetic[part_of(member)] += math.prod(lengths(member))
+    if instruction.opcode != "fusion" or not arithmetic:
+        return part_of(instruction), 1.0
+    part, most = arithmetic.most_common(1)[0]
+    return part, most / sum(arithmetic.values())
 
 
 def own_segments(line):
@@ -248,23 +272,16 @@ def main():
 
     proto = compiled.runtime_executable().hlo_modules()[0].as_serialized_hlo_module_proto()
     index = xla.hlo_index(compiled.as_text(), xla.StackFrameIndex.from_module_proto(proto))
-    parts, fused, fused_stages, unplaced = collections.Counter(), 0.0, 0.0, 0.0
+    parts, placed, mixed, unplaced = collections.Counter(), {}, 0.0, 0.0
     for op, ns in kernels.items():
         share = sum(ns) / sum(totals)
         instruction = index.get(op)
         if instruction is None:
             unplaced += share
             continue
-        part = part_of(instruction)
-        parts[part] += share
-        members = {
-            part_of(member)
-            for member in xla.constituents_of(instruction, index)
-            if member.frames and instruction.opcode == "fusion"
-        }
-        fused += share if members - {part} else 0.0
-        stages = {member.split(",")[0] for member in members | {part}}
-        fused_stages += share if len(stages) > 1 else 0.0
+        placed[op], purity = place(instruction, xla.constituents_of(instruction, index))
+        parts[placed[op]] += share
+        mixed += share if purity < 0.8 else 0.0
 
     traced_ms, call_ms = float(np.median(totals)) / 1e6, float(np.median(seconds)) * 1e3
     result = {
@@ -281,14 +298,13 @@ def main():
         "parts_percent": {name: 100.0 * share for name, share in parts.most_common()},
         "on_several_threads_percent": 100.0 * float(np.median(several)),
         "unplaced_percent": 100.0 * unplaced,
-        "fused_across_parts_percent": 100.0 * fused,
-        "fused_across_stages_percent": 100.0 * fused_stages,
+        "mixed_percent": 100.0 * mixed,
         "largest_kernels": [
             {
                 "kernel": op,
                 "percent": 100.0 * sum(ns) / sum(totals),
                 "shape": index[op].shape if op in index else None,
-                "part": part_of(index[op]) if op in index else None,
+                "part": placed.get(op),
             }
             for op, ns in sorted(kernels.items(), key=lambda item: -sum(item[1]))[:15]
         ],
