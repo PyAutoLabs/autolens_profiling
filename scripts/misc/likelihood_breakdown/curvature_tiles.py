@@ -11,6 +11,8 @@ Every draw is evaluated with both, the order swapped every draw. The library rem
 parameter value, so those memos are emptied before every call. The curvature matrix is also timed on its
 own inside each call.
 
+`--parts` then times each part of the tiles kernel on the first draws, in milliseconds per call.
+
     python scripts/misc/likelihood_breakdown/curvature_tiles.py --cell imaging_rectangular \
         --instrument hst --draws 20 --seed 5000 --output out.json
 """
@@ -26,6 +28,38 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nnls_block_start_wider as wider  # noqa: E402 — sets the thread counts before NumPy loads
 import numpy as np  # noqa: E402
+from mge_sub_pixel_layers import median_interval  # noqa: E402
+
+
+def tiles_parts(util, evaluate):
+    """Milliseconds in each part of `CurvatureTiles.curvature_matrix_from` during `evaluate()`."""
+    import scipy.linalg.blas as blas
+
+    places = {
+        "find_source_pixels": (util, "curvature_tile_sources_from"),
+        "blur": (util, "curvature_tile_blurred_mapping_matrix_from"),
+        "add_lens_light": (util, "curvature_tile_linear_functions_from"),
+        "matrix_product": (blas, "dsyrk"),
+        "add_up_tiles": (util, "curvature_tile_added_from"),
+    }
+    seconds = dict.fromkeys(places, 0.0)
+    originals = {name: getattr(*place) for name, place in places.items()}
+
+    def timed(name):
+        def wrapper(*args, **kwargs):
+            begin = time.perf_counter()
+            out = originals[name](*args, **kwargs)
+            seconds[name] += time.perf_counter() - begin
+            return out
+
+        return wrapper
+
+    for name, (owner, attribute) in places.items():
+        setattr(owner, attribute, timed(name))
+    evaluate()
+    for name, (owner, attribute) in places.items():
+        setattr(owner, attribute, originals[name])
+    return {name: 1e3 * s for name, s in seconds.items()}
 
 
 def main():
@@ -36,6 +70,7 @@ def main():
     parser.add_argument("--instrument", default=None)
     parser.add_argument("--draws", type=int, default=12)
     parser.add_argument("--seed", type=int, default=5100)
+    parser.add_argument("--parts", type=int, default=0, help="draws to time the parts on")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output = args.output.resolve()
@@ -135,6 +170,10 @@ def main():
         "saving_median": float(np.median(saving)),
         "saving_quartiles": [float(x) for x in np.percentile(saving, [25, 75])],
         "saving_worst_draw": float(saving.min()),
+        "saving_median_95": median_interval(column("old", "seconds"), column("new", "seconds")),
+        "kernel_share_median": {
+            a: float(np.median(column(a, "kernel_s") / column(a, "seconds"))) for a in rows
+        },
         "draws_using_tiles": int(np.count_nonzero(column("new", "tiled"))),
         "log_likelihood_max_relative_difference": float(
             np.max(np.abs(column("new", "log_likelihood") / values - 1.0))
@@ -142,6 +181,11 @@ def main():
         "reference_p90_over_p10": float(np.divide(*np.percentile(reference, [90, 10]))),
         "calls": rows,
     }
+    parts = [tiles_parts(util, lambda i=i: call("new", i)) for i in instances[1 : args.parts + 1]]
+    if parts:
+        result["tiles_parts_ms_median"] = {
+            name: float(np.median([p[name] for p in parts])) for name in parts[0]
+        }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "calls"}))
