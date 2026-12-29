@@ -129,3 +129,17 @@ change. Before that is proposed, it must be timed with several cores, where a la
 - `jwst`, `euclid`, a lens with 40 Gaussians as in the workspace example, 32-bit, RAL and GPUs.
 - One search and one seed. Times are from a busy machine: the median time of a batch in the search ranged from 52 to 84 ms per
   model between tenths of the search. The replays compare versions, the search gives only shares.
+
+## Against the code before all the changes: same time saved, but another log likelihood
+
+The plan's `before` did not load with today's PyAutoLens, which imports a newer PyAutoGalaxy function. So `before` is
+the `main` of 2026-12-26 of all four libraries (PyAutoLens `76d73e8f1`, PyAutoFit `4a08ecce0`). On 12 other batches of
+the search `new` takes 26.9% (95% interval 23.1 to 30.5%) less time, 52 against 71 ms per model. So the changes between
+the two do not add to or take from the saving in a way seen here.
+
+**The log likelihoods differ, by 2 parts in 10^4 at the median.** The two speed-ups are not the cause: `old` and `new`
+agree. It is PyAutoArray `3a6ada02`, which on purpose replaced the fixed 0.001 on the diagonal of the curvature matrix by
+10^-11 of its largest entry. With the fixed value put back, today's code gives the earlier numbers to 1 part in 10^14 on
+13 models of the search. `new` was higher in all 13: by 0.2 to 0.3 near the best model, by 4 to 76 half way
+through the search and by 25 to 278 in poor early models. A log evidence of a fit with Gaussian light from before 2026-12-28
+should therefore not be compared with a later one to better than this. This check was added at 17:10 UTC.
