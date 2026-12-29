@@ -183,6 +183,7 @@ def main():
         "PyAutoGalaxy#929, radii once per galaxy": "_eccentric_radii_from" in traced_from,
         "PyAutoGalaxy#933, no stored over-sampled images": (
             "_image_slim_list_via_sub_pixel_layers_from" in traced_from
+            or "_image_parts_list_via_sub_pixel_layers_from" in traced_from
         ),
     }
 

@@ -71,3 +71,82 @@ timed before every call and its spread is recorded. The interval above takes the
 **Limits and stop.** One AVX-512 cloud core. No GPU, no RAL. Stop when the rows are done, after 30 minutes of
 running, or at 17:30 UTC. If a check row is not reached by then, that is said here and no library change is
 proposed. The positive-only solver, its tolerance and its defaults are not touched.
+
+## Answer 1: about half of a call is the blur and the copying that feeds it
+
+Run on 2026-12-29 between 16:59 and 17:01 UTC, 40 draws a cell. The parts do not overlap and add up to the call.
+Both cells are usable: "Everything else" is 0.2% and the profiler made the call 4 to 7% slower.
+
+| Part of today's `main` | `group` | | `multi_galaxy` | |
+|---|---:|---:|---:|---:|
+| Blur: Fourier transforms | 16.1 ms | 27% | 9.0 ms | 23% |
+| Blur: fill the frame, read the pixels | 6.6 ms | 11% | 4.3 ms | 11% |
+| Blur: kernel product | 1.9 ms | 3% | 1.0 ms | 2% |
+| Gaussians: put the pixels in order | 4.9 ms | 8% | 4.3 ms | 11% |
+| Gaussians: evaluate and average | 7.8 ms | 13% | 5.7 ms | 14% |
+| Gaussians: shared radii | 4.4 ms | 7% | 2.6 ms | 6% |
+| Curvature matrix | 6.3 ms | 11% | 4.1 ms | 10% |
+| Ray tracing | 3.8 ms | 6% | 3.1 ms | 8% |
+| Collect the images in one matrix | 2.7 ms | 5% | 1.5 ms | 4% |
+| Positive-only solver | 1.0 ms | 2% | 1.0 ms | 2% |
+| Everything not listed, and the gaps between operations | 3.8 ms | 6% | 3.1 ms | 8% |
+| **The call, with the profiler** | **59.3 ms** | | **39.6 ms** | |
+
+- The suggested step, "Data vector D (mapping + PSF)", is the blur and the Gaussians together. The data vector itself
+  takes under 0.5 ms, and the solver 2%.
+- The merged speed-ups reach both cells. The program has one gather into the FFT frame (PyAutoArray#796), works out
+  the radii once per galaxy (PyAutoGalaxy#929) and stores no over-sampled image of a Gaussian (PyAutoGalaxy#933).
+- XLA joins neighbouring steps, and a joined operation counts under its last step. So "fill the frame" also holds the
+  evaluation of the Gaussians in the blurring region.
+
+## Answer 2: yes, for both cells
+
+Run between 16:50 and 16:59 UTC, once each, with other work on the other cores. No row was repeated.
+
+| Call | Draws | Old | New | Median saving | 95% interval |
+|---|---:|---:|---:|---:|---:|
+| `group` (deciding) | 40 | 54.7 ms | 47.2 ms | **13.8%** | 12.4 to 14.9% |
+| `multi_galaxy` (deciding) | 40 | 45.6 ms | 32.1 ms | **28.8%** | 26.6 to 29.8% |
+| `jwst`, one lens | 20 | 95.6 ms | 84.6 ms | 10.1% | 8.2 to 13.7% |
+| `hst`, one lens | 20 | 27.2 ms | 24.5 ms | 9.7% | 7.6 to 11.0% |
+| `euclid`, one lens | 20 | 7.7 ms | 6.7 ms | 14.4% | 10.7 to 16.6% |
+| `group`, four models at once | 20 | 305 ms | 268 ms | 10.6% | 8.4 to 11.8% |
+| `multi_galaxy`, four models at once | 20 | 238 ms | 208 ms | 7.2% | 4.3 to 12.3% |
+| `jwst`, four models at once | 20 | 606 ms | 520 ms | 13.9% | 8.7 to 17.1% |
+| `group`, value and gradient | 20 | 243 ms | 210 ms | 11.3% | 9.2 to 12.7% |
+| `multi_galaxy`, value and gradient | 20 | 156 ms | 147 ms | 5.5% | 3.5 to 10.4% |
+| `jwst`, value and gradient | 20 | 329 ms | 293 ms | 10.4% | 8.6 to 12.8% |
+
+Both deciding rows pass 10%, both intervals are above 3%, and no check row is slower. Every log likelihood agrees to
+4 parts in 10^14, also in the 600 draws from the whole of every prior, and every gradient to 3 parts in 10^13 of its
+largest component. By the rule the outcome is **yes** for both cells.
+
+The old code in the timing script compiles to the same program as `origin/main` in both cells: the fingerprints match.
+
+**Where the saving comes from.** In the profile of the changed library, "put the pixels in order" is gone. In `group`
+the frame takes 1.3 ms less and the transforms 1.7 ms less. The profiles are separate runs on a noisy machine, so
+these are rough. (The profiles of the changed library were run again at 17:12 UTC to correct a label in them.)
+
+**Library change.** Branch `shift/mge` of PyAutoArray and of PyAutoGalaxy, with tests, saved here as
+`results/misc/likelihood_breakdown/mge_several_galaxies/mge_image_pairs_autoarray.patch` and
+`mge_image_pairs_autogalaxy.patch`. The second needs the first. NumPy, mixed precision, over-sampled PSFs and a
+single linear light profile keep the old path. PyAutoArray#809 changes the same file, `convolver.py`. Git merges the
+two without a conflict, but the new method calls `jax.numpy.fft` directly, not the GPU-safe transforms of #809.
+
+**What this does not cover.**
+
+- GPUs. The new path is not limited to CPUs, and nothing was timed there. Time it on a GPU before it is merged, or
+  limit it to CPUs.
+- RAL's CPUs, 32-bit runs, and the batches of 100 models which Nautilus sends.
+- An image far fainter than its partner has fewer correct digits in the matrix itself. Only log likelihoods and
+  gradients were compared here, not the solved intensities of such an image.
+- The saving depends on the state of the machine. `group` pilots ranged from 17 to 20%, against 14% here.
+
+**What is left.** After the change the largest parts apart from the transforms are evaluating the Gaussians (16 to
+19%) and the curvature matrix (13 to 14%), which is worked out in full although it is symmetric.
+
+**Found on the way.** The gradient of a Gaussian is NaN if its centre is exactly at the centre of a pixel which has no
+sub-pixels. `main` does this too.
+
+Scripts: `scripts/misc/likelihood_breakdown/mge_call_parts.py` and `mge_image_pairs.py`. Results:
+`results/misc/likelihood_breakdown/mge_several_galaxies/`.

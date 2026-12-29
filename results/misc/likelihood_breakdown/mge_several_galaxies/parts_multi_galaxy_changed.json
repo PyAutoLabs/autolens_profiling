@@ -1,0 +1,65 @@
+{
+  "cell": "multi_galaxy",
+  "machine": "one core of a shared 4-core cloud container; not a reference machine",
+  "jax": "0.12.2",
+  "draws": 40,
+  "seed": 9300,
+  "image_pixels": 11304,
+  "pixels_per_sub_size": {
+    "2": 11080,
+    "4": 224
+  },
+  "fft_shape": [
+    144,
+    144
+  ],
+  "speed_ups_used": {
+    "PyAutoArray#796, one gather into the FFT frame": true,
+    "PyAutoGalaxy#929, radii once per galaxy": true,
+    "PyAutoGalaxy#933, no stored over-sampled images": true
+  },
+  "call_ms_median": {
+    "plain": 25.534450000122888,
+    "with_profiler": 29.235751499982143
+  },
+  "call_ms_mean_with_profiler": 29.545509650051827,
+  "part_ms": {
+    "Blur: Fourier transforms": 7.6490694000000135,
+    "Gaussians: evaluate and average": 5.626331875000002,
+    "Curvature matrix": 4.197686624999999,
+    "Blur: fill the frame, read the pixels": 2.8762800499999988,
+    "Gaussians: shared radii": 1.8139613,
+    "Ray tracing": 1.6920433000000026,
+    "Between operations": 1.2447898250518001,
+    "Collect the images in one matrix": 1.203728525,
+    "Positive-only solver": 1.09555952500001,
+    "Blur: kernel product": 1.0538593750000012,
+    "Model image, chi-squared and evidence": 0.37066824999999975,
+    "Data vector": 0.31987947499999997,
+    "Blur of the image without linear light (zeros here)": 0.29531242500000005,
+    "Everything else": 0.10633969999999976
+  },
+  "part_fraction": {
+    "Blur: Fourier transforms": 0.2588910968400437,
+    "Gaussians: evaluate and average": 0.19042933906506948,
+    "Curvature matrix": 0.14207528232611266,
+    "Blur: fill the frame, read the pixels": 0.09735083550995552,
+    "Gaussians: shared radii": 0.06139549872333369,
+    "Ray tracing": 0.057269051034867985,
+    "Between operations": 0.04213126934669806,
+    "Collect the images in one matrix": 0.040741504860041855,
+    "Positive-only solver": 0.037080407072893,
+    "Blur: kernel product": 0.035669020012932914,
+    "Model image, chi-squared and evidence": 0.01254567121672073,
+    "Data vector": 0.010826669730486063,
+    "Blur of the image without linear light (zeros here)": 0.009995171127450226,
+    "Everything else": 0.0035991831333941206
+  },
+  "largest_unplaced_ms": {
+    "wrapped_reduce_window.11": 0.01258335,
+    "wrapped_dot": 0.012249,
+    "wrapped_reduce_window.6": 0.008685774999999998,
+    "wrapped_reduce_window.5": 0.008114499999999995,
+    "wrapped_reduce_window.9": 0.0074518749999999976
+  }
+}
