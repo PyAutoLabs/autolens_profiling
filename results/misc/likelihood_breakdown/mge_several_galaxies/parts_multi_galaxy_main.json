@@ -1,0 +1,67 @@
+{
+  "cell": "multi_galaxy",
+  "machine": "one core of a shared 4-core cloud container; not a reference machine",
+  "jax": "0.12.2",
+  "draws": 40,
+  "seed": 9300,
+  "image_pixels": 11304,
+  "pixels_per_sub_size": {
+    "2": 11080,
+    "4": 224
+  },
+  "fft_shape": [
+    144,
+    144
+  ],
+  "speed_ups_used": {
+    "PyAutoArray#796, one gather into the FFT frame": true,
+    "PyAutoGalaxy#929, radii once per galaxy": true,
+    "PyAutoGalaxy#933, no stored over-sampled images": true
+  },
+  "call_ms_median": {
+    "plain": 38.21241649984586,
+    "with_profiler": 39.60964450016036
+  },
+  "call_ms_mean_with_profiler": 39.59877577497082,
+  "part_ms": {
+    "Blur: Fourier transforms": 8.945644699999955,
+    "Gaussians: evaluate and average": 5.65604155,
+    "Blur: fill the frame, read the pixels": 4.341156150000006,
+    "Gaussians: put the pixels in order": 4.334301749999998,
+    "Curvature matrix": 4.058054225,
+    "Ray tracing": 3.1201672749999965,
+    "Gaussians: shared radii": 2.5553965250000017,
+    "Between operations": 1.841662974970859,
+    "Collect the images in one matrix": 1.499874875000001,
+    "Blur: kernel product": 0.9787090749999988,
+    "Positive-only solver": 0.9711271250000046,
+    "Model image, chi-squared and evidence": 0.49877227500000015,
+    "Blur of the image without linear light (zeros here)": 0.41144422500000005,
+    "Data vector": 0.29596769999999994,
+    "Everything else": 0.09045535000000027
+  },
+  "part_fraction": {
+    "Blur: Fourier transforms": 0.22590710255376695,
+    "Gaussians: evaluate and average": 0.14283374774366162,
+    "Blur: fill the frame, read the pixels": 0.10962854444464717,
+    "Gaussians: put the pixels in order": 0.10945544818432439,
+    "Curvature matrix": 0.10247928491680727,
+    "Ray tracing": 0.07879453881935813,
+    "Gaussians: shared radii": 0.06453221027643966,
+    "Between operations": 0.04650807856880561,
+    "Collect the images in one matrix": 0.03787679910922969,
+    "Blur: kernel product": 0.02471563970971575,
+    "Positive-only solver": 0.024524170406647384,
+    "Model image, chi-squared and evidence": 0.012595648861328156,
+    "Blur of the image without linear light (zeros here)": 0.010390326896420405,
+    "Data vector": 0.007474162880234093,
+    "Everything else": 0.0022842966286138154
+  },
+  "largest_unplaced_ms": {
+    "wrapped_dot": 0.010126899999999986,
+    "wrapped_reduce_window.11": 0.008773424999999998,
+    "wrapped_reduce_window.5": 0.006441250000000001,
+    "wrapped_reduce_window.7": 0.006071925000000002,
+    "wrapped_reduce_window.6": 0.005359499999999997
+  }
+}

@@ -1,0 +1,236 @@
+diff --git a/autoarray/operators/convolver.py b/autoarray/operators/convolver.py
+index 3ffcf6fb..009831b3 100644
+--- a/autoarray/operators/convolver.py
++++ b/autoarray/operators/convolver.py
+@@ -8,7 +8,7 @@ if TYPE_CHECKING:
+ from contextlib import contextmanager
+ import numpy as np
+ from pathlib import Path
+-from typing import Optional, Tuple, Union
++from typing import List, Optional, Tuple, Union
+ import warnings
+ 
+ from autonerves import cached_property
+@@ -281,6 +281,13 @@ class ConvolverState:
+             (np.asarray(rows) + off_y, np.asarray(cols) + off_x), self.fft_shape
+         ).astype(np.int32)
+ 
++    @cached_property
++    def fft_kernel_complex(self) -> np.ndarray:
++        """
++        The full complex FFT of the padded kernel, which multiplies the transform of a complex image.
++        """
++        return np.fft.fft2(self.kernel.native.array, s=self.fft_shape)
++
+     def is_for_mask(self, mask) -> bool:
+         """
+         Whether this state was built from the input mask, and can therefore be reused
+@@ -1220,6 +1227,102 @@ class Convolver:
+ 
+         return Array2D(values=blurred_slim, mask=image.mask)
+ 
++    def convolved_image_list_from(
++        self,
++        image_list: List,
++        blurring_image_list: List,
++        mask: Mask2D,
++        pixels_list: Optional[List] = None,
++    ) -> List:
++        """
++        Convolve many masked images with this PSF using JAX, two images in each Fourier transform.
++
++        The kernel is real, so if one image is the real part of a complex image and another is the imaginary
++        part, the real and imaginary parts of the convolved complex image are the two convolved images. One
++        complex transform costs about as much arithmetic as two real ones, but the pair is copied into and out
++        of the FFT frame, and multiplied by the kernel, once instead of twice. On a CPU those copies take about as
++        long as the transforms.
++
++        The values are those of `convolved_image_from` in double precision, to rounding error. The rounding error
++        of an image is relative to the brighter image of its pair, so an image which is many orders of magnitude
++        fainter than its partner is returned with fewer correct digits. An inversion is not affected, because the
++        value it adds to the diagonal of the curvature matrix is far larger than the terms of so faint an image.
++
++        Parameters
++        ----------
++        image_list
++            The images to convolve, each a 1D array with one value per unmasked pixel of the mask.
++        blurring_image_list
++            For every image, its values in the blurring region, whose light is blurred into the mask.
++        mask
++            The image-resolution mask of the images.
++        pixels_list
++            For every image, the slim index of the pixel each of its values belongs to, or `None` if they are in
++            `slim` order. An image evaluated in another order can go straight into the FFT frame this way, without
++            being put in `slim` order first.
++
++        Returns
++        -------
++        A list of the convolved images, each a 1D array in `slim` order.
++        """
++        import jax
++        import jax.numpy as jnp
++
++        if self.convolve_over_sample_size > 1 or not self.use_fft:
++            raise exc.KernelException(
++                "convolved_image_list_from is only for FFT convolution at image resolution."
++            )
++
++        state = self.state_from(mask=mask)
++        gather = dict(mode="promise_in_bounds", wrap_negative_indices=False)
++
++        if pixels_list is None:
++            pixels_list = [None] * len(image_list)
++
++        pixels_total = int(state.gather_index.max()) + 1
++
++        def frame_from(image, blurring_image, pixels):
++            values = jnp.concatenate([jnp.zeros(1), image, blurring_image])
++
++            # The gather does not check its bounds, so a wrong length would be read silently.
++            if values.shape != (pixels_total,):
++                raise exc.KernelException(
++                    f"The image and blurring image hold {values.shape[0] - 1} values, but the "
++                    f"mask and its blurring region have {pixels_total - 1} pixels."
++                )
++
++            gather_index = state.gather_index
++
++            if pixels is not None:
++                position = np.arange(pixels_total, dtype=np.int32)
++                position[1 + np.asarray(pixels)] = np.arange(1, 1 + len(pixels))
++                gather_index = position[gather_index]
++
++            return values.at[gather_index].get(**gather).reshape(state.fft_shape)
++
++        image_iter = list(zip(image_list, blurring_image_list, pixels_list))
++        convolved_image_list = []
++
++        for start in range(0, len(image_iter), 2):
++            pair = image_iter[start : start + 2]
++            frame_list = [frame_from(*images) for images in pair]
++
++            if len(pair) == 1:
++                transform = jnp.fft.rfft2(frame_list[0])
++                blurred = jnp.fft.irfft2(
++                    state.fft_kernel * transform, s=state.fft_shape
++                )
++            else:
++                transform = jnp.fft.fft2(jax.lax.complex(*frame_list))
++                blurred = jnp.fft.ifft2(state.fft_kernel_complex * transform)
++
++            blurred = blurred.reshape(-1).at[state.blurred_index].get(**gather)
++            convolved_image_list += (
++                [blurred] if len(pair) == 1 else [jnp.real(blurred), jnp.imag(blurred)]
++            )
++
++        return convolved_image_list
++
+     def convolved_mapping_matrix_from(
+         self,
+         mapping_matrix,
+diff --git a/test_autoarray/operators/test_convolver.py b/test_autoarray/operators/test_convolver.py
+index 17efce9d..426efd34 100644
+--- a/test_autoarray/operators/test_convolver.py
++++ b/test_autoarray/operators/test_convolver.py
+@@ -1222,3 +1222,101 @@ def test__convolved_image_from__jax_fft__blurring_image_of_wrong_length_raises()
+             blurring_image=aa.Array2D(values=np.ones(wrong.pixels_in_mask), mask=wrong),
+             xp=jnp,
+         )
++
++
++@pytest.mark.parametrize("total_images", [1, 2, 5])
++@pytest.mark.parametrize("in_slim_order", [True, False])
++def test__convolved_image_list_from__matches_each_image_on_its_own(
++    total_images, in_slim_order
++):
++    """
++    Two images share one complex FFT, and the fifth has no partner.
++    """
++    jax = pytest.importorskip("jax")
++    import jax.numpy as jnp
++
++    kernel, mask, image, blurring_image = _tight_frame_scene((3, 5), (41, 41))
++    convolver = aa.Convolver(kernel=kernel, use_fft=True)
++
++    rng = np.random.default_rng(9)
++    images = rng.random((total_images, mask.pixels_in_mask))
++    blurring_images = rng.random((total_images, blurring_image.mask.pixels_in_mask))
++    pixels = (
++        np.arange(mask.pixels_in_mask)
++        if in_slim_order
++        else rng.permutation(mask.pixels_in_mask)
++    )
++
++    def convolved_from(images, blurring_images):
++        return jnp.stack(
++            convolver.convolved_image_list_from(
++                image_list=[image[pixels] for image in images],
++                blurring_image_list=list(blurring_images),
++                mask=mask,
++                pixels_list=None if in_slim_order else [pixels] * total_images,
++            )
++        )
++
++    def each_from(images, blurring_images):
++        return jnp.stack(
++            [
++                convolver.convolved_image_from(
++                    image=aa.Array2D(values=values, mask=mask),
++                    blurring_image=aa.Array2D(
++                        values=blurring_values, mask=blurring_image.mask
++                    ),
++                    xp=jnp,
++                ).array
++                for values, blurring_values in zip(images, blurring_images)
++            ]
++        )
++
++    args = (jnp.asarray(images), jnp.asarray(blurring_images))
++    convolved, expected = (
++        np.asarray(function(*args)) for function in (convolved_from, each_from)
++    )
++
++    assert convolved == pytest.approx(expected, rel=1.0e-12)
++
++    weights = rng.normal(size=convolved.shape)
++    gradients, expected_gradients = (
++        jax.grad(lambda *args: jnp.sum(weights * function(*args)), argnums=(0, 1))(
++            *args
++        )
++        for function in (convolved_from, each_from)
++    )
++
++    for gradient, expected_gradient in zip(gradients, expected_gradients):
++        assert np.asarray(gradient) == pytest.approx(
++            np.asarray(expected_gradient), rel=1.0e-10, abs=1.0e-12
++        )
++
++
++def test__convolved_image_list_from__empty_image_stays_empty():
++    jnp = pytest.importorskip("jax.numpy")
++
++    kernel, mask, image, blurring_image = _tight_frame_scene((3, 5), (41, 41))
++    image, blurring_image = jnp.array(image.array), jnp.array(blurring_image.array)
++
++    convolved = aa.Convolver(kernel=kernel, use_fft=True).convolved_image_list_from(
++        image_list=[image, 0.0 * image],
++        blurring_image_list=[blurring_image, 0.0 * blurring_image],
++        mask=mask,
++    )
++
++    assert np.all(np.isfinite(convolved[0]))
++    assert np.asarray(convolved[1]) == pytest.approx(0.0, abs=1.0e-14)
++
++
++def test__convolved_image_list_from__blurring_image_of_wrong_length_raises():
++    jnp = pytest.importorskip("jax.numpy")
++
++    kernel, mask, image, _ = _tight_frame_scene((5, 5), (41, 41))
++    wrong = mask.derive_mask.blurring_from(kernel_shape_native=(3, 3))
++
++    with pytest.raises(aa.exc.KernelException):
++        aa.Convolver(kernel=kernel, use_fft=True).convolved_image_list_from(
++            image_list=[jnp.array(image.array)] * 2,
++            blurring_image_list=[jnp.ones(wrong.pixels_in_mask)] * 2,
++            mask=mask,
++        )

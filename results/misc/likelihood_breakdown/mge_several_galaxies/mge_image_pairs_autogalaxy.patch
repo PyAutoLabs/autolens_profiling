@@ -1,0 +1,252 @@
+diff --git a/autogalaxy/profiles/light/linear/abstract.py b/autogalaxy/profiles/light/linear/abstract.py
+index 7220b108..38f5977e 100644
+--- a/autogalaxy/profiles/light/linear/abstract.py
++++ b/autogalaxy/profiles/light/linear/abstract.py
+@@ -17,7 +17,7 @@ import functools
+ import inspect
+ import itertools
+ import numpy as np
+-from typing import Dict, List, Optional
++from typing import Dict, List, Optional, Tuple
+ 
+ from autonerves import cached_property
+ import autoarray as aa
+@@ -514,7 +514,34 @@ class LightProfileLinearObjFuncList(aa.AbstractLinearObjFuncList):
+         self, grid, light_profile_list, xp
+     ) -> List[np.ndarray]:
+         """
+-        The `slim` image of every light profile in one shared-geometry group on the JAX path, averaging each
++        The `slim` image of every light profile in one shared-geometry group on the JAX path, from
++        `_image_parts_list_via_sub_pixel_layers_from`.
++        """
++        image_parts_list, pixels_list = (
++            self._image_parts_list_via_sub_pixel_layers_from(
++                grid=grid, light_profile_list=light_profile_list, xp=xp
++            )
++        )
++
++        def image_from(image_parts):
++            image = xp.zeros(sum(pixels.shape[0] for pixels in pixels_list))
++
++            for pixels, values in zip(pixels_list, image_parts):
++                # Setting the pixels, and not gathering from joined groups, keeps the evaluation of the
++                # profile in a loop of its own, which is what lets it be vectorised.
++                image = image.at[pixels].set(
++                    values, indices_are_sorted=True, unique_indices=True
++                )
++
++            return image
++
++        return [image_from(image_parts) for image_parts in image_parts_list]
++
++    def _image_parts_list_via_sub_pixel_layers_from(
++        self, grid, light_profile_list, xp
++    ) -> Tuple[List[List[np.ndarray]], List[np.ndarray]]:
++        """
++        The image of every light profile in one shared-geometry group on the JAX path, averaging each
+         pixel's sub-pixels without ever storing an over-sampled image.
+ 
+         `OverSampler.binned_array_2d_from` needs the over-sampled image of every profile in memory, which on a CPU
+@@ -534,7 +561,8 @@ class LightProfileLinearObjFuncList(aa.AbstractLinearObjFuncList):
+ 
+         Returns
+         -------
+-        A list of the `slim` image of every light profile in the group.
++        The image of every light profile in the group, as a list of parts which each hold the pixels of one
++        `sub_size`, and the slim indexes of the pixels of each part.
+         """
+         # Up to this many sub-pixels are written out as a sum of layers, which is the fastest form. A larger number
+         # would make a large program to compile, so those pixels (normally few) use a sum over an axis instead.
+@@ -563,8 +591,8 @@ class LightProfileLinearObjFuncList(aa.AbstractLinearObjFuncList):
+ 
+             group_list.append((int(total), pixels, radii_list))
+ 
+-        def image_from(light_profile):
+-            image = xp.zeros(sub_pixels.shape[0])
++        def image_parts_from(light_profile):
++            image_parts = []
+ 
+             for total, pixels, radii_list in group_list:
+                 values = sum(
+@@ -575,15 +603,72 @@ class LightProfileLinearObjFuncList(aa.AbstractLinearObjFuncList):
+                 if len(radii_list) != total:
+                     values = values.reshape(total, pixels.shape[0]).sum(axis=0)
+ 
+-                # Setting the pixels, and not gathering from joined groups, keeps the evaluation above in a
+-                # loop of its own, which is what lets it be vectorised.
+-                image = image.at[pixels].set(
+-                    values / total, indices_are_sorted=True, unique_indices=True
++                image_parts.append(values / total)
++
++            return image_parts
++
++        return (
++            [image_parts_from(light_profile) for light_profile in light_profile_list],
++            [pixels for _, pixels, _ in group_list],
++        )
++
++    def _operated_mapping_matrix_via_image_pairs_from(self) -> np.ndarray:
++        """
++        The blurred image of every light profile on the JAX path, with two images in each Fourier transform (see
++        `Convolver.convolved_image_list_from`).
++
++        The images of an MGE basis go into the FFT frame in the order they are evaluated in, which is by
++        `sub_size`, so they are not put in `slim` order first.
++        """
++        import jax
++
++        xp = self._xp
++
++        # The barrier keeps the evaluation of a profile in a loop of its own, which is what lets it be vectorised.
++        # Without it XLA evaluates the profile inside the gather which fills the FFT frame, one pixel at a time.
++        def evaluated_from(image_parts):
++            return xp.concatenate(jax.lax.optimization_barrier(image_parts))
++
++        image_list = [None] * len(self.light_profile_list)
++        pixels_list = [None] * len(self.light_profile_list)
++
++        if np.any(self.grid.over_sampler.sub_size.array != 1):
++            for index_group in self._shared_eccentric_radii_index_groups:
++                image_parts_list, pixels = (
++                    self._image_parts_list_via_sub_pixel_layers_from(
++                        grid=self.grid,
++                        light_profile_list=[
++                            self.light_profile_list[i] for i in index_group
++                        ],
++                        xp=xp,
++                    )
+                 )
+ 
+-            return image
++                for index, image_parts in zip(index_group, image_parts_list):
++                    image_list[index] = evaluated_from(image_parts)
++                    pixels_list[index] = np.concatenate(pixels)
++
++        if any(image is None for image in image_list):
++            image_slim_list = self._image_slim_list_from(grid=self.grid, xp=xp)
++            image_list = [
++                evaluated_from([image_slim]) if image is None else image
++                for image, image_slim in zip(image_list, image_slim_list)
++            ]
+ 
+-        return [image_from(light_profile) for light_profile in light_profile_list]
++        return xp.stack(
++            self.psf.convolved_image_list_from(
++                image_list=image_list,
++                blurring_image_list=[
++                    evaluated_from([image])
++                    for image in self._image_slim_list_from(
++                        grid=self.blurring_grid, xp=xp
++                    )
++                ],
++                mask=self.grid.mask,
++                pixels_list=pixels_list,
++            ),
++            axis=1,
++        )
+ 
+     @cached_property
+     def operated_mapping_matrix_override(self) -> Optional[np.ndarray]:
+@@ -647,6 +732,16 @@ class LightProfileLinearObjFuncList(aa.AbstractLinearObjFuncList):
+                 blurring_mask=self.blurring_grid.mask,
+             )
+ 
++        if (
++            self._xp is not np
++            and self.psf.convolve_over_sample_size == 1
++            and self.psf.use_fft
++            and self.blurring_grid is not None
++            and len(self.light_profile_list) > 1
++            and not self.settings.use_mixed_precision
++        ):
++            return self._operated_mapping_matrix_via_image_pairs_from()
++
+         if self.psf.convolve_over_sample_size > 1:
+             # Retain the parent Grid2D while requesting unbinned values. A
+             # discrete profile needs the parent-pixel geometry to place its
+diff --git a/test_autogalaxy/profiles/light/linear/test_abstract.py b/test_autogalaxy/profiles/light/linear/test_abstract.py
+index 22769e2e..451e9868 100644
+--- a/test_autogalaxy/profiles/light/linear/test_abstract.py
++++ b/test_autogalaxy/profiles/light/linear/test_abstract.py
+@@ -745,3 +745,81 @@ def test__image_slim_list__jax_sub_pixel_layers__match_numpy(sub_size_list):
+             )
+         )
+         assert gradient[i] == pytest.approx(difference / 2.0e-5, rel=1.0e-5)
++
++
++@pytest.mark.parametrize("sub_size_list", [[4, 2, 2], [1, 1, 1]])
++def test__operated_mapping_matrix_override__jax_image_pairs__match_numpy(sub_size_list):
++    """
++    Under JAX two blurred images share each FFT, and the images of an MGE basis enter it in the order they were
++    evaluated in. The matrix and its gradient match those of the NumPy convolution, for a list which holds an
++    odd number of profiles, of which some share a geometry, one does not and one is not a Gaussian.
++    """
++    jax = pytest.importorskip("jax")
++    import jax.numpy as jnp
++
++    mask = aa.Mask2D.circular(shape_native=(25, 25), pixel_scales=0.1, radius=0.7)
++
++    grid = aa.Grid2D.from_mask(
++        mask=mask,
++        over_sample_size=aa.util.over_sample.over_sample_size_via_radial_bins_from(
++            grid=aa.Grid2D.from_mask(mask=mask),
++            sub_size_list=sub_size_list,
++            radial_list=[0.3, 0.5],
++            centre_list=[(0.05, 0.1)],
++        ),
++    )
++    blurring_grid = aa.Grid2D.from_mask(
++        mask=mask.derive_mask.blurring_from(kernel_shape_native=(5, 3)),
++        over_sample_size=1,
++    )
++    kernel = np.random.default_rng(3).random((5, 3))
++    psf = aa.Convolver(
++        kernel=aa.Array2D.no_mask(values=kernel / kernel.sum(), pixel_scales=0.1),
++        use_fft=True,
++    )
++
++    def matrix_from(x, xp):
++        centre, ell_comps = (x[0], x[1]), (x[2], x[3])
++
++        light_profile_list = [
++            ag.lp_linear.Gaussian(centre=centre, ell_comps=ell_comps, sigma=0.05),
++            ag.lp_linear.Sersic(centre=centre, ell_comps=ell_comps),
++            ag.lp_linear.Gaussian(centre=centre, ell_comps=ell_comps, sigma=0.2),
++            ag.lp_linear.Gaussian(centre=(0.03, 0.12), sigma=0.3),
++            ag.lp_linear.Gaussian(centre=centre, ell_comps=ell_comps, sigma=1.0),
++        ]
++
++        return ag.LightProfileLinearObjFuncList(
++            grid=grid,
++            blurring_grid=blurring_grid,
++            psf=psf,
++            light_profile_list=light_profile_list,
++            regularization=None,
++            xp=xp,
++        ).operated_mapping_matrix_override
++
++    # No centre is at the centre of a pixel, where the gradient of a radius is not defined.
++    x = np.array([0.113, -0.217, 0.15, 0.05])
++    matrix = matrix_from([float(value) for value in x], np)
++
++    assert np.asarray(
++        jax.jit(lambda x: matrix_from(x, jnp))(jnp.asarray(x))
++    ) == pytest.approx(matrix, rel=1.0e-10, abs=1.0e-13)
++
++    weights = np.random.default_rng(1).normal(size=matrix.shape)
++    gradient = np.asarray(
++        jax.jit(jax.grad(lambda x: jnp.sum(weights * matrix_from(x, jnp))))(
++            jnp.asarray(x)
++        )
++    )
++
++    for i in range(4):
++        step = 1.0e-5 * np.eye(4)[i]
++        difference = np.sum(
++            weights
++            * (
++                matrix_from([float(value) for value in x + step], np)
++                - matrix_from([float(value) for value in x - step], np)
++            )
++        )
++        assert gradient[i] == pytest.approx(difference / 2.0e-5, rel=1.0e-4)
