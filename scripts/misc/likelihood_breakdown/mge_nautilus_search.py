@@ -9,7 +9,7 @@ from the middle of the prior, hold for the batches of models a search sends. The
 `--step fit` runs one seeded PyAutoFit Nautilus search and records every batch, its log likelihoods and where the
 wall time goes. It stops itself after `--minutes`; run the same command again to resume from the checkpoint.
 
-`--step widths` times recorded batches again, sent to JAX in groups of 1, 2, 5, 10, 25 and 50 models.
+`--step collect` adds up the parts. `--step widths` times recorded batches again, sent to JAX in groups of 1, 2, 5, 10, 25 and 50 models.
 
 `--step replay` starts one worker process per version of the libraries, and has each time the same recorded
 batches in turn, so that only one computes at a time. The versions are folders given as `name=path[:path]`, put
@@ -186,6 +186,41 @@ def recorded_batches(work):
     return tuple(
         np.concatenate([p[key] for p in loaded]) for key in ("parameters", "log_likelihood")
     )
+
+
+def collect(args):
+    """Adds up the parts of the search: how much of its wall time each piece of work took."""
+    files = sorted(args.work.glob("part_*.json"), key=lambda p: int(p.stem.split("_")[1]))
+    parts = [json.loads(p.read_text()) for p in files]
+    seconds = [np.load(p.with_suffix(".npz"))["seconds"] for p in files]
+    typical = float(np.median(np.concatenate(seconds)))
+
+    spans, compiling = {}, 0.0
+    for part in parts:
+        if part["first_call_s"] is not None:
+            compiling += max(part["first_call_s"] - typical, 0.0)
+        for name, value in part["spans_s"].items():
+            spans[name] = spans.get(name, 0.0) + value
+    spans["likelihood"] -= compiling
+    sampling = sum(spans.values())
+
+    result = {k: parts[-1][k] for k in ("instrument", "seed", "n_live", "n_batch", "status")}
+    result["free_parameters"] = parts[-1]["free_parameters"]
+    result["parts"] = len(parts)
+    result["batches"] = int(sum(len(s) for s in seconds))
+    result.update({k: v for k, v in parts[-1].items() if k.startswith(("log_", "max_", "total"))})
+    result["wall_s"] = sum(part["wall_s"] for part in parts)
+    result["compiling_s"] = compiling
+    result["start_and_end_s"] = result["wall_s"] - sampling - compiling
+    result["sampling_s"] = sampling
+    result["spans_s"] = spans
+    result["share_of_sampling"] = {k: v / sampling for k, v in spans.items()}
+    in_order = np.concatenate([s[1:] for s in seconds])
+    result["ms_per_model_median_by_tenth"] = [
+        1e3 * float(np.median(s)) / N_BATCH for s in np.array_split(in_order, 10)
+    ]
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result, indent=2))
 
 
 def worker(args):
@@ -402,7 +437,9 @@ def widths(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    parser.add_argument("--step", choices=("fit", "replay", "widths", "worker"), required=True)
+    parser.add_argument(
+        "--step", choices=("fit", "collect", "replay", "widths", "worker"), required=True
+    )
     parser.add_argument("--instrument", default="hst")
     parser.add_argument("--work", type=Path, required=True, help="folder of the search")
     parser.add_argument("--seed", type=int, default=1)
@@ -416,7 +453,13 @@ def main():
     args = parser.parse_args()
     args.work = args.work.resolve()
     args.work.mkdir(parents=True, exist_ok=True)
-    steps = {"fit": fit, "replay": replay, "widths": widths, "worker": worker}
+    steps = {
+        "fit": fit,
+        "collect": collect,
+        "replay": replay,
+        "widths": widths,
+        "worker": worker,
+    }
     steps[args.step](args)
 
 
