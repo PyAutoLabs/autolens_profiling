@@ -10,5 +10,6 @@ for p in sorted(glob.glob('chain_*.json')):
 for k, c in A.items():
     print('\n' + k)
     for i, r in c.items(): print('  chain %d n %d step %.4f acc %.2f SCORE %.3f  lp median %.1f highest %.1f best model %.1f  distinct %d' % (i, r['n'], r['step'], r['a'], r['s'], r['lp'], r['hi'], r['best'], r['moved']))
-    if len(c) == 2:
-        x, y = c[0], c[1]; sd = np.sqrt((x['sd'] ** 2 + y['sd'] ** 2) / 2); print('  mean score %.3f' % ((x['s'] + y['s']) / 2), ' |mean difference| / sd:', dict(zip([n[-1] if not isinstance(n, str) else n for n in x['names']], np.round(abs(x['Z'].mean(0) - y['Z'].mean(0)) / sd, 1))))
+    if len(c) > 1:
+        r = list(c.values()); m = np.array([x['Z'].mean(0) for x in r]); sd = np.sqrt(np.mean([x['sd'] ** 2 for x in r], axis=0))
+        print('  mean score %.3f of %d' % (np.mean([x['s'] for x in r]), len(r)), ' |largest difference of the means| / sd:', dict(zip(r[0]['names'], np.round(np.ptp(m, axis=0) / sd, 1).tolist())))
