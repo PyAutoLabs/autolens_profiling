@@ -84,6 +84,14 @@ def space_from(arm: str, model) -> Space:
     raise ValueError(f"unknown arm {arm!r}")
 
 
+def metric_from(space: Space, z, physical_sd):
+    """The diagonal inverse mass in an arm's space for standard deviations given in physical parameters."""
+    import jax
+
+    slope = np.diag(np.asarray(jax.jacobian(space.to_physical)(np.asarray(z, dtype=float))))
+    return np.square(np.asarray(physical_sd) / slope)
+
+
 def limits_from(model):
     priors = model.priors_ordered_by_id
     return (
@@ -180,13 +188,15 @@ def sample(
     num_warmup: int,
     num_samples: int,
     max_num_doublings: int = 10,
+    inverse_mass=None,
     checkpoint: Path | None = None,
     max_seconds: float = np.inf,
 ):
     """``blackjax.window_adaptation`` then NUTS, one chain, as ``af.BlackJAXNUTS`` runs them.
 
     Written as a Python loop over compiled draws so it can stop after ``max_seconds`` and go on from
-    ``checkpoint`` later; it returns ``None`` when it stopped early. The warm-up is the one of
+    ``checkpoint`` later. ``inverse_mass`` is the diagonal metric the warm-up starts from, the identity if
+    ``None`` (``af.BlackJAXNUTS``'s ``inverse_mass_matrix``). It returns ``None`` when it stopped early. The warm-up is the one of
     ``window_adaptation`` (``test_nuts_prior_walls.py`` compares them draw by draw).
     """
     import blackjax
@@ -197,7 +207,7 @@ def sample(
 
     kernel = blackjax.nuts.build_kernel()
     core = lookup_recipe("welford_diag").build_core(
-        imm_shrinkage_to_previous=0.0, initial_inverse_mass_matrix=None
+        imm_shrinkage_to_previous=0.0, initial_inverse_mass_matrix=inverse_mass
     )
     adapt_init, adapt_step, adapt_final = _make_engine(core, target_acceptance_rate=0.8)
 
@@ -436,11 +446,11 @@ def run_lens(args) -> dict | None:
     """One chain on the lens; ``None`` if it has to go on in another call."""
     model, log_posterior, log_likelihood = lens(args.instrument, args.upper_limit)
     space = space_from(args.arm, model)
-    start = (
-        json.loads(Path(args.start).read_text())["start"]
-        if args.start
-        else model.physical_values_from_prior_medians
-    )
+    given = json.loads(Path(args.start).read_text())
+    start = given["start"]
+    metric = None
+    if args.metric == "laplace":
+        metric = metric_from(space, space.from_physical(start), given["laplace_sd"])
     label = f"{args.instrument}_{args.case}_{args.arm}_seed{args.seed}"
     args.work.mkdir(parents=True, exist_ok=True)
     record = sample(
@@ -449,6 +459,7 @@ def run_lens(args) -> dict | None:
         seed=args.seed,
         num_warmup=args.num_warmup,
         num_samples=args.num_samples,
+        inverse_mass=metric,
         checkpoint=args.work / f"{label}.checkpoint",
         max_seconds=args.max_seconds,
     )
@@ -456,7 +467,7 @@ def run_lens(args) -> dict | None:
         return None
     np.savez_compressed(args.work / f"{label}.npz", **record)
     summary = summary_from(record, model, space, log_likelihood)
-    summary.update(start=list(map(float, start)), upper_limit=args.upper_limit)
+    summary.update(start=start, metric=args.metric, upper_limit=args.upper_limit)
     return summary
 
 
@@ -472,7 +483,16 @@ def main():
     parser.add_argument(
         "--upper-limit", type=float, help="the upper wall of the lens light's first centre"
     )
-    parser.add_argument("--start", help="a JSON file with the physical start under 'start'")
+    parser.add_argument(
+        "--start",
+        help="a JSON file with the physical 'start', and 'laplace_sd' for --metric laplace",
+    )
+    parser.add_argument(
+        "--metric",
+        choices=("identity", "laplace"),
+        default="identity",
+        help="what the warm-up starts from; 'laplace' is the same physical scales in every arm",
+    )
     parser.add_argument("--max-seconds", type=float, default=780.0, help="stop, to resume later")
     parser.add_argument("--work", type=Path, default=Path("output") / "nuts_prior_walls")
     parser.add_argument("--output", type=Path, help="a directory for the summary JSON files")

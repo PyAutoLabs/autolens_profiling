@@ -79,3 +79,21 @@ the change of scale.
 dense metric, and how often real fits pile up at a wall. Two seeds and short chains.
 
 **Stop** when these runs are done, or at 17:20 UTC. Runs missing then make their part unclear.
+
+## Change to the plan, 2026-12-29 16:20 UTC, before any logit result on the lens
+
+**What had run.** The known-answer test passed (all 15 chains). One `cut` chain of the physical arm was complete (seed
+0): 194 of its 200 kept draws diverged at the wall. The first `cut` chain of the logit arm was stopped in warm-up, at 5
+divergences in 50 steps. It had needed 16,250 gradients for them, against 623 in the physical arm.
+
+**Why the change.** Near a wall the logit stretches the cut parameter to a width of about 1, while the source centre
+keeps its width of 0.0004. From the identity metric the first trajectories then need up to 1023 steps. Two such
+chains do not fit in the shift.
+
+**The change.** Every arm starts its warm-up from the same physical scales instead of the identity: the standard
+deviations of a Gaussian at the best fit, divided by the slope of the arm's map (`--metric laplace`). The library offers
+this as `inverse_mass_matrix=<array>`. The seeds are now 10 and 11. Everything else stays, **the decision rule included**.
+The seed-0 chain is reported and not counted.
+
+**What this costs.** The result no longer covers the library's default start from the identity. There the logit has
+a real price in warm-up, which these runs measure only for the first 50 steps of one chain.
