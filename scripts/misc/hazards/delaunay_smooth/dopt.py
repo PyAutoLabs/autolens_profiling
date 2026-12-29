@@ -1,7 +1,7 @@
 import sys,json; from gcommon import *; from scipy.optimize import minimize
 import optax
 from dcommon import *
-mesh,arm=sys.argv[1:3]; S=[int(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else range(12); PART='' if len(sys.argv)<4 else '_'+sys.argv[3].replace(',','-'); ll,phys,names,(A,B,lg)=dbuild(mesh,arm=='smooth'); arm=mesh+'_'+arm+LABEL; K=len(names)
+mesh,arm=sys.argv[1:3]; S=[int(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else range(12); PART='' if len(sys.argv)<4 else '_'+sys.argv[3].replace(',','-'); ll,phys,names,(A,B,lg)=dbuild(mesh,arm=='smooth'); arm=mesh+'_'+arm+('' if mesh=='RTU' else LABEL)+SUFFIX; K=len(names)
 def lp(z): u=jax.nn.sigmoid(z); return ll(u)+jnp.sum(jax.nn.log_sigmoid(z)+jax.nn.log_sigmoid(-z))
 g=jax.jit(jax.value_and_grad(lp)); n=[0]
 def vg(z):

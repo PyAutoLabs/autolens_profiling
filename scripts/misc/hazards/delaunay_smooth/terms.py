@@ -9,6 +9,6 @@ def f(u):
 u0 = np.array(json.load(open('models.json'))[k]); D = np.random.default_rng(5).normal(size=(3, 8)); D[:, :3] = 0; D = D / np.linalg.norm(D, axis=1)[:, None]
 T = np.linspace(-.01, .01, N); Y = np.array([np.asarray(f(jnp.asarray(u0 + t * D[0]))) for t in T]); x = T / .01
 r = Y - np.stack([np.polyval(np.polyfit(x, y, 4), x) for y in Y.T], axis=1); a = np.abs(np.diff(Y, n=2, axis=0)).max(0)
-lab = ['total', 'chi2', 'regularization', 'log det F+H', 'log det H']; arm = mesh + ('' if mesh == 'RTU' else LABEL)
+lab = ['total', 'chi2', 'regularization', 'log det F+H', 'log det H']; arm = mesh + ('' if mesh == 'RTU' else LABEL) + SUFFIX
 json.dump(dict(arm=arm, model=k, T=T.tolist(), Y=Y.tolist()), open(f'terms_{arm}_{k}.json', 'w'))
 print('TERMS', arm, k, 'check %.1e' % np.ptp(Y[:, 0] - Y[:, 1:].sum(1)), ' ripple:', ' '.join('%s %.3f' % z for z in zip(lab, r.std(0))), '| range:', np.round(np.ptp(Y, axis=0), 1), flush=True)
