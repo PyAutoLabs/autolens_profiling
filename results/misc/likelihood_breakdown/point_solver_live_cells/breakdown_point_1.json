@@ -1,0 +1,122 @@
+{
+  "cell": "point",
+  "models_per_call": 1,
+  "draws": 20,
+  "seed": 8700,
+  "machine": "one core of a shared 4-core cloud container; not a reference machine",
+  "jax": "0.12.2",
+  "call_ms_median": 2.892826500101364,
+  "call_ms_quartiles": [
+    2.6152932500735915,
+    2.982609250011592
+  ],
+  "traced_ms_median": 2.337266,
+  "parts_over_call": 0.8079523607510173,
+  "parts_percent": {
+    "triangle: first grid, which triangles hold the source": 37.491114390501956,
+    "triangle: later steps, which triangles hold the source": 21.27440460286511,
+    "other": 12.572782764854546,
+    "triangle: later steps, keep, add neighbours and split": 8.90080296679299,
+    "chi squared": 7.162792203649788,
+    "triangle: first grid, ray trace": 6.7720298926090505,
+    "triangle: later steps, ray trace": 4.172925272952967,
+    "triangle: magnification filter": 1.0492937157050806,
+    "triangle: residual filter": 0.6038541900685167
+  },
+  "on_several_threads_percent": 0.0,
+  "unplaced_percent": 0.0,
+  "fused_across_parts_percent": 60.965989393438406,
+  "fused_across_stages_percent": 58.34048090208815,
+  "largest_kernels": [
+    {
+      "kernel": "convert_pad_fusion",
+      "percent": 33.68387524549658,
+      "shape": "f64[11918,2]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.67",
+      "percent": 3.3114116955275117,
+      "shape": "f64[2,11859]{1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "wrapped_scatter",
+      "percent": 3.064752850659852,
+      "shape": "s64[20]{0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "wrapped_reduce_window",
+      "percent": 2.999886696767937,
+      "shape": "s64[1456,16]{1,0}",
+      "part": "other"
+    },
+    {
+      "kernel": "add_divide_fusion.15",
+      "percent": 1.9338298417585775,
+      "shape": "f64[199,117]{1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.69",
+      "percent": 1.7001502236823371,
+      "shape": "f64[2,11859]{1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "wrapped_broadcast.3",
+      "percent": 1.6817917166236271,
+      "shape": "s64[23283,1]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "convert_bitcast_fusion.35",
+      "percent": 1.6127990209024654,
+      "shape": "s32[23283,1]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.66",
+      "percent": 1.5938302053739395,
+      "shape": "f64[100,2,59,2]{3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.65",
+      "percent": 1.5737028744693768,
+      "shape": "f64[100,2,59,2]{3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.68",
+      "percent": 1.1593226963633774,
+      "shape": "f64[2,11859]{1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "add_divide_fusion.14",
+      "percent": 1.0097114639293667,
+      "shape": "f64[199,117]{1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.54",
+      "percent": 0.9254524907298962,
+      "shape": "f64[100,2,59,2]{3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "copy_gather_fusion.3",
+      "percent": 0.8993698340198661,
+      "shape": "f64[960,1,2]{2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "copy_gather_fusion.1",
+      "percent": 0.8715654649949868,
+      "shape": "f64[960,1,2]{2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    }
+  ]
+}
