@@ -28,6 +28,9 @@ from pathlib import Path
 
 import numpy as np
 
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "ruff.toml").exists())
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts" / "misc")]
+
 N_LIVE = 100
 N_BATCH = 50
 QUICK_UPDATE = 10000
@@ -42,9 +45,8 @@ def cell(instrument):
     """The imaging Gaussian-light cell, with the mass and shear free as they are in a real fit."""
     import autofit as af
     import autolens as al
-    from psf_image_fft import load_dataset  # first: it puts `cell_builders` on the path
-
     from cell_builders.imaging_mge import build_analysis, build_model
+    from psf_image_fft import load_dataset
 
     dataset = load_dataset(instrument)
     model = build_model()
