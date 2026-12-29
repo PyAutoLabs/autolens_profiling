@@ -16,6 +16,7 @@ def dbuild(meshname,smooth,n=400,sub=int(os.environ.get('SUB','2')),edge=30):
     m=model(smooth); M=mesh_cls(meshname); m.galaxies.source.pixelization.mesh=M(pixels=g.shape[0],zeroed_pixels=edge,**OPTIONS)
     r=regularization(m.galaxies.source.pixelization.regularization,smooth)
     m.galaxies.source.pixelization.regularization=r
+    dbuild.a,dbuild.m=a,m
     names=[p[-1] for p in m.paths]
     lo,hi=(np.array([float(x) for x in m.vector_from_unit_vector([q]*m.prior_count)]) for q in (0.0,1.0)); lg=np.array(['coefficient' in k for k in names])
     A=np.where(lg,np.log10(np.where(lg,lo,1)),lo); B=np.where(lg,np.log10(np.where(lg,hi,1)),hi)

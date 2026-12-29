@@ -37,6 +37,11 @@ if __name__ == '__main__':
     g = jax.jit(jax.value_and_grad(lambda z: ll(jax.nn.sigmoid(z)) + jnp.sum(jax.nn.log_sigmoid(z) + jax.nn.log_sigmoid(-z))))
     def vg(z): v, d = g(jnp.asarray(z)); return float(v), np.asarray(d)
     runs = [r for p in glob.glob(f'opt_{glob.escape(arm)}_*.json') + glob.glob(f'opt_{glob.escape(arm)}.json') for r in json.load(open(p))['runs'] if r['z']]
+    if LENS != 1: runs = []; arm += '_L%d' % LENS
+    if not runs:     # no optimiser runs of this arm: go up from the best model of a neighbour, FROM=<its name>
+        from scipy.optimize import minimize
+        z0 = [float(np.log(x / (1 - x))) for x in json.load(open(f'models_L{LENS}.json'))[1]] if LENS != 1 else max((r for p in glob.glob(f'opt_{glob.escape(os.environ["FROM"])}_*.json') for r in json.load(open(p))['runs'] if r['z']), key=lambda r: r['lp'])['z']
+        m = minimize(lambda z: tuple(-x for x in vg(z)), np.array(z0), jac=True, method='L-BFGS-B', options=dict(maxfun=150)); runs = [dict(lp=-float(m.fun), z=m.x.tolist())]; print('FROM', arm, runs[0]['lp'], m.nfev, m.message, flush=True)
     b = max(runs, key=lambda r: r['lp']); C = np.load('metric.npz')['C']; z = np.array(b['z'])
     if c: z = z + 0.5 * C @ np.random.default_rng(100 + c).normal(size=len(z))     # a second place to start from
     o = chain(vg, z, C, 1000 + c, *N, save=lambda o: json.dump(dict(arm=arm, best=b['lp'], names=names, **o), open(f'chain_{arm}_{c}.json', 'w')))

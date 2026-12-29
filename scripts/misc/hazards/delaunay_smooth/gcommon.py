@@ -6,7 +6,7 @@ def build(smooth,mesh=20,sub=2,sparse=True):
     e=d.apply_over_sampling(over_sample_size_pixelization=sub)
     if sparse: e=e.apply_sparse_operator()
     a=al.AnalysisImaging(dataset=e,adapt_images=al.AdaptImages(galaxy_name_image_dict={"('galaxies', 'source')":clean}),use_jax=True)
-    m=model(smooth,mesh=mesh); names=[p[-1] for p in m.paths]
+    m=model(smooth,mesh=mesh); build.a,build.m=a,m; names=[p[-1] for p in m.paths]
     lo,hi=(np.array([float(x) for x in m.vector_from_unit_vector([q]*m.prior_count)]) for q in (0.0,1.0)); lg=np.array(['coefficient' in n for n in names])
     A=np.where(lg,np.log10(np.where(lg,lo,1)),lo); B=np.where(lg,np.log10(np.where(lg,hi,1)),hi)
     def phys(u):
