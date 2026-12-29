@@ -1,0 +1,127 @@
+{
+  "cell": "cluster",
+  "models_per_call": 1,
+  "draws": 20,
+  "seed": 8700,
+  "machine": "one core of a shared 4-core cloud container; not a reference machine",
+  "jax": "0.12.2",
+  "call_ms_median": 16.557075000037003,
+  "call_ms_quartiles": [
+    15.676230000281066,
+    26.22229924986641
+  ],
+  "traced_ms_median": 15.2581435,
+  "parts_over_call": 0.9215482505192433,
+  "parts_percent": {
+    "certified: levels, tests beside a galaxy centre": 28.33490738046064,
+    "certified: levels, error bounds": 14.619399499285013,
+    "certified: first grid, distance to the source": 12.516048774477284,
+    "certified: first grid, error bounds": 10.215794828400535,
+    "certified: levels, deflections": 8.861707729339251,
+    "certified: first grid, tests beside a galaxy centre": 7.011927098129071,
+    "certified: first grid, deflections": 6.69289299542694,
+    "certified: Newton and proof of each image": 3.766566776897038,
+    "certified: levels, distance to the source": 3.0234839972636505,
+    "certified: first grid, sort and keep": 1.8121225061080202,
+    "certified: levels, sort and keep": 1.0060867020782818,
+    "source centre and its magnifications": 0.985343729358707,
+    "certified: refine unproven cells": 0.7558263337440718,
+    "other": 0.34086157339779166,
+    "chi squared": 0.057030075633727216
+  },
+  "on_several_threads_percent": 0.0,
+  "unplaced_percent": 0.0,
+  "mixed_percent": 4.359318660555387,
+  "largest_kernels": [
+    {
+      "kernel": "select_reduce_fusion.1",
+      "percent": 11.762563197854352,
+      "shape": "f64[2,128]{1,0}",
+      "part": "certified: levels, tests beside a galaxy centre"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.14",
+      "percent": 5.980941927668903,
+      "shape": "f64[2,1,384,2]{3,2,1,0}",
+      "part": "certified: levels, deflections"
+    },
+    {
+      "kernel": "minimum_select_fusion",
+      "percent": 5.681670327680156,
+      "shape": "f64[2,12,512]{2,1,0}",
+      "part": "certified: levels, error bounds"
+    },
+    {
+      "kernel": "ynn_fusion.25",
+      "percent": 5.2025177539385945,
+      "shape": "f64[2,6283]{1,0}",
+      "part": "certified: first grid, distance to the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.35",
+      "percent": 4.669128779528802,
+      "shape": "f64[1,5040,2]{2,1,0}",
+      "part": "certified: first grid, deflections"
+    },
+    {
+      "kernel": "ynn_fusion.6",
+      "percent": 3.926572018475378,
+      "shape": "f64[2,512,12]{2,1,0}",
+      "part": "certified: levels, error bounds"
+    },
+    {
+      "kernel": "minimum_select_fusion.1",
+      "percent": 3.7689218474489223,
+      "shape": "f64[12,6283]{1,0}",
+      "part": "certified: first grid, error bounds"
+    },
+    {
+      "kernel": "ynn_fusion.22",
+      "percent": 3.5477841987458913,
+      "shape": "f64[6283,12]{1,0}",
+      "part": "certified: first grid, error bounds"
+    },
+    {
+      "kernel": "ynn_fusion.3",
+      "percent": 3.2465163863618534,
+      "shape": "f64[2,512,12]{2,1,0}",
+      "part": "certified: levels, tests beside a galaxy centre"
+    },
+    {
+      "kernel": "sort.9",
+      "percent": 2.479323655022569,
+      "shape": "(f64[2,6283]{1,0}, s32[2,6283]{1,0})",
+      "part": "certified: first grid, tests beside a galaxy centre"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.15",
+      "percent": 2.362517369827456,
+      "shape": "f64[2,12,384,2]{3,2,1,0}",
+      "part": "certified: levels, deflections"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.36",
+      "percent": 1.980560914366289,
+      "shape": "f64[12,5040,2]{2,1,0}",
+      "part": "certified: first grid, deflections"
+    },
+    {
+      "kernel": "call.17",
+      "percent": 1.9259188812945602,
+      "shape": "(s64[], f64[2,32,2]{2,1,0}, f64[12,2]{1,0}, f64[12]{0}, f64[12]{0}, /*index=5*/f64[1,2]{1,0}, f64[2,2]{1,0}, f64[2,2]{1,0}, f64[12,1]{1,0}, f64[12,1]{1,0}, /*index=10*/f64[12,1]{1,0}, f64[12,1]{1,0}, f64[12,1]{1,0}, f64[12,1]{1,0}, f64[1,1]{1,0}, /*index=15*/f64[], f64[], f64[])",
+      "part": "certified: Newton and proof of each image"
+    },
+    {
+      "kernel": "ynn_fusion.24",
+      "percent": 1.8148003956426513,
+      "shape": "f64[6283,2]{1,0}",
+      "part": "certified: first grid, distance to the source"
+    },
+    {
+      "kernel": "sort.10",
+      "percent": 1.7722148720057367,
+      "shape": "(f64[2,6283]{1,0}, s32[2,6283]{1,0})",
+      "part": "certified: first grid, tests beside a galaxy centre"
+    }
+  ]
+}
