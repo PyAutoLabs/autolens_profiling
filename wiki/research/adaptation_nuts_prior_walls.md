@@ -80,7 +80,7 @@ dense metric, and how often real fits pile up at a wall. Two seeds and short cha
 
 **Stop** when these runs are done, or at 17:20 UTC. Runs missing then make their part unclear.
 
-## Change to the plan, 2026-12-29 16:20 UTC, before any logit result on the lens
+## Change to the plan, 2026-12-29 16:17 UTC, before any logit result on the lens
 
 **What had run.** The known-answer test passed (all 15 chains). One `cut` chain of the physical arm was complete (seed
 0): 194 of its 200 kept draws diverged at the wall. The first `cut` chain of the logit arm was stopped in warm-up, at 5
@@ -97,3 +97,6 @@ The seed-0 chain is reported and not counted.
 
 **What this costs.** The result no longer covers the library's default start from the identity. There the logit has
 a real price in warm-up, which these runs measure only for the first 50 steps of one chain.
+
+**Later the same day,** 16:46 UTC: the last run may start at 17:30 instead of 17:20, for every worker of the shift. The
+physical `cut` chains were complete by then and no logit chain was. Chain lengths, seeds and the rule are unchanged.
