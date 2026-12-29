@@ -41,3 +41,7 @@ The rules and the results are in PyAutoMind `make_delaunay_smooth.md`. Three mor
 `dopt.py` and `dhmc.py` take the starts (`0,1,2`) and draws (`0:32`) to run as a last argument. The stored `hmc_*` results of 2026-12-28 are from before `metric.npz`: each used its own curvature.
 
 The mesh of the first argument can also be `KNearestNeighbor`, with `MESH_OPTIONS='{"radius_scale":1.0}'` and `VARIANT='{"reg":"matern","scale":0.1}'`. That needs no trial code for the mesh, and has no triangles.
+
+## Result, 2026-12-29
+
+RTU stays the mesh for gradient searches. Without jumps, a Delaunay source still samples at under half of RTU's step. The best Delaunay choice with `AdaptSplit` is in the library: `DelaunayNN(split_areas="distance", outside_hull="edge")`. `KNearestNeighbor` with Matern samples at 0.7 to 0.8 of RTU, but its lens model depends on the number of neighbours. All on simulated lenses. The table is in PyAutoMind `make_delaunay_smooth.md`.
