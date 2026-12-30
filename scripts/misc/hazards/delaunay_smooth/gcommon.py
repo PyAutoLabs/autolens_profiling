@@ -2,7 +2,7 @@ import time,numpy as np,jax,jax.numpy as jnp
 jax.config.update('jax_enable_x64',True)
 from common import *
 d,clean=dataset()
-def build(smooth,mesh=20,sub=2,sparse=True):
+def build(smooth,mesh=20,sub=2,sparse=not __import__("os").environ.get("DENSE")):
     e=d.apply_over_sampling(over_sample_size_pixelization=sub)
     if sparse: e=e.apply_sparse_operator()
     a=al.AnalysisImaging(dataset=e,adapt_images=al.AdaptImages(galaxy_name_image_dict={"('galaxies', 'source')":clean}),use_jax=True)
