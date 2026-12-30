@@ -1,0 +1,123 @@
+{
+  "cell": "point",
+  "models_per_call": 100,
+  "draws": 10,
+  "seed": 8700,
+  "machine": "one core of a shared 4-core cloud container; not a reference machine",
+  "jax": "0.12.2",
+  "call_ms_median": 321.60296550000567,
+  "call_ms_quartiles": [
+    307.66668850037604,
+    336.5855392503363
+  ],
+  "traced_ms_median": 330.7292505,
+  "parts_over_call": 1.0283774901944869,
+  "parts_percent": {
+    "triangle: first grid, which triangles hold the source": 46.38048926483098,
+    "triangle: later steps, which triangles hold the source": 27.658347205398815,
+    "triangle: first grid, ray trace": 14.196444606643391,
+    "other": 7.012429048551236,
+    "triangle: later steps, ray trace": 2.670108983559921,
+    "triangle: later steps, keep, add neighbours and split": 1.6156145934646897,
+    "triangle: first grid, keep, add neighbours and split": 0.1712826109102555,
+    "chi squared": 0.16255374506110798,
+    "triangle: residual filter": 0.07656039271016356,
+    "triangle: magnification filter": 0.05616954886945181
+  },
+  "on_several_threads_percent": 3.889950882817725,
+  "unplaced_percent": 0.0,
+  "fused_across_parts_percent": 69.36718340378289,
+  "fused_across_stages_percent": 69.13100421412224,
+  "largest_kernels": [
+    {
+      "kernel": "convert_pad_fusion",
+      "percent": 28.665775526478253,
+      "shape": "f64[100,11918,2]{2,1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "copy_concatenate_fusion.41",
+      "percent": 6.600467029910113,
+      "shape": "f64[100,2,11859]{2,1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "add_divide_fusion.15",
+      "percent": 5.9750032261020625,
+      "shape": "f64[100,23283]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "add_divide_fusion.14",
+      "percent": 4.376212251530625,
+      "shape": "f64[100,23283]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.25",
+      "percent": 3.5781730704277512,
+      "shape": "f64[100,100,2,59,2]{4,3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "copy_concatenate_fusion.42",
+      "percent": 3.527433275011153,
+      "shape": "f64[100,2,11859]{2,1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.24",
+      "percent": 3.4582872561422713,
+      "shape": "f64[100,100,2,59,2]{4,3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "wrapped_reduce_window",
+      "percent": 3.16414095178034,
+      "shape": "s64[100,1456,16]{2,1,0}",
+      "part": "other"
+    },
+    {
+      "kernel": "wrapped_scatter",
+      "percent": 2.858915252725363,
+      "shape": "s64[100,20]{1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "concatenate_bitcast_fusion.14",
+      "percent": 2.8089516740498492,
+      "shape": "s32[2328300,2]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "wrapped_broadcast.3",
+      "percent": 2.7562561288442313,
+      "shape": "s64[2328300,1,1]{2,1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.23",
+      "percent": 2.621140178335911,
+      "shape": "f64[100,100,2,59,2]{4,3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "copy_concatenate_fusion.43",
+      "percent": 2.2928517050691437,
+      "shape": "f64[100,2,11859]{2,1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.22",
+      "percent": 2.0446090876776757,
+      "shape": "f64[100,100,2,59,2]{4,3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.21",
+      "percent": 2.0097231527690873,
+      "shape": "f64[100,100,2,59,2]{4,3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    }
+  ]
+}

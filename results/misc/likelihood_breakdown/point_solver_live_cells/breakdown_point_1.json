@@ -1,0 +1,121 @@
+{
+  "cell": "point",
+  "models_per_call": 1,
+  "draws": 20,
+  "seed": 8700,
+  "machine": "one core of a shared 4-core cloud container; not a reference machine",
+  "jax": "0.12.2",
+  "call_ms_median": 2.3153540000748762,
+  "call_ms_quartiles": [
+    2.2772602501390793,
+    2.35725975016976
+  ],
+  "traced_ms_median": 1.819966,
+  "parts_over_call": 0.7860422207321835,
+  "parts_percent": {
+    "triangle: first grid, ray trace": 43.26486705988583,
+    "triangle: later steps, which triangles hold the source": 15.5883296680593,
+    "triangle: later steps, keep, add neighbours and split": 12.606978152451855,
+    "triangle: later steps, ray trace": 11.488248934796868,
+    "other": 10.805073036077301,
+    "triangle: first grid, which triangles hold the source": 2.5824417984677566,
+    "chi squared": 2.2815809945872965,
+    "triangle: magnification filter": 1.1989525511688996,
+    "triangle: residual filter": 0.18352780450487655
+  },
+  "on_several_threads_percent": 0.0,
+  "unplaced_percent": 0.0,
+  "mixed_percent": 14.600619283998384,
+  "largest_kernels": [
+    {
+      "kernel": "convert_pad_fusion",
+      "percent": 35.22508372155556,
+      "shape": "f64[11918,2]{1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.67",
+      "percent": 3.925849536096278,
+      "shape": "f64[2,11859]{1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "wrapped_reduce_window",
+      "percent": 3.2221750431356,
+      "shape": "s64[1456,16]{1,0}",
+      "part": "other"
+    },
+    {
+      "kernel": "wrapped_scatter",
+      "percent": 3.049879382619736,
+      "shape": "s64[20]{0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.69",
+      "percent": 1.912800948533587,
+      "shape": "f64[2,11859]{1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "add_divide_fusion.15",
+      "percent": 1.794083464726846,
+      "shape": "f64[199,117]{1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "convert_bitcast_fusion.35",
+      "percent": 1.5361608690855648,
+      "shape": "s32[23283,1]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.68",
+      "percent": 1.4740674277364925,
+      "shape": "f64[2,11859]{1,0}",
+      "part": "triangle: first grid, ray trace"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.66",
+      "percent": 1.4661141815289929,
+      "shape": "f64[100,2,59,2]{3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.65",
+      "percent": 1.3987459915748777,
+      "shape": "f64[100,2,59,2]{3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "copy_gather_fusion.2",
+      "percent": 1.1980423554636637,
+      "shape": "f64[960,1,2]{2,1,0}",
+      "part": "triangle: later steps, ray trace"
+    },
+    {
+      "kernel": "copy_gather_fusion.5",
+      "percent": 1.188841702491458,
+      "shape": "f64[960,1,2]{2,1,0}",
+      "part": "triangle: later steps, ray trace"
+    },
+    {
+      "kernel": "add_divide_fusion.14",
+      "percent": 1.150566876464949,
+      "shape": "f64[199,117]{1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    },
+    {
+      "kernel": "wrapped_broadcast.3",
+      "percent": 1.046280929382192,
+      "shape": "s64[23283,1]{1,0}",
+      "part": "triangle: first grid, which triangles hold the source"
+    },
+    {
+      "kernel": "bitcast_concatenate_fusion.54",
+      "percent": 0.9768209342380313,
+      "shape": "f64[100,2,59,2]{3,2,1,0}",
+      "part": "triangle: later steps, which triangles hold the source"
+    }
+  ]
+}
