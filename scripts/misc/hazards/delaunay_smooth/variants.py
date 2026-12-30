@@ -89,3 +89,13 @@ if VARIANT.get('cross'):
         a = area_weights[:, None] * M[:, 0]; b = area_weights[:, None] * M[:, 1]
         return jnp.stack([points + a, points - a, points + b, points - b], axis=1).reshape((-1, 2))
     sibson.split_points_from = turned_points_from
+
+# "power": p > 1. The natural-neighbour weights have a cone at every mesh point: the slope jumps when a ray crosses one. The weights to the
+# power p, divided by their sum, have no slope there. They no longer reproduce a sloping plane exactly between the points.
+if VARIANT.get('power'):
+    jax_delaunay_nn = sibson.jax_delaunay_nn
+    def powered(w):
+        ok = w > 0; t = jnp.where(ok, jnp.where(ok, w, 1.0) ** VARIANT['power'], 0.0); s = jnp.sum(t, axis=1, keepdims=True); return t / jnp.where(s > 0, s, 1.0)
+    def with_power(*args, **kwargs):
+        o = list(jax_delaunay_nn(*args, **kwargs)); o[4], o[8] = powered(o[4]), powered(o[8]); return tuple(o)
+    sibson.jax_delaunay_nn = with_power

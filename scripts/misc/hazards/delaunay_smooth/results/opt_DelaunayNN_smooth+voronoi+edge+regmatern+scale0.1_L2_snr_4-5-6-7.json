@@ -1,0 +1,35 @@
+{
+ "arm": "DelaunayNN_smooth+voronoi+edge+regmatern+scale0.1_L2_snr",
+ "names": [
+  "inner_coefficient",
+  "outer_coefficient",
+  "signal_scale",
+  "einstein_radius",
+  "ell_comps_0",
+  "ell_comps_1",
+  "gamma_1",
+  "gamma_2"
+ ],
+ "runs": [
+  {
+   "opt": "lbfgs",
+   "start": 4,
+   "lp": 923.0472406868093,
+   "calls": 201,
+   "nit": 118,
+   "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
+   "bad": 0,
+   "z": [
+    0.1253084584751398,
+    1.4020796657621901,
+    -2.074304278146437,
+    -0.4137591531808112,
+    -3.208016951672632,
+    -2.0568506879760715,
+    -2.904334806790073,
+    -1.067940783121658
+   ],
+   "s": 411.24518609046936
+  }
+ ]
+}
