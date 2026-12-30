@@ -1,0 +1,35 @@
+{
+ "arm": "DelaunayNN_smooth+distance+edge_L2_snr",
+ "names": [
+  "inner_coefficient",
+  "outer_coefficient",
+  "signal_scale",
+  "einstein_radius",
+  "ell_comps_0",
+  "ell_comps_1",
+  "gamma_1",
+  "gamma_2"
+ ],
+ "runs": [
+  {
+   "opt": "lbfgs",
+   "start": 4,
+   "lp": 903.8784669952307,
+   "calls": 201,
+   "nit": 123,
+   "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
+   "bad": 0,
+   "z": [
+    0.20857300985847932,
+    1.2017840113225766,
+    -1.5883216205167727,
+    -0.5826181802641311,
+    -2.132024155978437,
+    -1.0642090171750496,
+    -1.4096585112921356,
+    -0.753428504556054
+   ],
+   "s": 359.16479420661926
+  }
+ ]
+}
