@@ -5,4 +5,4 @@ def T(F):
     jax.block_until_ready(F(u)); t = []
     for _ in range(7): a = time.time(); jax.block_until_ready(F(u)); t.append(time.time() - a)
     return np.median(t), min(t)
-print('TIME lens %d %s value %.3f (min %.3f) gradient %.3f (min %.3f)' % (LENS, mesh + ('' if mesh == 'RTU' else LABEL), *T(f), *T(g)), flush=True)
+print('TIME lens %d %s value %.3f (min %.3f) gradient %.3f (min %.3f)' % (LENS, mesh + ('' if mesh == 'RTU' else LABEL) + SUFFIX, *T(f), *T(g)), flush=True)
