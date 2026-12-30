@@ -126,3 +126,16 @@ if VARIANT.get('nodal'):
             pixels=self.pixels, total_mask_pixels=self.over_sampler.mask.pixels_in_mask, slim_index_for_sub_slim_index=self.slim_index_for_sub_slim_index, sub_fraction=self.over_sampler.sub_fraction.array, use_mixed_precision=False, xp=jnp)
         G = slopes_from(P); return M(f) + sum(M(f * (x[:, None, a] - P[i][:, :, a])) @ G[a] for a in (0, 1))
     mapper_abstract.Mapper.mapping_matrix = property(nodal_matrix)
+
+# "signal": "image". The signal of a mesh point, which sets how strongly it is regularized, is the adapt image at its own place in the image
+# (fixed), not the mean of the rays which land near it. That mean is 0/0 when the last ray leaves a point, and signal ** signal_scale with
+# signal_scale < 1 then falls off a cliff. dcommon.dbuild fills FIXED_SIGNAL.
+FIXED_SIGNAL = {}
+if VARIANT.get('signal') == 'image':
+    from autoarray.inversion.mappers import abstract as mapper_abstract
+    def fixed_signals_from(self, signal_scale, xp=np, smooth_counts=False):
+        s = jnp.asarray(FIXED_SIGNAL['s']); return jnp.where(s > 0, jnp.where(s > 0, s, 1.0) ** signal_scale, 0.0)
+    mapper_abstract.Mapper.pixel_signals_from = fixed_signals_from
+def fix_signal(g, reg_map, edge):
+    p = np.asarray(g.array if hasattr(g, 'array') else g); y = np.asarray(reg_map.mask.derive_grid.unmasked.array); v = np.asarray(reg_map.array)
+    s = v[np.argmin(((p[:, None] - y[None]) ** 2).sum(-1), axis=1)].copy(); s[-edge:] = 0.0; FIXED_SIGNAL['s'] = np.maximum(s, 0) / s.max()

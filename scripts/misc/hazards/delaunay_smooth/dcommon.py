@@ -25,6 +25,7 @@ def dbuild(meshname,smooth,n=POINTS,sub=RAYS,edge=30):
         C=al.Mask2D.circular(shape_native=C.shape_native,pixel_scales=C.pixel_scales,radius={4:1.6,5:2.9}[LENS]); v=np.zeros(C.shape_native); v[~np.asarray(e.mask.array).astype(bool)]=np.asarray(map_.array); map_=al.Array2D(values=v,mask=C)
     g=im.image_plane_mesh_grid_from(mask=C,adapt_data=map_)
     g=al.image_mesh.append_with_circle_edge_points(image_plane_mesh_grid=g,centre=C.mask_centre,radius=C.circular_radius+C.pixel_scale/2.0,n_points=edge)
+    fix_signal(g,reg_map,edge)
     a=al.AnalysisImaging(dataset=e,adapt_images=al.AdaptImages(galaxy_name_image_dict={"('galaxies', 'source')":reg_map},galaxy_name_image_plane_mesh_grid_dict={"('galaxies', 'source')":g}),use_jax=True)
     m=model(smooth); M=mesh_cls(meshname); m.galaxies.source.pixelization.mesh=M(pixels=g.shape[0],zeroed_pixels=edge,**OPTIONS)
     r=regularization(m.galaxies.source.pixelization.regularization,smooth)
