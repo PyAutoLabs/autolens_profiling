@@ -36,10 +36,10 @@ MATERN='{"reg":"matern","scale":0.1}'
 
 for LENS in ${LENSES:-1 3}; do
     export LENS
-    IMAGE_MESH= POINTS=784 python3 time1.py RTU
     # DENSE=1 leaves out the sparse operator; the likelihood is the same.
     for DENSE in '' 1; do
         export DENSE
+        IMAGE_MESH= POINTS=784 python3 time1.py RTU
         POINTS=1250 python3 time1.py DelaunayNN
         POINTS=1250 MESH_OPTIONS='{"split_areas":"distance","outside_hull":"edge"}' python3 time1.py DelaunayNN
         POINTS=1250 MESH_OPTIONS='{"split_areas":"voronoi","outside_hull":"edge"}' VARIANT="$MATERN" python3 time1.py DelaunayNN
