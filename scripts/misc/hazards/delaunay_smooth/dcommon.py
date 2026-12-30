@@ -14,7 +14,8 @@ if os.environ.get('RAYS')=='adapt':     # as the pipelines: 4 x 4 where the sour
 POINTS=int(os.environ.get('POINTS','400')); SUFFIX+='' if POINTS==400 else '_n%d'%POINTS
 def dbuild(meshname,smooth,n=POINTS,sub=RAYS,edge=30):
     if meshname=='RTU': return build(smooth,mesh=round(POINTS**.5),sub=RAYS)
-    e=d.apply_over_sampling(over_sample_size_pixelization=sub).apply_sparse_operator()
+    e=d.apply_over_sampling(over_sample_size_pixelization=sub)
+    if not (os.environ.get('DENSE') or VARIANT.get('nodal')): e=e.apply_sparse_operator()
     im=al.image_mesh.Hilbert(pixels=n,weight_power=1.0,weight_floor=0.0); map_=clean; reg_map=clean
     if os.environ.get('IMAGE_MESH')=='snr':    # as the workspace recommends: points by S/N, and the regularization adapts to the soft S/N map
         from autoarray.inversion.mesh.image_mesh.snr_transform import soft_snr_map_from
