@@ -1,0 +1,55 @@
+{
+ "arm": "DelaunayNN_smooth_L4_snr_ra_n1250",
+ "names": [
+  "inner_coefficient",
+  "outer_coefficient",
+  "signal_scale",
+  "einstein_radius",
+  "ell_comps_0",
+  "ell_comps_1",
+  "gamma_1",
+  "gamma_2"
+ ],
+ "runs": [
+  {
+   "opt": "lbfgs",
+   "start": 0,
+   "lp": 4602.921280223735,
+   "calls": 194,
+   "nit": 65,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "bad": 1,
+   "z": [
+    -6.161930296467945,
+    1.0270921402571749,
+    -0.6254459504061715,
+    0.03202260006604988,
+    -0.34322547106823637,
+    1.3718590525050345,
+    -1.0946607711307437,
+    1.6417970122866408
+   ],
+   "s": 1000.765266418457
+  },
+  {
+   "opt": "lbfgs",
+   "start": 1,
+   "lp": 5445.88626751888,
+   "calls": 143,
+   "nit": 61,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "bad": 0,
+   "z": [
+    0.1662374416068026,
+    1.315396654343511,
+    -0.1468299613703596,
+    0.015053443134064318,
+    0.016267472793907712,
+    -0.19297596727865957,
+    -0.24219234987111374,
+    0.027087805598157745
+   ],
+   "s": 645.2070317268372
+  }
+ ]
+}
