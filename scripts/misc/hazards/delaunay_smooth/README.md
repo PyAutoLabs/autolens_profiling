@@ -46,20 +46,20 @@ The mesh of the first argument can also be `KNearestNeighbor`, with `MESH_OPTION
 
 The results of 2026-12-29 used `Hilbert`, 400 points and 2 x 2 rays, which is not what the pipelines use. These use `IMAGE_MESH=snr POINTS=1250 RAYS=adapt` (RTU: `POINTS=784`): `HilbertSNR`, 1250 points and 30 edge points, 4 x 4 rays where the source has S/N > 3. `DENSE=1` leaves out the sparse operator: the same likelihood, faster on a CPU.
 
-Mean sampling score of `chain.py` as a share of RTU's; 70% was set as the pass mark before the runs. Two to four chains each, one each on lens 3 so far. Lens 4 is the COSMOS-Web ring, a real lens.
+Mean sampling score of `chain.py` as a share of RTU's; 70% was set as the pass mark before the runs. Two to four chains each. Lens 4 is the COSMOS-Web ring, a real lens.
 
 | | Lens 1 | Lens 2 | Lens 3 | Lens 4 |
 |---|---:|---:|---:|---:|
 | Default | 44% | | | 49% |
 | Matern + `edge` | 50% | 36% | | 49% |
-| `distance` + `edge` | 60% | 79% | 63% | 52% |
-| `distance` + `edge` + `{"signal":"image"}` | 75% | 71% | 78% | 87% |
+| `distance` + `edge` | 60% | 79% | 60% | 52% |
+| `distance` + `edge` + `{"signal":"image"}` | 75% | 71% | 70% | 87% |
 | `distance` + `edge` + `{"ring":1.1,"signal":"image"}` | 94% | 71% | | 92% |
 
 - `signal: image` is trial code in `variants.py`. The brightness which `AdaptSplit` adapts to is the adapt image at the mesh point's own place in the image, not the mean of the rays which land near it, so it does not change with the lens model. It does not help on the default (26% on lens 1).
 - Jumps on lens 1: none above 2e-5 with the ring and `signal: image`; one of 0.3 to 0.7 is left on two of three lines without the ring.
 - Random starts of L-BFGS: RTU 11 of 12 on lens 2 and 3 of 4 on lens 4, the last arm of the table 5 of 12 and 1 of 4. From RTU's best model that arm reaches its own best on lenses 1, 2 and 4 in 49 to 68 calls (`climb.py`).
-- Source error on lens 1: 0.067 with `signal: image`, 0.068 for the default, 0.065 for RTU. A gradient takes about 1.3 times the default's on a CPU, and 2.4 to 3.1 times RTU's (`times_1250.log`).
+- Source error: 0.067 with `signal: image`, 0.068 for the default and 0.065 for RTU on lens 1; 0.038 with `signal: image` and 0.040 for RTU on lens 3. A gradient takes about 1.3 times the default's on a CPU, and 2.4 to 3.1 times RTU's (`times_1250.log`).
 
 - From an MGE fit, as after `source_lp[1]` (`mge.py`, `mgeclimb.py`): the MGE source reaches its best from 12 of 12 random starts on lenses 1 and 2, and L-BFGS from its mass takes the fourth arm and the default to their best on lenses 1, 2 and 4, in 61 to 177 calls. The search has to start at the MGE's best model.
 
