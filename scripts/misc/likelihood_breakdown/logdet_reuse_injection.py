@@ -46,6 +46,10 @@ With preconditioning off, D = 1 and the same formulas hold with no correction.
 The two paired rebinds (active only while tracing)
 --------------------------------------------------
 
+Since PyAutoArray#813 there is a third: ``solve_certified_with_fallback`` no longer calls
+``solve_certified``, so it is rebound to run with :func:`masked_solve_stashing` as its last step.
+It belongs to (a), and ``patched`` in the results names (a) by ``solve_certified`` alone.
+
 (a) ``autoarray.util.jax_active_set.solve_certified`` ->
     :func:`solve_certified_stashing`. The library's
     ``solve_certified_with_fallback`` calls ``solve_certified`` as a MODULE

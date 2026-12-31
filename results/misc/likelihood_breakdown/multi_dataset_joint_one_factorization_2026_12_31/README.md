@@ -28,7 +28,8 @@ profiles and to colour regularization. Seconds per likelihood call:
 | `delaunay_joint/euclid` | 2.47 | 2.03 | 1.93 | 1.78 |
 
 - The log likelihoods of the two solvers agree to 3e-11.
-- For one model of the colour likelihood their gradients agree to 1e-11 for every parameter.
+- For one model of the colour likelihood their gradients agree to 1e-11, relative, for all 21 parameters
+  (measured in the same session; no file is kept).
 - **No GPU was used.** A GPU favours large batches of simple steps, so the ratio there can be different.
 
 ## Likelihood checks
@@ -42,20 +43,32 @@ profiles and to colour regularization. Seconds per likelihood call:
 | Parameter limits | passed | **failed**: 4 of 56 raise an exception |
 | Smoothness | **jumps** in 4 of 6 slices, spikes in 2 | **jumps** in 4 of 6 slices, spikes in 2 |
 
-Smoothness is formally `inconclusive`, as no limit is agreed for this family. **The new solver causes neither problem:**
+Smoothness is formally `inconclusive`, as no limit is agreed for this family. **Where compared, both problems were there before the new solver:**
 
 - **Exceptions.** The matrix cannot be factorized, and a search draws another model instead. So the colour likelihood excludes about
-  a third of its prior. 12 of these models were run with the library before #813, and all 12 fail there too. They become frequent
-  where the second band's outer regularization coefficient is large: 84% of the draws in its highest eighth (above 4e4), and 12 to
-  19% in its lower half. The cause was not studied.
-- **Jumps.** Along one line of 60 models of `delaunay_joint` the log likelihoods before and after #813 agree to 4e-11, and the
-  largest change between neighbours is 0.31 in both. Their origin was not studied.
+  a third of its prior. 12 of these models were run with the library before #813, and all 12 fail there too.
+  [A known problem](../../../../wiki/research/adaptation_far_apart_coefficients.md) of single images explains part of it: 57 of the
+  108 draws fail in which the outer regularization coefficient of a band is at least 1e4 times its inner one. But 24 of the other
+  148 fail too, and why was not studied.
+- **Jumps.** They are larger in the colour likelihood. The largest found:
 
-The checks ran an earlier commit of the same branch, `a397548d`. The files name the commit which was checked out when they ended.
+  | Likelihood | Between models 8e-8 apart | 8e-6 apart |
+  |---|---:|---:|
+  | `delaunay_joint` | 0.67 | 7.4 |
+  | `delaunay_joint_colour` | 23.7 | 177 |
+
+  Each was also run along one other line with the library before #813. `delaunay_joint` (60 models) agrees to 4e-11 and its largest
+  change between neighbours is 0.31 in both. `delaunay_joint_colour` (41 models) agrees to 1.3e-7 and its largest change is 21.8 in
+  both, at the same place. The origin of the jumps was not studied.
+
+The checks ran an earlier commit of the same branch, `a397548d`; the files name the commit which was checked out when they ended.
+The solver was changed after it, in how it treats parameters in very different units and in the order of its factor. Of the prior
+draws, 15 were run again with the final solver: the same 12 raise, and the other 3 have the same values.
 
 ## Conditions
 
 - 4-core cloud container, 15 GB. One run at a time.
 - numba: one thread, the scripts of the cells with `--standard-size`. The memo is off unless stated.
-- JAX: `scripts/misc/likelihood_breakdown/multi_dataset_joint_solver.py`, one process per row, several cores.
+- JAX: `scripts/misc/likelihood_breakdown/multi_dataset_joint_solver.py`, one process per row, several cores. The medians are of 4
+  single calls and 3 batches.
 - `autolens_version` reads 2026.8.17.1, the version string in the source. The commits are in `library_revisions`.
