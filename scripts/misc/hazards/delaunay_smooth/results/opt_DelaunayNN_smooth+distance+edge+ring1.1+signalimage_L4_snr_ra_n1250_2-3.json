@@ -1,0 +1,55 @@
+{
+ "arm": "DelaunayNN_smooth+distance+edge+ring1.1+signalimage_L4_snr_ra_n1250",
+ "names": [
+  "inner_coefficient",
+  "outer_coefficient",
+  "signal_scale",
+  "einstein_radius",
+  "ell_comps_0",
+  "ell_comps_1",
+  "gamma_1",
+  "gamma_2"
+ ],
+ "runs": [
+  {
+   "opt": "lbfgs",
+   "start": 2,
+   "lp": 5363.502278341107,
+   "calls": 134,
+   "nit": 110,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "bad": 0,
+   "z": [
+    -1.3780141965456294,
+    1.386660062391954,
+    -0.0916264143636307,
+    0.17692479294987698,
+    -1.07779055104715,
+    -0.6452880792667844,
+    -0.3069791019927551,
+    -0.9444551261491777
+   ],
+   "s": 809.4918732643127
+  },
+  {
+   "opt": "lbfgs",
+   "start": 3,
+   "lp": 4263.0709485203315,
+   "calls": 65,
+   "nit": 22,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "bad": 0,
+   "z": [
+    -1.5338688897700319,
+    0.9503925073330028,
+    0.0023866597879446103,
+    -0.03565114021353419,
+    0.3543825796207509,
+    1.0598793612643875,
+    -1.0728743331464616,
+    -0.8947362055052259
+   ],
+   "s": 344.9588301181793
+  }
+ ]
+}

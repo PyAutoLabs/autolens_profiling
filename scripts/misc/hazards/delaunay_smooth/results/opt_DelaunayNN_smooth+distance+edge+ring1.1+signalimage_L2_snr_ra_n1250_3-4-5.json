@@ -1,0 +1,55 @@
+{
+ "arm": "DelaunayNN_smooth+distance+edge+ring1.1+signalimage_L2_snr_ra_n1250",
+ "names": [
+  "inner_coefficient",
+  "outer_coefficient",
+  "signal_scale",
+  "einstein_radius",
+  "ell_comps_0",
+  "ell_comps_1",
+  "gamma_1",
+  "gamma_2"
+ ],
+ "runs": [
+  {
+   "opt": "lbfgs",
+   "start": 3,
+   "lp": -406.03969409656634,
+   "calls": 201,
+   "nit": 120,
+   "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
+   "bad": 0,
+   "z": [
+    -1.764091498411379,
+    1.8679038126180514,
+    -3.0809136959002,
+    1.610665908413535,
+    0.5529180743978622,
+    -0.41417777664559585,
+    0.09780391631936149,
+    -1.5772417578046691
+   ],
+   "s": 794.5746285915375
+  },
+  {
+   "opt": "lbfgs",
+   "start": 4,
+   "lp": 227.7935950243571,
+   "calls": 203,
+   "nit": 120,
+   "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
+   "bad": 0,
+   "z": [
+    -1.7337586293003915,
+    1.6860342403262143,
+    -2.7039370154695734,
+    -1.0495354210119598,
+    -0.6560455011121717,
+    -0.745799438620147,
+    -0.04745488498062668,
+    -0.8942957075231017
+   ],
+   "s": 780.0755240917206
+  }
+ ]
+}
