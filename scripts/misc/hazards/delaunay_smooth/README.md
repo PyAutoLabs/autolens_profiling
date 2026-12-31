@@ -21,7 +21,7 @@ default. All were made before the fade of #805.
 
 The rules and the results are in PyAutoMind `make_delaunay_smooth.md`. Three more choices, as environment variables:
 
-- `VARIANT`, e.g. `{"ring":1.1,"reg":"stiff"}`: trial code of `variants.py`, which replaces functions of the library while a script runs. A ring of zeroed points around the source, a penalty on the gradient of the source, or a Matern kernel.
+- `VARIANT`, e.g. `{"ring":1.1,"reg":"stiff"}` or `{"signal":"image"}`: trial code of `variants.py`, which replaces functions of the library while a script runs. A ring of zeroed points around the source, a penalty on the gradient of the source, or a Matern kernel.
 - `LENS`, 1 to 3: the lens above, one with another mass, source and noise, and one at HST resolution.
 - `MODELS`: the file with the two models to scan, `models.json` by default.
 
@@ -42,6 +42,27 @@ The rules and the results are in PyAutoMind `make_delaunay_smooth.md`. Three mor
 
 The mesh of the first argument can also be `KNearestNeighbor`, with `MESH_OPTIONS='{"radius_scale":1.0}'` and `VARIANT='{"reg":"matern","scale":0.1}'`. That needs no trial code for the mesh, and has no triangles.
 
-## Result, 2026-12-29
+## Result at the settings of the pipelines, 2026-12-31
+
+The results of 2026-12-29 used `Hilbert`, 400 points and 2 x 2 rays, which is not what the pipelines use. These use `IMAGE_MESH=snr POINTS=1250 RAYS=adapt` (RTU: `POINTS=784`): `HilbertSNR`, 1250 points and 30 edge points, 4 x 4 rays where the source has S/N > 3. `DENSE=1` leaves out the sparse operator: the same likelihood, faster on a CPU.
+
+Mean sampling score of `chain.py` as a share of RTU's; 70% was set as the pass mark before the runs. Two to four chains each, one each on lens 3 so far. Lens 4 is the COSMOS-Web ring, a real lens.
+
+| | Lens 1 | Lens 2 | Lens 3 | Lens 4 |
+|---|---:|---:|---:|---:|
+| Default | 44% | | | 49% |
+| Matern + `edge` | 50% | 36% | | 49% |
+| `distance` + `edge` | 60% | 79% | 63% | 52% |
+| `distance` + `edge` + `{"signal":"image"}` | 75% | 71% | 85% | 87% |
+| `distance` + `edge` + `{"ring":1.1,"signal":"image"}` | 94% | 71% | | 92% |
+
+- `signal: image` is trial code in `variants.py`. The brightness which `AdaptSplit` adapts to is the adapt image at the mesh point's own place in the image, not the mean of the rays which land near it, so it does not change with the lens model. It does not help on the default (26% on lens 1).
+- Jumps on lens 1: none above 2e-5 with the ring and `signal: image`; one of 0.3 to 0.7 is left on two of three lines without the ring.
+- Random starts of L-BFGS: RTU 11 of 12 on lens 2 and 3 of 4 on lens 4, the last arm of the table 5 of 12 and 1 of 4. From RTU's best model that arm reaches its own best on lenses 1, 2 and 4 in 49 to 68 calls (`climb.py`).
+- Source error on lens 1: 0.067 with `signal: image`, 0.068 for the default, 0.065 for RTU. A gradient takes about 1.3 times the default's on a CPU, and 2.4 to 3.1 times RTU's (`times_1250.log`).
+
+So: RTU to find the solution, then, for a Delaunay source, the fourth arm to refine and sample.
+
+## Result at the old settings, 2026-12-29
 
 RTU stays the mesh for gradient searches. Without jumps, a Delaunay source still samples at under half of RTU's step. The best Delaunay choice with `AdaptSplit` is in the library: `DelaunayNN(split_areas="distance", outside_hull="edge")`. `KNearestNeighbor` with Matern samples at 0.7 to 0.8 of RTU, but its lens model depends on the number of neighbours. All on simulated lenses. The table is in PyAutoMind `make_delaunay_smooth.md`.
