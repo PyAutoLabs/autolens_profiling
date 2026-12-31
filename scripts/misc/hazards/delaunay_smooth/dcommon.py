@@ -12,6 +12,7 @@ RAYS=SUB
 if os.environ.get('RAYS')=='adapt':     # as the pipelines: 4 x 4 where the source has S/N above 3, 2 x 2 elsewhere
     RAYS=al.Array2D(values=np.where(np.asarray(clean.array)/np.asarray(d.noise_map.array)>3.0,4,2),mask=d.mask); SUFFIX+='_ra'
 POINTS=int(os.environ.get('POINTS','400')); SUFFIX+='' if POINTS==400 else '_n%d'%POINTS
+if os.environ.get('MGE'): SUFFIX+='_mge'
 def dbuild(meshname,smooth,n=POINTS,sub=RAYS,edge=30):
     if meshname=='RTU': return build(smooth,mesh=round(POINTS**.5),sub=RAYS)
     e=d.apply_over_sampling(over_sample_size_pixelization=sub)

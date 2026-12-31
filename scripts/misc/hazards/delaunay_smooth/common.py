@@ -7,7 +7,7 @@ PIX, SIG, TIME, SEED = {1: (0.1, 0.075, 300.0, 1), 2: (0.1, 0.075, 90.0, 2), 3: 
 # 4 and 5: real lenses from autolens_workspace, without the lens light, which real1.py fits. real2.py makes the adapt image.
 REAL = {4: ('cosmos_web_ring', .06), 5: ('slacs1430+4105', .05)}
 if LENS in REAL:
-    HERE = os.path.dirname(os.path.abspath(__file__)); Z1 = np.load(f'{HERE}/real{LENS}.npz'); Z2 = np.load(f'{HERE}/adapt{LENS}.npz') if os.path.exists(f'{HERE}/adapt{LENS}.npz') else None
+    HERE = os.path.dirname(os.path.abspath(__file__)); Z1 = np.load(f'{HERE}/real{LENS}.npz'); Z2 = np.load(f'{HERE}/adapt{LENS}.npz') if os.path.exists(f'{HERE}/adapt{LENS}.npz') and not os.environ.get('MGE') else None
     V = [float(x) for x in (Z1['vector'][-7:] if Z2 is None else Z2['mass'])]; TRUTH = dict(einstein_radius=V[2], ell_comps=(V[3], V[4]), centre=(V[0], V[1])); SHEAR = (V[5], V[6])
 def source():
     s=al.lp.Sersic
@@ -38,6 +38,7 @@ def dataset():
     mask=al.Mask2D.circular(shape_native=d.shape_native,pixel_scales=PIX,radius=2.2)
     d=d.apply_mask(mask=mask).apply_over_sampling(over_sample_size_pixelization=2)
     clean=tr.image_2d_from(grid=d.grids.lp) if False else tr.blurred_image_2d_from(grid=d.grids.lp,psf=d.psf,blurring_grid=d.grids.blurring)
+    if os.environ.get('MGE'): clean=al.Array2D(values=np.maximum(np.load(f'mge{LENS}.npz')['source'],0),mask=mask)     # the lensed source of the MGE fit (mge.py), as a pipeline has it
     return d,clean
 def model(smooth,free_reg=True,mesh=20):
     kw=dict(smooth_counts=True) if smooth else {}
