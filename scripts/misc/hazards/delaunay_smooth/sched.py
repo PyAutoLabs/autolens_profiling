@@ -20,6 +20,7 @@ while True:
         nb = sum(big(l) for l, _ in R); heavy = any('POINTS=1250' in l and 'DENSE=1' not in l for l, _ in R)
         for l in L:
             if heavy and 'POINTS=1250' in l and 'DENSE=1' not in l: continue        # two of these together ran out of memory
+            if any('LENS=3' in x and ' RTU ' in x for x, _ in R): break        # RTU on lens 3 needs the whole machine
             if 'LENS=3' in l and any('LENS=3' in x for x, _ in R): continue        # two of lens 3 together ran out of memory
             ok = len(R) < 3 and time.time() - lastbig > 300 and (nb < 2 and free() > 10500 if big(l) else free() > (13500 if "LENS=3" in l and " RTU " in l else 9000 if "LENS=3" in l else 5000))
             if ok:
