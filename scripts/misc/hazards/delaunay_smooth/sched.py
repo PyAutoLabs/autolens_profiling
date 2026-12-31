@@ -20,7 +20,8 @@ while True:
         nb = sum(big(l) for l, _ in R); heavy = any('POINTS=1250' in l and 'DENSE=1' not in l for l, _ in R)
         for l in L:
             if heavy and 'POINTS=1250' in l and 'DENSE=1' not in l: continue        # two of these together ran out of memory
-            ok = len(R) < 3 and time.time() - lastbig > 300 and (nb < 2 and free() > 10500 if big(l) else free() > (13500 if "LENS=3" in l and " RTU " in l else 7500 if "LENS=3" in l else 5000))
+            if 'LENS=3' in l and any('LENS=3' in x for x, _ in R): continue        # two of lens 3 together ran out of memory
+            ok = len(R) < 3 and time.time() - lastbig > 300 and (nb < 2 and free() > 10500 if big(l) else free() > (13500 if "LENS=3" in l and " RTU " in l else 9000 if "LENS=3" in l else 5000))
             if ok:
                 L.remove(l); open('jobs.txt', 'w').write('\n'.join(L) + '\n'); open('runq.log', 'a').write(time.strftime('%T start: ') + l + '\n'); R.append((l, subprocess.Popen(['bash', '-c', '. ./env.sh; ' + l], stdout=out, stderr=out))); last = time.time(); lastbig = last if big(l) else lastbig; break
             if big(l) and nb < 2: break        # wait for room for it, so that small jobs further down do not keep it out
