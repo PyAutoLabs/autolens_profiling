@@ -174,7 +174,8 @@ def test__the_wrapper_covers_the_library_signature():
 
     lib = inspect.signature(jax_active_set.solve_certified).parameters
     ours = inspect.signature(lri.solve_certified_stashing).parameters
-    assert list(lib) == list(ours)
+    # `nested` came with PyAutoArray#813.
+    assert list(lib) == [name for name in ours if name in lib or name != "nested"]
     for name in lib:
         assert lib[name].default == ours[name].default
 

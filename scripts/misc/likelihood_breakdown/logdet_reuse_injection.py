@@ -151,6 +151,7 @@ __all__ = [
     "logdet_gate_rows",
     "logdet_reuse_injected",
     "schur_log_det_from",
+    "masked_solve_stashing",
     "solve_certified_stashing",
 ]
 
@@ -266,7 +267,7 @@ def _delegate(state: _State, reason: str) -> None:
 # ---------------------------------------------------------------------------
 
 
-def solve_certified_stashing(Q, q, permanent=None, pass_budget=16, tau_rel=1.0e-9):
+def solve_certified_stashing(Q, q, permanent=None, pass_budget=16, tau_rel=1.0e-9, nested=()):
     """``jax_active_set.solve_certified``, bit for bit, keeping its final factor.
 
     Runs the library's ``active_set_search`` and then the SAME ops as
@@ -281,8 +282,10 @@ def solve_certified_stashing(Q, q, permanent=None, pass_budget=16, tau_rel=1.0e-
 
     Q, q = jax_active_set._as_float64(Q, q)
 
+    # A library before PyAutoArray#813 has no `nested`, and never passes it.
+    kwargs = {"nested": nested} if len(nested) > 0 else {}
     fixed, certified, passes = jax_active_set.active_set_search(
-        Q, q, permanent=permanent, pass_budget=pass_budget, tau_rel=tau_rel
+        Q, q, permanent=permanent, pass_budget=pass_budget, tau_rel=tau_rel, **kwargs
     )
 
     # == jax_active_set.masked_solve(Q, q, fixed), op for op.
@@ -293,13 +296,65 @@ def solve_certified_stashing(Q, q, permanent=None, pass_budget=16, tau_rel=1.0e-
     L = jnp.linalg.cholesky(Q_masked)
     x = cho_solve((L, True), q_masked)
 
+    _stash(Q, L, fixed)
+
+    return x, certified, passes
+
+
+def _stash(Q, L, fixed) -> None:
+    """Keep the factor of a solve for :func:`patched_log_det`."""
     state = _ACTIVE
     if state is not None:
         state.seq += 1
         state.latest = {"seq": state.seq, "Q_pc": Q, "L": L, "fixed": fixed, "claimed_by": None}
         state.counts["solves_stashed"] += 1
 
-    return x, certified, passes
+
+def masked_solve_stashing(Q, q, fixed):
+    """``jax_active_set.masked_solve``, op for op, keeping its factor.
+
+    Since PyAutoArray#813 ``solve_certified_with_fallback`` does not call ``solve_certified``: its
+    last step is a ``masked_solve`` of its own, on the zeros of the search or of its fallback.
+    """
+    import jax.numpy as jnp
+    from jax.scipy.linalg import cho_solve
+
+    keep = ~fixed
+    Q_masked = jnp.where(keep[:, None] & keep[None, :], Q, 0.0)
+    Q_masked = Q_masked + jnp.diag(jnp.where(fixed, 1.0, 0.0).astype(Q.dtype))
+    q_masked = jnp.where(fixed, 0.0, q)
+    L = jnp.linalg.cholesky(Q_masked)
+
+    _stash(Q, L, fixed)
+
+    return cho_solve((L, True), q_masked)
+
+
+def _fallback_stashing_from(original):
+    """``solve_certified_with_fallback`` whose last ``masked_solve`` is :func:`masked_solve_stashing`.
+
+    The search also calls ``masked_solve``, inside of its loop, so the rebind is made only once the
+    search has returned.
+    """
+    from autoarray.util import jax_active_set
+
+    def solve_certified_with_fallback(*args, **kwargs):
+        search = jax_active_set.active_set_search
+        masked_solve = jax_active_set.masked_solve
+
+        def search_then_rebind(*search_args, **search_kwargs):
+            out = search(*search_args, **search_kwargs)
+            jax_active_set.masked_solve = masked_solve_stashing
+            return out
+
+        jax_active_set.active_set_search = search_then_rebind
+        try:
+            return original(*args, **kwargs)
+        finally:
+            jax_active_set.active_set_search = search
+            jax_active_set.masked_solve = masked_solve
+
+    return solve_certified_with_fallback
 
 
 # ---------------------------------------------------------------------------
@@ -557,11 +612,15 @@ def logdet_reuse_injected(candidate: str):
     _ORIGINAL_PROPERTY["fget"] = original_property.fget
     _ACTIVE = state
     jax_active_set.solve_certified = solve_certified_stashing
+    original_fallback = jax_active_set.solve_certified_with_fallback
+    if hasattr(jax_active_set, "run_unless"):  # PyAutoArray#813
+        jax_active_set.solve_certified_with_fallback = _fallback_stashing_from(original_fallback)
     AbstractInversion.log_det_curvature_reg_matrix_term = property(patched_log_det)
     try:
         yield counts
     finally:
         jax_active_set.solve_certified = original_solve
+        jax_active_set.solve_certified_with_fallback = original_fallback
         AbstractInversion.log_det_curvature_reg_matrix_term = original_property
         _ACTIVE = None
         _ORIGINAL_PROPERTY.clear()

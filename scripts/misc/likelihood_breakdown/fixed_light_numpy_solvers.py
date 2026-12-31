@@ -622,7 +622,7 @@ def numpy_solver_injected(solver, *, label: str):
     # PyAutoArray #572's `preconditioning` (the JAX PDIP scaling) is handled the same way.
     original_forwarded = frozenset(
         name
-        for name in ("solver", "stats", "preconditioning")
+        for name in ("solver", "stats", "preconditioning", "nested")
         if name in inspect.signature(original).parameters
     )
     injected = solver
@@ -637,6 +637,7 @@ def numpy_solver_injected(solver, *, label: str):
         solver="pdip",
         stats=None,
         preconditioning="jacobi",
+        nested=(),
     ):
         if xp.__name__.startswith("jax"):
             counts["jax"] += 1
@@ -647,6 +648,7 @@ def numpy_solver_injected(solver, *, label: str):
                 ("solver", solver),
                 ("stats", stats),
                 ("preconditioning", preconditioning),
+                ("nested", nested),
             ):
                 if name in original_forwarded:
                     kwargs[name] = value

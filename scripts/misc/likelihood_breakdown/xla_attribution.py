@@ -818,7 +818,11 @@ STAGE_MAP: tuple[StageRule, ...] = (
     # The candidate's own kernels: the solver-side wrapper (search + the
     # masked-matrix Cholesky it keeps) is the certified solve; everything else
     # the module writes is the Schur-complement log det.
-    StageRule("certified_active_set_solve", _LOGDET_HARNESS, ("solve_certified_stashing",)),
+    StageRule(
+        "certified_active_set_solve",
+        _LOGDET_HARNESS,
+        ("solve_certified_stashing", "masked_solve_stashing"),
+    ),
     StageRule("log_det_curvature_reg", _LOGDET_HARNESS),
     # --- the F + lambda*H add, and the two [ids][:, ids] gathers -------------
     StageRule("curvature_reg_add", _ARRAY + _INVERSION_ABSTRACT, ("curvature_reg_matrix",)),
