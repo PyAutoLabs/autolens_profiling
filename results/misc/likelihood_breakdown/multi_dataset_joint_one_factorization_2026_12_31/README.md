@@ -47,9 +47,11 @@ Smoothness is formally `inconclusive`, as no limit is agreed for this family. **
 
 - **Exceptions.** The matrix cannot be factorized, and a search draws another model instead. So the colour likelihood excludes about
   a third of its prior. 12 of these models were run with the library before #813, and all 12 fail there too.
-  [A known problem](../../../../wiki/research/adaptation_far_apart_coefficients.md) of single images explains part of it: 57 of the
-  108 draws fail in which the outer regularization coefficient of a band is at least 1e4 times its inner one. But 24 of the other
-  148 fail too, and why was not studied.
+  Studied on 2027-01-01: in 49 of the 81 one band cannot be solved alone either, which is
+  [a known problem](../../../../wiki/research/adaptation_far_apart_coefficients.md) of single images. The other 32 were rounding
+  errors of the joint solver where the second band is regularized far more strongly than the first. PyAutoLabs/PyAutoArray#814 fixes
+  31 of them and 3 of the 49, so 47 of the 256 draws fail with it. It also corrects returned values, which were off by up to 0.89
+  in log likelihood.
 - **Jumps.** They are larger in the colour likelihood. The largest found:
 
   | Likelihood | Between models 8e-8 apart | 8e-6 apart |
@@ -59,7 +61,11 @@ Smoothness is formally `inconclusive`, as no limit is agreed for this family. **
 
   Each was also run along one other line with the library before #813. `delaunay_joint` (60 models) agrees to 4e-11 and its largest
   change between neighbours is 0.31 in both. `delaunay_joint_colour` (41 models) agrees to 1.3e-7 and its largest change is 21.8 in
-  both, at the same place. The origin of the jumps was not studied.
+  both, at the same place.
+
+  Studied on 2027-01-01: 15 jumps were followed to two models at most 2e-11 apart, 10 of them in the colour likelihood. Each is one
+  edge of the Delaunay triangulation which flips, and with the triangulation held none is larger than 2e-6. Near a good model the
+  largest was 3.9 in the colour likelihood and 0.13 in the other.
 
 The checks ran an earlier commit of the same branch, `a397548d`; the files name the commit which was checked out when they ended.
 The solver was changed after it, in how it treats parameters in very different units and in the order of its factor. Of the prior
