@@ -46,4 +46,6 @@ to 175 s.
 - `scripts/misc/likelihood_breakdown/multi_dataset_joint_bands.py`, one run at a time on a 4-core cloud container with 15 GB.
 - The first band is the HST cell of the catalogue. The others alternate between the WFC3/IR F160W and HST ACS instruments, with the
   same lens and source and other intensities. Each band has 1280 source pixels, 30 of them at the edge.
+- #815 later changed how the rounding error is estimated. Two and six bands were timed again with its commit `fe8d0538`: 0.84 s and
+  3.78 s, with identical log likelihoods.
 - `autolens_version` reads 2026.8.17.1, the version string in the source. The commits are in `library_revisions`.
