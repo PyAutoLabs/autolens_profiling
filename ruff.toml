@@ -52,5 +52,9 @@ ignore = [
 # build_readme.py uses dynamic re.sub callbacks that confuse some checkers.
 "scripts/misc/tooling/build_readme.py" = ["B023"]  # function-uses-loop-variable
 
+# Working scripts of one study, kept as they were run. Their star imports share one setup, and it sets
+# environment variables before it imports the library, so the order of imports must stay.
+"scripts/misc/hazards/delaunay_smooth/*.py" = ["B023", "E731", "E741", "F403", "F405", "I001", "UP031"]
+
 [format]
 # Defaults: black-compatible. Nothing to override.

@@ -1,0 +1,55 @@
+{
+ "arm": "DelaunayNN_smooth+voronoi+edge+regmatern+scale0.1_L4_snr_ra_n1250",
+ "names": [
+  "inner_coefficient",
+  "outer_coefficient",
+  "signal_scale",
+  "einstein_radius",
+  "ell_comps_0",
+  "ell_comps_1",
+  "gamma_1",
+  "gamma_2"
+ ],
+ "runs": [
+  {
+   "opt": "lbfgs",
+   "start": 2,
+   "lp": 4426.6585183004445,
+   "calls": 107,
+   "nit": 45,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "bad": 0,
+   "z": [
+    -0.9976268164930648,
+    1.0269989416040795,
+    0.3155010903254415,
+    0.7503344053015623,
+    -1.4795942237123554,
+    -1.83239961242435,
+    0.6370492240872991,
+    -1.2114086408499871
+   ],
+   "s": 600.7385220527649
+  },
+  {
+   "opt": "lbfgs",
+   "start": 3,
+   "lp": 5444.164957388171,
+   "calls": 188,
+   "nit": 122,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "bad": 0,
+   "z": [
+    -0.2696736545848588,
+    1.266968805201475,
+    0.5342687049569561,
+    0.020686897932115474,
+    -0.5216761366329818,
+    -0.2839536119147248,
+    -0.3334122242557757,
+    -0.5389219502639951
+   ],
+   "s": 1060.2221512794495
+  }
+ ]
+}
