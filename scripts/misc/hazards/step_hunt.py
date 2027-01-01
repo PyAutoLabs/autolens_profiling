@@ -25,9 +25,13 @@ SHARP = 1.0e-5
 
 
 def excess(values) -> np.ndarray:
-    """How far each interval's change is from that of its neighbours (the median of five)."""
+    """How far each interval's change is from that of its neighbours (the median of five).
+
+    The first and last intervals are compared with their neighbours reflected. Repeating them instead
+    would make each its own median, and a step there would go unseen.
+    """
     change = np.diff(values)
-    padded = np.pad(change, 2, mode="edge")
+    padded = np.pad(change, 2, mode="reflect")
     local = np.median(np.lib.stride_tricks.sliding_window_view(padded, 5), axis=1)
     return np.abs(change - local)
 

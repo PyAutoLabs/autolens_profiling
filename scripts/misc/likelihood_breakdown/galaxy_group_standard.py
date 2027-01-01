@@ -206,6 +206,28 @@ def _analysis(cell: dict, instance, *, use_jax: bool, dataset=None):
     )
 
 
+def _run_properties(cell: dict, analysis, dataset_type, variant, cli, engine: str):
+    """``--properties``: the six likelihood checks (scripts/misc/hazards), instead of the row."""
+    from hazards import property_cell
+
+    model, truth = cell["model"], property_cell.at_truth()
+    return property_cell.run_properties(
+        model,
+        analysis,
+        model.physical_values_from_prior_medians if truth else property_cell.central_draw(model),
+        point="prior_medians" if truth else "iid_draw_0",
+        point_description="The medians of the priors, which sit on the simulated truth"
+        if truth
+        else "Draw 0 of the seeded sequence, from the central 20% of every prior",
+        dataset_type=dataset_type,
+        variant=variant,
+        instrument=cell["spec"].instrument,
+        setup_id=_setup_id(engine, cli),
+        path=getattr(cli, "output_path", None),
+        configuration=_configuration(cell),
+    )
+
+
 def _reference_and_fit(cell: dict, instance):
     """``(reference log evidence, eager NumPy dense fit)`` at ``instance``; a failure costs only
     the witness and the figure, never the row."""
@@ -366,28 +388,11 @@ def run_jax_runtime(dataset_type, variant, cli, args, *, script_file, root) -> P
     from hazards import property_cell
 
     if property_cell.properties_requested():
-        # The six likelihood checks (scripts/misc/hazards), instead of the row. Only the MGE cells:
-        # the adapt images of a pixelized one belong to this instance.
+        # Only the MGE cells: the adapt images of a pixelized one belong to this instance. Their
+        # numba scripts have the checks.
         if variant != "mge":
-            raise SystemExit("--properties is built for the mge variant only")
-        truth = property_cell.at_truth()
-        return property_cell.run_properties(
-            model,
-            analysis,
-            model.physical_values_from_prior_medians
-            if truth
-            else property_cell.central_draw(model),
-            point="prior_medians" if truth else "iid_draw_0",
-            point_description="The medians of the priors, which sit on the simulated truth"
-            if truth
-            else "Draw 0 of the seeded sequence, from the central 20% of every prior",
-            dataset_type=dataset_type,
-            variant=variant,
-            instrument=cell["spec"].instrument,
-            setup_id=_setup_id("jax", cli),
-            path=getattr(cli, "output_path", None),
-            configuration=_configuration(cell),
-        )
+            raise SystemExit("--properties of a pixelized cell: use likelihood_runtime_numba.py")
+        return _run_properties(cell, analysis, dataset_type, variant, cli, "jax")
 
     print("\n--- Full pipeline: jax.jit(AnalysisImaging.log_likelihood_function) ---")
     compiled, full_result = timing.jit_profile(
@@ -650,6 +655,12 @@ def run_numba_runtime(dataset_type, variant, cli, args, thread_env, *, script_fi
     print(f"--- {script_file} [{dataset_type}/{variant}] numba sparse ---")
     cell, n_cold = _numba_cell(dataset_type, variant, cli, root, args)
     inversion_class = _guard_numba_route(cell)
+    from hazards import property_cell
+
+    if property_cell.properties_requested():
+        # Each model needs its own analysis: the adapt images are keyed on its source galaxy.
+        analysis = property_cell.PerModelAnalysis(lambda i: _analysis(cell, i, use_jax=False))
+        return _run_properties(cell, analysis, dataset_type, variant, cli, "numba")
     per_eval, values = [], []
     for i, instance in enumerate(cell["instances"]):
         analysis = _analysis(cell, instance, use_jax=False)

@@ -92,6 +92,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from autoarray.structures.triangles.array import MAX_CONTAINING_SIZE  # noqa: E402
 from autoarray.structures.triangles.shape import Point  # noqa: E402
 from autofit.jax import register_model as register_model_pytrees  # noqa: E402
+from autolens.point.solver.shape_solver import jax_kept_limit_from  # noqa: E402
 
 INSTRUMENT = "simple"
 N_REPEATS = 5
@@ -141,7 +142,7 @@ dataset = al.from_json(file_path=dataset_path / "point_dataset_positions_only.js
 POINT_SOLVER = point_solvers.solver_kind(_cli)
 CERTIFIED = POINT_SOLVER == "certified"
 point_solvers.refuse_if_needed(_cli)
-TRIANGLE_SETTINGS = {"pixel_scale_precision": 0.001, "magnification_threshold": 0.1}
+TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.5}
 grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
 solver = point_solvers.build(
     POINT_SOLVER,
@@ -224,6 +225,10 @@ def _solver_prefix(params, *, stop_step: int, stop_stage: str):
             # gather now lands in the containment row, where the solver pays for it.
             return jnp.sum(plane_triangles.vertices)
 
+        # The limit of kept triangles is per step (PyAutoLens#1002), as in ``AbstractSolver.steps``.
+        plane_triangles.max_containing_size = jax_kept_limit_from(
+            number=step_number, n_steps=solver.n_steps
+        )
         indexes = plane_triangles.containing_indices(shape=shape)
         if step_number == stop_step and stop_stage == "containment":
             return indexes
@@ -472,10 +477,13 @@ summary = {
         "source_redshift": 1.0,
         "solver_grid_shape": [100, 100],
         "solver_grid_pixel_scale": 0.2,
-        "solver_pixel_scale_precision": 0.001,
-        "magnification_threshold": 0.1,
+        "solver_pixel_scale_precision": TRIANGLE_SETTINGS["pixel_scale_precision"],
+        "magnification_threshold": TRIANGLE_SETTINGS["magnification_threshold"],
         "neighbor_degree": None if CERTIFIED else int(solver.neighbor_degree),
         "max_containing_size": None if CERTIFIED else MAX_CONTAINING_SIZE,
+        "max_containing_size_per_step": None
+        if CERTIFIED
+        else [jax_kept_limit_from(number=i, n_steps=solver.n_steps) for i in range(solver.n_steps)],
         "n_steps": None if CERTIFIED else int(solver.n_steps),
         "n_repeats": N_REPEATS,
     },

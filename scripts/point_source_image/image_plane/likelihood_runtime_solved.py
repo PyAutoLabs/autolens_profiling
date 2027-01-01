@@ -245,14 +245,25 @@ positions_noise_sigma = float(dataset.positions_noise_map[0])
 
 print("\n--- Point solver ---")
 
+TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.5}
 with timer.section("solver_build"):
     grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
     solver = point_solvers.build(
         _point_solver,
         grid,
-        triangle_kwargs={"pixel_scale_precision": 0.001, "magnification_threshold": 0.1},
-        magnification_threshold=0.1,
+        triangle_kwargs=TRIANGLE_SETTINGS,
+        magnification_threshold=TRIANGLE_SETTINGS["magnification_threshold"],
     )
+point_solver_record = point_solvers.record(
+    _point_solver,
+    solver,
+    cell=POINT_CELL,
+    triangle_settings={
+        "grid_shape_native": [100, 100],
+        "grid_pixel_scales": 0.2,
+        **TRIANGLE_SETTINGS,
+    },
+)
 
 print("\n--- Model construction (PointSolved — 0 source params) ---")
 
@@ -370,7 +381,7 @@ if _gradient_harness.gradient_requested():
         path=getattr(_cli, "output_path", None),
         configuration={
             "fit_positions_cls": "FitPositionsImagePairAllSolved",
-            "point_solver": point_solvers.record(_point_solver, solver),
+            "point_solver": point_solver_record,
         },
         model_variant=point_solvers.model_variant(_point_solver, POINT_CELL),
     )
@@ -603,6 +614,7 @@ likelihood_summary = {
     "resources": resources_dict("jax"),
     "dataset": instrument,
     "fit_positions_cls": "FitPositionsImagePairAllSolved",
+    "point_solver": point_solver_record,
     "configuration": {
         "observed_image_positions": int(n_observed_positions),
         "positions_noise_sigma": positions_noise_sigma,
@@ -701,10 +713,12 @@ print(f"  Bar chart saved to:    {chart_path}")
 # authoring of this script (issue #657 phase 3) against the dataset already
 # committed in this worktree (v2026.7.23.1); refresh it the same way
 # image_plane.py documents if the dataset or mass priors change.
+# Refreshed 2026-12-31 for solver precision 1e-5 and magnification threshold 0.5: 7.743201200876817
+# at precision 0.001 before. CertifiedPointSolver gives 7.73349934893062 at the same threshold.
 _pinned_drift: list = []
 _pinned_expected = None
 
-EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED = 7.743201200876817
+EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED = 7.733412249518623
 _pinned_expected = EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED
 
 _rec = check_pinned(log_likelihood_ref, _pinned_expected, label="eager", rtol=1e-4)

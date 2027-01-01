@@ -42,7 +42,9 @@ INSTRUMENTS: dict[str, dict] = {
         "mask_radius": 3.5,
         "n_visibilities": 190,
         "uv_scale": 3.0e5,
-        "noise_sigma": 1000.0,
+        # A total signal-to-noise of about 126, as alma has. It was 1000.0 until 2026-12-28, which gave 0.33:
+        # no signal at all, so checks of a likelihood on it meant little. Older sma results have that noise.
+        "noise_sigma": 2.6,
         "seed": 1,
         "transformer": "dft",  # 190 vis × 256² grid; DFT is cheap and exact
         "transformer_chunk_size": None,  # sma is tiny; one-shot

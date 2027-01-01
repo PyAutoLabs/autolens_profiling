@@ -533,6 +533,23 @@ def run_numba(
             use_jax=False,
         )
 
+    # ``--properties`` runs the six likelihood checks (scripts/misc/hazards) before any timing.
+    from hazards import property_cell
+
+    if property_cell.properties_requested():
+        return property_cell.run_properties(
+            cell["model"],
+            property_cell.PerModelAnalysis(lambda instance: analysis_for(headline, instance)),
+            property_cell.interferometer_point(cell["model"]),
+            **property_cell.interferometer_point_labels(),
+            dataset_type="interferometer",
+            variant=variant,
+            instrument=instrument,
+            setup_id="numba_cpu_sparse_fp64_wtilde",
+            path=getattr(cli, "output_path", None),
+            configuration={"arm": headline, "memo": cli.memo, "preset": cell["preset"].name},
+        )
+
     # Which route each evaluation took: the numba class overrides ``curvature_matrix_diag``, so
     # counting its computations (a counter of the descriptor's own type) names the route.
     numba_target = [(InversionInterferometerSparseNumba, "curvature_matrix_diag")]

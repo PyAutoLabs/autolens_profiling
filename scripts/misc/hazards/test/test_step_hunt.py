@@ -32,3 +32,10 @@ def test_a_model_without_a_value_is_not_a_step():
     row = hunt(lambda x: np.nan if x > 0.5 else -(x**2))
     assert row["walk"][-1] is None
     assert not any(r["is_step"] for r in row["followed"])
+
+
+@pytest.mark.parametrize("interval", range(8))
+def test_a_step_is_seen_in_every_interval(interval):
+    values = np.where(np.arange(9) > interval, 1.0, 0.0)
+    assert np.argmax(step_hunt.excess(values)) == interval
+    assert step_hunt.excess(values)[interval] == pytest.approx(1.0)

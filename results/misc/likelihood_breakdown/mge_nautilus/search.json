@@ -1,0 +1,49 @@
+{
+  "instrument": "hst",
+  "seed": 1,
+  "n_live": 100,
+  "n_batch": 50,
+  "status": "finished",
+  "free_parameters": 15,
+  "parts": 4,
+  "batches": 600,
+  "log_evidence": 31698.122285638812,
+  "max_log_likelihood": 31793.432293708185,
+  "total_models": 30000,
+  "wall_s": 2392.430233049,
+  "compiling_s": 6.038086925999551,
+  "start_and_end_s": 135.33704795800054,
+  "sampling_s": 2251.055098165,
+  "spans_s": {
+    "nautilus_print_status": 3.638708827001892,
+    "nautilus_new_bound": 250.0891802649992,
+    "nautilus_draw_points": 16.3233273310027,
+    "likelihood": 1836.5042856309979,
+    "autofit_quick_update": 11.283716094991178,
+    "autofit_per_batch": 0.12136249001059696,
+    "nautilus_checkpoint": 129.46751741500475,
+    "nautilus_rest_of_loop": 3.6270001109917303
+  },
+  "share_of_sampling": {
+    "nautilus_print_status": 0.0016164459190572769,
+    "nautilus_new_bound": 0.11109864901523966,
+    "nautilus_draw_points": 0.007251411724354967,
+    "likelihood": 0.8158415523138759,
+    "autofit_quick_update": 0.005012634343863623,
+    "autofit_per_batch": 5.3913602607740885e-05,
+    "nautilus_checkpoint": 0.057514148596603976,
+    "nautilus_rest_of_loop": 0.0016112444843968342
+  },
+  "ms_per_model_median_by_tenth": [
+    53.04783430000043,
+    52.424890199999936,
+    53.57053190999977,
+    67.07074692999868,
+    53.59177912999712,
+    52.806550220002464,
+    54.21094914000605,
+    84.43368747999557,
+    77.63685435999832,
+    51.64053997999872
+  ]
+}

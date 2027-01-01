@@ -1,0 +1,1001 @@
+{
+ "finest": 1e-09,
+ "steps": [
+  {
+   "slice": {
+    "direction": 0,
+    "window": "wide",
+    "class": "smooth"
+   },
+   "by_prior_place": true,
+   "range_of_slice": 250.5784316548286,
+   "largest_irregularity_of_slice": 0.3859407039568623,
+   "at": 0.015241380691528323,
+   "width": 4.768371583002695e-10,
+   "step": 0.38207765834249585,
+   "trail": [
+    [
+     0.0001250000000000001,
+     -0.43618483863588153,
+     0.37802078711217746
+    ],
+    [
+     1.5625000000000014e-05,
+     0.28027537782918444,
+     0.3822094795200428
+    ],
+    [
+     1.9531250000006523e-06,
+     0.3693510739044541,
+     0.38206383928434207
+    ],
+    [
+     2.4414062500116573e-07,
+     0.38048915476611,
+     0.3820800484858182
+    ],
+    [
+     3.051757812601308e-08,
+     0.38188187166542775,
+     0.3820809615630196
+    ],
+    [
+     3.814697266402156e-09,
+     0.3820559042601417,
+     0.3820807619833886
+    ],
+    [
+     4.768371583002695e-10,
+     0.38207765834249585,
+     0.38208076555963544
+    ]
+   ],
+   "pair": {
+    "step": 0.3820776583427232,
+    "terms": {
+     "chi_squared": 0.5107487900259002,
+     "regularization": -0.08345142454357135,
+     "log_det_curvature_reg": -0.10325745793841179,
+     "log_det_regularization": 0.0580377507987464
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 5,
+    "largest_weight_change": 0.6188054308936409,
+    "mappings_added_or_removed": 10,
+    "curvature_matrix": {
+     "entries_changed": 9014,
+     "largest_change": 0.10865009575991388
+    },
+    "regularization_matrix": {
+     "entries_changed": 69,
+     "largest_change": 0.13986318110060825
+    },
+    "source_pixels_at_zero": [
+     710,
+     706
+    ],
+    "source_pixels_that_join_or_leave_zero": 34,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 4,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": 0.3820558822549174,
+    "step_from_regularization_only": 0.0006027997751516523,
+    "step_from_mapping_only": 0.33851026824515884
+   }
+  },
+  {
+   "slice": {
+    "direction": 0,
+    "window": "narrow",
+    "class": "smooth"
+   },
+   "by_prior_place": true,
+   "range_of_slice": 2.5174466109751847,
+   "largest_irregularity_of_slice": 0.0009097907249042692,
+   "at": -5.356689453124999e-05,
+   "width": 3.0517578125199927e-10,
+   "step": 0.0009064100095201866,
+   "trail": [
+    [
+     1.2499999999999965e-06,
+     -0.006952015897923047,
+     0.0009086752446592072
+    ],
+    [
+     1.562500000000004e-07,
+     -7.421471082125208e-05,
+     0.0009083185361760115
+    ],
+    [
+     1.9531249999999204e-08,
+     0.0007855092756017257,
+     0.0009083257332349604
+    ],
+    [
+     2.4414062499956654e-09,
+     0.0008929769628593931,
+     0.0009083290210583073
+    ],
+    [
+     3.0517578125199927e-10,
+     0.0009064100095201866,
+     0.0009083290158287127
+    ]
+   ],
+   "pair": {
+    "step": 0.0009064100095201866,
+    "terms": {
+     "chi_squared": 1.525305378891062e-06,
+     "regularization": 1.906764086601065e-05,
+     "log_det_curvature_reg": 0.010112463353038947,
+     "log_det_regularization": -0.009226646289789642
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 1,
+    "largest_weight_change": 0.11297269737831599,
+    "mappings_added_or_removed": 2,
+    "curvature_matrix": {
+     "entries_changed": 8876,
+     "largest_change": 0.0035604260197437685
+    },
+    "regularization_matrix": {
+     "entries_changed": 74,
+     "largest_change": 0.027974911575415377
+    },
+    "source_pixels_at_zero": [
+     653,
+     653
+    ],
+    "source_pixels_that_join_or_leave_zero": 0,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 2,
+    "source_pixels_first_or_last_touched": 1,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": 0.0009134266704222682,
+    "step_from_regularization_only": 0.002230115279189704,
+    "step_from_mapping_only": -0.0016594481223819457
+   }
+  },
+  {
+   "slice": {
+    "direction": 1,
+    "window": "wide",
+    "class": "smooth"
+   },
+   "by_prior_place": true,
+   "range_of_slice": 240.9025215965828,
+   "largest_irregularity_of_slice": 0.18377319534772596,
+   "at": 0.01757884359359741,
+   "width": 4.76837160034993e-10,
+   "step": 0.20342710971135602,
+   "trail": [
+    [
+     0.0001250000000000001,
+     0.9256650855727457,
+     0.20227553802840248
+    ],
+    [
+     1.562499999999828e-05,
+     0.293551237209158,
+     0.20322588349540638
+    ],
+    [
+     1.9531249999989175e-06,
+     0.21470830762018522,
+     0.20342748457528614
+    ],
+    [
+     2.4414062500116573e-07,
+     0.20483541499947933,
+     0.20342528147409666
+    ],
+    [
+     3.0517578124278355e-08,
+     0.20360068935906384,
+     0.20342429997299405
+    ],
+    [
+     3.814697266402156e-09,
+     0.20344639463678504,
+     0.20342434597273495
+    ],
+    [
+     4.76837160034993e-10,
+     0.20342710971135602,
+     0.20342435458519503
+    ]
+   ],
+   "pair": {
+    "step": 0.2034271097114697,
+    "terms": {
+     "chi_squared": 0.31780184737272066,
+     "regularization": -0.07835243354575594,
+     "log_det_curvature_reg": -0.05191945246360774,
+     "log_det_regularization": 0.01589714834813094
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 4,
+    "largest_weight_change": 0.6863809215862853,
+    "mappings_added_or_removed": 8,
+    "curvature_matrix": {
+     "entries_changed": 8988,
+     "largest_change": 0.10844119254556486
+    },
+    "regularization_matrix": {
+     "entries_changed": 69,
+     "largest_change": 0.12156076445854298
+    },
+    "source_pixels_at_zero": [
+     568,
+     564
+    ],
+    "source_pixels_that_join_or_leave_zero": 14,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 4,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": 0.2033705442208884,
+    "step_from_regularization_only": -0.00402116503266825,
+    "step_from_mapping_only": 0.1792847412430092
+   }
+  },
+  {
+   "slice": {
+    "direction": 1,
+    "window": "narrow",
+    "class": "smooth"
+   },
+   "by_prior_place": true,
+   "range_of_slice": 2.4138194975207625,
+   "largest_irregularity_of_slice": 0.0009606177831074092,
+   "at": 0.0001794024658203125,
+   "width": 3.0517578123844674e-10,
+   "step": -0.0009598311248737446,
+   "trail": [
+    [
+     1.2500000000000033e-06,
+     0.006579643144959846,
+     0.0009618854019208811
+    ],
+    [
+     1.5624999999999363e-07,
+     -1.9020926401935867e-05,
+     0.0009616843698267985
+    ],
+    [
+     1.9531249999992428e-08,
+     -0.0008438397283043741,
+     0.0009616703138135563
+    ],
+    [
+     2.441406249988889e-09,
+     -0.0009469432566220348,
+     0.0009616720835765591
+    ],
+    [
+     3.0517578123844674e-10,
+     -0.0009598311248737446,
+     0.0009616722292093982
+    ]
+   ],
+   "pair": {
+    "step": -0.0009598311248737446,
+    "terms": {
+     "chi_squared": -0.0003686211130116135,
+     "regularization": 0.00011837641923539977,
+     "log_det_curvature_reg": 0.039895966727954146,
+     "log_det_regularization": -0.04060555315913916
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 1,
+    "largest_weight_change": 0.6439266846031607,
+    "mappings_added_or_removed": 2,
+    "curvature_matrix": {
+     "entries_changed": 8870,
+     "largest_change": 0.03447897679361915
+    },
+    "regularization_matrix": {
+     "entries_changed": 103,
+     "largest_change": 0.09471927726864052
+    },
+    "source_pixels_at_zero": [
+     652,
+     652
+    ],
+    "source_pixels_that_join_or_leave_zero": 0,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 3,
+    "source_pixels_first_or_last_touched": 1,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": -0.0009626098602666389,
+    "step_from_regularization_only": -0.0003136578721978367,
+    "step_from_mapping_only": -0.001173829357185241
+   }
+  },
+  {
+   "slice": {
+    "direction": 2,
+    "window": "wide",
+    "class": "smooth"
+   },
+   "by_prior_place": true,
+   "range_of_slice": 320.2053917335895,
+   "largest_irregularity_of_slice": 0.29056271664387623,
+   "at": -0.00792541265487671,
+   "width": 4.768371583002695e-10,
+   "step": -0.2285604033590971,
+   "trail": [
+    [
+     0.0001250000000000001,
+     -1.2028597857979548,
+     0.2147288883093097
+    ],
+    [
+     1.5625000000000014e-05,
+     -0.3505058861337602,
+     0.228559826533683
+    ],
+    [
+     1.9531249999989175e-06,
+     -0.2437984530374706,
+     0.2285540895888971
+    ],
+    [
+     2.44140624999431e-07,
+     -0.23046206256503865,
+     0.22855693328438065
+    ],
+    [
+     3.051757812601308e-08,
+     -0.22879482726011702,
+     0.22855662339429728
+    ],
+    [
+     3.814697266402156e-09,
+     -0.22858645491464813,
+     0.22855668743704882
+    ],
+    [
+     4.768371583002695e-10,
+     -0.2285604033590971,
+     0.22855668142176455
+    ]
+   ],
+   "pair": {
+    "step": -0.22856040335898342,
+    "terms": {
+     "chi_squared": -0.3143183200600106,
+     "regularization": 0.05084177031294823,
+     "log_det_curvature_reg": 0.0879489856690725,
+     "log_det_regularization": -0.05303283928105884
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 5,
+    "largest_weight_change": 0.6243078909980652,
+    "mappings_added_or_removed": 10,
+    "curvature_matrix": {
+     "entries_changed": 9016,
+     "largest_change": 0.10830018603207915
+    },
+    "regularization_matrix": {
+     "entries_changed": 69,
+     "largest_change": 0.17211337441008323
+    },
+    "source_pixels_at_zero": [
+     596,
+     594
+    ],
+    "source_pixels_that_join_or_leave_zero": 12,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 4,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": -0.22830998910296785,
+    "step_from_regularization_only": -0.030366312993123756,
+    "step_from_mapping_only": -0.23038278716228433
+   }
+  },
+  {
+   "slice": {
+    "direction": 2,
+    "window": "narrow",
+    "class": "smooth"
+   },
+   "by_prior_place": true,
+   "range_of_slice": 3.21733292073327,
+   "largest_irregularity_of_slice": 0.0009495020233316609,
+   "at": -0.00010188018798828125,
+   "width": 3.0517578125199927e-10,
+   "step": 0.0009461011984512879,
+   "trail": [
+    [
+     1.2499999999999897e-06,
+     -0.00911356107303618,
+     0.0009481702463745023
+    ],
+    [
+     1.5625000000000719e-07,
+     -0.00030918461470719194,
+     0.0009485791078986949
+    ],
+    [
+     1.953125000000598e-08,
+     0.0007913386334621464,
+     0.0009485562345616927
+    ],
+    [
+     2.4414062500024416e-09,
+     0.0009289055187764461,
+     0.0009485577273835588
+    ],
+    [
+     3.0517578125199927e-10,
+     0.0009461011984512879,
+     0.0009485577246550747
+    ]
+   ],
+   "pair": {
+    "step": 0.0009461011984512879,
+    "terms": {
+     "chi_squared": 0.0003671929034680943,
+     "regularization": -0.00011685634708458181,
+     "log_det_curvature_reg": -0.03677888812330821,
+     "log_det_regularization": 0.03747465276535422
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 1,
+    "largest_weight_change": 0.6439049416317344,
+    "mappings_added_or_removed": 2,
+    "curvature_matrix": {
+     "entries_changed": 8858,
+     "largest_change": 0.03447610378598666
+    },
+    "regularization_matrix": {
+     "entries_changed": 103,
+     "largest_change": 0.09289423531225612
+    },
+    "source_pixels_at_zero": [
+     652,
+     652
+    ],
+    "source_pixels_that_join_or_leave_zero": 0,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 2,
+    "source_pixels_first_or_last_touched": 1,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": 0.0009447097185102393,
+    "step_from_regularization_only": -0.00023228600969105173,
+    "step_from_mapping_only": 0.0006400337745162687
+   }
+  },
+  {
+   "slice": {
+    "direction": 0,
+    "window": "wide",
+    "class": "jump"
+   },
+   "by_prior_place": false,
+   "range_of_slice": 2.2383056727207986,
+   "largest_irregularity_of_slice": 0.4983926331232169,
+   "at": 0.0071987428665161125,
+   "width": 4.768371583002695e-10,
+   "step": 0.32282993715125485,
+   "trail": [
+    [
+     0.0001250000000000001,
+     0.3241461953796261,
+     0.31564759390744257
+    ],
+    [
+     1.5625000000000014e-05,
+     0.32308123114762566,
+     0.32285724764153656
+    ],
+    [
+     1.9531250000006523e-06,
+     0.32286126182339103,
+     0.32282935421687853
+    ],
+    [
+     2.4414062500029837e-07,
+     0.32283372159236023,
+     0.32282976244312067
+    ],
+    [
+     3.051757812514572e-08,
+     0.3228304114277307,
+     0.32282993853061726
+    ],
+    [
+     3.814697265534794e-09,
+     0.3228299895567943,
+     0.32282992910029407
+    ],
+    [
+     4.768371583002695e-10,
+     0.32282993715125485,
+     0.3228299297580861
+    ]
+   ],
+   "pair": {
+    "step": 0.32282993715114117,
+    "terms": {
+     "chi_squared": 0.4612493410013485,
+     "regularization": -0.10796179433619768,
+     "log_det_curvature_reg": -0.17673243662420646,
+     "log_det_regularization": 0.14627482711017592
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 5,
+    "largest_weight_change": 0.5484708809428993,
+    "mappings_added_or_removed": 10,
+    "curvature_matrix": {
+     "entries_changed": 9052,
+     "largest_change": 0.11008601406874258
+    },
+    "regularization_matrix": {
+     "entries_changed": 72,
+     "largest_change": 0.305541238065049
+    },
+    "source_pixels_at_zero": [
+     653,
+     651
+    ],
+    "source_pixels_that_join_or_leave_zero": 20,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 4,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": 0.3228412988027003,
+    "step_from_regularization_only": 0.004671369701327421,
+    "step_from_mapping_only": 0.27920684973173593
+   }
+  },
+  {
+   "slice": {
+    "direction": 0,
+    "window": "narrow",
+    "class": "jump"
+   },
+   "by_prior_place": false,
+   "range_of_slice": 0.13120700928107,
+   "largest_irregularity_of_slice": 0.08632034503898467,
+   "at": -0.000114317626953125,
+   "width": 3.0517578125199927e-10,
+   "step": -0.08708285071475075,
+   "trail": [
+    [
+     1.2500000000000033e-06,
+     -0.08715706185444105,
+     0.08708303222874747
+    ],
+    [
+     1.5624999999999363e-07,
+     -0.08709210736674322,
+     0.08708281994529443
+    ],
+    [
+     1.953125000000598e-08,
+     -0.08708399364786601,
+     0.08708283536998351
+    ],
+    [
+     2.4414062500024416e-09,
+     -0.08708297757812034,
+     0.0870828324248123
+    ],
+    [
+     3.0517578125199927e-10,
+     -0.08708285071475075,
+     0.08708283257556104
+    ]
+   ],
+   "pair": {
+    "step": -0.08708285071475075,
+    "terms": {
+     "chi_squared": -0.019709214352587878,
+     "regularization": -0.0005523029152445513,
+     "log_det_curvature_reg": 0.03872515712737368,
+     "log_det_regularization": -0.10554649057422694
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 7,
+    "largest_weight_change": 0.5421607803804618,
+    "mappings_added_or_removed": 14,
+    "curvature_matrix": {
+     "entries_changed": 8964,
+     "largest_change": 0.11752806282295117
+    },
+    "regularization_matrix": {
+     "entries_changed": 83,
+     "largest_change": 0.07982637882354039
+    },
+    "source_pixels_at_zero": [
+     649,
+     652
+    ],
+    "source_pixels_that_join_or_leave_zero": 17,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 0,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": -0.0870829446512289,
+    "step_from_regularization_only": -0.0019192937771776997,
+    "step_from_mapping_only": -0.0800366865265687
+   }
+  },
+  {
+   "slice": {
+    "direction": 1,
+    "window": "wide",
+    "class": "spike"
+   },
+   "by_prior_place": false,
+   "range_of_slice": 4.2177181609743,
+   "largest_irregularity_of_slice": 0.2614733254964676,
+   "at": 0.00598900079727173,
+   "width": 4.768371583002695e-10,
+   "step": -0.07905973243668996,
+   "trail": [
+    [
+     0.0001250000000000001,
+     -0.05317073338892442,
+     0.06170930101711747
+    ],
+    [
+     1.5625000000000014e-05,
+     -0.07761401228617615,
+     0.08003582695073419
+    ],
+    [
+     1.9531250000006523e-06,
+     -0.07876412779523889,
+     0.0790263967936653
+    ],
+    [
+     2.44140624999431e-07,
+     -0.07902277650214273,
+     0.07905969240277955
+    ],
+    [
+     3.051757812514572e-08,
+     -0.07905518131224198,
+     0.07905981054670974
+    ],
+    [
+     3.814697265534794e-09,
+     -0.0790592265648229,
+     0.0790598043350883
+    ],
+    [
+     4.768371583002695e-10,
+     -0.07905973243668996,
+     0.07905980476220975
+    ]
+   ],
+   "pair": {
+    "step": -0.07905973243646258,
+    "terms": {
+     "chi_squared": 1.9999788491986692e-08,
+     "regularization": 9.772289644160992e-10,
+     "log_det_curvature_reg": 0.341088413414127,
+     "log_det_regularization": -0.4201481668276301
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 0,
+    "largest_weight_change": 2.0850694409935144e-07,
+    "mappings_added_or_removed": 0,
+    "curvature_matrix": {
+     "entries_changed": 0,
+     "largest_change": 1.4361067303302942e-08
+    },
+    "regularization_matrix": {
+     "entries_changed": 9,
+     "largest_change": 0.16638119409391158
+    },
+    "source_pixels_at_zero": [
+     654,
+     654
+    ],
+    "source_pixels_that_join_or_leave_zero": 0,
+    "triangles_changed": 0,
+    "adapt_weights_changed": 0,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 1,
+    "pixel_areas_changed": 0,
+    "step_with_whole_ray_counts": -0.07906023280543195,
+    "step_from_regularization_only": -0.07905977702830569,
+    "step_from_mapping_only": 4.455671387404436e-08
+   }
+  },
+  {
+   "slice": {
+    "direction": 1,
+    "window": "narrow",
+    "class": "jump"
+   },
+   "by_prior_place": false,
+   "range_of_slice": 0.09645857617397269,
+   "largest_irregularity_of_slice": 0.08667121594305627,
+   "at": -5.6276550292968746e-05,
+   "width": 3.0517578125199927e-10,
+   "step": -0.08670751204499538,
+   "trail": [
+    [
+     1.2499999999999965e-06,
+     -0.08664592603759047,
+     0.08670963859322
+    ],
+    [
+     1.562500000000004e-07,
+     -0.08669984083121562,
+     0.08670754234401556
+    ],
+    [
+     1.9531249999999204e-08,
+     -0.08670656779418096,
+     0.0867075299595399
+    ],
+    [
+     2.4414062500024416e-09,
+     -0.0867074075858909,
+     0.08670752784951219
+    ],
+    [
+     3.0517578125199927e-10,
+     -0.08670751204499538,
+     0.08670752694933981
+    ]
+   ],
+   "pair": {
+    "step": -0.0867075120448817,
+    "terms": {
+     "chi_squared": -0.018992832760886813,
+     "regularization": -0.0010920902353044326,
+     "log_det_curvature_reg": 0.03894427935483691,
+     "log_det_regularization": -0.10556686840357088
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 7,
+    "largest_weight_change": 0.5416816483909445,
+    "mappings_added_or_removed": 14,
+    "curvature_matrix": {
+     "entries_changed": 8982,
+     "largest_change": 0.11734247063244348
+    },
+    "regularization_matrix": {
+     "entries_changed": 83,
+     "largest_change": 0.07919689660721092
+    },
+    "source_pixels_at_zero": [
+     651,
+     653
+    ],
+    "source_pixels_that_join_or_leave_zero": 14,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 0,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": -0.08670748371946502,
+    "step_from_regularization_only": -0.001924389742043786,
+    "step_from_mapping_only": -0.07966835593276755
+   }
+  },
+  {
+   "slice": {
+    "direction": 2,
+    "window": "wide",
+    "class": "spike"
+   },
+   "by_prior_place": false,
+   "range_of_slice": 2.1180756647420367,
+   "largest_irregularity_of_slice": 0.4179988872597278,
+   "at": 0.012924673557281496,
+   "width": 4.768371583002695e-10,
+   "step": -0.23258522394348802,
+   "trail": [
+    [
+     0.0001250000000000001,
+     -0.22691055263726412,
+     0.22032086249907934
+    ],
+    [
+     1.5625000000000014e-05,
+     -0.23241645483471984,
+     0.23253421584718126
+    ],
+    [
+     1.9531249999989175e-06,
+     -0.23256804734887737,
+     0.2325919263914784
+    ],
+    [
+     2.44140624999431e-07,
+     -0.23258315158864207,
+     0.2325851385722899
+    ],
+    [
+     3.051757812601308e-08,
+     -0.23258504231444022,
+     0.23258529101360637
+    ],
+    [
+     3.814697266402156e-09,
+     -0.23258520376407432,
+     0.23258521612274308
+    ],
+    [
+     4.768371583002695e-10,
+     -0.23258522394348802,
+     0.2325852254879237
+    ]
+   ],
+   "pair": {
+    "step": -0.23258522394337433,
+    "terms": {
+     "chi_squared": -0.3787649800624422,
+     "regularization": 0.11447422821684805,
+     "log_det_curvature_reg": -3.432829191751807e-05,
+     "log_det_regularization": 0.03173985619417863
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 3,
+    "largest_weight_change": 0.5443656117254732,
+    "mappings_added_or_removed": 6,
+    "curvature_matrix": {
+     "entries_changed": 8810,
+     "largest_change": 0.06118611236916654
+    },
+    "regularization_matrix": {
+     "entries_changed": 72,
+     "largest_change": 0.04066575975493391
+    },
+    "source_pixels_at_zero": [
+     646,
+     645
+    ],
+    "source_pixels_that_join_or_leave_zero": 19,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 2,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": -0.23256851800033473,
+    "step_from_regularization_only": -0.008886533566169419,
+    "step_from_mapping_only": -0.23382805715186805
+   }
+  },
+  {
+   "slice": {
+    "direction": 2,
+    "window": "narrow",
+    "class": "jump"
+   },
+   "by_prior_place": false,
+   "range_of_slice": 0.10826574503767006,
+   "largest_irregularity_of_slice": 0.08963582699277595,
+   "at": 0.00012160003662109377,
+   "width": 3.0517578123844674e-10,
+   "step": 0.08678823348418518,
+   "trail": [
+    [
+     1.2500000000000033e-06,
+     0.08679180455214919,
+     0.08678816608028228
+    ],
+    [
+     1.5625000000000719e-07,
+     0.086788684832527,
+     0.08678822306933398
+    ],
+    [
+     1.9531249999992428e-08,
+     0.08678828330698707,
+     0.08678822473643777
+    ],
+    [
+     2.4414062500024416e-09,
+     0.08678823949276193,
+     0.08678823323248253
+    ],
+    [
+     3.0517578123844674e-10,
+     0.08678823348418518,
+     0.0867882325702567
+    ]
+   ],
+   "pair": {
+    "step": 0.0867882334840715,
+    "terms": {
+     "chi_squared": 0.019764169319387292,
+     "regularization": 0.0002564193258896008,
+     "log_det_curvature_reg": -0.03872614582496681,
+     "log_det_regularization": 0.10549379066372921
+    },
+    "rays_moved_in_order": 0,
+    "routes": [
+     "InversionInterferometerSparseNumba",
+     "InversionInterferometerSparseNumba"
+    ],
+    "image_pixels_reweighted": 7,
+    "largest_weight_change": 0.5420525268660349,
+    "mappings_added_or_removed": 14,
+    "curvature_matrix": {
+     "entries_changed": 8972,
+     "largest_change": 0.11752095957461918
+    },
+    "regularization_matrix": {
+     "entries_changed": 83,
+     "largest_change": 0.07979413697632107
+    },
+    "source_pixels_at_zero": [
+     654,
+     651
+    ],
+    "source_pixels_that_join_or_leave_zero": 13,
+    "triangles_changed": 2,
+    "adapt_weights_changed": 0,
+    "source_pixels_first_or_last_touched": 0,
+    "cross_points_in_or_out_of_the_mesh": 0,
+    "pixel_areas_changed": 4,
+    "step_with_whole_ray_counts": 0.0867882759874874,
+    "step_from_regularization_only": 0.0070479779880088245,
+    "step_from_mapping_only": 0.08485652236583974
+   }
+  }
+ ]
+}
