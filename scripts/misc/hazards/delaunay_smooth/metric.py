@@ -12,7 +12,9 @@ def lp(z):
 
 
 g = jax.jit(jax.grad(lp))
-rs = [r for i in (0, 1) for r in json.load(open(f"results/opt_NN_power4+edge_{i}.json"))["runs"]]
+rs = [
+    r for i in (0, 1) for r in json.load(open("results/" + f"opt_NN_power4+edge_{i}.json"))["runs"]
+]
 z0 = np.array(max(rs, key=lambda r: r["lp"])["z"])
 H = np.zeros((K, K))
 for k in range(K):

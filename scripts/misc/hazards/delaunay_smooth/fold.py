@@ -17,7 +17,7 @@ def spy(points, area_weights, xp=np):
 sibson.split_points_from = spy
 g = jax.jit(lambda u: (ll(u), got["p"])[1])
 K = len(names)
-h = json.load(open("results/hmc_DelaunayNN_smooth.json"))
+h = json.load(open("results/" + "hmc_DelaunayNN_smooth.json"))
 print("curvature eigenvalues", np.round(h["eig"], 1))
 A = lambda P, s: (
     (P[s[:, 1], 0] - P[s[:, 0], 0]) * (P[s[:, 2], 1] - P[s[:, 0], 1])
