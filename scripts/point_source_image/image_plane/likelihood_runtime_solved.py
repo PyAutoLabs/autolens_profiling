@@ -245,7 +245,7 @@ positions_noise_sigma = float(dataset.positions_noise_map[0])
 
 print("\n--- Point solver ---")
 
-TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.5}
+TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.1}
 with timer.section("solver_build"):
     grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
     solver = point_solvers.build(
@@ -715,6 +715,7 @@ print(f"  Bar chart saved to:    {chart_path}")
 # image_plane.py documents if the dataset or mass priors change.
 # Refreshed 2026-12-31 for solver precision 1e-5 and magnification threshold 0.5: 7.743201200876817
 # at precision 0.001 before. CertifiedPointSolver gives 7.73349934893062 at the same threshold.
+# 2027-01-01: the threshold went back to 0.1 and the value did not change.
 _pinned_drift: list = []
 _pinned_expected = None
 
