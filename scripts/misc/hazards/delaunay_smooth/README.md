@@ -22,6 +22,7 @@ default. All were made before the fade of #805.
 The rules and the results are in PyAutoMind `make_delaunay_smooth.md`. Three more choices, as environment variables:
 
 - `VARIANT`, e.g. `{"ring":1.1,"reg":"stiff"}` or `{"signal":"image"}`: trial code of `variants.py`, which replaces functions of the library while a script runs. A ring of zeroed points around the source, a penalty on the gradient of the source, or a Matern kernel.
+- `WORKSPACE`: the folder of `autolens_workspace`, which has the real lens (`LENS=4`). By default it is beside this repository.
 - `LENS`, 1 to 3: the lens above, one with another mass, source and noise, and one at HST resolution.
 - `MODELS`: the file with the two models to scan, `models.json` by default.
 
@@ -43,6 +44,8 @@ The rules and the results are in PyAutoMind `make_delaunay_smooth.md`. Three mor
 The mesh of the first argument can also be `KNearestNeighbor`, with `MESH_OPTIONS='{"radius_scale":1.0}'` and `VARIANT='{"reg":"matern","scale":0.1}'`. That needs no trial code for the mesh, and has no triangles.
 
 ## Result at the settings of the pipelines, 2026-12-31
+
+`{"signal":"image"}` below is in PyAutoArray since PyAutoLabs/PyAutoArray#811, as `"pixel_signals":"image"` in `MESH_OPTIONS`; `libcheck.py` shows that the two agree. The ring and the gradient penalty are still trial code.
 
 The results of 2026-12-29 used `Hilbert`, 400 points and 2 x 2 rays, which is not what the pipelines use. These use `IMAGE_MESH=snr POINTS=1250 RAYS=adapt` (RTU: `POINTS=784`): `HilbertSNR`, 1250 points and 30 edge points, 4 x 4 rays where the source has S/N > 3. `DENSE=1` leaves out the sparse operator: the same likelihood, faster on a CPU.
 
