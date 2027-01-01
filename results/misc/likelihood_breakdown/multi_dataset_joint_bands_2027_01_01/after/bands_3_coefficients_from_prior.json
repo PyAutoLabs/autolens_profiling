@@ -1,0 +1,423 @@
+{
+  "bands": 3,
+  "route": "default",
+  "coefficients_from_prior": true,
+  "median_s": 4.088767932999872,
+  "times_s": [
+    13.349283714999729,
+    13.627832316000422,
+    1.9934294020004018,
+    5.762606237999535,
+    7.809156778000215,
+    2.5668402859992057,
+    2.0726716449999003,
+    2.5685465209999165,
+    19.59776281699942,
+    2.478911526000047,
+    22.55356373900031,
+    1.6719086250004693,
+    2.8934589000000415,
+    5.516219493999415,
+    1.4222182740004428,
+    5.684140678999938,
+    18.21793934699963,
+    13.65796931299974,
+    1.6340006489999723,
+    2.198984216000099,
+    19.60789226399993,
+    5.284076965999702,
+    1.4562387349997152,
+    1.4927070849998927
+  ],
+  "log_likelihood_per_model": [
+    -5055.908901952673,
+    "FitException",
+    -131217.15901165505,
+    "FitException",
+    "FitException",
+    -32980.583028237146,
+    48627.860017320076,
+    -134616.899977969,
+    "FitException",
+    -145949.455902001,
+    "FitException",
+    -85879.93143874776,
+    47720.69213125878,
+    "FitException",
+    46577.400952530545,
+    "FitException",
+    -108902.08323516705,
+    -384602.8866009611,
+    -329968.9935482674,
+    44763.23959074749,
+    -384617.4312412372,
+    "FitException",
+    -64176.82073608169,
+    -218521.03994946092
+  ],
+  "autolens_version": "2026.8.17.1",
+  "provenance": {
+    "provenance_schema": 1,
+    "captured_at": "2027-01-01T22:57:40Z",
+    "host": "vm",
+    "slurm": {
+      "job_id": null,
+      "array_job_id": null,
+      "array_task_id": null
+    },
+    "loadavg_at_import": [
+      1.063,
+      1.293,
+      1.796
+    ],
+    "loadavg_at_write": [
+      1.021,
+      1.162,
+      1.646
+    ],
+    "profiling_revision": "1b36293ba1619ab2be986b336a50cc49dfc50bf7",
+    "library_revisions": {
+      "autolens_profiling": "1b36293ba1619ab2be986b336a50cc49dfc50bf7",
+      "PyAutoNerves": "85ac6350995cd7e131ce86a5b3a996e7c839f090",
+      "PyAutoFit": "121078f472ac05061e873b566145ddec8ca2756d",
+      "PyAutoArray": "6b0a962087d53917fe4867c856aae84081bb4c9c",
+      "PyAutoGalaxy": "29062b8d4db5b9112d33ad0ee759a6c683dab5d1",
+      "PyAutoLens": "e67a8d948d6c1a10d55e8c4f08bc85319fae1744"
+    },
+    "library_versions": {
+      "PyAutoNerves": "2026.8.17.1",
+      "PyAutoFit": "2026.8.17.1",
+      "PyAutoArray": "2026.8.17.1",
+      "PyAutoGalaxy": "2026.8.17.1",
+      "PyAutoLens": "2026.8.17.1"
+    },
+    "dependency_versions": {
+      "jax": "0.12.2",
+      "jaxlib": "0.12.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "nufftax": null,
+      "finufft": "2.6.0"
+    }
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "numba",
+    "device": "cpu",
+    "cpus_per_eval": 1,
+    "cpus_per_eval_basis": "numba: one serial evaluation, numba and BLAS threads pinned to 1",
+    "devices_per_eval": 0,
+    "peak_rss_gb": 3.97831,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "thread_env": {
+    "n_threads": 1,
+    "vars": [
+      "OPENBLAS_NUM_THREADS",
+      "MKL_NUM_THREADS",
+      "OMP_NUM_THREADS",
+      "VECLIB_MAXIMUM_THREADS",
+      "NUMEXPR_NUM_THREADS"
+    ],
+    "set_to": "1",
+    "preexisting": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "overridden": {},
+    "note": "Set by _production_config.pin_thread_env before numpy import; mirrors the production SLURM submit scripts."
+  },
+  "configuration": {
+    "pixel_scale_arcsec": 0.05,
+    "mask_radius_arcsec": 3.5,
+    "image_pixels_masked": 15361,
+    "over_sampled_pixels": 61600,
+    "source_pixels": 1280,
+    "source_pixels_requested": 1250,
+    "standard_size": true,
+    "production_preset": {
+      "preset": "hst_source_pix_2_standard",
+      "variant": "production",
+      "provenance": "subhalo_validation/scripts/imaging.py + scripts/pipelines/delaunay_adapt_split.py (source_pix[2], job 342311): mesh :41,:61-63, image mesh :37-38,:125-129, regularization :151, adapt S/N cap pipelines/spec.py:9,:31, over-sampling :213,:216-255, sparse operator :252-253,:807, no positions penalty :384-388, MGE :273-278, threads hpc/batch_cpu/submit_source_pix:5,51-55 \u2014 production data (human ruling 2026-10-24): subtracted S/N adapt image, uncapped over-sampling cut",
+      "mesh_kind": "delaunay",
+      "adapt_snr_cap": 3.0,
+      "over_sample_size_lp_rule": {
+        "sub_size_list": [
+          4,
+          2,
+          2
+        ],
+        "radial_list": [
+          0.1,
+          0.3
+        ],
+        "centre": [
+          0.0,
+          0.0
+        ]
+      },
+      "over_sample_size_pixelization_rule": {
+        "source_snr_cut": 3.0,
+        "sub_size_above": 4,
+        "sub_size_below": 2
+      },
+      "regularization": {
+        "scheme": "adapt_split",
+        "free": true,
+        "priors": {
+          "inner_coefficient": {
+            "type": "LogUniform",
+            "lower": 1e-06,
+            "upper": 1000000.0
+          },
+          "outer_coefficient": {
+            "type": "LogUniform",
+            "lower": 1e-06,
+            "upper": 1000000.0
+          },
+          "signal_scale": {
+            "type": "Uniform",
+            "lower": 0.0,
+            "upper": 1.0
+          }
+        }
+      },
+      "positions_penalty": null,
+      "lens_light": "mge_60_linear_2_basis",
+      "mge_total_gaussians": 30,
+      "mge_gaussian_per_basis": 2,
+      "sequence": {
+        "kind": "iid",
+        "unit_low": 0.4,
+        "unit_high": 0.6,
+        "seed": 235
+      },
+      "memo": "off",
+      "size_override": "production data (human ruling 2026-10-24): subtracted S/N adapt image, uncapped over-sampling cut",
+      "mesh": {
+        "kind": "delaunay",
+        "hilbert_pixels": 1250,
+        "edge_pixels": 30,
+        "zeroed_pixels": 30,
+        "vertices": 1280,
+        "hilbert_weight_power": 3.5,
+        "hilbert_weight_floor": 0.01
+      },
+      "production_data": {
+        "enabled": true,
+        "lens_light_source": "truth"
+      },
+      "production_source": {
+        "adapt_image": "PyAutoGalaxy@7472211 autogalaxy/analysis/adapt_images/adapt_images.py:138 galaxy_name_image_dict_via_result_from: the source's subtracted S/N map (data minus the other galaxies' model images, over the noise map), floored at adapt_minimum_percent (0.01, subhalo_validation config/general.yaml:28) x max",
+        "mesh_and_regularization_adapt_image": "subhalo_validation scripts/pipelines/spec.py:9-36 capped_galaxy_name_image_dict_from (S/N capped at 3.0); used by delaunay_adapt_split.py:123,:165 and rectangular_adapt.py:109",
+        "over_sampling": "subhalo_validation scripts/imaging.py:213-255 apply_adaptive_pixelization_over_sampling: sub-size 4 where the UNCAPPED source S/N > 3.0, else 2; light-profile bins :175-184",
+        "rectangular_mesh": "subhalo_validation scripts/pipelines/rectangular_adapt.py:74-96 (source_pix[2]): af.Model(al.mesh.RectangularBilinearAdaptImage, shape) with al.reg.Adapt; weight priors config/priors/mesh/rectangular.yaml:43-61",
+        "model_stand_in": "no previous-stage fit exists in a profiling cell: the dataset's truth tracer (tracer.json) stands in for the maximum-likelihood model whose lens light is subtracted"
+      },
+      "instance": "iid draw 0 of the preset sequence (seeded)"
+    },
+    "production_data_record": {
+      "over_sampling_preset": "hst_source_pix_2_standard",
+      "over_sample_size_lp_rule": {
+        "sub_size_list": [
+          4,
+          2,
+          2
+        ],
+        "radial_list": [
+          0.1,
+          0.3
+        ],
+        "centre": [
+          0.0,
+          0.0
+        ]
+      },
+      "over_sample_size_pixelization_rule": {
+        "source_snr_cut": 3.0,
+        "sub_size_above": 4,
+        "sub_size_below": 2,
+        "threshold_map": "uncapped subtracted S/N (production)",
+        "pixels_above": 2050,
+        "pixels_below": 13311
+      },
+      "adapt_image": "subtracted S/N (truth tracer), floored",
+      "lens_light_source": "truth",
+      "adapt_minimum_percent": 0.01,
+      "mesh_adapt_snr_cap": 3.0
+    },
+    "regularization": {
+      "scheme": "adapt_split",
+      "free": true,
+      "priors": {
+        "inner_coefficient": {
+          "type": "LogUniform",
+          "lower": 1e-06,
+          "upper": 1000000.0
+        },
+        "outer_coefficient": {
+          "type": "LogUniform",
+          "lower": 1e-06,
+          "upper": 1000000.0
+        },
+        "signal_scale": {
+          "type": "Uniform",
+          "lower": 0.0,
+          "upper": 1.0
+        }
+      }
+    },
+    "memo_provenance": {
+      "requested": "off",
+      "settings_nnls_warm_start_memo": false,
+      "env_AUTOARRAY_NNLS_WARM_START": "0",
+      "env_before": null,
+      "note": "Both gates are set for memo=off: the Settings flag and the AUTOARRAY_NNLS_WARM_START env kill-switch (autoarray/inversion/inversion/nnls_memo.py:63). settings_nnls_warm_start_memo is read back off the constructed Settings, so it records what took effect. The library default is true and both production projects leave it unset."
+    },
+    "n_datasets": 3,
+    "exposures": [
+      {
+        "band": "F814W",
+        "grid_offset": [
+          0.0,
+          0.0
+        ],
+        "grid_rotation_angle": 0.0,
+        "psf_scale": 1.0
+      },
+      {
+        "band": "B1",
+        "grid_offset": [
+          0.030127446520639686,
+          0.008216203606436781
+        ],
+        "grid_rotation_angle": 0.08781622470374613,
+        "psf_scale": 1.0
+      },
+      {
+        "band": "B2",
+        "grid_offset": [
+          -0.040587135775960084,
+          -0.006687305976352621
+        ],
+        "grid_rotation_angle": 0.0004470250526508512,
+        "psf_scale": 1.0
+      }
+    ],
+    "multi_dataset_definition": "design D12: AnalysisImagingJoint of HST F814W and F160W. Exposure 0 is the imaging standard cell of hst; every other exposure has the same production rules applied to its own data. One mesh, one source and one free AdaptSplit per band",
+    "band_list": [
+      "F814W",
+      "B1",
+      "B2"
+    ],
+    "exposures_per_band": 1,
+    "colour_regularization": "ColourDifference",
+    "image_pixels_masked_per_dataset": [
+      15361,
+      2261,
+      15361
+    ],
+    "pixel_scale_arcsec_per_dataset": [
+      0.05,
+      0.13,
+      0.05
+    ],
+    "production_data_records": [
+      {
+        "over_sampling_preset": "hst_source_pix_2_standard",
+        "over_sample_size_lp_rule": {
+          "sub_size_list": [
+            4,
+            2,
+            2
+          ],
+          "radial_list": [
+            0.1,
+            0.3
+          ],
+          "centre": [
+            0.0,
+            0.0
+          ]
+        },
+        "over_sample_size_pixelization_rule": {
+          "source_snr_cut": 3.0,
+          "sub_size_above": 4,
+          "sub_size_below": 2,
+          "threshold_map": "uncapped subtracted S/N (production)",
+          "pixels_above": 2050,
+          "pixels_below": 13311
+        },
+        "adapt_image": "subtracted S/N (truth tracer), floored",
+        "lens_light_source": "truth",
+        "adapt_minimum_percent": 0.01,
+        "mesh_adapt_snr_cap": 3.0
+      },
+      {
+        "over_sampling_preset": "hst_source_pix_2_standard",
+        "over_sample_size_lp_rule": {
+          "sub_size_list": [
+            4,
+            2,
+            2
+          ],
+          "radial_list": [
+            0.1,
+            0.3
+          ],
+          "centre": [
+            0.0,
+            0.0
+          ]
+        },
+        "over_sample_size_pixelization_rule": {
+          "source_snr_cut": 3.0,
+          "sub_size_above": 4,
+          "sub_size_below": 2,
+          "threshold_map": "uncapped subtracted S/N (production)",
+          "pixels_above": 403,
+          "pixels_below": 1858
+        },
+        "adapt_image": "subtracted S/N (truth tracer), floored",
+        "lens_light_source": "truth",
+        "adapt_minimum_percent": 0.01,
+        "mesh_adapt_snr_cap": 3.0
+      },
+      {
+        "over_sampling_preset": "hst_source_pix_2_standard",
+        "over_sample_size_lp_rule": {
+          "sub_size_list": [
+            4,
+            2,
+            2
+          ],
+          "radial_list": [
+            0.1,
+            0.3
+          ],
+          "centre": [
+            0.0,
+            0.0
+          ]
+        },
+        "over_sample_size_pixelization_rule": {
+          "source_snr_cut": 3.0,
+          "sub_size_above": 4,
+          "sub_size_below": 2,
+          "threshold_map": "uncapped subtracted S/N (production)",
+          "pixels_above": 2206,
+          "pixels_below": 13155
+        },
+        "adapt_image": "subtracted S/N (truth tracer), floored",
+        "lens_light_source": "truth",
+        "adapt_minimum_percent": 0.01,
+        "mesh_adapt_snr_cap": 3.0
+      }
+    ],
+    "inversion_path": "sparse_numba",
+    "use_jax": false
+  }
+}
