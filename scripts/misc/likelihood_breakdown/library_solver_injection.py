@@ -314,7 +314,9 @@ def certified_solver_injected(
     original = inversion_util.reconstruction_positive_only_from
     counts = {"jax": 0, "numpy": 0}
     # Read once: which of the #566 / #572 keywords the installed library accepts.
-    forwarded = frozenset(_library_kwargs(original, solver=None, stats=None, preconditioning=None))
+    forwarded = frozenset(
+        _library_kwargs(original, solver=None, stats=None, preconditioning=None, nested=None)
+    )
 
     def patched(
         data_vector,
@@ -326,6 +328,7 @@ def certified_solver_injected(
         solver="pdip",
         stats=None,
         preconditioning="jacobi",
+        nested=(),
     ):
         if not xp.__name__.startswith("jax"):
             counts["numpy"] += 1
@@ -342,6 +345,7 @@ def certified_solver_injected(
                         ("solver", solver),
                         ("stats", stats),
                         ("preconditioning", preconditioning),
+                        ("nested", nested),
                     )
                     if k in forwarded
                 },
@@ -416,6 +420,7 @@ def library_solver_observed(*, report=None):
         solver="pdip",
         stats=None,
         preconditioning="jacobi",
+        nested=(),
     ):
         is_jax = xp.__name__.startswith("jax")
         local_stats = {} if stats is None else stats
@@ -428,7 +433,7 @@ def library_solver_observed(*, report=None):
             factor=factor,
             solver=solver,
             stats=local_stats,
-            **_library_kwargs(original, preconditioning=preconditioning),
+            **_library_kwargs(original, preconditioning=preconditioning, nested=nested),
         )
         if not is_jax:
             seen["numpy"] += 1

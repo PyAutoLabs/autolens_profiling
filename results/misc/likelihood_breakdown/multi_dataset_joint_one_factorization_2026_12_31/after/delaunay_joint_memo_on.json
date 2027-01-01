@@ -1,0 +1,334 @@
+{
+  "autolens_version": "2026.8.17.1",
+  "device": {
+    "backend": "cpu",
+    "device": "cpu:0",
+    "hostname": "vm",
+    "xla_flags": "--xla_disable_hlo_passes=constant_folding --xla_gpu_autotune_level=0 --xla_gpu_enable_triton_gemm=false",
+    "omp_num_threads": "1",
+    "cpu_count": 4,
+    "jax_compilation_cache_dir": "/tmp/claude-0/s/490968436913/scratchpad/jaxcache",
+    "autotune_cache_entries_at_start": 0,
+    "cache_fresh": true,
+    "provenance": {
+      "provenance_schema": 1,
+      "captured_at": "2026-12-31T19:51:45Z",
+      "host": "vm",
+      "slurm": {
+        "job_id": null,
+        "array_job_id": null,
+        "array_task_id": null
+      },
+      "loadavg_at_import": [
+        1.168,
+        2.195,
+        3.38
+      ],
+      "loadavg_at_write": [
+        1.101,
+        2.08,
+        3.303
+      ],
+      "profiling_revision": "3b988e09e05324c55432174461ef3e40c13e41f3",
+      "library_revisions": {
+        "autolens_profiling": "3b988e09e05324c55432174461ef3e40c13e41f3",
+        "PyAutoNerves": "ee51cbffc8c08886c0bcdb4326e359dd5a3b2f25",
+        "PyAutoFit": "b63b21f2b0a42fc653700ef008eb9cb696371363",
+        "PyAutoArray": "69df2433f93e27daea975ba36d64efcb5f8498c6",
+        "PyAutoGalaxy": "8c831527554fc293801be0a9bbb1ccfab76abd7f",
+        "PyAutoLens": "ddb1c6ec0288c9b9d46f558764a8bf014c710447"
+      },
+      "library_versions": {
+        "PyAutoNerves": "2026.8.17.1",
+        "PyAutoFit": "2026.8.17.1",
+        "PyAutoArray": "2026.8.17.1",
+        "PyAutoGalaxy": "2026.8.17.1",
+        "PyAutoLens": "2026.8.17.1"
+      },
+      "dependency_versions": {
+        "jax": "0.12.2",
+        "jaxlib": "0.12.2",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "numba": "0.68.1",
+        "nufftax": null,
+        "finufft": "2.6.0"
+      }
+    }
+  },
+  "resources": {
+    "resources_schema": 1,
+    "engine": "numba",
+    "device": "cpu",
+    "cpus_per_eval": 1,
+    "cpus_per_eval_basis": "numba: one serial evaluation, numba and BLAS threads pinned to 1",
+    "devices_per_eval": 0,
+    "peak_rss_gb": 1.784369,
+    "peak_rss_basis": "in_process_ru_maxrss",
+    "peak_rss_note": "resource.getrusage(RUSAGE_SELF).ru_maxrss when the row was built: this process's peak resident set (children excluded), GB = 1e9 bytes"
+  },
+  "instrument": "euclid",
+  "model": "delaunay_joint_numba",
+  "n_datasets": 4,
+  "configuration": {
+    "pixel_scale_arcsec": 0.1,
+    "mask_radius_arcsec": 3.5,
+    "image_pixels_masked": 3841,
+    "over_sampled_pixels": 15664,
+    "source_pixels": 1280,
+    "source_pixels_requested": 1250,
+    "standard_size": true,
+    "production_preset": {
+      "preset": "euclid_vis_pix_standard",
+      "variant": "production",
+      "provenance": "euclid_strong_lens_modeling_pipeline/scripts/initial_lens_model.py (vis_pix stage, job 342301): mesh :613-615, image mesh :392-396, edge :448-455, regularization :617, over-sampling :498-511, sparse operator :364-365, positions :544-546, MGE :162-168, threads euclid_dr1_prelim/hpc/batch_cpu/submit_initial_lens_model_two_stage:48,161-166; light-profile radial bins util.py:931-937 ([4, 4, 2] since euclid_strong_lens_modeling_pipeline#56, 2026-09-08) \u2014 production data (human ruling 2026-10-24): subtracted S/N adapt image, uncapped over-sampling cut; standard size (human ruling 2026-10-23): Hilbert 500 -> 1250 (+30 edge)",
+      "mesh_kind": "delaunay",
+      "adapt_snr_cap": null,
+      "over_sample_size_lp_rule": {
+        "sub_size_list": [
+          4,
+          4,
+          2
+        ],
+        "radial_list": [
+          0.1,
+          0.3
+        ],
+        "centre": [
+          0.0,
+          0.0
+        ]
+      },
+      "over_sample_size_pixelization_rule": {
+        "source_snr_cut": 3.0,
+        "sub_size_above": 4,
+        "sub_size_below": 2
+      },
+      "regularization": {
+        "scheme": "adapt_split",
+        "free": true,
+        "priors": {
+          "inner_coefficient": {
+            "type": "LogUniform",
+            "lower": 1e-06,
+            "upper": 1000000.0
+          },
+          "outer_coefficient": {
+            "type": "LogUniform",
+            "lower": 1e-06,
+            "upper": 1000000.0
+          },
+          "signal_scale": {
+            "type": "Uniform",
+            "lower": 0.0,
+            "upper": 1.0
+          }
+        }
+      },
+      "positions_penalty": {
+        "factor": 3.0,
+        "minimum_threshold": 0.2
+      },
+      "lens_light": "mge_40_linear_2_basis",
+      "mge_total_gaussians": 20,
+      "mge_gaussian_per_basis": 2,
+      "sequence": {
+        "kind": "iid",
+        "unit_low": 0.4,
+        "unit_high": 0.6,
+        "seed": 235
+      },
+      "memo": "off",
+      "size_override": "production data (human ruling 2026-10-24): subtracted S/N adapt image, uncapped over-sampling cut; standard size (human ruling 2026-10-23): Hilbert 500 -> 1250 (+30 edge)",
+      "mesh": {
+        "kind": "delaunay",
+        "hilbert_pixels": 1250,
+        "edge_pixels": 30,
+        "zeroed_pixels": 30,
+        "vertices": 1280,
+        "hilbert_weight_power": 3.5,
+        "hilbert_weight_floor": 0.01
+      },
+      "production_data": {
+        "enabled": true,
+        "lens_light_source": "truth"
+      },
+      "production_source": {
+        "adapt_image": "euclid_strong_lens_modeling_pipeline scripts/initial_lens_model.py:538-543 galaxy_name_image_dict_via_result_from (subtracted S/N, uncapped) for the Hilbert mesh; adapt_minimum_percent 0.01 (config/general.yaml:22)",
+        "over_sampling": "initial_lens_model.py:609-626: sub-size 4 where the source S/N > 3.0, else 2",
+        "model_stand_in": "the dataset's truth tracer stands in for the previous stage's maximum-likelihood model"
+      },
+      "instance": "iid draw 0 of the preset sequence (seeded)"
+    },
+    "production_data_record": {
+      "over_sampling_preset": "euclid_vis_pix_standard",
+      "over_sample_size_lp_rule": {
+        "sub_size_list": [
+          4,
+          4,
+          2
+        ],
+        "radial_list": [
+          0.1,
+          0.3
+        ],
+        "centre": [
+          0.0,
+          0.0
+        ]
+      },
+      "over_sample_size_pixelization_rule": {
+        "source_snr_cut": 3.0,
+        "sub_size_above": 4,
+        "sub_size_below": 2,
+        "threshold_map": "uncapped subtracted S/N (production)",
+        "pixels_above": 628,
+        "pixels_below": 3213
+      },
+      "adapt_image": "subtracted S/N (truth tracer), floored",
+      "lens_light_source": "truth",
+      "adapt_minimum_percent": 0.01,
+      "mesh_adapt_snr_cap": null
+    },
+    "regularization": {
+      "scheme": "adapt_split",
+      "free": true,
+      "priors": {
+        "inner_coefficient": {
+          "type": "LogUniform",
+          "lower": 1e-06,
+          "upper": 1000000.0
+        },
+        "outer_coefficient": {
+          "type": "LogUniform",
+          "lower": 1e-06,
+          "upper": 1000000.0
+        },
+        "signal_scale": {
+          "type": "Uniform",
+          "lower": 0.0,
+          "upper": 1.0
+        }
+      }
+    },
+    "memo_provenance": {
+      "requested": "on",
+      "settings_nnls_warm_start_memo": true,
+      "env_AUTOARRAY_NNLS_WARM_START": null,
+      "env_before": null,
+      "note": "Both gates are set for memo=off: the Settings flag and the AUTOARRAY_NNLS_WARM_START env kill-switch (autoarray/inversion/inversion/nnls_memo.py:63). settings_nnls_warm_start_memo is read back off the constructed Settings, so it records what took effect. The library default is true and both production projects leave it unset."
+    },
+    "n_datasets": 4,
+    "exposures": [
+      {
+        "grid_offset": [
+          0.0,
+          0.0
+        ],
+        "grid_rotation_angle": 0.0,
+        "psf_scale": 1.0
+      },
+      {
+        "grid_offset": [
+          0.05,
+          -0.025
+        ],
+        "grid_rotation_angle": 0.17,
+        "psf_scale": 1.1
+      },
+      {
+        "grid_offset": [
+          -0.025,
+          0.05
+        ],
+        "grid_rotation_angle": 0.33,
+        "psf_scale": 0.9
+      },
+      {
+        "grid_offset": [
+          0.025,
+          0.075
+        ],
+        "grid_rotation_angle": 0.5,
+        "psf_scale": 1.2
+      }
+    ],
+    "multi_dataset_definition": "design D12: AnalysisImagingJoint of N exposures of one lens. Exposure 0 is the imaging standard cell; the others have fixed sub-pixel dithers and rolls, their own PSF and noise, and exposure 0's over-sampling",
+    "inversion_path": "sparse_numba",
+    "use_jax": false,
+    "n_instances": 20,
+    "thread_env": {
+      "n_threads": 1,
+      "vars": [
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "OMP_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+        "NUMEXPR_NUM_THREADS"
+      ],
+      "set_to": "1",
+      "preexisting": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1"
+      },
+      "overridden": {},
+      "note": "Set by _production_config.pin_thread_env before numpy import; mirrors the production SLURM submit scripts."
+    },
+    "numba_version": "0.68.1",
+    "numba_threads": 1,
+    "operator_build_s": 3.6785487980014295,
+    "host_load_avg_start": [
+      1.16796875,
+      2.1953125,
+      3.3798828125
+    ],
+    "host_load_avg_end": [
+      1.1005859375,
+      2.080078125,
+      3.302734375
+    ]
+  },
+  "full_pipeline_single_jit": 0.7200429880003867,
+  "per_dataset_equivalent_s": 0.18001074700009667,
+  "protocol": "instance 0 discarded (numba compile / cold-cache hazard); the next n_cold evaluations are cold evals comparable to PyAutoFit's logged 'Log Likelihood Function Evaluation Time'; the rest are warm iid evaluations.",
+  "warmup_incl_numba_compile_s": 0.9529624699989654,
+  "cold_eval_s": [
+    0.7377550670007622,
+    0.7970970569986093,
+    0.7140384519989311
+  ],
+  "cold_eval_median_s": 0.7377550670007622,
+  "warm_iid_median_s": 0.7200429880003867,
+  "warm_iid_mean_s": 0.7145025401875955,
+  "n_warm": 16,
+  "n_cold": 3,
+  "log_likelihood_per_instance": [
+    29471.122820272798,
+    26980.93418553599,
+    23176.84903425761,
+    28668.913500084236,
+    25081.83022128172,
+    -11878.863035865616,
+    27933.982507788904,
+    25436.854806197225,
+    21453.98725452391,
+    -29980.263956801013,
+    26553.25387027234,
+    11799.401874171126,
+    26336.950021099005,
+    29620.078228643684,
+    28667.02346115987,
+    30041.128441734796,
+    23042.957043129794,
+    27214.7970728745,
+    18876.523082360316,
+    26492.221988702473
+  ],
+  "log_likelihood": 29471.122820272798,
+  "parity_reference": {
+    "log_likelihood": 29471.1228202728,
+    "total_s": 3.9764922260001185,
+    "method": "the eager NumPy dense-mapping AnalysisImagingJoint(use_jax=False), without a sparse operator"
+  }
+}

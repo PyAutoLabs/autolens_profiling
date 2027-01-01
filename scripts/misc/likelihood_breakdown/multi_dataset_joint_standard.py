@@ -437,6 +437,32 @@ def run_jax(
 # --------------------------------------------------------------------------- numba runtime
 
 
+def _run_properties(cli, cell: JointCell, base, datasets) -> bool:
+    """Run the likelihood checks (``scripts/misc/hazards``) instead of the timing, if ``--properties`` asks for them."""
+    from hazards import property_cell
+
+    if not property_cell.properties_requested():
+        return False
+    if not cli.output_path:
+        raise SystemExit("--properties: pass --output-path")
+    property_cell.run_properties(
+        base["model"],
+        property_cell.PerModelAnalysis(
+            lambda instance: joint_analysis(base, datasets, instance, use_jax=False)
+        ),
+        property_cell.central_draw(base["model"]),
+        point="central_draw",
+        point_description="A draw from the central 20% of every prior",
+        dataset_type="multi_dataset",
+        variant=cell.variant,
+        instrument=cell.instrument,
+        setup_id="numba_cpu_sparse_fp64",
+        path=cli.output_path,
+        configuration=configuration(base, inversion_path="sparse_numba", use_jax=False),
+    )
+    return True
+
+
 def run_numba(
     cli,
     thread_env: dict,
@@ -464,6 +490,8 @@ def run_numba(
     datasets, operator_s = with_operator(
         base["datasets"], sparse="cpu", batch_size=cli.sparse_batch_size, timer=timer
     )
+    if _run_properties(cli, cell, base, datasets):
+        return Path(cli.output_path)
     n_instances = max(int(cli.n_instances), 2 + int(cli.cold_evals))
     per_eval, values = [], []
     print(f"\n--- iid stream: {n_instances} instances (0 = warm-up) ---")

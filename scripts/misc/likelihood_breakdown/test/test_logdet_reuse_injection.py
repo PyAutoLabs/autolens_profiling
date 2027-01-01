@@ -174,7 +174,8 @@ def test__the_wrapper_covers_the_library_signature():
 
     lib = inspect.signature(jax_active_set.solve_certified).parameters
     ours = inspect.signature(lri.solve_certified_stashing).parameters
-    assert list(lib) == list(ours)
+    # `nested` came with PyAutoArray#813.
+    assert list(lib) == [name for name in ours if name in lib or name != "nested"]
     for name in lib:
         assert lib[name].default == ours[name].default
 
@@ -217,6 +218,8 @@ def test__the_library_entry_points_are_restored_after_the_context(name):
     from autoarray.util import jax_active_set
 
     solve = jax_active_set.solve_certified
+    others = ("solve_certified_with_fallback", "active_set_search", "masked_solve")
+    before = [getattr(jax_active_set, other) for other in others]
     prop = AbstractInversion.__dict__["log_det_curvature_reg_matrix_term"]
     with pytest.raises(RuntimeError, match="boom"):
         with lri.logdet_reuse_injected(name):
@@ -228,6 +231,7 @@ def test__the_library_entry_points_are_restored_after_the_context(name):
                 )
             raise RuntimeError("boom")
     assert jax_active_set.solve_certified is solve
+    assert [getattr(jax_active_set, other) for other in others] == before
     assert AbstractInversion.__dict__["log_det_curvature_reg_matrix_term"] is prop
     assert lri._ACTIVE is None
 

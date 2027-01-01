@@ -276,6 +276,7 @@ def policy_scope(threshold: float, diagnostics: bool = False) -> Iterator[Policy
         solver="pdip",
         stats=None,
         preconditioning="jacobi",
+        nested=(),
     ):
         nonlocal last_memo_snapshot
         use_policy = (
@@ -316,6 +317,7 @@ def policy_scope(threshold: float, diagnostics: bool = False) -> Iterator[Policy
                         ("solver", solver),
                         ("stats", stats),
                         ("preconditioning", preconditioning),
+                        ("nested", nested),
                     )
                     if name in _outer_params
                 },
