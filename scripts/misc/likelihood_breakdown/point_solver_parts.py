@@ -84,8 +84,8 @@ def load_likelihood(cell):
     solver = point_solvers.build(
         kind,
         al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2),
-        triangle_kwargs={"pixel_scale_precision": 1e-5, "magnification_threshold": 0.5},
-        magnification_threshold=0.5,
+        triangle_kwargs={"pixel_scale_precision": 1e-5, "magnification_threshold": 0.1},
+        magnification_threshold=0.1,
     )
     # The model of `scripts/point_source_image/image_plane/likelihood_runtime_solved.py`.
     mass = af.Model(al.mp.Isothermal)

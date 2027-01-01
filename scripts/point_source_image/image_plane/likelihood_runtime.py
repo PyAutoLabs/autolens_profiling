@@ -216,7 +216,7 @@ point_solver_kind = point_solvers.solver_kind(_cli)
 print(f"\n--- Point solver ({point_solvers.SOLVER_CLASSES[point_solver_kind]}) ---")
 point_solvers.refuse_if_needed(_cli)
 
-TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.5}
+TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.1}
 with timer.section("solver_build"):
     grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
     solver = point_solvers.build(
@@ -593,6 +593,7 @@ print(f"  Bar chart saved to:    {chart_path}")
 # autolens_workspace_developer@f8a5cef.
 # Refreshed 2026-12-31 for solver precision 1e-5 and magnification threshold 0.5: 7.196577317761017
 # at precision 0.001 before. CertifiedPointSolver gives 7.222766923070983 at the same threshold.
+# 2027-01-01: the threshold went back to 0.1 and the value did not change.
 _pinned_drift: list = []
 _pinned_expected = None
 

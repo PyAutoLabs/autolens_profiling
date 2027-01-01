@@ -142,7 +142,7 @@ dataset = al.from_json(file_path=dataset_path / "point_dataset_positions_only.js
 POINT_SOLVER = point_solvers.solver_kind(_cli)
 CERTIFIED = POINT_SOLVER == "certified"
 point_solvers.refuse_if_needed(_cli)
-TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.5}
+TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.1}
 grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
 solver = point_solvers.build(
     POINT_SOLVER,
