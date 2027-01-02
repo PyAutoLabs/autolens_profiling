@@ -27,6 +27,7 @@ import _profile_cli as pc  # noqa: E402
 
 CELL_SCRIPTS = (
     "scripts/point_source_image/image_plane/likelihood_runtime.py",
+    "scripts/point_source_image/image_plane/likelihood_runtime_solved.py",
     "scripts/point_source_image/image_plane/likelihood_breakdown.py",
     "scripts/cluster/image_plane/likelihood_breakdown.py",
     "scripts/misc/likelihood_breakdown/cluster_standard.py",
@@ -154,6 +155,12 @@ def test_a_cell_without_a_point_solver_refuses_certified(tmp_path):
             "results/cluster/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/triangle/runtime.json",
         ),
         (
+            "results/runtime/point_source_image/image_plane_solved/"
+            "image_plane_solved_hpc_ral_cpu_fp64_certsolver.json",
+            "results/point_source_image/image_plane/simple/jax_cpu_na_fp64/hpc_ral_cpu/certified/"
+            "runtime.json",
+        ),
+        (
             "results/breakdown/point_source_image/image_plane_hpc_a100_fp64_certsolver.json",
             "results/point_source_image/image_plane/simple/jax_gpu_na_fp64/hpc_a100/certified/"
             "breakdown.json",
@@ -231,24 +238,35 @@ def test_every_wired_gradient_builds_and_places_its_solver_through_point_solvers
     assert "al.PointSolver.for_grid(" not in text
 
 
-def test_the_solved_cell_refuses_to_time_the_certified_solver(monkeypatch):
-    """Its certified timing row is ``likelihood_runtime.py``'s, a different fit class."""
+def test_the_solved_cell_times_the_certified_solver_beside_the_triangle_one(tmp_path, monkeypatch):
+    """Without any x64 setting of its own, it writes the certified row under its own name and pin."""
+    import json
     import subprocess
 
     # In smoke mode a cell exits before it reads its options; other test files switch it on.
     monkeypatch.delenv("AUTOLENS_PROFILING_SMOKE", raising=False)
+    monkeypatch.delenv("JAX_ENABLE_X64", raising=False)
     run = subprocess.run(
         [
             sys.executable,
             str(ROOT / "scripts/point_source_image/image_plane/likelihood_runtime_solved.py"),
             "--point-solver",
             "certified",
+            "--no-fit-png",
+            "--output-dir",
+            str(tmp_path),
         ],
         capture_output=True,
         text=True,
         cwd=ROOT,
     )
-    assert run.returncode != 0 and "add --gradient" in run.stderr
+    assert run.returncode == 0, run.stderr[-2000:]
+    (row,) = tmp_path.glob("image_plane_solved_summary_*_certsolver.json")
+    doc = json.loads(row.read_text())
+    assert doc["point_solver"]["class"] == "CertifiedPointSolver"
+    assert doc["fit_positions_cls"] == "FitPositionsImagePairAllSolved"
+    assert doc["pinned_expected"] == pytest.approx(7.73349934893062, rel=1e-12)
+    assert doc["pinned_drift"] == []
 
 
 # --------------------------------------------------- --certified-settings (autolens_profiling#551)
