@@ -51,10 +51,10 @@ SOURCE_RADIUS_RATIO = 0.8
 BACKGROUND_SKY_LEVEL = {"F814W": 0.1, "F160W": 0.2}
 
 
-def exposure_file(index: int) -> tuple[str, str]:
+def exposure_file(index: int, exposures=EXPOSURES) -> tuple[str, str]:
     """The ``(band, file suffix)`` of exposure ``index``: a band's first has no suffix."""
-    band = EXPOSURES[index]["band"]
-    number = sum(e["band"] == band for e in EXPOSURES[:index])
+    band = exposures[index]["band"]
+    number = sum(e["band"] == band for e in exposures[:index])
     return band, f"_{number}" if number else ""
 
 

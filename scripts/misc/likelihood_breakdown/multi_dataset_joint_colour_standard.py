@@ -95,8 +95,11 @@ def joint_model(cell, band_list, transforms, *, coupled: bool):
     return model
 
 
-def load(profiling_root: Path, timer, *, memo="off", use_mixed_precision=False) -> dict:
-    """The datasets, adapt images and joint model, in ``multi_dataset_joint_standard``'s format."""
+def load(
+    profiling_root: Path, timer, *, memo="off", use_mixed_precision=False, exposures=None
+) -> dict:
+    """The datasets, adapt images and joint model, in ``multi_dataset_joint_standard``'s format.
+    ``exposures`` replaces those the command line selects."""
     import autolens as al
     from simulators import multi_dataset_joint_colour as sim
     from simulators.imaging import INSTRUMENTS
@@ -117,12 +120,12 @@ def load(profiling_root: Path, timer, *, memo="off", use_mixed_precision=False) 
             path, dataset_type=dataset_type, instrument=instrument, workspace_root=profiling_root
         )
 
-    exposures = sim.EXPOSURES[: 2 * args.exposures_per_band]
+    exposures = exposures or sim.EXPOSURES[: 2 * args.exposures_per_band]
     band_list = [e["band"] for e in exposures]
     preset = pc.standard_size_preset(pc.STANDARD_FAMILY["delaunay"], reference_instrument)
     datasets, adapt_images, records = [], [], []
     for index in range(len(exposures)):
-        band, suffix = sim.exposure_file(index)
+        band, suffix = sim.exposure_file(index, exposures)
         config = INSTRUMENTS[sim.BAND_INSTRUMENTS[band]]
         folder = imaging_path if index == 0 else joint_path / band
         with timer.section(f"production_data_{index}"):
