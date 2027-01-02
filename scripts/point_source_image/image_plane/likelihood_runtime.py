@@ -43,8 +43,8 @@ Point solver (``--point-solver``, autolens_profiling#545)
 ``al.CertifiedPointSolver`` (PyAutoLens#910) on the same field (the triangle grid's
 extent) in every block, and writes the cell's ``certified`` model-variant row. Its
 eager reference runs a jitted JAX solve, so it is warmed once before the eager
-timing. The triangle regression constant is not applied to a certified row (its
-parity witness against the eager certified fit stands). It refuses under
+timing. Each solver has its own regression constant, because their image positions
+differ at the triangle solver's precision. It refuses under
 ``--use-mixed-precision`` or with x64 off (``likelihood_breakdown/point_solvers.py``).
 """
 
@@ -598,8 +598,14 @@ _pinned_drift: list = []
 _pinned_expected = None
 
 EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE = 7.222691871538767
-# The constant is the triangle solver's; a certified row is witnessed by parity.json alone.
-_pinned_expected = None if point_solvers.is_certified(_cli) else EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE
+# Captured 2027-01-02 at magnification threshold 0.1. The certified images are exact to round-off; the
+# triangle solver's are good to its pixel_scale_precision, so the two constants differ by 1e-5 relative.
+EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_CERTIFIED = 7.222766923070983
+_pinned_expected = (
+    EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_CERTIFIED
+    if point_solvers.is_certified(_cli)
+    else EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE
+)
 
 for _label, _got in (
     ("eager", log_likelihood_ref),

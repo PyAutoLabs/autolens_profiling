@@ -65,6 +65,15 @@ Three-tier numerical assertions
    worktree (``noise_seed=1`` in ``simulators/point_source.py``); refresh it
    the same way ``image_plane.py`` documents if the dataset or priors
    change.
+
+Point solver (``--point-solver``, autolens_profiling#545)
+---------------------------------------------------------
+
+``triangle`` (default) times ``al.PointSolver``. ``certified`` times
+``al.CertifiedPointSolver``, the solver the autolens_workspace point-source examples
+use, on the same field, and writes the cell's ``certified`` model-variant row beside
+the triangle one. The two rows time different algorithms, so they are not a before and
+after. Each solver has its own regression constant.
 """
 
 import sys as _sys
@@ -132,21 +141,11 @@ from _profile_cli import (
     write_parity_json,
 )
 
-#: ``--point-solver certified`` measures the gradient or the properties only (#579). The certified timing row of this
-#: cell comes from ``likelihood_runtime.py``.
+#: This cell's canonical point solver: triangle (#545). ``--point-solver certified`` writes the ``certified``
+#: variant of the row, the gradient (``--gradient``) or the properties (``--properties``).
 POINT_CELL = "point_source_image/image_plane"
 _cli = point_solvers.resolve(parse_profile_cli(), POINT_CELL)
 _point_solver = point_solvers.solver_kind(_cli)
-if (
-    _point_solver != point_solvers.canonical(POINT_CELL)
-    and not _gradient_harness.gradient_requested()
-    and "--properties" not in sys.argv
-):
-    raise SystemExit(
-        f"--point-solver {_point_solver}: this script times the cell's canonical solver only; add "
-        "--gradient or --properties to check this solver (no row written)"
-    )
-point_solvers.refuse_if_needed(_cli)
 
 matplotlib.use("Agg")
 import autofit as af
@@ -243,7 +242,8 @@ with timer.section("dataset_load"):
 n_observed_positions = dataset.positions.shape[0]
 positions_noise_sigma = float(dataset.positions_noise_map[0])
 
-print("\n--- Point solver ---")
+print(f"\n--- Point solver ({point_solvers.SOLVER_CLASSES[_point_solver]}) ---")
+point_solvers.refuse_if_needed(_cli)  # after the autolens import, which turns x64 on
 
 TRIANGLE_SETTINGS = {"pixel_scale_precision": 1e-5, "magnification_threshold": 0.1}
 with timer.section("solver_build"):
@@ -316,6 +316,11 @@ with timer.section("register_pytrees"):
     _register_model_pytrees(model)
 
 params_tree = jax.tree_util.tree_map(jnp.asarray, instance)
+point_solvers.refuse_if_needed(
+    _cli,
+    solver if point_solvers.is_certified(_cli) else None,
+    al.Tracer(galaxies=list(instance.galaxies)),
+)
 
 
 # ---------------------------------------------------------------------------
@@ -330,6 +335,11 @@ analysis_eager = al.AnalysisPoint(
     fit_positions_cls=al.FitPositionsImagePairAllSolved,
     use_jax=False,
 )
+
+if point_solvers.is_certified(_cli):
+    # The certified eager path runs a jitted JAX solve: compile it outside the timed blocks.
+    with timer.section("certified_eager_warmup"):
+        analysis_eager.log_likelihood_function(instance=instance)
 
 with timer.section("fit_eager"):
     fit_eager = analysis_eager.fit_from(instance=instance)
@@ -648,6 +658,7 @@ dict_path, _ = resolve_output_paths(
     _workspace_root / "results" / "runtime" / "point_source_image" / "image_plane_solved",
     f"image_plane_solved_summary_v{al_version}",
     cell="image_plane_solved",
+    canonical_solver=point_solvers.canonical(POINT_CELL),
     hints=likelihood_summary,
 )
 dict_path.write_text(json.dumps(likelihood_summary, indent=2))
@@ -682,7 +693,8 @@ ax.set_yticklabels(labels, fontsize=10)
 ax.invert_yaxis()
 ax.set_xlabel("Time per call (s)", fontsize=11)
 fig.suptitle(
-    "Point-Source Likelihood — Image-Plane Chi-Squared (Solved)",
+    "Point-Source Likelihood — Image-Plane Chi-Squared (Solved)"
+    + (" (CertifiedPointSolver)" if point_solvers.is_certified(_cli) else ""),
     fontsize=12,
     fontweight="bold",
 )
@@ -720,7 +732,13 @@ _pinned_drift: list = []
 _pinned_expected = None
 
 EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED = 7.733412249518623
-_pinned_expected = EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED
+# Captured 2027-01-02 at magnification threshold 0.1 (see likelihood_runtime.py for why they differ).
+EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED_CERTIFIED = 7.73349934893062
+_pinned_expected = (
+    EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED_CERTIFIED
+    if point_solvers.is_certified(_cli)
+    else EXPECTED_LOG_LIKELIHOOD_IMAGE_PLANE_SOLVED
+)
 
 _rec = check_pinned(log_likelihood_ref, _pinned_expected, label="eager", rtol=1e-4)
 if _rec is not None:
@@ -756,7 +774,7 @@ write_parity_json(
     reference_source=(
         "eager NumPy AnalysisPoint(use_jax=False).fit_from(instance).figure_of_merit in the same "
         f"process: {instrument}, PointSolved / FitPositionsImagePairAllSolved (image-plane chi-squared, solved), same "
-        "dataset, model and instance"
+        f"dataset, {point_solvers.SOLVER_CLASSES[_point_solver]}, model and instance"
     ),
     autolens_version=al_version,
     quantity="log_likelihood_function (JIT cell vs eager NumPy reference)",
